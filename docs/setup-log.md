@@ -23,13 +23,13 @@ None in the trial story #10.
 | Review rounds | one each: spec review, local review, code review. No must-fix finding, no fix round |
 | Interventions | 0. Counted separately: an orchestrator session started and stopped the loop with the owner's permission |
 
-What it showed. Nothing of this is fixed yet:
+What it showed. Only the first finding is fixed:
 
 | Category | Finding |
 |---|---|
-| permission | `docs/ai/project-profile.md` tells a role to stop the servers it started, and `guard-bash.mjs` refuses `kill` in an unattended run. Refused twice, in `implement` and in `review`; no result was lost. |
+| permission | `docs/ai/project-profile.md` tells a role to stop the servers it started, and `guard-bash.mjs` refuses `kill` in an unattended run. Refused twice, in `implement` and in `review`; no result was lost. Fixed: `pnpm servers:stop` stops only the servers of its own worktree, and the guard stays as it is. A finding for supertool. |
 | environment | `docs/ai/knowledge/visual-qa.md` names `playwright-cli`, which is not installed on the machine. Both roles found another way to take the screenshots. |
-| environment | The local reviewer reported Node 24.19.0, not the 26.15.1 of `.nvmrc`. |
+| environment | The local reviewer reported Node 24.19.0, not the 26.15.1 of `.nvmrc`. The version was not checked before the runners started, so the cause may be the shell that started them. |
 | role | The implementer did not see the new e2e tests fail before the change. |
 | script | The code reviewer was in its backoff when the pull request came: it started 13 minutes after the pull request was opened, 11 minutes after CI was green. |
 | script | The runner cannot stop after one story. The merge tick makes the next stories `ready`, and the next tick starts at once, so a watch script created `.afk/STOP` one second after the merge. |
