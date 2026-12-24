@@ -3,7 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { REPO_ROOT } from './paths.mjs';
 
 export const LIMITS_GIT_PATH = 'packages/lint-config/architecture-limits.json';
-const FIXTURE_GIT_PATH = 'packages/lint-config/fixtures';
+const CONTOUR_GIT_PATH = 'packages/lint-config';
+const FIXTURE_GIT_PATH = `${CONTOUR_GIT_PATH}/fixtures`;
 const NO_LIMIT = 0;
 
 const runGit = ({ argumentList, cwd }) =>
@@ -30,15 +31,15 @@ export const getRaisedLimitList = ({ baseLimits, limits, checkIsRuleInBase }) =>
 export const formatRaisedLimit = ({ package: packageName, rule, limit, baseLimit }) =>
   `${packageName}: the limit of ${rule} went from ${baseLimit} to ${limit}. Fix the new violations; a limit is only added in the pull request that adds the rule.`;
 
+const listBasePathList = ({ base, directory, cwd }) =>
+  runGit({ argumentList: ['ls-tree', '-r', '--name-only', base, '--', `${directory}/`], cwd })
+    .split('\n')
+    .filter((path) => path !== '');
+
 // Every rule and script check has a fixture directory (T-08), so the directory in the base commit
 // says that the rule was there.
 export const readBaseRuleList = ({ base, cwd = REPO_ROOT }) => {
-  const pathList = runGit({
-    argumentList: ['ls-tree', '-r', '--name-only', base, '--', `${FIXTURE_GIT_PATH}/`],
-    cwd,
-  })
-    .split('\n')
-    .filter((path) => path !== '');
+  const pathList = listBasePathList({ base, directory: FIXTURE_GIT_PATH, cwd });
 
   if (pathList.length === 0) {
     throw new Error(`${base} has no rule fixtures under ${FIXTURE_GIT_PATH}`);
@@ -58,7 +59,16 @@ export const readBaseRuleList = ({ base, cwd = REPO_ROOT }) => {
 export const readBaseLimits = ({ base, cwd = REPO_ROOT }) =>
   JSON.parse(runGit({ argumentList: ['show', `${base}:${LIMITS_GIT_PATH}`], cwd }));
 
+// The pull request that brings the rules has a base without them. It starts with no exception, so
+// every limit counts as raised from zero. A base with a part of the contour is still an error.
+const checkIsBaseWithoutContour = ({ base, cwd }) =>
+  listBasePathList({ base, directory: CONTOUR_GIT_PATH, cwd }).length === 0;
+
 export const compareLimitsWithBase = ({ base, limits, cwd = REPO_ROOT }) => {
+  if (checkIsBaseWithoutContour({ base, cwd })) {
+    return getRaisedLimitList({ baseLimits: {}, limits, checkIsRuleInBase: () => true });
+  }
+
   const baseRuleList = readBaseRuleList({ base, cwd });
 
   return getRaisedLimitList({

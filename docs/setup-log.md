@@ -23,6 +23,7 @@ What had to be edited in a file taken from supertool while the skeleton was buil
 | 2026-12-24 | Lint contour: `package-map`, `shared-subpaths` | An app may import `@docket/ui`, but only `src/styles`. | The Vite entry loads the global style sheet; in supertool the shell does. |
 | 2026-12-24 | Lint contour: lists | `architecture-limits.json` is `{}` and `countPropertyList` is empty. `money-tracker` stays only as an example in fixtures. | Docket starts without exceptions. |
 | 2026-12-24 | Lint contour: left as it is | `auth-sdk`, `money-string`, `cookies`, `ui-vendors` and `frontend-location` guard nothing in Docket yet. Some messages still point to documents of supertool (`T-…`, `§…`). | A smaller difference is easier to update. The messages are a finding for supertool. |
+| 2026-12-24 | Lint contour: `base-limits.mjs` | A base commit without `packages/lint-config` counts as a base with no limits, and every limit then counts as raised. | The CI of the first pull request failed: the script knew only a base that has the contour. A finding for supertool: any new project meets it. |
 | 2026-12-24 | `e2e-run.mjs` | Ports 4000, 4001, 5443, 4200; the build gets only `DATABASE_URL`. | The ports and the environment are written in the script, not in a config. |
 | 2026-12-24 | `changed-areas.mjs`, `turbo.json` | Without the path of the theme switcher. | No such file. |
 | 2026-12-24 | `check-pinned-versions.mjs` | Without the check of Dockerfiles. | No Dockerfile yet. |

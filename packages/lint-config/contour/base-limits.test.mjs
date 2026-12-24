@@ -89,6 +89,17 @@ describe('the comparison with a base commit', () => {
     ]);
   });
 
+  it('allows no limit when the base has no contour at all', () => {
+    commitFileMap({ '../../README.md': 'text' });
+
+    const limits = { [APP]: { [NEW_RULE]: 1 } };
+
+    expect(compareLimitsWithBase({ base: 'HEAD', limits: {}, cwd })).toEqual([]);
+    expect(compareLimitsWithBase({ base: 'HEAD', limits, cwd })).toEqual([
+      { package: APP, rule: NEW_RULE, limit: 1, baseLimit: 0 },
+    ]);
+  });
+
   it.each([
     ['a commit that is not there', 'HEAD^1', { 'architecture-limits.json': '{}' }],
     ['a base without fixtures', 'HEAD', { 'architecture-limits.json': '{}' }],
