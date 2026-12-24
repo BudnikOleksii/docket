@@ -6,6 +6,8 @@ import { Button } from '@docket/ui/src/button/Button';
 
 const DESKTOP_HEIGHT = 36;
 const NARROW_HEIGHT = 44;
+const DISABLED_OPACITY = '0.5';
+const FOCUS_RING = { outlineStyle: 'solid', outlineWidth: '2px', outlineOffset: '2px' };
 
 const meta = {
   title: 'UI/Button',
@@ -72,4 +74,31 @@ export const Disabled: Story = {
       </Button>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const styleList = getControlList(canvasElement).map((control) => getComputedStyle(control));
+
+    await expect(styleList.map(({ opacity }) => opacity)).toEqual([
+      DISABLED_OPACITY,
+      DISABLED_OPACITY,
+    ]);
+    await expect(styleList.map(({ cursor }) => cursor)).toEqual(['not-allowed', 'not-allowed']);
+  },
+};
+
+export const FocusedLight: Story = {
+  globals: { theme: 'light' },
+  render: () => <Button variant="outline">Seen</Button>,
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button');
+
+    await userEvent.tab();
+
+    await expect(button).toHaveFocus();
+    await expect(button).toHaveStyle(FOCUS_RING);
+  },
+};
+
+export const FocusedDark: Story = {
+  ...FocusedLight,
+  globals: { theme: 'dark' },
 };

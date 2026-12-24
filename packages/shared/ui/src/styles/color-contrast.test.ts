@@ -46,7 +46,6 @@ const THEMED_COLOR_PATTERN = /^light-dark\((?<light>#[\da-f]{6}),\s*(?<dark>#[\d
 const HEX_CHANNEL_PATTERN = /[\da-f]{2}/gu;
 const HEX_RADIX = 16;
 
-/** The numbers of the WCAG 2.2 definitions of relative luminance and contrast ratio. */
 const WCAG = {
   channelMaximum: 255,
   linearLimit: 0.04045,

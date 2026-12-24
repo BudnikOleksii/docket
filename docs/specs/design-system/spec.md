@@ -108,7 +108,7 @@ Typography SHALL offer the looks title (28 px), section (18 px), card title (16 
 
 ### Requirement: Button
 
-A button SHALL have the variant primary or outline and SHALL be at least 36 px high, and at least 44 px on a window narrower than 1024 px. With an address it SHALL be a link with the same look.
+A button SHALL have the variant primary or outline and SHALL be at least 36 px high, and at least 44 px on a window narrower than 1024 px. With an address it SHALL be a link with the same look. A disabled button SHALL look disabled, and a button with the keyboard focus SHALL have a visible ring.
 
 #### Scenario: Height on a wide window
 
@@ -133,6 +133,18 @@ A button SHALL have the variant primary or outline and SHALL be at least 36 px h
 - GIVEN a button without an address
 - WHEN the user clicks it, or presses Enter or Space on it
 - THEN its action runs once each time
+
+#### Scenario: A disabled button
+
+- GIVEN a disabled button in each variant
+- WHEN they are shown
+- THEN each has half the opacity and the pointer says that it cannot be pressed
+
+#### Scenario: Keyboard focus
+
+- GIVEN a button
+- WHEN the user moves the focus to it with Tab
+- THEN it has a solid ring 2 px wide, 2 px away from its border
 
 ### Requirement: Badge
 
