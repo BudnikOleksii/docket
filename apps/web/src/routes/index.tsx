@@ -10,6 +10,7 @@ const HomePage: FC = () => {
 
   return (
     <main>
+      <title>{translate('documentTitle')}</title>
       <h1>Docket</h1>
       <p>{translate('description')}</p>
     </main>
