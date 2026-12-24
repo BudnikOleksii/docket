@@ -331,8 +331,6 @@ The system SHALL <behaviour>.
 
 Every scenario has at least one test that exercises it. `specs.mjs check` validates the syntax only; the code reviewer verifies that scenarios and tests correspond and that the spec matches the code.
 
-No capability has a file yet: the first story that adds behaviour to one creates it.
-
 ### 9.2 Changes
 
 The team lead creates `docs/changes/<issue>-<slug>/` on the story branch:
