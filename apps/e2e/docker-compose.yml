@@ -1,0 +1,22 @@
+name: docket-e2e
+
+services:
+  browser:
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    command:
+      ['npx', '--yes', 'playwright@1.66.1', 'run-server', '--port', '4200', '--host', '0.0.0.0']
+    init: true
+    ipc: host
+    ports:
+      - '127.0.0.1:4200:4200'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "require('node:net').connect(4200, '127.0.0.1').on('connect', () => process.exit(0)).on('error', () => process.exit(1))",
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 60
