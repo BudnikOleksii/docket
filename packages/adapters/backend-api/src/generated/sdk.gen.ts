@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { HealthCheckData, HealthCheckErrors, HealthCheckResponses } from '@docket/core/src/api-contract/types.gen';
+import type { HealthCheckData, HealthCheckErrors, HealthCheckResponses, QueueListData, QueueListErrors, QueueListResponses } from '@docket/core/src/api-contract/types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -21,5 +21,11 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 export class HealthApiService {
     public static healthCheck<ThrowOnError extends boolean = false>(options?: Options<HealthCheckData, ThrowOnError>): RequestResult<HealthCheckResponses, HealthCheckErrors, ThrowOnError> {
         return (options?.client ?? client).get<HealthCheckResponses, HealthCheckErrors, ThrowOnError>({ url: '/api/health', ...options });
+    }
+}
+
+export class QueueApiService {
+    public static queueList<ThrowOnError extends boolean = false>(options: Options<QueueListData, ThrowOnError>): RequestResult<QueueListResponses, QueueListErrors, ThrowOnError> {
+        return (options.client ?? client).get<QueueListResponses, QueueListErrors, ThrowOnError>({ url: '/api/queue', ...options });
     }
 }
