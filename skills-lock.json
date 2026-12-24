@@ -1,4 +1,41 @@
 {
   "version": 1,
-  "skills": {}
+  "skills": {
+    "afk-code-reviewer": {
+      "source": "BudnikOleksii/supertool (copied, see setup-manifest.json)",
+      "sourceType": "local"
+    },
+    "afk-preamble": {
+      "source": "BudnikOleksii/supertool (copied, see setup-manifest.json)",
+      "sourceType": "local"
+    },
+    "afk-team-lead": {
+      "source": "BudnikOleksii/supertool (copied, see setup-manifest.json)",
+      "sourceType": "local"
+    },
+    "create-pr": {
+      "source": "BudnikOleksii/supertool (copied, see setup-manifest.json)",
+      "sourceType": "local"
+    },
+    "grilling": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "ref": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "path": "skills/productivity/grilling",
+      "license": "MIT",
+      "computedHash": "b65708da8429a4861e3468eb3ac333342fc7de305e57a5525a7c459c89539036"
+    },
+    "handoff": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "ref": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "path": "skills/productivity/handoff",
+      "license": "MIT",
+      "computedHash": "81d73eb4ca50100609ff091154ff1e5916dc7c5b8a4b63d4c26b19d57a121f28"
+    },
+    "review-comments": {
+      "source": "BudnikOleksii/supertool (copied, see setup-manifest.json)",
+      "sourceType": "local"
+    }
+  }
 }

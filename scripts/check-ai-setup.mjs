@@ -20,11 +20,12 @@ const EXCEPTION_LIST = [
   { path: 'apps/api/.env', reason: 'git-ignored environment of the API' },
   {
     path: 'docs/product/prds/',
-    reason: 'the product manager role creates it; the spec writer already names it',
+    reason: 'the product manager role creates it; the test of this script uses it',
   },
   { path: '.afk/', reason: 'git-ignored working directory of the afk roles' },
   { path: '.afk/scratch/', reason: 'git-ignored working directory of the afk roles' },
   { path: '.afk/tick/pr-body.md', reason: 'git-ignored file of an afk tick' },
+  { path: 'types/', reason: 'a directory name that the slice rules forbid' },
   { path: '.playwright-cli/', reason: 'git-ignored output of playwright-cli' },
 ];
 

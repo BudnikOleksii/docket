@@ -1,0 +1,34 @@
+# Testing recipes
+
+Long-form companion of the root `AGENTS.md` (hard rule 5: tests ship in the same change as the behaviour).
+
+## What runs where
+
+| Kind | Where | Tool |
+|---|---|---|
+| API unit specs | `apps/api/src/**/*.spec.ts`, next to the code | Vitest + SWC |
+| API integration specs | `apps/api/test/integration/<feature>.integration.spec.ts` | Vitest + Testcontainers, needs Docker |
+| Unit and component tests of the packages | `src/**/*.test.ts(x)`, next to the code | Vitest |
+| Story tests and the a11y gate | `apps/storybook/src/stories/` | Vitest browser mode; an axe violation fails |
+| Lint rules | `packages/lint-config/**/*.test.mjs` and its fixtures | Vitest, `pnpm lint:arch:fixtures` |
+| Repository scripts | `scripts/**/*.test.mjs` | Vitest |
+| Browser flows | `apps/e2e/src/specs/` | Playwright in a pinned container |
+
+`apps/web` has no Vitest: it holds only the entry, thin routes and messages. The first package with a React component sets up its own Vitest with jsdom and Testing Library.
+
+## Running
+
+- One package: `pnpm --filter @docket/<name> test`. One file: `pnpm --filter @docket/<name> exec vitest run <file>`.
+- Turbo caches `test`. When the run is your proof: `pnpm turbo run test --filter=@docket/<name> --force`. Never `pnpm --filter @docket/<name> test --force`: `--force` then reaches vitest, which rejects it.
+- Do not run `pnpm test:e2e` as an extra step. `pnpm push` runs the suite when the commits can affect the app.
+
+## API specs
+
+- Nest finds a dependency by decorator metadata, so every injected parameter needs `@Inject(...)` and must not be an `import type`.
+- One unit spec per controller and service. Mock the layer below, not the database driver.
+- An integration spec starts its own PostgreSQL container, applies the real migrations and boots the real `AppModule`. The examples are in `apps/api/test/integration/`. Go through HTTP.
+- No test needs a token or the network. GitHub is the recorded files in `apps/api/fixtures/github/` or a small file written by hand next to the test.
+
+## Before you call it done
+
+`pnpm gates` (`scripts/ops/run-gates.mjs`) runs formatting, the AI setup check, the setup check, i18n parity, `afk:specs check`, lint, stylelint, `lint:arch`, build, type-check and tests in two parallel streams, with `--force` and the placeholder environment of `ci.yml`, so it works in a fresh worktree. After a change in `packages/lint-config` also run `pnpm lint:arch:fixtures`. CI runs the same gates plus `client-drift`, the story tests and the e2e suite.

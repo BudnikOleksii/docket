@@ -36,6 +36,7 @@
     "apps/api/src/database/migrations/**",
     "apps/web/src/routeTree.gen.ts",
     "apps/storybook/.storybook/storybook.lock",
-    "apps/api/fixtures/**"
+    "apps/api/fixtures/**",
+    "setup-manifest.json"
   ]
 }

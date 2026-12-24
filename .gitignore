@@ -29,8 +29,8 @@ apps/api/openapi.json
 .vscode
 
 # AI
-**/settings.local.json
 .claude/worktrees/
+**/settings.local.json
 .agents/
 
 # afk runtime state: STOP, locks, logs, handoffs

@@ -12,7 +12,7 @@ S1 is merged (#252, 2026-12-24).
 | [s1b-afk-tests-own-config.md](s1b-afk-tests-own-config.md) | supertool | S1 | yes |
 | [s2-project-profile.md](s2-project-profile.md) | supertool | S1 | yes |
 | [d1-ui-foundation.md](d1-ui-foundation.md) | docket | the skeleton | no |
-| [d2-merged-list-api.md](d2-merged-list-api.md) | docket | the skeleton | no |
+| [d2-merged-list-api.md](d2-merged-list-api.md) | docket | the skeleton | yes, the GitHub gateway |
 | [d3-queue-screen.md](d3-queue-screen.md) | docket | D1, D2 | no |
 | [d4-live-github-reading.md](d4-live-github-reading.md) | docket | D2 | yes, a migration |
 | [d5-waiting-items.md](d5-waiting-items.md) | docket | D3, D4 | no |

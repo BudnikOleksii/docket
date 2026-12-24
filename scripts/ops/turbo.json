@@ -11,6 +11,7 @@
         "$TURBO_ROOT$/scripts/check-ai-setup.test.mjs",
         "$TURBO_ROOT$/scripts/check-i18n-parity.mjs",
         "$TURBO_ROOT$/scripts/check-i18n-parity.test.mjs",
+        "$TURBO_ROOT$/scripts/setup/**",
         "$TURBO_ROOT$/packages/shared/config/src/i18n/locales.ts"
       ]
     }

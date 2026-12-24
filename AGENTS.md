@@ -20,8 +20,9 @@ packages/
   lint-config/     oxlint configs and the architecture rules              → packages/lint-config/AGENTS.md
   stylelint-config/  typescript-config/
 docker/         the development database
-scripts/        gates, CI change detection, push checks, machine lock, i18n parity, AI setup check
-docs/           brief, architecture, design, decisions, stories
+scripts/afk/    the runner and the state scripts of afk, the same files as in supertool
+scripts/        gates, CI change detection, push checks, machine lock, i18n parity, checks of the setup
+docs/           brief, architecture, design, decisions, stories, afk contract (sdd), knowledge for agents (ai)
 ```
 
 `docs/architecture.md` names more packages (`app-shell`, `entities`, `features`, `surfaces`, `lib`, more adapters). A package is created by the first story that needs it, together with its `AGENTS.md`. The lint rules for them exist already.
@@ -40,6 +41,8 @@ pnpm gates              # every gate below with the environment of CI, in two pa
 pnpm build | type-check | test | lint | lint:arch | lint:arch:fixtures | stylelint | fmt:check
 pnpm i18n:parity        # en and uk have the same keys
 pnpm ai:check           # this setup: size budget, dead paths, AGENTS/CLAUDE pairs
+pnpm setup:check        # the files taken from supertool are unchanged; lists every intended difference
+pnpm afk:loop <role>    # started by the owner only; --dry-run --once shows what it would do
 pnpm generate:client    # build the API, then regenerate the contract types and the client
 pnpm test:e2e           # normally run by the pre-push checks; needs apps/api/.env for the build
 pnpm push               # architecture rules and e2e when the change needs them, then the push
@@ -67,16 +70,19 @@ The tag says who watches the rule: a CI job or only the reviewer.
 - A constant used by more than one package lives once, in `@docket/config`.
 - Commits are conventional commits. Branches are `DOCKET-<issue>/<kebab-description>`. `main` receives squash merges of pull requests only.
 - Never push with `--no-verify`. Remove the containers you created; never touch others.
-- supertool is the source of this setup. A file taken from it is changed there first; what had to differ is in `docs/setup-log.md`.
+- supertool is the source of this setup. A file with the mode `same` or `renamed` in `setup-manifest.json` is changed there first and comes with `pnpm setup:pull`; why something had to differ is in `docs/setup-log.md`.
 
 ## Where to look next
 
-| If you are about to…                     | Read                                                   |
-| ---------------------------------------- | ------------------------------------------------------ |
-| Understand the product or a term         | `docs/brief.md`                                        |
-| Add a package, a dependency or a pattern | `docs/architecture.md`                                 |
-| Build something a user sees              | `docs/design/README.md` and the mockups next to it     |
-| Check who decided what                   | `docs/open-questions.md`                               |
-| Take a story                             | the GitHub issue; its first text is in `docs/stories/` |
+| If you are about to…                     | Read                                                    |
+| ---------------------------------------- | ------------------------------------------------------- |
+| Understand the product or a term         | `docs/brief.md`                                         |
+| Add a package, a dependency or a pattern | `docs/architecture.md`                                  |
+| Build something a user sees              | `docs/design/README.md` and the mockups next to it      |
+| Check who decided what, or decide        | `docs/decisions.md`, before it `docs/open-questions.md` |
+| Write or run a test                      | `docs/ai/knowledge/testing.md`                          |
+| Look at a screen                         | `docs/ai/knowledge/visual-qa.md`                        |
+| Work as an afk role                      | `docs/sdd/spec.md` and `docs/ai/project-profile.md`     |
+| Take a story                             | the GitHub issue; its first text is in `docs/stories/`  |
 
 A PR that changes how the system is built updates the document that describes it, and says so in a line `Knowledge delta:`. A rule never describes something that does not exist.

@@ -28,7 +28,9 @@ export const STREAM_LIST = [
   [
     { name: 'fmt:check' },
     { name: 'ai:check' },
+    { name: 'setup:check' },
     { name: 'i18n:parity' },
+    { name: 'afk:specs', argumentList: ['check'] },
     { name: 'lint', isTurbo: true, isPerPackage: true },
     { name: 'stylelint', isTurbo: true },
     { name: 'lint:arch' },

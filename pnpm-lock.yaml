@@ -582,6 +582,12 @@ importers:
 
   packages/typescript-config: {}
 
+  scripts/afk:
+    devDependencies:
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.2.0)(tsx@4.23.16)(yaml@2.9.1))
+
   scripts/ops:
     devDependencies:
       vitest:
