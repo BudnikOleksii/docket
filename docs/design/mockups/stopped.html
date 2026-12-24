@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docket: #230</title>
+<link rel="stylesheet" href="docket.css">
+<script>const t = new URLSearchParams(location.search).get("theme"); if (t === "dark") document.documentElement.dataset.theme = "dark";</script>
+</head>
+<body>
+<header class="bar"><div><a class="brand" href="queue.html">Docket</a><nav><a class="nav" href="queue.html" aria-current="page">Queue</a><a class="nav" href="#">Settings</a></nav><span class="sync">Updated 2 min ago</span></div></header>
+<main class="page wide">
+<div class="head"><a class="back" href="queue.html">Back to the queue</a>
+<h1>The agent asks about A2: evidence differs from the story</h1>
+<p>The import screen reads well on a phone</p>
+<div class="facts"><span class="mono">supertool #230</span><span>Pull request <span class="mono">#231</span> is on hold</span><span>Stopped 9 min ago</span></div></div>
+<div class="two"><div>
+<section class="block"><h2>What the story asked for</h2><ul class="items"><li><span class="mono muted">A2</span><p>Visual QA in both themes and both locales, desktop and mobile, on the import page and in the categories step of onboarding. The PR has the captures before and after.</p><span class="gap">Not met</span></li></ul></section>
+<section class="block"><h2>What the agent says</h2><div class="prose">
+<p>A2 is not met as written, in two places:</p>
+<ol><li>The captures before and after are not in the pull request. The tools of the agents cannot upload an image to GitHub.</li><li>“The report with similar names” was captured on <code>/transactions/import</code> only. The onboarding report does not show that alert.</li></ol>
+<p><strong>Options</strong></p>
+<ul><li>Accept both differences (recommended: the screens were looked at in both themes and on both screen sizes, only the place of the evidence differs).</li><li>Keep the first part as written: attach the sheets to #231, then accept only the second difference.</li><li>Neither: say what has to change, and the story goes back to the fix phase.</li></ul></div></section>
+<section class="block"><h2>Everything else in this story</h2><p class="muted">The verdict of #231 is “changes”: 4 findings, none of them about A2.</p><a class="btn" href="https://github.com/BudnikOleksii/supertool/issues/230">Open on GitHub</a></section>
+</div><aside><form class="panel" onsubmit="return false"><div class="stack only-wide"><label for="c">Your answer</label><textarea id="c"></textarea>
+<button class="btn primary full" type="submit">Send and let the agent continue</button>
+<p class="small muted">Posts your comment and removes <code>needs human</code>.</p></div><button class="btn primary full only-narrow" type="button">Answer</button></form></aside></div>
+</main>
+</body>
+</html>

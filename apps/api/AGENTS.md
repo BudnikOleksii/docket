@@ -1,0 +1,12 @@
+# apps/api
+
+NestJS API. Listens on `127.0.0.1` only; every route starts with `/api`.
+
+- **Layers:** controller → service → repository, one directory per module in `src/modules/`. Only a repository gets `DRIZZLE`.
+- **Every injected parameter needs `@Inject(...)`**, and an injected class must not be `import type`: the tests compile with SWC.
+- **Environment:** `src/app/env.schema.ts` is the only reader of `process.env`. Its errors name a variable, never its value.
+- **Database:** Drizzle. A table goes into `src/database/schemas/<name>.schema.ts`, then `pnpm --filter @docket/api db:generate` writes the migration into `src/database/migrations/`. Never edit a migration by hand. `main.ts` applies them at the start. There is no table yet.
+- **OpenAPI:** the build writes `openapi.json` (git-ignored). `HealthController.check` becomes the operation `healthCheck`. After a change of a route or a DTO run `pnpm generate:client` and commit the result.
+- **Tests:** unit specs next to the code; `test/integration/*.integration.spec.ts` start PostgreSQL with Testcontainers and need Docker.
+- **Recorded GitHub data:** `fixtures/github/`, described in its `README.md`. Nothing reads it yet.
+- This package compiles with TypeScript 6 (`catalog:nest-ts6`); the rest of the repository uses 7.

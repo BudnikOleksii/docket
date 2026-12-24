@@ -1,0 +1,15 @@
+[
+ {
+  "url": "https://api.github.com/repos/owner/supertool/issues/comments/8024905720",
+  "html_url": "https://github.com/owner/supertool/pull/222#issuecomment-8024905720",
+  "id": 8024905720,
+  "user": {
+   "login": "owner",
+   "type": "User"
+  },
+  "created_at": "2026-12-24T07:24:42Z",
+  "updated_at": "2026-12-24T07:24:42Z",
+  "body": "<!-- afk:role=code-reviewer agent=code-reviewer-1 kind=review sha=a9007c3ab36b7179c289ce94469e887273ab5e6f verdict=pass mustfix=0 -->\n## Code review: pass\n\nReviewed `a9007c3ab36b7179c289ce94469e887273ab5e6f` against `main`: 3 files, docs only, no risky path.\n\n### Must-fix (0)\n\nNone.\n\n### Nits (3)\n\n- `docs/modernization/workstreams/ws4-sdd.md:136` and `:138`: T-66 says that frontend debt \"is not fixed on its own\" and that DEBT-06 runs as one pass after DEP-09d. The DEBT-06 rows allow \"earlier with the next visible change\" of the screen. Stories 16 and 18 fix those items on their own. The owner added them, so this looks like a decided exception, but only the import engine is measured against T-66 here. Half a sentence in the two notes, or in T-66, would keep the records from contradicting each other.\n- `docs/modernization/workstreams/ws4-sdd.md:138`: the title \"reads well on a phone\" does not cover DEBT-06 #16 (the names stand to the left of the alert title), which its row does not limit to phones; and #18 shows in onboarding. Name both in the issue, so that the story is not checked only on the import page at phone width.\n- `docs/modernization/workstreams/ws4-sdd.md:137`: this row settles the open choice of DEBT-04 #18 (document or enforce), while that row still says \"document it in the contract or enforce it\". Should the DEBT-04 row point here, at the latest when the story closes it?\n\n### Checks\n\n| Check | Result |\n|---|---|\n| Conventions | ok: root `AGENTS.md`; no nested `AGENTS.md` above the changed paths, and no `.claude/rules/*.md` matches them |\n| Hard rules | not applicable: no code, dependency or message change |\n| Security | ok: no secret, no company-internal material, no guard changed |\n| Tests in the same change | not applicable: docs only |\n| Spec match | ok: the source is the SDD-12 card, which asks for five more stories with a UI story among them. The cited items DEBT-03 #21, DEBT-04 #18 and #20, DEBT-06 #16, #17, #18, #20 and #22 exist and match the titles, apart from the nit on row 18. T-64 now says the same as `docs/sdd/spec.md` §5. Finding 10: #221 is on `main` and changed the rules as the SDD-12 card records |\n| Knowledge delta | ok: the body names `decisions.md` (wording of T-64), and the diff agrees; nothing else changes how the system is built |\n| Architecture beyond lint | not applicable: no code |\n| Process agreements (spec §3.3) | ok: 7 (the card is followed; the tension with T-66 is a nit), 11 (the listed stories have an owner); others not applicable |\n",
+  "minimized": null
+ }
+]

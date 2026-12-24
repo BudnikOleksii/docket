@@ -1,0 +1,36 @@
+{
+ "url": "https://api.github.com/repos/owner/supertool/issues/204",
+ "html_url": "https://github.com/owner/supertool/pull/204",
+ "id": 7208503907,
+ "number": 204,
+ "title": "fix(core): compose the display name without double spaces (#198)",
+ "user": {
+  "login": "owner",
+  "type": "User"
+ },
+ "labels": [],
+ "state": "closed",
+ "locked": false,
+ "assignees": [],
+ "milestone": null,
+ "comments": 1,
+ "created_at": "2026-12-23T06:55:46Z",
+ "updated_at": "2026-12-23T07:03:24Z",
+ "closed_at": "2026-12-23T07:03:22Z",
+ "assignee": null,
+ "issue_field_values": [],
+ "type": null,
+ "active_lock_reason": null,
+ "draft": false,
+ "pull_request": {
+  "url": "https://api.github.com/repos/owner/supertool/pulls/204",
+  "html_url": "https://github.com/owner/supertool/pull/204",
+  "merged_at": "2026-12-23T07:03:22Z"
+ },
+ "body": "## Summary\n\n- `composeFullName` now turns every run of whitespace in the composed `name` into one space and trims the ends, so a padded or double-spaced part no longer produces a double space.\n- The stored `firstName` and `lastName` keep their inner spaces. `splitFullName` is unchanged.\n- The sign-up form calls the same function, so sign-up now sends the clean `name` too, as the story intends.\n- The `settings` spec has the modified requirement, the change folder is archived, and backlog row 12 in `ws4-sdd.md` is marked done.\n\n## Test plan\n\nGates at `281bc7b`, all green: `pnpm test --force` (22/22 tasks, including the API integration specs), `pnpm lint --force`, `pnpm type-check --force`, `pnpm build --force`, `pnpm stylelint --force`, `pnpm fmt:check`, `pnpm lint:arch`, `pnpm afk:specs check`. The e2e suite passed in the pre-push run (117 passed).\n\n`pnpm generate:client` changed no generated file. OpenAPI drift class: `no-op`.\n\nSpecs added:\n\n- unit tests of `composeFullName` for whitespace inside a part and where the parts meet;\n- a users service case for a padded stored last name;\n- integration cases through HTTP for a last name stored with whitespace, and for `firstName` and `lastName` keeping their inner spaces.\n\nRegression guards (they also pass on `main`):\n\n- \"leaves no whitespace at the ends\";\n- \"adds nothing for a part that is only whitespace\";\n- the users service case with a stored last name of only spaces;\n- the `firstName` and `lastName` assertions of the inner-spaces integration test;\n- \"trims the last name when several spaces separate it from the first name\" (`splitFullName`).\n\nVisual QA: not applicable, no UI change.\n\nKnowledge delta: none\n\n## Story candidates\n\n- **Sign-up does not trim names on the server**: `apps/api/src/auth/auth.ts:53` declares `firstName` and `lastName` with no transform, so a direct request to the sign-up endpoint can probably still store padded names. Found by reading the code, not tested. This is a risky path.\n\nCloses #198\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+ "closed_by": {
+  "login": "owner",
+  "type": "User"
+ },
+ "state_reason": null
+}

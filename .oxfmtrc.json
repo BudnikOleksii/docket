@@ -1,0 +1,41 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": true,
+  "singleQuote": true,
+  "printWidth": 100,
+  "sortImports": {
+    "newlinesBetween": true,
+    "customGroups": [
+      {
+        "groupName": "monorepo",
+        "elementNamePattern": ["@docket/**"]
+      }
+    ],
+    "groups": [
+      "type-import",
+      ["value-builtin", "value-external"],
+      "type-internal",
+      "value-internal",
+      "monorepo",
+      ["type-parent", "type-sibling", "type-index"],
+      ["value-parent", "value-sibling", "value-index"],
+      "unknown"
+    ]
+  },
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    "**/dist/**",
+    "**/*.html",
+    "**/*.jsonc",
+    "**/*.scss",
+    "docs/**",
+    ".claude/**",
+    ".agents/**",
+    "packages/shared/core/src/api-contract/**",
+    "packages/adapters/backend-api/src/generated/**",
+    "apps/api/src/database/migrations/**",
+    "apps/web/src/routeTree.gen.ts",
+    "apps/storybook/.storybook/storybook.lock",
+    "apps/api/fixtures/**"
+  ]
+}

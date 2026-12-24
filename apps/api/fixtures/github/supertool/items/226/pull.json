@@ -1,0 +1,71 @@
+{
+ "url": "https://api.github.com/repos/owner/supertool/pulls/226",
+ "id": 6022750974,
+ "html_url": "https://github.com/owner/supertool/pull/226",
+ "number": 226,
+ "state": "closed",
+ "locked": false,
+ "title": "fix(features): hide the old form message on the next submit (#225)",
+ "user": {
+  "login": "owner",
+  "type": "User"
+ },
+ "body": "## Summary\n\nThe message of a failed request no longer stays on the screen when the user tries again.\n\n- Currency step and categories step: the old message is cleared before the next request starts, so it is gone while that request is still open.\n- Sign-in and sign-up: the next submit clears the message, also when a field breaks a rule and no request is sent.\n- A new failure shows its own message, and the buttons stay disabled while a request runs.\n- The change folder is archived, the `onboarding` and `auth` living specs are updated, and DEBT-06 (rows 20 and 22) and backlog row 16 are marked done.\n\n## Test plan\n\n14 new test cases.\n\n**Fail on `main`** (7), each because the old alert is still in the document:\n\n- CurrencyStep: \"hides the old message while the new request runs\".\n- CategoriesStep: \"hides the message of X while Y runs\", the four pairs of \"Use default categories\" and \"Skip for now\".\n- SignInForm and SignUpForm: \"hides the old message when a field breaks a rule\".\n\nThe reviewer ran the four test files of the branch on the code of `origin/main`: 7 failed, 57 passed. On the branch all 64 pass.\n\n**Regression guards** (7), each seen to fail once with a deliberate break that was undone and never committed. The breaks were run by the implementer only.\n\n| Guard                                                                         | Break                            | Failure                                                                                       |\n| ----------------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------- |\n| CurrencyStep, \"shows the message of the new failure\"                          | keep the first failure's message | expected \"Something went wrong. Please try again.\", got \"The session is over. Sign in again.\" |\n| CategoriesStep, \"shows the message of the new failure of X\" (2 cases)         | same                             | same                                                                                          |\n| SignInForm, \"shows only the message of the new failure\"                       | same                             | \"Too many attempts. Please try again later.\" not found                                        |\n| SignUpForm, \"shows only the message of the new failure\"                       | same                             | \"Something went wrong. Please try again.\" not found                                           |\n| SignInForm and SignUpForm, \"hides the old message while the new request runs\" | remove the reset                 | the old alert is still in the document                                                        |\n\n**Gates** on `acb761c3`:\n\n- `pnpm gates`: `gates: 10 of 10 green`\n- `pnpm turbo run test --filter=@supertool/features --force`: 620 tests passed\n- `pnpm push`: e2e `128 passed (1.1m)`, visual baselines included and unchanged\n\n**Visual QA**, both themes, desktop (1440x900) and mobile (412x839), after the failed request and right after the next submit:\n\n- Implementer: 32 captures of the 4 forms, failures and open requests made with browser request routing. No divergences.\n- Reviewer: 88 captures of 11 states in `en` and `uk`, on a production build with a seeded database. No defect.\n\nKnowledge delta: none (architecture docs, nested `AGENTS.md` files and `decisions.md`); the `onboarding` and `auth` living specs are updated.\n\n## Story candidates\n\n- **Delete a transaction:** the message of a failed delete stays in the dialog while the next request runs, because `handleConfirm` never clears it. Same defect as in this story. `packages/features/src/transaction-delete/ui/transaction-row-actions/use-delete-transaction.ts:39`\n- **Delete a category (probable, callers not checked):** `runDelete` does not clear the error before its request. `packages/features/src/categories-manage/ui/category-list/use-delete-category.ts:234`\n- **Forms on `useActionState` (probable):** the old state stays until the new action ends, and an invalid submit does not reset it. In the profile form the old success message can stay too. `packages/features/src/profile/ui/profile-form/use-profile-form.ts:49`, `packages/features/src/transaction-form/ui/transaction-form/use-transaction-form.ts:120`, `packages/features/src/categories-manage/ui/category-form/use-category-form.ts:64`\n- **Import in the categories step:** a failure message of the default categories or of finishing stays on the screen while an import runs and after it succeeds, next to \"Import complete\". `packages/features/src/onboarding/ui/categories-step/use-categories-step.ts:77`\n\n## Denied side steps\n\n- `review`: one combined Bash call that chained `docker compose up`, a listing of the build output (including `apps/money-tracker/.next/BUILD_ID`), a `playwright-cli` lookup and `git status`. The likely cause is the deny rule for reading `.next`. The reviewer dropped the `.next` listing and ran the other steps as separate calls, which were allowed. Nothing stayed unverified and nothing was left behind.\n\nCloses #225\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+ "labels": [],
+ "milestone": null,
+ "active_lock_reason": null,
+ "created_at": "2026-12-24T08:09:52Z",
+ "updated_at": "2026-12-24T08:17:00Z",
+ "closed_at": "2026-12-24T08:16:58Z",
+ "merged_at": "2026-12-24T08:16:58Z",
+ "merge_commit_sha": "70ffca0dfc87454edb1ad4101c2eff6beb826f02",
+ "assignee": null,
+ "assignees": [],
+ "requested_reviewers": [],
+ "requested_teams": [],
+ "head": {
+  "label": "owner:TOOLS-225/form-message-goes-away",
+  "ref": "TOOLS-225/form-message-goes-away",
+  "repo": {
+   "full_name": "owner/supertool",
+   "fork": false,
+   "default_branch": "main"
+  },
+  "sha": "acb761c3362572891c93eb72481303b51faeaf03",
+  "user": {
+   "login": "owner",
+   "type": "User"
+  }
+ },
+ "base": {
+  "label": "owner:main",
+  "ref": "main",
+  "repo": {
+   "full_name": "owner/supertool",
+   "fork": false,
+   "default_branch": "main"
+  },
+  "sha": "7e1e9b348dc7ec3f318b3b898ef1bfa9a7f026bb",
+  "user": {
+   "login": "owner",
+   "type": "User"
+  }
+ },
+ "auto_merge": null,
+ "draft": false,
+ "merged": true,
+ "mergeable": null,
+ "rebaseable": null,
+ "mergeable_state": "unknown",
+ "merged_by": {
+  "login": "owner",
+  "type": "User"
+ },
+ "comments": 1,
+ "review_comments": 0,
+ "maintainer_can_modify": false,
+ "commits": 3,
+ "additions": 447,
+ "deletions": 26,
+ "changed_files": 15
+}

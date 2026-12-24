@@ -1,0 +1,41 @@
+{
+ "url": "https://api.github.com/repos/owner/supertool/issues/229",
+ "html_url": "https://github.com/owner/supertool/pull/229",
+ "id": 7245445011,
+ "number": 229,
+ "title": "fix(afk): carry out the owner's comments on the pull request of a story (SDD-12)",
+ "user": {
+  "login": "owner",
+  "type": "User"
+ },
+ "labels": [],
+ "state": "open",
+ "locked": false,
+ "assignees": [
+  {
+   "login": "owner",
+   "type": "User"
+  }
+ ],
+ "milestone": null,
+ "comments": 3,
+ "created_at": "2026-12-24T12:07:23Z",
+ "updated_at": "2026-12-24T12:17:41Z",
+ "closed_at": null,
+ "assignee": {
+  "login": "owner",
+  "type": "User"
+ },
+ "issue_field_values": [],
+ "type": null,
+ "active_lock_reason": null,
+ "draft": false,
+ "pull_request": {
+  "url": "https://api.github.com/repos/owner/supertool/pulls/229",
+  "html_url": "https://github.com/owner/supertool/pull/229",
+  "merged_at": null
+ },
+ "body": "## Summary\n\nThe owner's rule: a comment the owner leaves is carried out. Two places did not hold it (T-127, SDD-12).\n\n- **A comment on the pull request got lost.** The code reviewer read an unmarked comment there only when it existed before the review. The requirements version did not contain it, and the `human-threads` gate sees only line threads, so the runner merged past a comment written after a `pass`. Now the owner's unmarked comments on the pull request of a story, and the summaries of the owner's reviews, are `C` items like those on the issue. A later one makes the verdict stale, the reviewer comes back to the same head, and an item that is not met blocks the merge.\n- **A comment always wins over the issue body**, and between two comments the newer one wins. \"The newer text wins\" could not be followed for the body: no agent can see when it was edited.\n- The team lead takes the ids of the owner's comments from `pnpm afk:criteria list --issue <n>`, the same list the reviewer and the gates use.\n- **A replay stays blind to them.** `--replay` reviews an older commit, so `pnpm afk:criteria list <pr> --replay` and `check` leave out the comments on the pull request (found by the review of 597425ea).\n\nNot covered, and written down in T-127 and the spec: a pull request without a story has no requirement items, so the orchestrator session reads the comments there before it merges. A comment on a line of code stays with the `human-threads` gate (T-78), which counts only threads the owner opened.\n\n## Test plan\n\n- The tests were written first and run against the code of `main`: 9 of them failed, all for the missing behaviour. Four are runner tests with `autoMerge: true`: on `main` the runner merges the pull request although the owner commented after the `pass`, from the phase `gate` and from the phase `merge`, for a plain comment and for a review summary.\n- The replay test failed before the option existed.\n- Regression guards (green on `main` or against the old code by design): comments of an outsider, a marked comment of the orchestrator, a review without a summary, a review that is not submitted, and a fork with the branch name of a story change nothing.\n- `pnpm afk:criteria list 228` on a real merged story reads its items as before.\n- `pnpm gates`: `gates: 10 of 10 green` (Node 26.15.1)\n\nKnowledge delta: `docs/sdd/spec.md` §3.1, §3.4 and §10, T-127 in `docs/modernization/decisions.md` (T-82 points to it), the skills `afk-team-lead` (with `phase-rules.md`) and `afk-code-reviewer`.\n\nThis PR touches risky paths (`.claude/**`, `scripts/afk/**`), so it needs the owner's `approved`.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+ "closed_by": null,
+ "state_reason": null
+}

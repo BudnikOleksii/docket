@@ -1,0 +1,7 @@
+{
+  "name": "@docket/money-tracker",
+  "private": true,
+  "devDependencies": {
+    "@docket/adapter-env": "workspace:*"
+  }
+}

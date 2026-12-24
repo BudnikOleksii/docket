@@ -1,0 +1,42 @@
+[
+ {
+  "sha": "c27597371873a5f2ac8a6f62ee5bb2cb3e279d45",
+  "filename": "apps/api/test/integration/build-output.integration.spec.ts",
+  "status": "modified",
+  "additions": 26,
+  "deletions": 1,
+  "changes": 27
+ },
+ {
+  "sha": "1c8799766de76c461f44964383661867b7a80b12",
+  "filename": "docs/ai/knowledge/testing.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "2fe645eb1af46c139c13b0a4ac9f96060dcff058",
+  "filename": "docs/changes/archive/2026-12-24-build-output-seed-data/tasks.md",
+  "status": "added",
+  "additions": 39,
+  "deletions": 0,
+  "changes": 39
+ },
+ {
+  "sha": "9178bf8a5991dafc5050b0c2f085bfd44394bc8d",
+  "filename": "docs/modernization/tasks/DEBT-04-api-robustness-tests.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "160860a5b39df27d1c61753e1c349daac015c0cc",
+  "filename": "docs/modernization/workstreams/ws4-sdd.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ }
+]

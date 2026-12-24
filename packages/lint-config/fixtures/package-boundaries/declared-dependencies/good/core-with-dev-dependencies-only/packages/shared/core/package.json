@@ -1,0 +1,8 @@
+{
+  "name": "@docket/core",
+  "private": true,
+  "devDependencies": {
+    "@docket/typescript-config": "workspace:*",
+    "vitest": "4.0.0"
+  }
+}

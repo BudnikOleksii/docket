@@ -1,0 +1,44 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalDependencies": ["**/.env.*local", ".nvmrc", "packages/lint-config/configs/**"],
+  "globalEnv": ["NODE_ENV", "PORT", "DATABASE_URL", "TURBO_TELEMETRY_DISABLED", "DO_NOT_TRACK"],
+  "tasks": {
+    "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "storybook-static/**", "openapi.json"]
+    },
+    "type-check": {
+      "dependsOn": ["^build"]
+    },
+    "generate:client": {
+      "dependsOn": ["@docket/api#build"],
+      "cache": false
+    },
+    "lint": {},
+    "lint:fix": {
+      "cache": false
+    },
+    "stylelint": {},
+    "stylelint:fix": {
+      "cache": false
+    },
+    "test": {
+      "dependsOn": ["^build"]
+    },
+    "test:e2e": {
+      "dependsOn": ["^build"],
+      "passThroughEnv": [
+        "CI",
+        "DOCKER_HOST",
+        "DOCKET_LOCK_TIMEOUT_SECONDS",
+        "DOCKET_E2E_PORT_WAIT_SECONDS"
+      ],
+      "cache": false
+    }
+  }
+}

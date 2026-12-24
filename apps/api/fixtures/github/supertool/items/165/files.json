@@ -1,0 +1,18 @@
+[
+ {
+  "sha": "0ce8b2db72e2aba078dffda1d0c2fe133e5a340c",
+  "filename": "pnpm-lock.yaml",
+  "status": "modified",
+  "additions": 7,
+  "deletions": 7,
+  "changes": 14
+ },
+ {
+  "sha": "61de050c22f0f6033bd44474059c522571f7dd47",
+  "filename": "pnpm-workspace.yaml",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ }
+]

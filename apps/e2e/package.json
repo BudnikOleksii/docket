@@ -1,0 +1,25 @@
+{
+  "name": "@docket/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Docket Playwright end-to-end suite",
+  "type": "module",
+  "scripts": {
+    "stack:up": "docker compose -f docker-compose.yml up --detach --wait",
+    "stack:down": "docker compose -f docker-compose.yml down --volumes",
+    "type-check": "tsc --noEmit -p tsconfig.json",
+    "test:e2e": "node ../../scripts/ops/e2e-run.mjs",
+    "report": "playwright show-report",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix"
+  },
+  "devDependencies": {
+    "@docket/api": "workspace:*",
+    "@docket/typescript-config": "workspace:*",
+    "@docket/web": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:"
+  }
+}

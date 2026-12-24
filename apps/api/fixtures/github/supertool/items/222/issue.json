@@ -1,0 +1,44 @@
+{
+ "url": "https://api.github.com/repos/owner/supertool/issues/222",
+ "html_url": "https://github.com/owner/supertool/pull/222",
+ "id": 7239720147,
+ "number": 222,
+ "title": "docs(sdd): add stories 15 to 19 to the pilot backlog (SDD-12)",
+ "user": {
+  "login": "owner",
+  "type": "User"
+ },
+ "labels": [],
+ "state": "closed",
+ "locked": false,
+ "assignees": [
+  {
+   "login": "owner",
+   "type": "User"
+  }
+ ],
+ "milestone": null,
+ "comments": 1,
+ "created_at": "2026-12-24T07:22:23Z",
+ "updated_at": "2026-12-24T07:25:07Z",
+ "closed_at": "2026-12-24T07:25:05Z",
+ "assignee": {
+  "login": "owner",
+  "type": "User"
+ },
+ "issue_field_values": [],
+ "type": null,
+ "active_lock_reason": null,
+ "draft": false,
+ "pull_request": {
+  "url": "https://api.github.com/repos/owner/supertool/pulls/222",
+  "html_url": "https://github.com/owner/supertool/pull/222",
+  "merged_at": "2026-12-24T07:25:05Z"
+ },
+ "body": "## What\n\n- Pilot backlog: rows 15 to 19, the five stories that have to prove the last two criteria of SDD-12.\n- SDD-05, finding 10: the workaround sentence is gone, #221 fixed the read rules.\n- T-64: the limit of the tick budget reads the same as in `docs/sdd/spec.md` §5 (half of the story cap or less).\n\n## Why\n\nThe first story may start only when its backlog row is on `main`.\n\nDocs only, no behaviour change. `pnpm fmt:check` and `pnpm ai:check` pass.\n\nKnowledge delta: `docs/modernization/decisions.md` (wording of T-64), no new decision.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+ "closed_by": {
+  "login": "owner",
+  "type": "User"
+ },
+ "state_reason": null
+}

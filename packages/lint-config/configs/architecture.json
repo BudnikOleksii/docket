@@ -1,0 +1,66 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "jsPlugins": [
+    "../plugins/contour.mjs",
+    "../plugins/package-boundaries.mjs",
+    "../plugins/api-boundaries.mjs",
+    "../plugins/adapter-boundaries.mjs",
+    "../plugins/router-boundaries.mjs",
+    "../plugins/slice-boundaries.mjs",
+    "../plugins/surfaces-boundaries.mjs",
+    "../plugins/state-boundaries.mjs",
+    "../plugins/strict-context.mjs",
+    "../plugins/code-conventions.mjs"
+  ],
+  "plugins": [],
+  "categories": {
+    "correctness": "off"
+  },
+  "rules": {
+    "contour/no-unsanctioned-disable": [
+      "error",
+      {
+        "allowList": []
+      }
+    ],
+    "package-boundaries/layer-direction": "error",
+    "package-boundaries/adapter-isolation": "error",
+    "package-boundaries/shared-subpaths": "error",
+    "api-boundaries/layer-direction": "error",
+    "api-boundaries/module-isolation": "error",
+    "api-boundaries/explicit-inject": "error",
+    "api-boundaries/money-string": [
+      "error",
+      {
+        "countPropertyList": []
+      }
+    ],
+    "api-boundaries/shared-imports": "error",
+    "adapter-boundaries/process-env": "error",
+    "adapter-boundaries/web-storage": "error",
+    "adapter-boundaries/cookies": "error",
+    "adapter-boundaries/backend-sdk": "error",
+    "adapter-boundaries/auth-sdk": "error",
+    "adapter-boundaries/ui-vendors": "error",
+    "adapter-boundaries/console": "error",
+    "router-boundaries/allowed-places": "error",
+    "slice-boundaries/no-cross-slice-import": "error",
+    "slice-boundaries/slice-public-api": "error",
+    "slice-boundaries/private-access": "error",
+    "slice-boundaries/slice-segments": "error",
+    "slice-boundaries/segment-direction": "error",
+    "slice-boundaries/segment-imports": "error",
+    "slice-boundaries/no-barrel-files": "error",
+    "slice-boundaries/hook-reactions": "error",
+    "surfaces-boundaries/no-state-no-transport": "error",
+    "state-boundaries/no-effector": "error",
+    "state-boundaries/segment-store": "error",
+    "strict-context/no-direct-create-context": "error",
+    "code-conventions/component-fc-type": "error",
+    "code-conventions/no-enum": "error",
+    "code-conventions/translations-namespace": "error",
+    "code-conventions/directory-case": "error",
+    "code-conventions/pascal-case-file": "error",
+    "code-conventions/test-file-suffix": "error"
+  }
+}

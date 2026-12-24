@@ -1,0 +1,53 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./packages/lint-config/configs/base.json"],
+  "ignorePatterns": [
+    "node_modules/**",
+    "dist/**",
+    "storybook-static/**",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/storybook-static/**",
+    "packages/stylelint-config/**",
+    "**/stylelint.config.js",
+    ".claude/**",
+    ".agents/**",
+    "packages/shared/core/src/api-contract/**",
+    "packages/adapters/backend-api/src/generated/**",
+    "apps/web/src/routeTree.gen.ts",
+    "packages/lint-config/fixtures/**",
+    "**/*.mjs",
+    "!scripts/ops/**/*.mjs",
+    "!scripts/check-ai-setup.mjs",
+    "!scripts/check-ai-setup.test.mjs",
+    "!scripts/check-i18n-parity.mjs",
+    "!scripts/check-i18n-parity.test.mjs",
+    "scripts/ops/guard-bash.mjs",
+    "scripts/ops/guard-bash.test.mjs"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "scripts/ops/**/*.mjs",
+        "scripts/check-ai-setup.mjs",
+        "scripts/check-ai-setup.test.mjs",
+        "scripts/check-i18n-parity.mjs",
+        "scripts/check-i18n-parity.test.mjs"
+      ],
+      "rules": {
+        "import/no-nodejs-modules": "off",
+        "no-await-in-loop": "off"
+      }
+    },
+    {
+      "files": [
+        "scripts/ops/**/*.test.mjs",
+        "scripts/check-ai-setup.test.mjs",
+        "scripts/check-i18n-parity.test.mjs"
+      ],
+      "rules": {
+        "no-magic-numbers": "off"
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+[
+ {
+  "sha": "f12dee41b6b9f1d49258bd3038ecb6e4e6a40a38",
+  "filename": "apps/api/src/modules/analytics/analytics.repository.ts",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 0,
+  "changes": 1
+ },
+ {
+  "sha": "5899ba85221e8a7fa194d0bf84bc694d305e6a14",
+  "filename": "apps/api/test/integration/analytics-cache.integration.spec.ts",
+  "status": "modified",
+  "additions": 69,
+  "deletions": 3,
+  "changes": 72
+ },
+ {
+  "sha": "280086dc3917b6c655a1a6bdfb6a6e16b2508b3e",
+  "filename": "docs/changes/archive/2026-12-24-trend-counts-nothing-after-dateto/specs/dashboard/spec.md",
+  "status": "added",
+  "additions": 26,
+  "deletions": 0,
+  "changes": 26
+ },
+ {
+  "sha": "8cf3256c8dc8c04fd730e7c727f40d9020b1e627",
+  "filename": "docs/changes/archive/2026-12-24-trend-counts-nothing-after-dateto/tasks.md",
+  "status": "added",
+  "additions": 38,
+  "deletions": 0,
+  "changes": 38
+ },
+ {
+  "sha": "b0ed166ff9b344ae934829ffb4c685b3ff8d0f28",
+  "filename": "docs/modernization/tasks/DEBT-04-api-robustness-tests.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "a5554ea955e8cbe1ceeed92e27a6d9ceac829e13",
+  "filename": "docs/modernization/workstreams/ws4-sdd.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "82bed99808c031bfbbcd02c0e24ec397a9635800",
+  "filename": "docs/specs/dashboard/spec.md",
+  "status": "modified",
+  "additions": 23,
+  "deletions": 0,
+  "changes": 23
+ }
+]

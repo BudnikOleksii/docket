@@ -1,0 +1,66 @@
+[
+ {
+  "sha": "75a58f706d78a393afcde2161e607a3b2ecc3add",
+  "filename": "apps/api/src/modules/users/users.service.spec.ts",
+  "status": "modified",
+  "additions": 22,
+  "deletions": 0,
+  "changes": 22
+ },
+ {
+  "sha": "f6d39f4e0b02e18f755aef751f3e793752949740",
+  "filename": "apps/api/test/integration/users-profile.integration.spec.ts",
+  "status": "modified",
+  "additions": 37,
+  "deletions": 0,
+  "changes": 37
+ },
+ {
+  "sha": "4e2907b5152792ed9a895b5f27daf91d1fbe18e3",
+  "filename": "docs/changes/archive/2026-12-23-the-composed-name-has-no/specs/settings/spec.md",
+  "status": "added",
+  "additions": 39,
+  "deletions": 0,
+  "changes": 39
+ },
+ {
+  "sha": "e2b1d6b199b2ed8f8a65744bc3d4459a5189dca5",
+  "filename": "docs/changes/archive/2026-12-23-the-composed-name-has-no/tasks.md",
+  "status": "added",
+  "additions": 54,
+  "deletions": 0,
+  "changes": 54
+ },
+ {
+  "sha": "95e44eab1e2207266cf9fe99643b06aac1a8a507",
+  "filename": "docs/modernization/workstreams/ws4-sdd.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "f9bbc30403b360aa7883255417ae8eef148667b7",
+  "filename": "docs/specs/settings/spec.md",
+  "status": "modified",
+  "additions": 21,
+  "deletions": 1,
+  "changes": 22
+ },
+ {
+  "sha": "84125fcdea6fcfd4661f0bce5935638197330810",
+  "filename": "packages/shared/core/src/primitives/full-name/full-name.test.ts",
+  "status": "modified",
+  "additions": 24,
+  "deletions": 0,
+  "changes": 24
+ },
+ {
+  "sha": "e0e3c995dd0f06f0ec09a08a64480485201301f8",
+  "filename": "packages/shared/core/src/primitives/full-name/full-name.ts",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ }
+]

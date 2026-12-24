@@ -1,0 +1,70 @@
+[
+ {
+  "id": 40385512369,
+  "url": "https://api.github.com/repos/owner/supertool/issues/events/40385512369",
+  "actor": {
+   "login": "owner",
+   "type": "User"
+  },
+  "event": "ready_for_review",
+  "commit_id": null,
+  "created_at": "2026-12-23T06:38:16Z"
+ },
+ {
+  "id": 40385810638,
+  "url": "https://api.github.com/repos/owner/supertool/issues/events/40385810638",
+  "actor": {
+   "login": "owner",
+   "type": "User"
+  },
+  "event": "convert_to_draft",
+  "commit_id": null,
+  "created_at": "2026-12-23T06:41:26Z"
+ },
+ {
+  "id": 40388276515,
+  "url": "https://api.github.com/repos/owner/supertool/issues/events/40388276515",
+  "actor": {
+   "login": "owner",
+   "type": "User"
+  },
+  "event": "ready_for_review",
+  "commit_id": null,
+  "created_at": "2026-12-23T07:06:06Z"
+ },
+ {
+  "id": 40388474584,
+  "url": "https://api.github.com/repos/owner/supertool/issues/events/40388474584",
+  "actor": {
+   "login": "owner",
+   "type": "User"
+  },
+  "event": "merged",
+  "commit_id": "6ac359535809a1bb5ac02feb70741d8b1225a4da",
+  "created_at": "2026-12-23T07:08:04Z"
+ },
+ {
+  "id": 40388474738,
+  "url": "https://api.github.com/repos/owner/supertool/issues/events/40388474738",
+  "actor": {
+   "login": "owner",
+   "type": "User"
+  },
+  "event": "closed",
+  "commit_id": null,
+  "created_at": "2026-12-23T07:08:04Z",
+  "state_reason": null,
+  "intent": null
+ },
+ {
+  "id": 40388479008,
+  "url": "https://api.github.com/repos/owner/supertool/issues/events/40388479008",
+  "actor": {
+   "login": "owner",
+   "type": "User"
+  },
+  "event": "head_ref_deleted",
+  "commit_id": null,
+  "created_at": "2026-12-23T07:08:06Z"
+ }
+]

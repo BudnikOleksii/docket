@@ -1,0 +1,797 @@
+[
+ {
+  "sha": "5ec6248589c80b41fa016930a047ee0ef459d321",
+  "filename": "apps/api/src/modules/transaction-categories/transaction-categories.repository.ts",
+  "status": "modified",
+  "additions": 24,
+  "deletions": 1,
+  "changes": 25
+ },
+ {
+  "sha": "b793708c421d36cd9a833e33b5c3db0722b92c7c",
+  "filename": "apps/api/src/modules/transaction-categories/transaction-categories.service.spec.ts",
+  "status": "modified",
+  "additions": 132,
+  "deletions": 0,
+  "changes": 132
+ },
+ {
+  "sha": "4a4658759bf279fa2b9af5f1cc76c784490da756",
+  "filename": "apps/api/src/modules/transaction-categories/transaction-categories.service.ts",
+  "status": "modified",
+  "additions": 43,
+  "deletions": 2,
+  "changes": 45
+ },
+ {
+  "sha": "31242d7e0dfb6135ded3694296ff90b2900dee5a",
+  "filename": "apps/api/test/integration/transaction-categories.integration.spec.ts",
+  "status": "modified",
+  "additions": 162,
+  "deletions": 7,
+  "changes": 169
+ },
+ {
+  "sha": "820811da816fd2606c61591676d8c26dae2d4e54",
+  "filename": "apps/e2e/src/specs/categories.spec.ts",
+  "status": "modified",
+  "additions": 77,
+  "deletions": 0,
+  "changes": 77
+ },
+ {
+  "sha": "2f40861b180a59a9d16778abf746ad2ec4a3d885",
+  "filename": "apps/money-tracker/AGENTS.md",
+  "status": "modified",
+  "additions": 4,
+  "deletions": 4,
+  "changes": 8
+ },
+ {
+  "sha": "5a0ac47b924cd2ef23cbdda7b3238231372b412a",
+  "filename": "apps/money-tracker/messages/en/categories-manage.json",
+  "status": "added",
+  "additions": 53,
+  "deletions": 0,
+  "changes": 53
+ },
+ {
+  "sha": "e8d195c3eaed4086b0c5df6c0a0510dbb24a8376",
+  "filename": "apps/money-tracker/messages/en/categories-page.json",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 38,
+  "changes": 39
+ },
+ {
+  "sha": "ebbe5912d52f72942a18572331bb5f5206ddc367",
+  "filename": "apps/money-tracker/messages/en/delete-account.json",
+  "status": "added",
+  "additions": 14,
+  "deletions": 0,
+  "changes": 14
+ },
+ {
+  "sha": "91aac1b1674f0d5792ce7f98dde5d698678c8055",
+  "filename": "apps/money-tracker/messages/en/profile.json",
+  "status": "added",
+  "additions": 27,
+  "deletions": 0,
+  "changes": 27
+ },
+ {
+  "sha": "b12c30c3db26313d4f1953da5552a8c078427352",
+  "filename": "apps/money-tracker/messages/en/settings-page.json",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 34,
+  "changes": 35
+ },
+ {
+  "sha": "b6985413b62dd131031463bb18f4ebe7c78124d8",
+  "filename": "apps/money-tracker/messages/uk/categories-manage.json",
+  "status": "added",
+  "additions": 53,
+  "deletions": 0,
+  "changes": 53
+ },
+ {
+  "sha": "e06ce0a8c856c35dd4249f99faaeb10498c4dd19",
+  "filename": "apps/money-tracker/messages/uk/categories-page.json",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 38,
+  "changes": 39
+ },
+ {
+  "sha": "e86f7da46cc40c267def4fec31bae79a465b5f3a",
+  "filename": "apps/money-tracker/messages/uk/delete-account.json",
+  "status": "added",
+  "additions": 14,
+  "deletions": 0,
+  "changes": 14
+ },
+ {
+  "sha": "c0ddf3292b0b4fa5758341b5d3de8d64d8c180ac",
+  "filename": "apps/money-tracker/messages/uk/profile.json",
+  "status": "added",
+  "additions": 27,
+  "deletions": 0,
+  "changes": 27
+ },
+ {
+  "sha": "3f186b84ffab18da4e24d4acc18905f02a52f28e",
+  "filename": "apps/money-tracker/messages/uk/settings-page.json",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 34,
+  "changes": 35
+ },
+ {
+  "sha": "ec95e468540b0699ca63308adb0e6187776d138b",
+  "filename": "apps/money-tracker/src/actions/create-category.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 37,
+  "changes": 37
+ },
+ {
+  "sha": "f464d4cfe1fca670161ea3d89adeb3ff8f9e42e9",
+  "filename": "apps/money-tracker/src/actions/delete-account.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 24,
+  "changes": 24
+ },
+ {
+  "sha": "b1283199b9fd8cf2dca1bfbcf0db25da51f470cd",
+  "filename": "apps/money-tracker/src/actions/delete-category.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 26,
+  "changes": 26
+ },
+ {
+  "sha": "a68e42562f1fc3a5d049fbdd95f74016d84a611b",
+  "filename": "apps/money-tracker/src/actions/update-category.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 47,
+  "changes": 47
+ },
+ {
+  "sha": "875ec4e40f841f610b0a88e2c16e0717b4fb5de3",
+  "filename": "apps/money-tracker/src/actions/update-locale.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 33,
+  "changes": 33
+ },
+ {
+  "sha": "56f9a0cf8ab45984e05d047497f79798946cafe7",
+  "filename": "apps/money-tracker/src/actions/update-profile.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 45,
+  "changes": 45
+ },
+ {
+  "sha": "7641a8b3b42b905ac0b0d1e7e918d9715edde3ac",
+  "filename": "apps/money-tracker/src/app/[locale]/AppShellSection.test.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "64eb5e60ed1f36c383181f8b129359599dc7704f",
+  "filename": "apps/money-tracker/src/app/[locale]/AppShellSection.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 2,
+  "changes": 3
+ },
+ {
+  "sha": "2fecea757ddb30542916194e788682b08909e145",
+  "filename": "apps/money-tracker/src/app/[locale]/categories/[id]/edit/page.tsx",
+  "status": "modified",
+  "additions": 7,
+  "deletions": 2,
+  "changes": 9
+ },
+ {
+  "sha": "0708df3eb20fac3f867de64ba423c7245d35c36a",
+  "filename": "apps/money-tracker/src/app/[locale]/categories/components/category-form/CategoryForm.test.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 63,
+  "changes": 63
+ },
+ {
+  "sha": "e8499edbb98eaf659f29a90db673228d1146ffa9",
+  "filename": "apps/money-tracker/src/app/[locale]/categories/components/category-list-server/CategoryListServer.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 23,
+  "changes": 23
+ },
+ {
+  "sha": "11001c9a1635921e44c5a349270700adc1bbfaa2",
+  "filename": "apps/money-tracker/src/app/[locale]/categories/components/category-tree/CategoryTree.test.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 71,
+  "changes": 71
+ },
+ {
+  "sha": "2e6acf9bc5a377b15c954caf0f6d0dc66a208afe",
+  "filename": "apps/money-tracker/src/app/[locale]/categories/components/delete-category-dialog/DeleteCategoryDialog.test.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 272,
+  "changes": 272
+ },
+ {
+  "sha": "d3c7b66bafc459ade47a31a0b8fd33c96e86ad62",
+  "filename": "apps/money-tracker/src/app/[locale]/categories/new/page.tsx",
+  "status": "modified",
+  "additions": 6,
+  "deletions": 2,
+  "changes": 8
+ },
+ {
+  "sha": "0c11956d45421eb2d3b7e628574a57e6d4c2d193",
+  "filename": "apps/money-tracker/src/app/[locale]/categories/page.module.scss",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "7ebd90870b97e40ce7a51ba368e4fe66870aee04",
+  "filename": "apps/money-tracker/src/app/[locale]/categories/page.tsx",
+  "status": "modified",
+  "additions": 9,
+  "deletions": 2,
+  "changes": 11
+ },
+ {
+  "sha": "29d4939aa9ce6d9d27793934512089795980b22d",
+  "filename": "apps/money-tracker/src/app/[locale]/failed-reads.test.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 11,
+  "changes": 12
+ },
+ {
+  "sha": "db1b92cca27c0ae021adc9fd20f49afd0239967f",
+  "filename": "apps/money-tracker/src/app/[locale]/settings/components/delete-account-section/DeleteAccountSection.test.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 112,
+  "changes": 112
+ },
+ {
+  "sha": "2c7c91190bec0a86b4e80a569f7c41459fd69e26",
+  "filename": "apps/money-tracker/src/app/[locale]/settings/components/delete-account-section/hooks/use-delete-account.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 79,
+  "changes": 79
+ },
+ {
+  "sha": "e543fca81570ee8102cfb4e3ef1579f9b4d23589",
+  "filename": "apps/money-tracker/src/app/[locale]/settings/components/profile-form/ProfileForm.test.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 81,
+  "changes": 81
+ },
+ {
+  "sha": "5a52be99e69e354278c9a63766f1264d0c030638",
+  "filename": "apps/money-tracker/src/app/[locale]/settings/constants/profile-form-schema.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 14,
+  "changes": 14
+ },
+ {
+  "sha": "da7ce15da72b94a2758e81de343520ce58e61520",
+  "filename": "apps/money-tracker/src/app/[locale]/settings/page.module.scss",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "90a4eef5cccbedfbffc22ce60442560e63ef0579",
+  "filename": "apps/money-tracker/src/app/[locale]/settings/page.tsx",
+  "status": "modified",
+  "additions": 6,
+  "deletions": 4,
+  "changes": 10
+ },
+ {
+  "sha": "c258e90f210057abdc9670f056dffbfd4d0d2e8d",
+  "filename": "apps/money-tracker/src/i18n/constants/localization-messages-file-name-by-namespace.ts",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 0,
+  "changes": 3
+ },
+ {
+  "sha": "f234334ce60132a410d1c7ef8f9aec1ef8332202",
+  "filename": "docs/modernization/README.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "2df0adbbbf7741a860858d609e5ed5318e282f8c",
+  "filename": "docs/modernization/tasks/ARCH-08-feature-slices.md",
+  "status": "modified",
+  "additions": 15,
+  "deletions": 0,
+  "changes": 15
+ },
+ {
+  "sha": "f1b9d9f6cf17d1fdc5a81fc8879ddeb67fa25ab5",
+  "filename": "docs/modernization/tasks/DEBT-01-auth-fetch-resilience.md",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "6fac473daff7eadffa13033cf41b5c7e93343361",
+  "filename": "docs/modernization/tasks/DEBT-04-api-robustness-tests.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "08353bb110ecc5f88387896e4efcd41736f69510",
+  "filename": "docs/modernization/tasks/DEBT-05-frontend-ux-edges.md",
+  "status": "modified",
+  "additions": 13,
+  "deletions": 1,
+  "changes": 14
+ },
+ {
+  "sha": "b487c9c2c53267465485b007934d002f41aebd08",
+  "filename": "docs/specs/categories/spec.md",
+  "status": "modified",
+  "additions": 152,
+  "deletions": 1,
+  "changes": 153
+ },
+ {
+  "sha": "820133c8a5d553248d58a488528fa2c8a89913fe",
+  "filename": "docs/specs/settings/spec.md",
+  "status": "modified",
+  "additions": 92,
+  "deletions": 1,
+  "changes": 93
+ },
+ {
+  "sha": "064b74f892ac11711209db3dcf47348dcd5bc669",
+  "filename": "packages/app-shell/AGENTS.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "2959e36717721bbd1c51fd912a7481c363411ab1",
+  "filename": "packages/app-shell/src/server-actions/categories-manage.test.ts",
+  "status": "added",
+  "additions": 50,
+  "deletions": 0,
+  "changes": 50
+ },
+ {
+  "sha": "5c17284e91f3fb9f6ac98c9b64bbb1dab4c2fe9c",
+  "filename": "packages/app-shell/src/server-actions/categories-manage.ts",
+  "status": "added",
+  "additions": 20,
+  "deletions": 0,
+  "changes": 20
+ },
+ {
+  "sha": "96661586e3551f9b34d43376737daaf0c0f790d9",
+  "filename": "packages/app-shell/src/server-actions/delete-account.test.ts",
+  "status": "added",
+  "additions": 39,
+  "deletions": 0,
+  "changes": 39
+ },
+ {
+  "sha": "cac77523366ed5d819b494e94b7160a23f6b64b6",
+  "filename": "packages/app-shell/src/server-actions/delete-account.ts",
+  "status": "added",
+  "additions": 10,
+  "deletions": 0,
+  "changes": 10
+ },
+ {
+  "sha": "708ee1124a4490b2462443de08e7c0e960b35a7d",
+  "filename": "packages/app-shell/src/server-actions/profile.test.ts",
+  "status": "added",
+  "additions": 40,
+  "deletions": 0,
+  "changes": 40
+ },
+ {
+  "sha": "344cc19eac310f3b0dd7bec9cc1e96275f1afc01",
+  "filename": "packages/app-shell/src/server-actions/profile.ts",
+  "status": "added",
+  "additions": 14,
+  "deletions": 0,
+  "changes": 14
+ },
+ {
+  "sha": "06903051bb0665587147135fb3815a71b7e1503c",
+  "filename": "packages/features/AGENTS.md",
+  "status": "modified",
+  "additions": 18,
+  "deletions": 12,
+  "changes": 30
+ },
+ {
+  "sha": "7c4b353d37693211650801b674bab3bf863b626e",
+  "filename": "packages/features/src/categories-manage/api/category-actions.test.ts",
+  "status": "renamed",
+  "additions": 18,
+  "deletions": 12,
+  "changes": 30,
+  "previous_filename": "apps/money-tracker/src/actions/category-actions.test.ts"
+ },
+ {
+  "sha": "f65f12e4f9c17573809783c8d93a4dc2e6587600",
+  "filename": "packages/features/src/categories-manage/api/create-create-category-action.ts",
+  "status": "added",
+  "additions": 38,
+  "deletions": 0,
+  "changes": 38
+ },
+ {
+  "sha": "0e3a5ea7762a985e90fe7d2ad5dbed1b86201c0b",
+  "filename": "packages/features/src/categories-manage/api/create-delete-category-action.ts",
+  "status": "added",
+  "additions": 29,
+  "deletions": 0,
+  "changes": 29
+ },
+ {
+  "sha": "b9c5df6ef9f7069ac8b600b648fe9b4691b28100",
+  "filename": "packages/features/src/categories-manage/api/create-update-category-action.ts",
+  "status": "added",
+  "additions": 50,
+  "deletions": 0,
+  "changes": 50
+ },
+ {
+  "sha": "df605309c8ed3b405e8b3e0d5a3b8c70151fa97e",
+  "filename": "packages/features/src/categories-manage/model/category-form-schema.test.ts",
+  "status": "added",
+  "additions": 26,
+  "deletions": 0,
+  "changes": 26
+ },
+ {
+  "sha": "8c880eb6ea0c6694d694fd4412763ea75f1b0bb4",
+  "filename": "packages/features/src/categories-manage/model/category-form-schema.ts",
+  "status": "renamed",
+  "additions": 6,
+  "deletions": 2,
+  "changes": 8,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/categories/constants/category-form-schema.ts"
+ },
+ {
+  "sha": "214d560f1f5c5ec6234655d13b0b2362ca7c4bff",
+  "filename": "packages/features/src/categories-manage/model/category-parents.test.ts",
+  "status": "added",
+  "additions": 67,
+  "deletions": 0,
+  "changes": 67
+ },
+ {
+  "sha": "202dfd90dac04bbe3d96e32853142ab27be4711d",
+  "filename": "packages/features/src/categories-manage/model/category-parents.ts",
+  "status": "added",
+  "additions": 49,
+  "deletions": 0,
+  "changes": 49
+ },
+ {
+  "sha": "8276294740d93aaad15e4e3895012f69ce685e06",
+  "filename": "packages/features/src/categories-manage/ui/CategoryForm.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/categories/components/category-form/CategoryForm.module.scss"
+ },
+ {
+  "sha": "49318b4e469833910729bb55d70c5189284010fd",
+  "filename": "packages/features/src/categories-manage/ui/CategoryForm.test.tsx",
+  "status": "added",
+  "additions": 179,
+  "deletions": 0,
+  "changes": 179
+ },
+ {
+  "sha": "b24ef8924cb131b326efb44f76b6a7b8f6524835",
+  "filename": "packages/features/src/categories-manage/ui/CategoryForm.tsx",
+  "status": "renamed",
+  "additions": 26,
+  "deletions": 11,
+  "changes": 37,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/categories/components/category-form/CategoryForm.tsx"
+ },
+ {
+  "sha": "17ba5b85daa7fe37c446a3b39df0dc13905a9d72",
+  "filename": "packages/features/src/categories-manage/ui/CategoryList.test.tsx",
+  "status": "added",
+  "additions": 87,
+  "deletions": 0,
+  "changes": 87
+ },
+ {
+  "sha": "ccb1c41a7be16b07f13e25319f41a07a69f77dec",
+  "filename": "packages/features/src/categories-manage/ui/CategoryList.tsx",
+  "status": "added",
+  "additions": 35,
+  "deletions": 0,
+  "changes": 35
+ },
+ {
+  "sha": "d0a70915ab07881c8ffac0fbf4f669fa19fa9edf",
+  "filename": "packages/features/src/categories-manage/ui/category-form/use-category-form.ts",
+  "status": "renamed",
+  "additions": 35,
+  "deletions": 28,
+  "changes": 63,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/categories/components/category-form/hooks/use-category-form.ts"
+ },
+ {
+  "sha": "d519bb7475fbcb2f08960ae4381d1ccb822153ea",
+  "filename": "packages/features/src/categories-manage/ui/category-list/CategoryTree.module.scss",
+  "status": "renamed",
+  "additions": 8,
+  "deletions": 4,
+  "changes": 12,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/categories/components/category-tree/CategoryTree.module.scss"
+ },
+ {
+  "sha": "cd34b51ac759bebb67fdc69f31541e83a1a71af1",
+  "filename": "packages/features/src/categories-manage/ui/category-list/CategoryTree.test.tsx",
+  "status": "added",
+  "additions": 96,
+  "deletions": 0,
+  "changes": 96
+ },
+ {
+  "sha": "6eb6eaa90ffd9daf8b26fd6d58fe345cf6094e85",
+  "filename": "packages/features/src/categories-manage/ui/category-list/CategoryTree.tsx",
+  "status": "renamed",
+  "additions": 7,
+  "deletions": 3,
+  "changes": 10,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/categories/components/category-tree/CategoryTree.tsx"
+ },
+ {
+  "sha": "76c16c6fb969c132b444477ac31ad5cdc2215d88",
+  "filename": "packages/features/src/categories-manage/ui/category-list/DeleteCategoryDialog.module.scss",
+  "status": "renamed",
+  "additions": 2,
+  "deletions": 0,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/categories/components/delete-category-dialog/DeleteCategoryDialog.module.scss"
+ },
+ {
+  "sha": "9c324aca9dccfc66ac2755e0b1a1e0883724f91a",
+  "filename": "packages/features/src/categories-manage/ui/category-list/DeleteCategoryDialog.test.tsx",
+  "status": "added",
+  "additions": 349,
+  "deletions": 0,
+  "changes": 349
+ },
+ {
+  "sha": "30ffdc238f2e4840fe4cc0b36117878e6393b03c",
+  "filename": "packages/features/src/categories-manage/ui/category-list/DeleteCategoryDialog.tsx",
+  "status": "renamed",
+  "additions": 17,
+  "deletions": 6,
+  "changes": 23,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/categories/components/delete-category-dialog/DeleteCategoryDialog.tsx"
+ },
+ {
+  "sha": "46c0f658dba03089bf4ee110ed7e046e162b1fb1",
+  "filename": "packages/features/src/categories-manage/ui/category-list/use-delete-category.ts",
+  "status": "renamed",
+  "additions": 29,
+  "deletions": 22,
+  "changes": 51,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/categories/components/delete-category-dialog/hooks/use-delete-category.ts"
+ },
+ {
+  "sha": "fdd9c1ee765c7872b813169cae17c80566669ed3",
+  "filename": "packages/features/src/categories-manage/ui/test-support/TestMessages.tsx",
+  "status": "added",
+  "additions": 60,
+  "deletions": 0,
+  "changes": 60
+ },
+ {
+  "sha": "98f86e039745fd289e5e200d7200142334d9c117",
+  "filename": "packages/features/src/categories-manage/ui/test-support/build-category.ts",
+  "status": "added",
+  "additions": 13,
+  "deletions": 0,
+  "changes": 13
+ },
+ {
+  "sha": "cc85480fc021edc1dcf2d844ef0d42ed0063cfb5",
+  "filename": "packages/features/src/delete-account/api/create-delete-account-action.test.ts",
+  "status": "renamed",
+  "additions": 9,
+  "deletions": 17,
+  "changes": 26,
+  "previous_filename": "apps/money-tracker/src/actions/delete-account.test.ts"
+ },
+ {
+  "sha": "cf65f5fbe017aa9727a2996304d2d50f3dc4a164",
+  "filename": "packages/features/src/delete-account/api/create-delete-account-action.ts",
+  "status": "added",
+  "additions": 25,
+  "deletions": 0,
+  "changes": 25
+ },
+ {
+  "sha": "3057a1442ed6d134862fc286d1c7b5fa4adafcdf",
+  "filename": "packages/features/src/delete-account/model/delete-account-form-schema.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/settings/constants/delete-account-form-schema.ts"
+ },
+ {
+  "sha": "8428f756c5c0bffb268578e4f45152f6f3374141",
+  "filename": "packages/features/src/delete-account/ui/DeleteAccountSection.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/settings/components/delete-account-section/DeleteAccountSection.module.scss"
+ },
+ {
+  "sha": "05457621d63391b1508d074b150ffd73e55265e8",
+  "filename": "packages/features/src/delete-account/ui/DeleteAccountSection.test.tsx",
+  "status": "added",
+  "additions": 224,
+  "deletions": 0,
+  "changes": 224
+ },
+ {
+  "sha": "111bd0cded9fa86ae49b7db62b90a690bdb931a7",
+  "filename": "packages/features/src/delete-account/ui/DeleteAccountSection.tsx",
+  "status": "renamed",
+  "additions": 17,
+  "deletions": 11,
+  "changes": 28,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/settings/components/delete-account-section/DeleteAccountSection.tsx"
+ },
+ {
+  "sha": "a8efb1dc17d20e4368f87cb6164f5c0de340cf72",
+  "filename": "packages/features/src/delete-account/ui/delete-account-section/use-delete-account.ts",
+  "status": "added",
+  "additions": 103,
+  "deletions": 0,
+  "changes": 103
+ },
+ {
+  "sha": "e3e712f1663a7ad1c88f9fbf136ca0a355910f23",
+  "filename": "packages/features/src/profile/api/create-update-locale-action.test.ts",
+  "status": "renamed",
+  "additions": 4,
+  "deletions": 5,
+  "changes": 9,
+  "previous_filename": "apps/money-tracker/src/actions/update-locale.test.ts"
+ },
+ {
+  "sha": "fbbf82f63b1da02d1998c73fab140fbd8cb56076",
+  "filename": "packages/features/src/profile/api/create-update-locale-action.ts",
+  "status": "added",
+  "additions": 34,
+  "deletions": 0,
+  "changes": 34
+ },
+ {
+  "sha": "a9bb6c23df881a5aed000a45a9014162c09419f0",
+  "filename": "packages/features/src/profile/api/create-update-profile-action.test.ts",
+  "status": "renamed",
+  "additions": 13,
+  "deletions": 5,
+  "changes": 18,
+  "previous_filename": "apps/money-tracker/src/actions/update-profile.test.ts"
+ },
+ {
+  "sha": "262c5898a0b4c1d79f2a5fef596de1479d40e7e9",
+  "filename": "packages/features/src/profile/api/create-update-profile-action.ts",
+  "status": "added",
+  "additions": 46,
+  "deletions": 0,
+  "changes": 46
+ },
+ {
+  "sha": "7dac5767052daa716fc111568b082438241bf429",
+  "filename": "packages/features/src/profile/model/profile-form-schema.test.ts",
+  "status": "added",
+  "additions": 70,
+  "deletions": 0,
+  "changes": 70
+ },
+ {
+  "sha": "2cb1eadaee95d2714dee284ce792b32b3c4ce62f",
+  "filename": "packages/features/src/profile/model/profile-form-schema.ts",
+  "status": "added",
+  "additions": 55,
+  "deletions": 0,
+  "changes": 55
+ },
+ {
+  "sha": "48cd65a443d181262aecbf0fe0e479ca39da4b3e",
+  "filename": "packages/features/src/profile/ui/ProfileForm.module.scss",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/settings/components/profile-form/ProfileForm.module.scss"
+ },
+ {
+  "sha": "933b52a437e00b9a918d875c69f5c2daddda24b7",
+  "filename": "packages/features/src/profile/ui/ProfileForm.test.tsx",
+  "status": "added",
+  "additions": 200,
+  "deletions": 0,
+  "changes": 200
+ },
+ {
+  "sha": "6d66fe2f83e3b92fe67f348841d0978e64c5aaf1",
+  "filename": "packages/features/src/profile/ui/ProfileForm.tsx",
+  "status": "renamed",
+  "additions": 27,
+  "deletions": 7,
+  "changes": 34,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/settings/components/profile-form/ProfileForm.tsx"
+ },
+ {
+  "sha": "a2d23d07dc0e79206375ac3801fa033b5ec90da7",
+  "filename": "packages/features/src/profile/ui/profile-form/use-profile-form.ts",
+  "status": "renamed",
+  "additions": 14,
+  "deletions": 7,
+  "changes": 21,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/settings/components/profile-form/hooks/use-profile-form.ts"
+ },
+ {
+  "sha": "58308641efac30aafb548f690a5c9082f6d400f4",
+  "filename": "packages/lint-config/architecture-limits.json",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 3,
+  "changes": 5
+ },
+ {
+  "sha": "36e4ee347d7e659abe87a86ff4813d8bf6c50c5d",
+  "filename": "packages/shared/config/src/i18n/i18n-namespace.ts",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 0,
+  "changes": 3
+ }
+]

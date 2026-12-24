@@ -1,0 +1,122 @@
+[
+ {
+  "sha": "29adfe41bfe72cfb23b92a3b79d32284ef24d719",
+  "filename": "docs/changes/archive/2026-12-24-form-message-goes-away/specs/auth/spec.md",
+  "status": "added",
+  "additions": 42,
+  "deletions": 0,
+  "changes": 42
+ },
+ {
+  "sha": "159a6ae37c17c60e99c706584bee0c9e2c20ecb3",
+  "filename": "docs/changes/archive/2026-12-24-form-message-goes-away/specs/onboarding/spec.md",
+  "status": "added",
+  "additions": 35,
+  "deletions": 0,
+  "changes": 35
+ },
+ {
+  "sha": "9e93e9dd9009c5170c4c828a2f6796a489c61ae2",
+  "filename": "docs/changes/archive/2026-12-24-form-message-goes-away/tasks.md",
+  "status": "added",
+  "additions": 60,
+  "deletions": 0,
+  "changes": 60
+ },
+ {
+  "sha": "6c5a37e798197efb78ce7f59dda973ab6d2b617d",
+  "filename": "docs/modernization/tasks/DEBT-06-design-system-a11y.md",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "3d22fb1916c913e78b472752ecd5550452933a06",
+  "filename": "docs/modernization/workstreams/ws4-sdd.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "8d0a410cbc750ccc6ef1f86f84619bf90361dd34",
+  "filename": "docs/specs/auth/spec.md",
+  "status": "modified",
+  "additions": 22,
+  "deletions": 1,
+  "changes": 23
+ },
+ {
+  "sha": "9735d18fe688c4e51e973af6cab6616dca333eaa",
+  "filename": "docs/specs/onboarding/spec.md",
+  "status": "modified",
+  "additions": 32,
+  "deletions": 0,
+  "changes": 32
+ },
+ {
+  "sha": "7f34142c707c22b68a19b4bff5c32f9ca4fdea0e",
+  "filename": "packages/features/src/auth/ui/SignInForm.test.tsx",
+  "status": "modified",
+  "additions": 54,
+  "deletions": 0,
+  "changes": 54
+ },
+ {
+  "sha": "e690dd70d901ee7c909c40c5a1e6bf4e2b19ca09",
+  "filename": "packages/features/src/auth/ui/SignInForm.tsx",
+  "status": "modified",
+  "additions": 8,
+  "deletions": 4,
+  "changes": 12
+ },
+ {
+  "sha": "63e94e3f1d4dafc84d3c085dc8c9d6350863a5e4",
+  "filename": "packages/features/src/auth/ui/SignUpForm.test.tsx",
+  "status": "modified",
+  "additions": 54,
+  "deletions": 0,
+  "changes": 54
+ },
+ {
+  "sha": "62d020c27145200c9748cbbbc30c1b8af1a8bbc6",
+  "filename": "packages/features/src/auth/ui/SignUpForm.tsx",
+  "status": "modified",
+  "additions": 8,
+  "deletions": 4,
+  "changes": 12
+ },
+ {
+  "sha": "58c7b85cc033e07383551e969c2ca70db1f79421",
+  "filename": "packages/features/src/onboarding/ui/CategoriesStep.test.tsx",
+  "status": "modified",
+  "additions": 69,
+  "deletions": 2,
+  "changes": 71
+ },
+ {
+  "sha": "70ea8c3ab8f6771f48610770b1abb998737476c9",
+  "filename": "packages/features/src/onboarding/ui/CurrencyStep.test.tsx",
+  "status": "modified",
+  "additions": 49,
+  "deletions": 5,
+  "changes": 54
+ },
+ {
+  "sha": "53bd9f23c5e53e6eab03a8017d1df0f023bca22b",
+  "filename": "packages/features/src/onboarding/ui/CurrencyStep.tsx",
+  "status": "modified",
+  "additions": 9,
+  "deletions": 3,
+  "changes": 12
+ },
+ {
+  "sha": "888745f5a85358c0cb15c8e24d9bff087470f236",
+  "filename": "packages/features/src/onboarding/ui/categories-step/use-categories-step.ts",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 4,
+  "changes": 6
+ }
+]

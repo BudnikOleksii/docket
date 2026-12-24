@@ -1,0 +1,114 @@
+[
+ {
+  "sha": "4a0a8cbef5982c258873370baeaa3c27c8655a0f",
+  "filename": ".claude/rules/i18n.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "bbfbb934235ee670936a2c5c0987a8facb89dc18",
+  "filename": ".claude/rules/next-navigation.md",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "2833ed07c073332ddc3b82e09bae78aa827d0be2",
+  "filename": ".claude/skills/afk-code-reviewer/SKILL.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "0b90f2f56f3a2481503ff67f2521267e95dfbdb0",
+  "filename": ".claude/skills/slice-migration/SKILL.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "a48aa6ef393ea9254cb451fc6363dd700f2aae18",
+  "filename": "apps/api/src/auth/auth.ts",
+  "status": "modified",
+  "additions": 13,
+  "deletions": 0,
+  "changes": 13
+ },
+ {
+  "sha": "e148f56e9e6f24dc6a16cb6ecfe4fcf69c98cae8",
+  "filename": "apps/api/test/integration/sign-up-locale.integration.spec.ts",
+  "status": "added",
+  "additions": 127,
+  "deletions": 0,
+  "changes": 127
+ },
+ {
+  "sha": "11ceb1a5ca04dbcceb22d9264dd7331f2e2a1e81",
+  "filename": "apps/e2e/src/specs/locale.spec.ts",
+  "status": "modified",
+  "additions": 31,
+  "deletions": 0,
+  "changes": 31
+ },
+ {
+  "sha": "aa8097f81f1adb6456d895babbe64460cc879775",
+  "filename": "docs/modernization/tasks/ARCH-08-feature-slices.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "0c27df49b26bb21551d7e86f46c3e9757569072e",
+  "filename": "docs/modernization/tasks/DEBT-01-auth-fetch-resilience.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "2a544f382ec46868670bc0f305c3f800f0fff6ee",
+  "filename": "docs/specs/auth/spec.md",
+  "status": "modified",
+  "additions": 22,
+  "deletions": 0,
+  "changes": 22
+ },
+ {
+  "sha": "1d51e662af4ce2bbba120dded0b717c890217cda",
+  "filename": "packages/adapters/auth/AGENTS.md",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "64f8aba8e828d16ca2be3ab433ed3f0bd6f8f6bc",
+  "filename": "packages/adapters/auth/src/create-auth-gateway.test.ts",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 0,
+  "changes": 1
+ },
+ {
+  "sha": "c75b38640ae8c5d6d3d4572849ce5a22fa46e2ae",
+  "filename": "packages/adapters/auth/src/create-auth-gateway.ts",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 0,
+  "changes": 1
+ },
+ {
+  "sha": "24ddd47893c6327e024071f98d896c6d6fc17314",
+  "filename": "packages/features/src/auth/ui/SignUpForm.test.tsx",
+  "status": "modified",
+  "additions": 11,
+  "deletions": 0,
+  "changes": 11
+ }
+]

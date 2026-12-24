@@ -1,0 +1,872 @@
+[
+ {
+  "sha": "2fc2cd415979fd29e57fe2fd88625fdbda134ef7",
+  "filename": "apps/e2e/baselines/transactions-by-category-dark--desktop.png",
+  "status": "modified",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0
+ },
+ {
+  "sha": "79407410998679b74056075ae758a441f47d9a22",
+  "filename": "apps/e2e/baselines/transactions-by-category-dark--mobile.png",
+  "status": "modified",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0
+ },
+ {
+  "sha": "0d30178a7651985238f5b2fb3cfea0d758d72dd0",
+  "filename": "apps/e2e/baselines/transactions-by-category-light--desktop.png",
+  "status": "modified",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0
+ },
+ {
+  "sha": "a9bc49e2e3f9ea4bec3e2e719a69822fd0490d9b",
+  "filename": "apps/e2e/baselines/transactions-by-category-light--mobile.png",
+  "status": "modified",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0
+ },
+ {
+  "sha": "2a93280b5bd6c3f2d136696ac59966075cf30d3f",
+  "filename": "apps/e2e/src/specs/transactions.spec.ts",
+  "status": "modified",
+  "additions": 66,
+  "deletions": 4,
+  "changes": 70
+ },
+ {
+  "sha": "866a4de039df25c204ef31b07cba94f2cedaaa48",
+  "filename": "apps/money-tracker/AGENTS.md",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "26e1130c977a7e04014fbabb07c3032905358aa4",
+  "filename": "apps/money-tracker/messages/en/transactions-by-category-page.json",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 24,
+  "changes": 25
+ },
+ {
+  "sha": "df719c75028746a289d510fab6d24dc432dbf08c",
+  "filename": "apps/money-tracker/messages/en/transactions-by-category.json",
+  "status": "added",
+  "additions": 29,
+  "deletions": 0,
+  "changes": 29
+ },
+ {
+  "sha": "1d57b501644efd912a35b485c461985a4bb34ca8",
+  "filename": "apps/money-tracker/messages/en/transactions-list.json",
+  "status": "added",
+  "additions": 45,
+  "deletions": 0,
+  "changes": 45
+ },
+ {
+  "sha": "03bcae37ac04e4f2f9a4e1568414b85add99551b",
+  "filename": "apps/money-tracker/messages/en/transactions-page.json",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 53,
+  "changes": 54
+ },
+ {
+  "sha": "e0e50af974057b882d5887f47f0938412e01eb10",
+  "filename": "apps/money-tracker/messages/uk/transactions-by-category-page.json",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 24,
+  "changes": 25
+ },
+ {
+  "sha": "1dc7712b162bc3ab6339f272cf0dd66910721d36",
+  "filename": "apps/money-tracker/messages/uk/transactions-by-category.json",
+  "status": "added",
+  "additions": 29,
+  "deletions": 0,
+  "changes": 29
+ },
+ {
+  "sha": "28d054514dedf072a7f41b5a7f4d6dfcaf5a81ef",
+  "filename": "apps/money-tracker/messages/uk/transactions-list.json",
+  "status": "added",
+  "additions": 45,
+  "deletions": 0,
+  "changes": 45
+ },
+ {
+  "sha": "8d52a73356fc248a84b9cb7564950e6edd1a849d",
+  "filename": "apps/money-tracker/messages/uk/transactions-page.json",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 53,
+  "changes": 54
+ },
+ {
+  "sha": "a8ad961106e7246c990fbc30892bf63f36cad048",
+  "filename": "apps/money-tracker/src/app/[locale]/failed-reads.test.tsx",
+  "status": "modified",
+  "additions": 14,
+  "deletions": 6,
+  "changes": 20
+ },
+ {
+  "sha": "290f5eb09b74f1ab3f574970f62b8dfbdcab846f",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/[id]/edit/page.tsx",
+  "status": "modified",
+  "additions": 6,
+  "deletions": 1,
+  "changes": 7
+ },
+ {
+  "sha": "bf62bc8e30b0d1a1aff46d9a21da4b8c0dc85151",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/[categoryId]/page.tsx",
+  "status": "modified",
+  "additions": 14,
+  "deletions": 18,
+  "changes": 32
+ },
+ {
+  "sha": "61f9811fb84f82286b1de6589eb2996a4afa1277",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/page.tsx",
+  "status": "modified",
+  "additions": 9,
+  "deletions": 3,
+  "changes": 12
+ },
+ {
+  "sha": "9b6ee422bdb07c9985f18551902d66f76dc08022",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-empty-state/TransactionEmptyState.test.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 43,
+  "changes": 43
+ },
+ {
+  "sha": "6c615149093ae1fa05c5b9c33b038f76b518ac53",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-filters/constants.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 3,
+  "changes": 3
+ },
+ {
+  "sha": "e696432f20166293ed81e93c51847abbd098bd5f",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-filters/hooks/use-transaction-filters.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 106,
+  "changes": 106
+ },
+ {
+  "sha": "c3584d1f499b4a8bc54edfc4131f6801f423186a",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-list-server/TransactionListServer.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 186,
+  "changes": 186
+ },
+ {
+  "sha": "5501e923de06da6dd6201dda677678c423869de3",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/new/page.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 0,
+  "changes": 2
+ },
+ {
+  "sha": "4797cb5a5c5c1a12af9375abd4ed1dda4fa25e19",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/page.tsx",
+  "status": "modified",
+  "additions": 14,
+  "deletions": 21,
+  "changes": 35
+ },
+ {
+  "sha": "4a8522d7fab1956db91600df5ed7ff0c2f946026",
+  "filename": "apps/money-tracker/src/i18n/constants/localization-messages-file-name-by-namespace.ts",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 0,
+  "changes": 2
+ },
+ {
+  "sha": "4cb00fe1b2c551b3c725cb1132badaf4864f1025",
+  "filename": "docs/architecture/target-architecture.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "d016d93389d0bb233dc16b6950caf801d25f72ea",
+  "filename": "docs/modernization/tasks/ARCH-08-feature-slices.md",
+  "status": "modified",
+  "additions": 24,
+  "deletions": 4,
+  "changes": 28
+ },
+ {
+  "sha": "b973ad11209d9ba31381638f1c4aa03e75bc3e08",
+  "filename": "docs/modernization/tasks/DEBT-04-api-robustness-tests.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "e3e1f093c6bd15178dc7d81ef00b0869e43651df",
+  "filename": "docs/modernization/tasks/DEBT-05-frontend-ux-edges.md",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6
+ },
+ {
+  "sha": "2e5edd0958fa951f39d059e4eb05073297fed440",
+  "filename": "docs/modernization/tasks/DEBT-06-design-system-a11y.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 0,
+  "changes": 1
+ },
+ {
+  "sha": "4a22523a390191611c70b1626682a032567278a7",
+  "filename": "docs/specs/transactions/spec.md",
+  "status": "modified",
+  "additions": 188,
+  "deletions": 2,
+  "changes": 190
+ },
+ {
+  "sha": "fa43d6a81e136c24211c48ce003c973d14b54100",
+  "filename": "packages/entities/AGENTS.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "7c4caea54056c70dea92ea10de6492428f47f78c",
+  "filename": "packages/entities/src/transaction/model/parse-page-param.test.ts",
+  "status": "added",
+  "additions": 22,
+  "deletions": 0,
+  "changes": 22
+ },
+ {
+  "sha": "ac36482842564379e82315ef8a779b1cf1687a2c",
+  "filename": "packages/entities/src/transaction/model/parse-page-param.ts",
+  "status": "added",
+  "additions": 11,
+  "deletions": 0,
+  "changes": 11
+ },
+ {
+  "sha": "eb172999043d70828360608f5e796e433cbdc744",
+  "filename": "packages/features/AGENTS.md",
+  "status": "modified",
+  "additions": 20,
+  "deletions": 16,
+  "changes": 36
+ },
+ {
+  "sha": "1e445922a2c5dcfdf1470ea401175e2e462d4977",
+  "filename": "packages/features/src/bulk-delete/model/selection.test.ts",
+  "status": "modified",
+  "additions": 12,
+  "deletions": 1,
+  "changes": 13
+ },
+ {
+  "sha": "3fab8f8494fd5def3d1a34fe642fb0a7077541eb",
+  "filename": "packages/features/src/bulk-delete/model/selection.ts",
+  "status": "modified",
+  "additions": 5,
+  "deletions": 0,
+  "changes": 5
+ },
+ {
+  "sha": "85aaf7e78c17411cac6020da004382914b113b35",
+  "filename": "packages/features/src/bulk-delete/ui/BulkDeleteProvider.test.tsx",
+  "status": "modified",
+  "additions": 79,
+  "deletions": 26,
+  "changes": 105
+ },
+ {
+  "sha": "a0fcabce1add1e591517112475e7235fd136dcc6",
+  "filename": "packages/features/src/bulk-delete/ui/BulkDeleteProvider.tsx",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 0,
+  "changes": 3
+ },
+ {
+  "sha": "5a1756295c9d968461ab7eea453e7e3a78847cd1",
+  "filename": "packages/features/src/bulk-delete/ui/bulk-delete-provider/use-bulk-delete.ts",
+  "status": "modified",
+  "additions": 7,
+  "deletions": 1,
+  "changes": 8
+ },
+ {
+  "sha": "e91e378f1ebc6f998edf59446612c0882286fe9f",
+  "filename": "packages/features/src/bulk-delete/ui/bulk-delete-provider/use-transaction-selection.ts",
+  "status": "modified",
+  "additions": 14,
+  "deletions": 5,
+  "changes": 19
+ },
+ {
+  "sha": "a4b2010829c83cd8919815f909fbdefda4d73932",
+  "filename": "packages/features/src/transaction-delete/ui/TransactionRowActions.test.tsx",
+  "status": "modified",
+  "additions": 5,
+  "deletions": 4,
+  "changes": 9
+ },
+ {
+  "sha": "e7cb0845d6dad0205daf1cba0e5c5b32ef11c26b",
+  "filename": "packages/features/src/transaction-delete/ui/TransactionRowActions.tsx",
+  "status": "modified",
+  "additions": 7,
+  "deletions": 4,
+  "changes": 11
+ },
+ {
+  "sha": "ac12ae5cd41c2be92cd98466005bb94c94ba902a",
+  "filename": "packages/features/src/transaction-form/api/create-create-transaction-action.ts",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 0,
+  "changes": 1
+ },
+ {
+  "sha": "b8f384394a46debf14f288fffee2676e296c06aa",
+  "filename": "packages/features/src/transaction-form/api/create-update-transaction-action.ts",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "2fcb6035e6233f70b3f1a8448518d46f22c52282",
+  "filename": "packages/features/src/transaction-form/api/redirect-to-saved-transaction/redirect-to-saved-transaction.test.ts",
+  "status": "modified",
+  "additions": 14,
+  "deletions": 2,
+  "changes": 16
+ },
+ {
+  "sha": "027501679d9c55a21b1b8f1a41e4f80e03d1a862",
+  "filename": "packages/features/src/transaction-form/api/redirect-to-saved-transaction/redirect-to-saved-transaction.ts",
+  "status": "modified",
+  "additions": 7,
+  "deletions": 1,
+  "changes": 8
+ },
+ {
+  "sha": "eb050011ccf6e10f508bba0ceaf661ef4d1430e7",
+  "filename": "packages/features/src/transaction-form/model/parse-list-query.test.ts",
+  "status": "added",
+  "additions": 26,
+  "deletions": 0,
+  "changes": 26
+ },
+ {
+  "sha": "4e3ec9036523ee328629bb6c9af96c04240fe0fd",
+  "filename": "packages/features/src/transaction-form/model/parse-list-query.ts",
+  "status": "added",
+  "additions": 21,
+  "deletions": 0,
+  "changes": 21
+ },
+ {
+  "sha": "ca901b675bbe7925c771ee3d0a3cec0a282b2d8d",
+  "filename": "packages/features/src/transaction-form/ui/TransactionForm.test.tsx",
+  "status": "modified",
+  "additions": 34,
+  "deletions": 1,
+  "changes": 35
+ },
+ {
+  "sha": "b1425d066d793dc5b620e20a68c31a422837597e",
+  "filename": "packages/features/src/transaction-form/ui/TransactionForm.tsx",
+  "status": "modified",
+  "additions": 13,
+  "deletions": 2,
+  "changes": 15
+ },
+ {
+  "sha": "c698c8d9fd2402002237d2008f233d7af12b8743",
+  "filename": "packages/features/src/transactions-by-category/api/fetch-transactions-by-category.test.ts",
+  "status": "renamed",
+  "additions": 9,
+  "deletions": 11,
+  "changes": 20,
+  "previous_filename": "apps/money-tracker/src/actions/fetch-transactions-by-category.test.ts"
+ },
+ {
+  "sha": "7f27fcdad011e2dd7f66c4dc2c65adcc061bd18a",
+  "filename": "packages/features/src/transactions-by-category/api/fetch-transactions-by-category.ts",
+  "status": "renamed",
+  "additions": 10,
+  "deletions": 6,
+  "changes": 16,
+  "previous_filename": "apps/money-tracker/src/actions/fetch-transactions-by-category.ts"
+ },
+ {
+  "sha": "83a8b9962721961199b72ecc992e683568e7571d",
+  "filename": "packages/features/src/transactions-by-category/ui/ByCategoryAccordion.module.scss",
+  "status": "renamed",
+  "additions": 7,
+  "deletions": 17,
+  "changes": 24,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/components/by-category-accordion/ByCategoryAccordion.module.scss"
+ },
+ {
+  "sha": "864c8f7fe0b4e5629a2ac98c8c075df72406dd0a",
+  "filename": "packages/features/src/transactions-by-category/ui/ByCategoryAccordion.test.tsx",
+  "status": "renamed",
+  "additions": 54,
+  "deletions": 27,
+  "changes": 81,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/components/by-category-accordion/ByCategoryAccordion.test.tsx"
+ },
+ {
+  "sha": "711e47636e84cb30e1d4e4d5e0322470c3915bfa",
+  "filename": "packages/features/src/transactions-by-category/ui/ByCategoryAccordion.tsx",
+  "status": "renamed",
+  "additions": 40,
+  "deletions": 16,
+  "changes": 56,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/components/by-category-accordion/ByCategoryAccordion.tsx"
+ },
+ {
+  "sha": "8b1a015149aca17390b2dc768ea56e2ba52af34c",
+  "filename": "packages/features/src/transactions-by-category/ui/ByCategorySkeleton.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/components/by-category-skeleton/ByCategorySkeleton.module.scss"
+ },
+ {
+  "sha": "495e930f5d5e9f55defe81242d0ad7063a278fbb",
+  "filename": "packages/features/src/transactions-by-category/ui/ByCategorySkeleton.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/components/by-category-skeleton/ByCategorySkeleton.tsx"
+ },
+ {
+  "sha": "3afb6ac703e4f8fe1b3e3ea5d80e924e50b2d16a",
+  "filename": "packages/features/src/transactions-by-category/ui/CategoryDetailList.module.scss",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 2,
+  "changes": 3,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/[categoryId]/components/category-detail-list/CategoryDetailList.module.scss"
+ },
+ {
+  "sha": "48c2660e20b0f4526eb91da9066fb73f30857024",
+  "filename": "packages/features/src/transactions-by-category/ui/CategoryDetailList.test.tsx",
+  "status": "renamed",
+  "additions": 3,
+  "deletions": 4,
+  "changes": 7,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/[categoryId]/components/category-detail-list/CategoryDetailList.test.tsx"
+ },
+ {
+  "sha": "b95d53b5fbadb875ebc993049eeab15e95608335",
+  "filename": "packages/features/src/transactions-by-category/ui/CategoryDetailList.tsx",
+  "status": "renamed",
+  "additions": 21,
+  "deletions": 6,
+  "changes": 27,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/[categoryId]/components/category-detail-list/CategoryDetailList.tsx"
+ },
+ {
+  "sha": "8b1a015149aca17390b2dc768ea56e2ba52af34c",
+  "filename": "packages/features/src/transactions-by-category/ui/CategoryDetailSkeleton.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/[categoryId]/components/category-detail-skeleton/CategoryDetailSkeleton.module.scss"
+ },
+ {
+  "sha": "41f3c8f0b39843fa6e74aa8637cd1355fafb9273",
+  "filename": "packages/features/src/transactions-by-category/ui/CategoryDetailSkeleton.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/[categoryId]/components/category-detail-skeleton/CategoryDetailSkeleton.tsx"
+ },
+ {
+  "sha": "bb411e89f50ff61125fd9a9f47f28b756a1c9f9b",
+  "filename": "packages/features/src/transactions-by-category/ui/by-category-accordion/CategorySummary.module.scss",
+  "status": "added",
+  "additions": 31,
+  "deletions": 0,
+  "changes": 31
+ },
+ {
+  "sha": "05db0d2e145670740a24696ce3649e9a32a85a9f",
+  "filename": "packages/features/src/transactions-by-category/ui/by-category-accordion/CategorySummary.tsx",
+  "status": "added",
+  "additions": 21,
+  "deletions": 0,
+  "changes": 21
+ },
+ {
+  "sha": "90f06753a4db9565f1e1109221766fb8af0ee662",
+  "filename": "packages/features/src/transactions-list/model/build-filter-query.test.ts",
+  "status": "added",
+  "additions": 17,
+  "deletions": 0,
+  "changes": 17
+ },
+ {
+  "sha": "92e1b501baec65a7e32343ceeedc1f357a1eda65",
+  "filename": "packages/features/src/transactions-list/model/build-filter-query.ts",
+  "status": "added",
+  "additions": 33,
+  "deletions": 0,
+  "changes": 33
+ },
+ {
+  "sha": "03354b54023d8bcc1022f10906bf225f2ef9c151",
+  "filename": "packages/features/src/transactions-list/model/build-list-query.ts",
+  "status": "added",
+  "additions": 13,
+  "deletions": 0,
+  "changes": 13
+ },
+ {
+  "sha": "16ab25955f54bf5cf56c9b7d3b4a247f3e919674",
+  "filename": "packages/features/src/transactions-list/model/build-transactions-suspense-key.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/utils/build-transactions-suspense-key.ts"
+ },
+ {
+  "sha": "3a02fa736d1e95de7f34a931060baefb080f8459",
+  "filename": "packages/features/src/transactions-list/model/check-has-active-filters.test.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/utils/check-has-active-filters.test.ts"
+ },
+ {
+  "sha": "8d7d2f3c8c7322a27a95576b6cc1fe7886a945b5",
+  "filename": "packages/features/src/transactions-list/model/check-has-active-filters.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/utils/check-has-active-filters.ts"
+ },
+ {
+  "sha": "3fc970c36dfde8556599d8761bba821bdc22a4ce",
+  "filename": "packages/features/src/transactions-list/model/get-empty-state.ts",
+  "status": "added",
+  "additions": 25,
+  "deletions": 0,
+  "changes": 25
+ },
+ {
+  "sha": "5a6c13f116a5871b736ef944d392317d07cd7c12",
+  "filename": "packages/features/src/transactions-list/model/get-stale-category-id.test.ts",
+  "status": "added",
+  "additions": 30,
+  "deletions": 0,
+  "changes": 30
+ },
+ {
+  "sha": "a77ae614d00a848e9ca2168ed07b46bfe4e63225",
+  "filename": "packages/features/src/transactions-list/model/get-stale-category-id.ts",
+  "status": "added",
+  "additions": 13,
+  "deletions": 0,
+  "changes": 13
+ },
+ {
+  "sha": "c05d5103db755276d9391116b263c1e43be4c668",
+  "filename": "packages/features/src/transactions-list/model/group-transaction-list-by-date.test.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/utils/group-transaction-list-by-date.test.ts"
+ },
+ {
+  "sha": "1dbb3fb76312b492e8a9a6a22446e76f72a36073",
+  "filename": "packages/features/src/transactions-list/model/group-transaction-list-by-date.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/utils/group-transaction-list-by-date.ts"
+ },
+ {
+  "sha": "6f42d52207ec7ef7c91e8f79c4611a1f2b484952",
+  "filename": "packages/features/src/transactions-list/model/parse-transactions-search-params.test.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/utils/parse-transactions-search-params.test.ts"
+ },
+ {
+  "sha": "8eb0ab57ef155e3bbbb4203c8fb66961cbf7ba5d",
+  "filename": "packages/features/src/transactions-list/model/parse-transactions-search-params.ts",
+  "status": "renamed",
+  "additions": 2,
+  "deletions": 12,
+  "changes": 14,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/utils/parse-transactions-search-params.ts"
+ },
+ {
+  "sha": "563911ce000842e11cbe2934ef6ff4361144721b",
+  "filename": "packages/features/src/transactions-list/ui/TransactionFilters.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-filters/TransactionFilters.module.scss"
+ },
+ {
+  "sha": "b92b553a7aead8ca3328a0b2f2aeba9d0ff0590b",
+  "filename": "packages/features/src/transactions-list/ui/TransactionFilters.test.tsx",
+  "status": "renamed",
+  "additions": 88,
+  "deletions": 1,
+  "changes": 89,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-filters/TransactionFilters.test.tsx"
+ },
+ {
+  "sha": "2af9693799b68c3094aa56613afb74f1ae3ba7c6",
+  "filename": "packages/features/src/transactions-list/ui/TransactionFilters.tsx",
+  "status": "renamed",
+  "additions": 45,
+  "deletions": 33,
+  "changes": 78,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-filters/TransactionFilters.tsx"
+ },
+ {
+  "sha": "5ea8b175c6cea2b5785bc8e1de0f8cdc454900f3",
+  "filename": "packages/features/src/transactions-list/ui/TransactionListServer.test.tsx",
+  "status": "added",
+  "additions": 116,
+  "deletions": 0,
+  "changes": 116
+ },
+ {
+  "sha": "43ab4c9d59524256746fc199d4f91473b68f5287",
+  "filename": "packages/features/src/transactions-list/ui/TransactionListServer.tsx",
+  "status": "added",
+  "additions": 95,
+  "deletions": 0,
+  "changes": 95
+ },
+ {
+  "sha": "3cafb654bf67f30c5ca970b65df0bdf9a3ecbde2",
+  "filename": "packages/features/src/transactions-list/ui/TransactionListSkeleton.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-list-skeleton/TransactionListSkeleton.module.scss"
+ },
+ {
+  "sha": "0624ab91448e272a85ccb2ed8f5e14b2a420bb10",
+  "filename": "packages/features/src/transactions-list/ui/TransactionListSkeleton.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-list-skeleton/TransactionListSkeleton.tsx"
+ },
+ {
+  "sha": "da704bdce39c4407126164fdd985697abfbbc300",
+  "filename": "packages/features/src/transactions-list/ui/TransactionPagination.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-pagination/TransactionPagination.test.tsx"
+ },
+ {
+  "sha": "3be97210e16d41974b654ce7622e67a04702ccef",
+  "filename": "packages/features/src/transactions-list/ui/TransactionPagination.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-pagination/TransactionPagination.tsx"
+ },
+ {
+  "sha": "a623ee3a213cd7ebb57fb36d0061a6143b407b92",
+  "filename": "packages/features/src/transactions-list/ui/transaction-filters/use-filter-query.ts",
+  "status": "added",
+  "additions": 23,
+  "deletions": 0,
+  "changes": 23
+ },
+ {
+  "sha": "4331452c555576abcbead24657d0fde92fd50a2f",
+  "filename": "packages/features/src/transactions-list/ui/transaction-filters/use-search-field.ts",
+  "status": "renamed",
+  "additions": 8,
+  "deletions": 9,
+  "changes": 17,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-filters/hooks/use-search-field.ts"
+ },
+ {
+  "sha": "a49fe8fe29ff7661594f631e699216cf56f2eee9",
+  "filename": "packages/features/src/transactions-list/ui/transaction-list-server/TransactionCard.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 1,
+  "changes": 1,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-card/TransactionCard.module.scss"
+ },
+ {
+  "sha": "dfd074c352b6ef176f9b9d5a6f2ac0cefd327489",
+  "filename": "packages/features/src/transactions-list/ui/transaction-list-server/TransactionCard.test.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-card/TransactionCard.test.tsx"
+ },
+ {
+  "sha": "0dc619c53923280459760ba99df0cf5457291b21",
+  "filename": "packages/features/src/transactions-list/ui/transaction-list-server/TransactionCard.tsx",
+  "status": "renamed",
+  "additions": 3,
+  "deletions": 11,
+  "changes": 14,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-card/TransactionCard.tsx"
+ },
+ {
+  "sha": "ec0de2e68e6a740014d42e9d3cf70a3d90213880",
+  "filename": "packages/features/src/transactions-list/ui/transaction-list-server/TransactionEmptyState.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-empty-state/TransactionEmptyState.module.scss"
+ },
+ {
+  "sha": "adcfda20b3267cdeafe76ba059d3579961a8859f",
+  "filename": "packages/features/src/transactions-list/ui/transaction-list-server/TransactionEmptyState.test.tsx",
+  "status": "added",
+  "additions": 66,
+  "deletions": 0,
+  "changes": 66
+ },
+ {
+  "sha": "5e1e04685dae8b428f6b3335c36b6330c7aca645",
+  "filename": "packages/features/src/transactions-list/ui/transaction-list-server/TransactionEmptyState.tsx",
+  "status": "renamed",
+  "additions": 9,
+  "deletions": 21,
+  "changes": 30,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-empty-state/TransactionEmptyState.tsx"
+ },
+ {
+  "sha": "ec0de2e68e6a740014d42e9d3cf70a3d90213880",
+  "filename": "packages/features/src/transactions-list/ui/transaction-list-server/TransactionError.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-error/TransactionError.module.scss"
+ },
+ {
+  "sha": "8e89e614afbe1b188ab7182ba698e4637801bc44",
+  "filename": "packages/features/src/transactions-list/ui/transaction-list-server/TransactionError.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-error/TransactionError.test.tsx"
+ },
+ {
+  "sha": "f342065b7ac2ab1681b45c94a9f983866e23238d",
+  "filename": "packages/features/src/transactions-list/ui/transaction-list-server/TransactionError.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-error/TransactionError.tsx"
+ },
+ {
+  "sha": "d98a0ee2ba6e74c32987b37f6dca1b121c399fe7",
+  "filename": "packages/features/src/transactions-list/ui/transaction-list-server/TransactionList.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-list/TransactionList.module.scss"
+ },
+ {
+  "sha": "3e1b62e43055a4317c9f1a109c8e60bd2fc6cc00",
+  "filename": "packages/features/src/transactions-list/ui/transaction-list-server/TransactionList.test.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-list/TransactionList.test.tsx"
+ },
+ {
+  "sha": "0d14c4129dd3678524ec42d5371e1ab097a23ab5",
+  "filename": "packages/features/src/transactions-list/ui/transaction-list-server/TransactionList.tsx",
+  "status": "renamed",
+  "additions": 4,
+  "deletions": 4,
+  "changes": 8,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-list/TransactionList.tsx"
+ },
+ {
+  "sha": "6aed9737073b40db708349ec8d9ac943a9e35497",
+  "filename": "packages/features/src/transactions-list/ui/transaction-list-slots.ts",
+  "status": "added",
+  "additions": 16,
+  "deletions": 0,
+  "changes": 16
+ },
+ {
+  "sha": "bad6fe869c3239fbac23f2a7f5f1f7860168986a",
+  "filename": "packages/lint-config/architecture-limits.json",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "879e309bde66180549994936e4477b2846e1776f",
+  "filename": "packages/shared/config/src/i18n/i18n-namespace.ts",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 0,
+  "changes": 2
+ }
+]

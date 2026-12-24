@@ -1,0 +1,23 @@
+{
+  "name": "@docket/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Docket bottom layer: the API contract types and pure primitives, shared by the frontend and the API",
+  "exports": {
+    "./src/*": {
+      "types": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "type-check": "tsc --noEmit -p tsconfig.json",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix"
+  },
+  "devDependencies": {
+    "@docket/typescript-config": "workspace:*",
+    "oxlint": "catalog:",
+    "typescript": "catalog:"
+  }
+}

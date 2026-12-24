@@ -1,0 +1,7 @@
+{
+  "name": "@docket/features",
+  "private": true,
+  "dependencies": {
+    "@docket/adapter-auth": "workspace:*"
+  }
+}

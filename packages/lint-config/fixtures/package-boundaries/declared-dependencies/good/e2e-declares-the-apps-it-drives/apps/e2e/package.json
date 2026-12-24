@@ -1,0 +1,8 @@
+{
+  "name": "@docket/e2e",
+  "private": true,
+  "devDependencies": {
+    "@docket/api": "workspace:*",
+    "@docket/money-tracker": "workspace:*"
+  }
+}

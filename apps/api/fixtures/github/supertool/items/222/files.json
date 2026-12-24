@@ -1,0 +1,26 @@
+[
+ {
+  "sha": "4c5e5dc01eb1119bcbf5a92fae0623a9dbb93c71",
+  "filename": "docs/modernization/decisions.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "f9e3812253656ce6c1177ace4de1201cb8346377",
+  "filename": "docs/modernization/tasks/SDD-05-team-lead-role.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "389f39127e6a90a27cde0ddbf30743f77ab94847",
+  "filename": "docs/modernization/workstreams/ws4-sdd.md",
+  "status": "modified",
+  "additions": 5,
+  "deletions": 0,
+  "changes": 5
+ }
+]

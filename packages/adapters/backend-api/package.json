@@ -1,0 +1,22 @@
+{
+  "name": "@docket/adapter-backend-api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Docket adapter of the API: the generated SDK and its fetch client; no port yet",
+  "scripts": {
+    "generate:client": "openapi-ts",
+    "type-check": "tsc --noEmit -p tsconfig.json",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix"
+  },
+  "dependencies": {
+    "@docket/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@docket/typescript-config": "workspace:*",
+    "@hey-api/openapi-ts": "0.99.0",
+    "@types/node": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:nest-ts6"
+  }
+}

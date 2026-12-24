@@ -1,0 +1,71 @@
+{
+ "url": "https://api.github.com/repos/owner/supertool/pulls/190",
+ "id": 5990904891,
+ "html_url": "https://github.com/owner/supertool/pull/190",
+ "number": 190,
+ "state": "closed",
+ "locked": false,
+ "title": "refactor(features): move the dashboard analytics to its slice (ARCH-08)",
+ "user": {
+  "login": "owner",
+  "type": "User"
+ },
+ "body": "## What & why\n\nARCH-08, PR C. The dashboard scenario moves into the slice **`analytics`** of `@supertool/features`: the filter bar, the six cards and the five readers. DEBT-05 #16 to #21 are fixed or closed on the way. The page stays in the app as the composer.\n\n## What a user sees\n\nVisible changes, each to be checked by the reviewer:\n\n- [ ] Clearing one date resets only that date. Before, both went back to the default month (#20).\n- [ ] A date typed digit by digit applies once, when it is complete. Before, the first digit of the year moved the dashboard to the default month (#20).\n- [ ] A date that the field does not offer (\"From\" after \"To\", or outside the bounds of T-115) keeps the range, and the field shows the date of the range again when it loses focus. Before, the dashboard jumped to the default month.\n- [ ] A second control changed before the first range has loaded keeps the first change; before, it was lost. The fields show the range that is loading.\n- [ ] After the change of one date the URL holds both dates.\n- [ ] The trend stays on the screen when only \"From\" changes; before, it loaded again (#21).\n- [ ] A recent transaction without a currency shows the bare amount (#21).\n- [ ] A malformed month of the trend is shown as it is, not as \"Invalid Date\" (#19).\n\nNothing else changes on the screen; see \"Visual QA\".\n\n## Card / issue\n\n`docs/modernization/tasks/ARCH-08-feature-slices.md` (status not changed; \"Outcome of PR C\" added).\n\n## Inventory and mapping\n\n\"App\" is `apps/money-tracker/src`, \"Dash\" is `app/[locale]/dashboard` in it.\n\n| Before | After (`packages/features/src/analytics/`) |\n|---|---|\n| App `actions/fetch-{category-breakdown,daily-spending,monthly-summary,monthly-trend,top-categories}.ts` | `api/`, same names; they take `(analyticsApi, params, locale)` |\n| App `actions/fetch-{daily-spending,top-categories}.test.ts` and the analytics cases of App `actions/fetch-actions.test.ts` | `api/analytics-readers.test.ts`, one table for all five readers |\n| App `utils/parse-dashboard-search-params.ts` + test | `model/parse-dashboard-search-params.ts` (pure) and `api/resolve-dashboard-search-params.ts` (default range), each with a test |\n| Dash `components/*/Dashboard*.{tsx,module.scss,test.tsx}` and the skeletons | `ui/` |\n| Dash `components/dashboard-filters/{constants,hooks/use-dashboard-filters}.ts` | `model/build-dashboard-query.ts`, `model/dashboard-filter.ts`, `model/resolve-date-draft.ts`, `ui/dashboard-filters/` |\n| Dash `components/dashboard-trend/DashboardTrendContent.tsx` | `ui/dashboard-trend/`, `model/trend-chart.ts`, `ui/bar-chart/bar-chart-style.ts` |\n| Dash `components/dashboard-daily-spending/DashboardDailySpendingContent.tsx` | `ui/dashboard-daily-spending/`, `ui/bar-chart/bar-chart-style.ts` |\n| App `actions/fetch-actions.test.ts` | deleted: PR A moved `fetchTransaction` with its test to `transaction-form`, this PR moves the analytics readers with theirs |\n| `messages/{en,uk}/dashboard-page.json`, everything but `title` | `messages/{en,uk}/analytics.json` |\n| `recharts` 3.11.3 in the app | the same version in `packages/features`. The regenerated lockfile also drops `use-sync-external-store` 1.6.0; 1.7.0 was there already |\n\nA read-only slice needs no `'use server'` binding: the page passes `backendApi.analytics` to the server components.\n\n## Debt\n\n| DEBT-05 | What changed | Tests |\n|---|---|---|\n| #16 | The bars take CSS variables. The token read, the theme observer and the placeholder are gone | `DashboardTrend.test.tsx` and `DashboardTrendContent.test.tsx` render the chart; e2e checks the colours in both themes |\n| #17 | One variable for the grid and the outline | the type; the duplicated field no longer exists |\n| #18 | The tooltip of both charts picks the series by `dataKey` and formats the string of the API | `trend-chart.test.ts`, both `*Content.test.tsx` |\n| #19 | A malformed month is shown as it is | `trend-chart.test.ts` |\n| #20 | See above; `min` / `max` and the bounds of T-115 stay | `parse-dashboard-search-params.test.ts`, `build-dashboard-query.test.ts`, `resolve-date-draft.test.ts`, `DashboardFilters.test.tsx`, two e2e tests |\n| found in review | A change builds on the one that is still loading (`useOptimistic`, like `MonthNavigator`) | `dashboard-filter.test.ts`, `DashboardFilters.test.tsx`, one e2e test |\n| #21 | Key of the trend; no currency; emptiness decided on the string | `page.test.tsx`, `DashboardRecentTransactions.test.tsx`, `amount.test.ts` |\n| #21, tooltip clipping | Closed: it does not happen. `recharts` keeps the tooltip inside the chart, checked at 390px | e2e guard for the first and the last month |\n\n## Scenarios → tests\n\n`docs/specs/dashboard/spec.md` gets six requirements.\n\n| Requirement | Tests |\n|---|---|\n| Chosen range, or the latest month | `parse-dashboard-search-params.test.ts`, `resolve-dashboard-search-params.test.ts`, `dashboard.spec.ts` |\n| A date field changes only its own end | `DashboardFilters.test.tsx`, `resolve-date-draft.test.ts`, `dashboard.spec.ts` |\n| The type filter | `DashboardFilters.test.tsx`, `build-dashboard-query.test.ts` |\n| The figures of the cards | the tests next to the cards in `ui/` |\n| The trend over twelve months | `trend-chart.test.ts`, `DashboardTrend*.test.tsx`, `page.test.tsx`, `dashboard.spec.ts` |\n| A card without figures | the tests next to the cards, `analytics-readers.test.ts` |\n\n\n## Decisions\n\nNo T-number was needed.\n\n- A bound that is missing in the URL comes from the month of the other one. A malformed bound still falls back to the default month (T-115).\n- **Tests replaced, not moved:** the unit tests of `resolveChartColors` and `checkHasChartColors` are gone, because the functions are gone. The render tests of the chart and the e2e colour tests take their place.\n- **Order of the stylesheets.** A move changes the order of the CSS files, so an override of a `@supertool/ui` class can win or lose by accident. Every such override of the slice has the double class of `.claude/rules/styles.md` now: the radius of the skeletons and the padding of the empty cards. The `font-weight` of the category in \"Recent transactions\" never won over `Typography`; it is removed and the look stays.\n- The empty cards keep the look they had before ARCH-08 (\"By category\" and \"Daily spending\" tall). On `main` \"Trend\" has become tall too, by the order that PRs A, B and G changed.\n\n## How each new test was seen to fail\n\n| Test | Made to fail by |\n|---|---|\n| E2e: typed year; cleared date | the code of `main` (3778e87) |\n| E2e: colours in light and dark | a fixed colour for the income |\n| E2e: tooltip on a phone, last month | `allowEscapeViewBox` |\n| E2e: tooltip on a phone, first month | `allowEscapeViewBox` with `reverseDirection` |\n| E2e: the type chosen before the range has loaded | not showing the pending filter |\n| Second change before the first one lands, five tests | no optimistic filter; a pending range that is ignored; a draft that is always dropped |\n| A cleared date shows the end of its month | a draft that is kept |\n| Query of the summary, the breakdown, the daily spending and the top categories | swapped dates; another limit |\n| Render of the chart | height 0; an empty colour |\n| Tooltip amounts, trend and daily | series by name; the float of the bar |\n| Malformed month | removing the guard |\n| Range from one bound; cleared date | clearing both; a parser that needs both |\n| Typed date | every change applies; partial treated as cleared; blur keeps the draft; blur ignores a cleared field; the range of an earlier digit overwrites the field; a date outside `min` / `max` applies |\n| Key of the trend, window of the trend, port passed by the page | the old key; a wrong window; a wrong parameter |\n| No currency; zero amounts | removing the guard; a wrong check |\n| Readers | hiding a failure |\n\nThe tooltip tests pass on `main` too: they guard the reason for closing that part of #21.\n\n## Evidence\n\nOn the head of this branch, with `origin/main` at 8238600 merged:\n\n- `pnpm test --force`, `pnpm lint --force`, `pnpm type-check --force`, `pnpm lint:arch`, `pnpm lint:arch:fixtures`, `pnpm fmt:check`, `pnpm stylelint`, `pnpm i18n:parity`, `pnpm afk:specs check`, `pnpm build --force`: green.\n- A `git clone` outside the repository, checked out at this commit: install with a frozen lockfile, `pnpm type-check --force` and `pnpm build --force` green.\n- E2e: `pnpm push` ran the whole suite on `98b3f4c`: 117 passed, visual baselines unchanged.\n- Limits: 137 → 125 (`adapter-boundaries/ui-vendors` 16 → 14, `next-boundaries/allowed-modules` 40 → 30). No suppression and no limit above zero in `packages/features`.\n\n### Visual QA\n\n- [x] 32 captures: en/uk × light/dark × 1440×900 and 390×844; the full page (`dateFrom=2024-12-01&dateTo=2024-12-31`), the empty page (January 2010) and the open tooltip of both charts, compared with the same captures of `main` at 8238600.\n  - The 16 tooltips and the 8 full pages are byte-identical.\n  - The 8 empty pages differ in one thing: the height of the empty \"Trend\" card (see \"Decisions\").\n- [x] The computed styles of every element of the full page and the radius, size, layout and background of all skeletons are equal to `main`, in the same eight combinations. A capture does not show the skeletons.\n- [x] The visual baselines of the e2e suite are unchanged.\n- [x] Looked at by eye, on an earlier commit of this branch: seven full or empty pages and five tooltips.\n- **Checkout:** the captures of this PR come from the production build of the worktree `agent-ad5f2cf0c9ba6b9a2` with the code of `98b3f4c`, the captures of `main` from a clean clone at 8238600.\n- **Seed:** the seed of the e2e suite. The runner starts its own database, and `global-setup` truncates and seeds it before each run. The captures show the seeded operator and change nothing. The runner removed the stack after each run.\n- Not compared with `example/track-my-life`: the reference is not in the repository. The captures are not attached.\n\n## Found and left\n\nThe first three are in the card with an owner and a trigger.\n\n- The message of an empty card has two heights: \"By category\" and \"Daily spending\" are taller than the other four. It was so before ARCH-08. Owner: `analytics`. Trigger: the dashboard surface (ARCH-09), or the next visual change of the cards.\n- In Ukrainian the tooltips show \"грн\" and the cards \"₴\". It was so before. Owner: `formatAmount` in `@supertool/core`. Trigger: the next change of the currency format, or ARCH-09.\n- `formatDayLabel` of the daily chart has no guard for a malformed date. Owner: `analytics`. Trigger: the next change of `DashboardDailySpending`.\n- §3 of the architecture doc does not list `recharts` for the `ui` segment, while §6 and T-50 allow it there. Owner: ARCH-07 PR 2, whose branch changes that row already.\n\nKnowledge delta: `packages/features/AGENTS.md` (layout and debt by slice), `docs/specs/dashboard/spec.md`, the ARCH-08 and DEBT-05 cards.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\n",
+ "labels": [],
+ "milestone": null,
+ "active_lock_reason": null,
+ "created_at": "2026-12-23T01:22:57Z",
+ "updated_at": "2026-12-23T02:37:47Z",
+ "closed_at": "2026-12-23T02:37:45Z",
+ "merged_at": "2026-12-23T02:37:45Z",
+ "merge_commit_sha": "0c6c0c09d3c24e656e25393501e7fefcc75e4e23",
+ "assignee": null,
+ "assignees": [],
+ "requested_reviewers": [],
+ "requested_teams": [],
+ "head": {
+  "label": "owner:TOOLS-ARCH-08/analytics",
+  "ref": "TOOLS-ARCH-08/analytics",
+  "repo": {
+   "full_name": "owner/supertool",
+   "fork": false,
+   "default_branch": "main"
+  },
+  "sha": "98b3f4cbbbeb24f8336597e57186ec8e37f265f7",
+  "user": {
+   "login": "owner",
+   "type": "User"
+  }
+ },
+ "base": {
+  "label": "owner:main",
+  "ref": "main",
+  "repo": {
+   "full_name": "owner/supertool",
+   "fork": false,
+   "default_branch": "main"
+  },
+  "sha": "82386005b6c070b231b14cc746cd221583a1068c",
+  "user": {
+   "login": "owner",
+   "type": "User"
+  }
+ },
+ "auto_merge": null,
+ "draft": false,
+ "merged": true,
+ "mergeable": null,
+ "rebaseable": null,
+ "mergeable_state": "unknown",
+ "merged_by": {
+  "login": "owner",
+  "type": "User"
+ },
+ "comments": 2,
+ "review_comments": 0,
+ "maintainer_can_modify": false,
+ "commits": 12,
+ "additions": 2582,
+ "deletions": 1603,
+ "changed_files": 93
+}

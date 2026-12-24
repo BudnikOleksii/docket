@@ -1,0 +1,68 @@
+{
+ "url": "https://api.github.com/repos/owner/supertool/pulls/231",
+ "id": 6027307157,
+ "html_url": "https://github.com/owner/supertool/pull/231",
+ "number": 231,
+ "state": "open",
+ "locked": false,
+ "title": "fix(features): make the import screen read well on a phone",
+ "user": {
+  "login": "owner",
+  "type": "User"
+ },
+ "body": "## Summary\n\nThree visible defects of the import screen on a phone (DEBT-06 items 16, 17 and 18):\n\n- The list of similar category names stands under the description, in the column of the title, instead of left of the title.\n- Below `media-m` the file card and its buttons wrap, so a long file name gets its own row.\n- A no-break space joins the number and the unit of a file size, so \"5.2 MB\" stays on one line. The \"file too large\" message takes its size from the same function, so it gets the space too.\n\nThe `import-export` spec has the new requirement for the size text. The change folder is archived in `docs/changes/archive/2026-12-24-import-screen-reads-well/`. No risky path is touched.\n\n## Test plan\n\n- `pnpm gates` on `3b279fed`, last line: `gates: 10 of 10 green` (tests, type-check, lint, stylelint and build run with `--force`; `lint:arch` limits pass).\n- `pnpm push`: e2e 128 passed, visual baselines included and unchanged.\n- Unit tests for the size text in `en` and `uk`; the new and updated ones failed on the old code first. The `uk` cases use English messages with the `uk` locale, so the Ukrainian hint itself is covered by the visual QA.\n\n## Visual QA\n\nBoth themes, `en` and `uk`, desktop (1440x900) and mobile (390x844), on `/transactions/import` and in the categories step of onboarding.\n\n- Implementer: 80 captures per side against `origin/main`. Only two of the four desktop sheets were looked at, as thumbnails; the rest of desktop rests on a file comparison.\n- Reviewer, on a production build: empty area, short name, 60-character name, preview with similar names, plus the report on the import page and the preview at 320 px. Pass.\n  - The list has the left edge of the title and starts 8 px under the description.\n  - At 390 px and 320 px the long name has its own row, the buttons are below it, and nothing scrolls sideways.\n  - Every size shown holds a no-break space and stays on one line.\n  - On desktop the name and the buttons share one row. Compared with `main` through the CSS, not with a capture of `main`.\n- axe: `document-title`, `page-has-heading-one` and `heading-order` only, no contrast violation. The comparison with `main` rests on the implementer's run.\n- Not captured: the \"file too large\" message (unit tests cover it) and the onboarding result after an import.\n\nKnown differences:\n\n- At 390 px a short name such as `may.json` also gets the buttons under it.\n- The onboarding hint does not break between \"5.2\" and \"MB\" on `main` either; the before and after proof for the hint is the import page and the unit tests.\n\n## Deviations from the story\n\n- **A2, captures:** the before and after captures are not attached. `gh` cannot upload images into a PR body and captures are never committed. The sheets are local, in `.playwright-cli/230/` of the `afk-team-lead-1` worktree.\n- **A2, report with similar names:** captured on the import page only. The onboarding report has no such alert, so there the preview was captured.\n\nKnowledge delta: `docs/specs/import-export/spec.md`, the DEBT-06 rows 16 to 18, the backlog row 18 in `docs/modernization/workstreams/ws4-sdd.md`.\n\n## Story candidates\n\n- The import and onboarding pages have no document title and no level-one heading, and the import preview skips a heading level when the similar-names alert is shown (axe, `document-title` and the heading rules). It matters for screen reader users. Not checked whether DEBT-06 already lists them.\n\n## Denied side steps\n\n- `ls` of `apps/money-tracker/.next/BUILD_ID` (review phase): a side check that a build existed. The server started from the build of `pnpm gates`, so nothing stayed unverified or was left behind.\n\nCloses #230\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+ "labels": [],
+ "milestone": null,
+ "active_lock_reason": null,
+ "created_at": "2026-12-24T12:38:46Z",
+ "updated_at": "2026-12-24T12:45:27Z",
+ "closed_at": null,
+ "merged_at": null,
+ "merge_commit_sha": null,
+ "assignee": null,
+ "assignees": [],
+ "requested_reviewers": [],
+ "requested_teams": [],
+ "head": {
+  "label": "owner:TOOLS-230/import-screen-reads-well",
+  "ref": "TOOLS-230/import-screen-reads-well",
+  "repo": {
+   "full_name": "owner/supertool",
+   "fork": false,
+   "default_branch": "main"
+  },
+  "sha": "3b279fed0b6ebc22c2717bf536ba5bdfdfe17382",
+  "user": {
+   "login": "owner",
+   "type": "User"
+  }
+ },
+ "base": {
+  "label": "owner:main",
+  "ref": "main",
+  "repo": {
+   "full_name": "owner/supertool",
+   "fork": false,
+   "default_branch": "main"
+  },
+  "sha": "1df9ca61e3b17bef88935f956571af7c28f52787",
+  "user": {
+   "login": "owner",
+   "type": "User"
+  }
+ },
+ "auto_merge": null,
+ "draft": false,
+ "merged": false,
+ "mergeable": false,
+ "rebaseable": false,
+ "mergeable_state": "dirty",
+ "merged_by": null,
+ "comments": 1,
+ "review_comments": 0,
+ "maintainer_can_modify": false,
+ "commits": 2,
+ "additions": 177,
+ "deletions": 25,
+ "changed_files": 12
+}

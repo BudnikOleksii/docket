@@ -1,0 +1,75 @@
+{
+ "url": "https://api.github.com/repos/owner/supertool/issues/131",
+ "html_url": "https://github.com/owner/supertool/pull/131",
+ "id": 7178794187,
+ "number": 131,
+ "title": "refactor(ui): move packages/ui to packages/shared/ui and add @supertool/lib strict-context (ARCH-04a)",
+ "user": {
+  "login": "owner",
+  "type": "User"
+ },
+ "labels": [
+  {
+   "id": 11202227406,
+   "url": "https://api.github.com/repos/owner/supertool/labels/UI%20and%20storybook",
+   "name": "UI and storybook",
+   "color": "028BBA",
+   "default": false,
+   "description": "UI components creation and storybook updates",
+   "archived_at": null,
+   "archived_by": null
+  },
+  {
+   "id": 11202227558,
+   "url": "https://api.github.com/repos/owner/supertool/labels/refactor",
+   "name": "refactor",
+   "color": "5319e7",
+   "default": false,
+   "description": "Code quality improvements",
+   "archived_at": null,
+   "archived_by": null
+  },
+  {
+   "id": 13557415210,
+   "url": "https://api.github.com/repos/owner/supertool/labels/approved",
+   "name": "approved",
+   "color": "0e8a16",
+   "default": false,
+   "description": "afk: human approval for the current head SHA (human only)",
+   "archived_at": null,
+   "archived_by": null
+  }
+ ],
+ "state": "closed",
+ "locked": false,
+ "assignees": [
+  {
+   "login": "owner",
+   "type": "User"
+  }
+ ],
+ "milestone": null,
+ "comments": 2,
+ "created_at": "2026-12-22T08:18:21Z",
+ "updated_at": "2026-12-22T08:49:17Z",
+ "closed_at": "2026-12-22T08:49:14Z",
+ "assignee": {
+  "login": "owner",
+  "type": "User"
+ },
+ "issue_field_values": [],
+ "type": null,
+ "active_lock_reason": null,
+ "draft": false,
+ "pull_request": {
+  "url": "https://api.github.com/repos/owner/supertool/pulls/131",
+  "html_url": "https://github.com/owner/supertool/pull/131",
+  "merged_at": "2026-12-22T08:49:14Z"
+ },
+ "body": "## Summary\n\nCard `docs/modernization/tasks/ARCH-04-shared-foundation.md`, **sub-task 04a only** (04b–04d follow in their own PRs; the `exports` spike has not run yet and only gates 04b).\n\n- `git mv packages/ui packages/shared/ui`; the package name stays `@supertool/ui`. `pnpm-workspace.yaml` lists `packages/shared/*`.\n- **New `@supertool/lib`** (`packages/shared/lib`) with `strict-context/create-strict-context.ts` (`createStrictContext<TValue>(name)` → `[Context, useValue]`, the hook throws a named error outside its provider) plus tests (owner decision in #119: 04a builds the factory first).\n- **Layout (T-90):** `src/components/{atoms,molecules}/<component>/` → `src/<component>/`; the combobox hooks and the accordion helper sit next to their component. Every consumer import (money-tracker, shell, widgets, storybook) moved to `@supertool/ui/src/<component>/<Component>`.\n- `toaster/toast.ts` (re-export only) deleted; `Toaster.tsx` exports `toast`.\n- `AlertDialog` and `DropdownMenu` create their contexts with `createStrictContext`. A reader outside its provider now throws instead of reading `null` (both readers always sit inside their base-ui root; new tests cover the throw).\n- `TimePicker` typed `FC<TimePickerProps>` (its limit could not move with the package).\n- **Nesting (T-91):** Turborepo does not support nested packages, so the legacy `@supertool/shared` excludes `ui/**` and `lib/**` from its turbo inputs (`packages/shared/turbo.json`) and its oxlint run, until 05c empties it. `apps/money-tracker` lists `@supertool/lib` in `transpilePackages`.\n- **Contour:** limits removed with `packages/ui` (`component-fc-type` 1, `no-barrel-files` 1, `no-direct-create-context` 2; total 692 → 688). `packages/shared/{ui,lib}` have no limit. No limit raised. The legacy `packages/ui` location is gone from `layer-path.mjs` / `frontend-location.mjs`; fixture `slice-segments/good/legacy-ui-components-dir` deleted, two ui-kit fixtures moved under `packages/shared/ui`.\n\nKnowledge delta: decisions T-90, T-91; target-architecture §1, §3, §14 row 9/12; root `AGENTS.md` map; new `packages/shared/{ui,lib}/AGENTS.md` + `CLAUDE.md`; `apps/storybook/AGENTS.md`; `packages/lint-config/AGENTS.md`; `docs/ai/knowledge/{visual-qa,skills}.md`; card Outcome — 04a (status `in-progress`) and board row.\n\n### Needs the owner\n- T-90 (flat `src/<component>/`, dropping atoms/molecules) and T-91 (nested packages with exclusions instead of moving the legacy package first) were taken by the worker; please confirm.\n- Follow-ups recorded in the card: `.claude/rules/{react,styles,storybook}.md` and `.github/pull_request_template.md` still name `packages/ui` (both directories were frozen for this PR); `scripts/ops/changed-areas.mjs` now also runs `client-drift` for `packages/shared/ui` changes; DEBT-06 item paths.\n\n## Test plan\n\n- [x] `pnpm turbo run test --force` for ui (146), lib (4), lint-config (308), shell (27), widgets (17), money-tracker (362), shared (17), storybook stories incl. a11y gate (93) — all green\n- [x] `pnpm lint --force`, `pnpm type-check --force` (CI placeholder env), `pnpm fmt:check`, `pnpm stylelint`, `pnpm i18n:parity` — green\n- [x] `pnpm lint:arch:fixtures` (41 checks) and `pnpm lint:arch` (37 rules, 813 files, every count equals its limit)\n- [x] `pnpm turbo run build --filter=@supertool/money-tracker --filter=@supertool/storybook --force` — green\n- [x] `pnpm push`: contour green, e2e `80 passed (36.1s)` including the visual baselines in both themes and both viewports; remote ref confirmed at `0005c07`\n\n### Visual QA\n- [x] Not a UI/style change — no markup, style or token changed (file moves, import paths, context factory). Evidence instead: e2e visual baselines (light/dark × desktop/mobile) unchanged and green in `pnpm push`; Storybook story tests green.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+ "closed_by": {
+  "login": "owner",
+  "type": "User"
+ },
+ "state_reason": null
+}

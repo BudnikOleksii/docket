@@ -1,0 +1,90 @@
+{
+ "url": "https://api.github.com/repos/owner/supertool/pulls/203",
+ "id": 5995671397,
+ "html_url": "https://github.com/owner/supertool/pull/203",
+ "number": 203,
+ "state": "closed",
+ "locked": false,
+ "title": "feat(api): save the locale of a sign-up to the new profile (ARCH-08)",
+ "user": {
+  "login": "owner",
+  "type": "User"
+ },
+ "body": "**This PR touches risky paths (`apps/api/src/auth/**`, `packages/adapters/auth/**`, `.claude/**`) and waits for the owner's `approved` label.** It is DEBT-01 #8 (T-68), the second PR of ARCH-08 PR E. The first one, #201, is merged.\n\n## What and why\n\nA person who signs up on the Ukrainian page gets a profile with the default locale, so the next sign-in opens the app in English. The form sends the language of the page since #201, but the API ignores it. Now the API saves it to the new profile.\n\n- **API** (`apps/api/src/auth/auth.ts`): `locale` becomes an additional field of better-auth, and its input is checked against `LOCALE_CODE_LIST`. No value, an unknown one, another type or a text of 10,000 characters all keep the default of the column, `en`. The sign-up itself still succeeds.\n- **Nothing else opens.** A sign-up still cannot set the role, the default currency, the state of the onboarding or `emailVerified`; the integration spec sends them and reads the profile.\n- **Nothing changes without the field.** `returned: false` keeps `locale` out of the answers of better-auth, as before. The test of a sign-up without the field passes on the `auth.ts` of `main` too.\n- **One side effect to know.** better-auth uses the same field list for its `/update-user` endpoint, so a signed-in person can change their own `locale` there too, with the same check. They can already do that through the users endpoint (`UpdateUserDto`).\n- **Adapter:** the matching additional field; the port has it since #201.\n- **`.claude/` and `packages/adapters/auth/AGENTS.md`:** they no longer name `packages/widgets`, which #201 deleted. The path globs of the rules keep `widgets`, because ARCH-09 creates that layer. A grep over the repo finds the old package only in cards and in the audit and inventory snapshots; every other hit (architecture document, ws3, rules and fixtures of the contour) means the new layer of ARCH-09.\n\nNo migration, no new environment variable; the OpenAPI document and the generated client do not change.\n\n## Scenarios and tests\n\n| `docs/specs/auth/spec.md` | Test |\n|---|---|\n| The language of a sign-up …: A sign-in opens the saved language | e2e `locale` \"opens the app in it at the next sign-in from a browser without cookies\"; integration \"is saved to the new profile\" |\n| … The language is missing or not supported | integration \"is the default one when the request has none\", \"is the default one for …\" (7) |\n| … The request holds other fields of the profile | integration \"opens no way to other fields of the profile\" |\n| A visitor creates an account: The form is empty | `SignUpForm.test.tsx` \"blocks the untouched form\" (left by the review of #201) |\n\nThe e2e test signs up through the form on `/uk/sign-up`. It clears the cookies before the sign-in: the language cookie would send `/sign-in` to `/uk` anyway and hide a wrong result.\n\n## How each new test was seen to fail\n\n| Mutation | Result |\n| --- | --- |\n| `auth.ts` of `main` | 3 of the 11 integration tests fail; the e2e test fails too, with `/onboarding` instead of `/uk/onboarding` |\n| no check of the value | 8 fail |\n| without `returned: false` | 2 fail |\n| an unknown value becomes `en` instead of being ignored | 1 fails: an update with an unsupported locale would overwrite the stored one |\n| the sign-up schema without the rule for the email | \"blocks the untouched form\" fails |\n\nOne gap: the adapter's own field line is not guarded. With it removed, the adapter tests and the type check still pass, because better-auth's client sends unknown fields as they are. The line is there so that the adapter and `auth.ts` list the same fields.\n\nNo old test is removed, renamed or weakened.\n\n## Evidence\n\nOn `c4eb68f`, with `main` at `3e5c7de` merged:\n\n- `pnpm test --force` (with the API integration specs), `pnpm type-check --force`, `pnpm lint --force`, `pnpm lint:arch`, `pnpm lint:arch:fixtures`, `pnpm fmt:check`, `pnpm stylelint --force`, `pnpm i18n:parity`, `pnpm afk:specs check`, `pnpm build --force`: green.\n- `pnpm generate:client`: no diff.\n- E2e: `pnpm push` ran the whole suite: 127 passed, visual baselines unchanged.\n- **Merge order with #202 (`c435e8e`) and #208 (`44ab2ba`):** `git merge-tree` finds no conflict with either one or with both, and every order gives the same tree.\n\n## What a user sees\n\n- [ ] Sign up on `/uk/sign-up`, then sign in on `/sign-in` in a private window: the app opens in Ukrainian.\n- [ ] Sign up on `/sign-up`: the app stays in English at the next sign-in.\n\nNo screen looks different, so there are no screenshots.\n\n## Found and left\n\nNothing.\n\nKnowledge delta: `docs/specs/auth/spec.md`, `packages/adapters/auth/AGENTS.md`, `.claude/rules/{i18n,next-navigation}.md`, `.claude/skills/{slice-migration,afk-code-reviewer}/SKILL.md`, the cards DEBT-01 and ARCH-08.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+ "labels": [
+  {
+   "id": 13557415210,
+   "url": "https://api.github.com/repos/owner/supertool/labels/approved",
+   "name": "approved",
+   "description": "afk: human approval for the current head SHA (human only)",
+   "color": "0e8a16",
+   "default": false,
+   "archived_at": null,
+   "archived_by": null
+  }
+ ],
+ "milestone": null,
+ "active_lock_reason": null,
+ "created_at": "2026-12-23T06:44:30Z",
+ "updated_at": "2026-12-23T07:50:59Z",
+ "closed_at": "2026-12-23T07:50:57Z",
+ "merged_at": "2026-12-23T07:50:56Z",
+ "merge_commit_sha": "b89909c755d47b9ad2df906e55b6db77a8badf83",
+ "assignee": {
+  "login": "owner",
+  "type": "User"
+ },
+ "assignees": [
+  {
+   "login": "owner",
+   "type": "User"
+  }
+ ],
+ "requested_reviewers": [],
+ "requested_teams": [],
+ "head": {
+  "label": "owner:TOOLS-ARCH-08/sign-up-locale",
+  "ref": "TOOLS-ARCH-08/sign-up-locale",
+  "repo": {
+   "full_name": "owner/supertool",
+   "fork": false,
+   "default_branch": "main"
+  },
+  "sha": "c4eb68f9412e8c439c8f8c9fcb442a6547f5f124",
+  "user": {
+   "login": "owner",
+   "type": "User"
+  }
+ },
+ "base": {
+  "label": "owner:main",
+  "ref": "main",
+  "repo": {
+   "full_name": "owner/supertool",
+   "fork": false,
+   "default_branch": "main"
+  },
+  "sha": "3e5c7dec82ffdb46d52aaf785df03b7c5eea1165",
+  "user": {
+   "login": "owner",
+   "type": "User"
+  }
+ },
+ "auto_merge": null,
+ "draft": false,
+ "merged": true,
+ "mergeable": null,
+ "rebaseable": null,
+ "mergeable_state": "unknown",
+ "merged_by": {
+  "login": "owner",
+  "type": "User"
+ },
+ "comments": 1,
+ "review_comments": 0,
+ "maintainer_can_modify": false,
+ "commits": 6,
+ "additions": 215,
+ "deletions": 9,
+ "changed_files": 14
+}

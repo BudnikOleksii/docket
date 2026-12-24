@@ -1,0 +1,4 @@
+/** One namespace is one file `apps/web/messages/<locale>/<namespace in kebab-case>.json`. */
+export const I18N_NAMESPACE = {
+  homePage: 'homePage',
+} as const;
