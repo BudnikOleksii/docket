@@ -112,7 +112,7 @@
   "backpressure": { "ideas": 5, "bugs": 10 },
   "riskyPaths": [
     "apps/api/src/database/migrations/**",
-    "apps/api/src/modules/github/live/**",
+    "apps/api/src/modules/github/**",
     "apps/api/src/modules/decision/**",
     "scripts/afk/**",
     "afk.config.json",

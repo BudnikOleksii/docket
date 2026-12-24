@@ -56,7 +56,7 @@ const RISKY_PATH_CASE_LIST = [
   ['apps/api/src/database/migrations/0001_add.sql', true],
   ['apps/api/src/database/migrations/meta/_journal.json', true],
   ['apps/api/src/modules/github/live/live-github.gateway.ts', true],
-  ['apps/api/src/modules/github/fixture/fixture-github.gateway.ts', false],
+  ['apps/api/src/modules/github/fixture/fixture-github.gateway.ts', true],
   ['apps/api/src/modules/decision/decision.service.ts', true],
   ['setup-manifest.json', true],
   ['packages/shared/core/src/api-contract/types.gen.ts', false],

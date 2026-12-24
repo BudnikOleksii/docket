@@ -24,7 +24,7 @@ The layers, segments and import rules of supertool stay. A package is created by
 | Package | Holds in the first version |
 |---|---|
 | `apps/web` | Vite entry, thin route files, messages, provider tree |
-| `apps/api` | modules `queue`, `item`, `decision`, `repository`; the GitHub gateway in `src/modules/github`, its live implementation in `live/` there |
+| `apps/api` | modules `queue`, `item`, `decision`, `repository`; the GitHub gateway in `src/modules/github` |
 | `apps/storybook`, `apps/e2e` | as in supertool |
 | `packages/shared/core` | `AppError`, port interfaces, API contract types |
 | `packages/shared/config` | routes, locales, limits, reason codes |

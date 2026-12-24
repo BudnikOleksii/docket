@@ -36,14 +36,23 @@ What had to be edited in a file taken from supertool while the skeleton was buil
 | 2026-12-24 | `scripts/afk` | Nothing, except the own `repository.test.mjs`. Taken from `b447673f` (S1b). | As planned. |
 | 2026-12-24 | afk needs a root `.env.example` | `afk:comment` reads this file before every post and fails without it. Docket keeps its variables in `apps/api/.env.example`, so the root file has no variables, only a comment. | The path is fixed in `redact.mjs`. A finding for supertool: the path belongs into the config, or a missing file means no names. |
 | 2026-12-24 | The guard against `.env*` | The owner creates the root `.env.example` by hand: `guard-bash.mjs` stops an agent from writing any `.env*` file, examples included. | The rule is right for secrets, but a story that adds a variable (D4) will meet it too. |
-| 2026-12-24 | Roles: `afk-implementer`, `afk-reviewer` | Ports, the start of the app, generators and the Drizzle steps moved to `docs/ai/project-profile.md`; the sign-in step is gone. | S2 is not done. The profile has the sections that S2 names. |
-| 2026-12-24 | Roles: `afk-spec-writer`, `afk-spec-reviewer` | No cards and no slice migration; capabilities come from `docs/architecture.md`. | Work is tracked in issues only. |
-| 2026-12-24 | Role: `afk-code-reviewer` | Own list of `[review]` hard rules, other documents, no card as a source of requirements. | The skill repeats the hard rules of supertool in its own text. |
-| 2026-12-24 | `phase-rules.md`, `docs/sdd/spec.md` | The place of the architecture document and of the decisions; the contract says that the decisions `T-…` are in supertool. | Bound paths. |
-| 2026-12-24 | `.claude/rules` | `react`, `i18n` and `styles` rewritten, one line of `javascript`. | Next.js, next-intl and the tokens of supertool. |
 | 2026-12-24 | `.claude/settings.json` | `curl` only to ports 4000 and 4001; without Notion and compose; the stamp name. | The live mode on 4100 will be able to approve. The rule matches a prefix, so it stops accidents, not intent. |
-| 2026-12-24 | `afk.config.json` | Prefix and risky paths. The live gateway is `apps/api/src/modules/github/live/**`, not the whole gateway. | D2 builds the port and the fixture gateway and is planned without an approval. |
+| 2026-12-24 | `afk.config.json` | Prefix `DOCKET-` and the risky paths of the bootstrap plan. | D2 builds the gateway, so its pull request waits for `approved`, although the story table said no. |
 | 2026-12-24 | Manifest | `setup-manifest.json`, `pnpm setup:check` (a gate and a CI step), `pnpm setup:pull --from <checkout>`. | 630 files are locked, 49 are edited and listed with a reason. |
+| 2026-12-24 | All roles | `TOOLS-<n>/` is `DOCKET-<n>/`, `@supertool/` is `@docket/`. `afk-preamble` and `afk-team-lead` have no other change. | Names of the project. |
+| 2026-12-24 | `afk-implementer`: knowledge delta | The documents to update are those of `docs/ai/project-profile.md`, "Documents". | It named `target-architecture.md` and `docs/modernization/decisions.md`. |
+| 2026-12-24 | `afk-implementer`: merge conflict | The generators and the steps for Drizzle migrations moved to the profile. The command for visual baselines is gone. | Facts of the project; Docket has no baselines. |
+| 2026-12-24 | `afk-reviewer`: visual QA | Ports and the start of the app come from the profile. The sign-in as the seeded operator is gone. | It named 3000 and 3001; Docket has no sign-in. |
+| 2026-12-24 | `afk-spec-writer`: sources | It reads the documents the story links to, not PRD files or cards. | Neither exists here. |
+| 2026-12-24 | `afk-spec-writer`: capability | The list is in `docs/architecture.md`, "Capabilities". | It named `target-architecture.md`. |
+| 2026-12-24 | `afk-spec-writer`, `afk-spec-reviewer`: slice migration | The step and its check are gone, "or card" too. | Docket has nothing to migrate and no cards. |
+| 2026-12-24 | `afk-code-reviewer`: rules | Reads `docs/architecture.md` as the target; the examples of `[review]` and `[ci]` rules are those of Docket; the heading is "Hard rules". | It repeated the hard rules of supertool: money strings, reference repositories. |
+| 2026-12-24 | `afk-code-reviewer`: requirements | The source is the issue only. | It looked for a card first. |
+| 2026-12-24 | `afk-code-reviewer`: knowledge delta, not reviewed, example | `docs/architecture.md` and `docs/decisions.md`; without `docs/history/**`; the example of a missing file is `packages/shared/ui/AGENTS.md`. | Files that do not exist here. |
+| 2026-12-24 | `phase-rules.md` | `docs/architecture.md` before a new dependency; "Where to look next" instead of "pattern authority". | The file and the section have other names. |
+| 2026-12-24 | `create-pr`, `review-comments` | No cards and no CodeRabbit; other examples. | Not used here. |
+| 2026-12-24 | `docs/sdd/spec.md` | The place of the decisions and the architecture, port 4000, the example of the risky paths, no capability has a file yet. The decisions `T-…` are linked in supertool. | Bound lines. Section 2 still names `docs/product/prds/` and `pnpm afk:inbox`: they are planned parts of afk. |
+| 2026-12-24 | `.claude/rules` | `react`, `i18n` and `styles` rewritten, one line of `javascript`. | Next.js, next-intl and the tokens of supertool. |
 
 ## Stack notes
 

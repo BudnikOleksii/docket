@@ -4,5 +4,5 @@ One row for each decision taken after the skeleton: what was decided, why, and b
 
 | # | Date | Decision | Why | By |
 |---|---|---|---|---|
-| D-01 | 2026-12-24 | The live implementation of `GitHubGateway` lives in `apps/api/src/modules/github/live/` and is a risky path; its port and the fixture implementation are not | the live one will hold the token; the fixture one can do no harm, and D2 would otherwise wait for an approval | Proposed by the skeleton session |
+| D-01 | 2026-12-24 | The GitHub gateway lives in `apps/api/src/modules/github/`, the decision module in `apps/api/src/modules/decision/`; both are risky paths | the [bootstrap plan](bootstrap-plan.md#the-skeleton) names them without a path, and `afk.config.json` needs one | Plan by the owner, paths by the skeleton session |
 | D-02 | 2026-12-24 | The list of capabilities in [architecture.md](architecture.md#capabilities) | the spec writer may not invent one | Proposed by the skeleton session |

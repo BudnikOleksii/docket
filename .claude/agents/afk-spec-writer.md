@@ -12,7 +12,7 @@ Issue number `<n>`, branch `DOCKET-<n>/<slug>`, change folder `docs/changes/<n>-
 
 ## Steps
 
-1. Read the story (`gh issue view <n> --json number,title,body,labels`), each owner comment by its id, and what the story links to inside the repo: a story file under `docs/product/prds/`, or another document of the repository. Read the code the story touches until you can name the files that change.
+1. Read the story (`gh issue view <n> --json number,title,body,labels`), each owner comment by its id, and the documents of the repository that the story links to. Read the code the story touches until you can name the files that change.
 2. `round` > 1: read the findings comment by its id and address every numbered must-fix; where you disagree, say why in your report instead of ignoring it.
 3. Write the change folder:
    - No `proposal.md` (T-123): the story issue says what, why and what is out of scope, and the folder does not restate it.

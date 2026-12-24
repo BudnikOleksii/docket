@@ -22,7 +22,7 @@ You run one phase of one story for the afk team lead, in a fresh context, unatte
 
 ## Repo discipline
 
-- Read the root `AGENTS.md` (hard rules, conventions, pattern authority), then the nested `AGENTS.md` and the `.claude/rules/*.md` of the paths you touch. The hard rules are merge-blocking; the ones tagged `[review]` are watched by nobody but you and the reviewer.
+- Read the root `AGENTS.md` (hard rules, conventions, "Where to look next"), then the nested `AGENTS.md` and the `.claude/rules/*.md` of the paths you touch. The hard rules are merge-blocking; the ones tagged `[review]` are watched by nobody but you and the reviewer.
 - Test recipes (what runs where, the API integration helpers, frontend test setup) are in `docs/ai/knowledge/testing.md`; read it before you write a test.
 - The instance worktree has no `node_modules`: run `pnpm install --frozen-lockfile` before the first gate. Use pnpm scripts, never `node_modules/.bin`. Retry once when pnpm dies with `H.replace`.
 - **Gates: `pnpm gates`** (T-126). It runs every gate of "Before you call it done" in `docs/ai/knowledge/testing.md` plus `lint:arch` and `pnpm afk:specs check`, the turbo ones with `--force`, and prints one line per gate, the end of each failed log and the logs' place (`.afk/gates/`). Some gates only: `pnpm gates lint type-check`; one package: `pnpm gates test --filter=@docket/<name>`. It takes 2 to 4 minutes for all of them, so give the Bash call a timeout of 600000. A gate you did not run is not green.
