@@ -7,7 +7,8 @@ Long-form companion of the root `AGENTS.md` (hard rule 5: tests ship in the same
 | Kind | Where | Tool |
 |---|---|---|
 | API unit specs | `apps/api/src/**/*.spec.ts`, next to the code | Vitest + SWC |
-| API integration specs | `apps/api/test/integration/<feature>.integration.spec.ts` | Vitest + Testcontainers, needs Docker |
+| API integration specs | `apps/api/test/integration/<feature>.integration.spec.ts` | Vitest; with Testcontainers and Docker when the endpoint reads the database |
+| Contract with the scripts of afk | `apps/api/test/contract/*.contract.spec.ts` | Vitest; runs `scripts/afk` and reads the result with Docket's parser |
 | Unit and component tests of the packages | `src/**/*.test.ts(x)`, next to the code | Vitest |
 | Story tests and the a11y gate | `apps/storybook/src/stories/` | Vitest browser mode; an axe violation fails |
 | Lint rules | `packages/lint-config/**/*.test.mjs` and its fixtures | Vitest, `pnpm lint:arch:fixtures` |
@@ -26,7 +27,7 @@ Long-form companion of the root `AGENTS.md` (hard rule 5: tests ship in the same
 
 - Nest finds a dependency by decorator metadata, so every injected parameter needs `@Inject(...)` and must not be an `import type`.
 - One unit spec per controller and service. Mock the layer below, not the database driver.
-- An integration spec starts its own PostgreSQL container, applies the real migrations and boots the real `AppModule`. The examples are in `apps/api/test/integration/`. Go through HTTP.
+- An integration spec boots the real `AppModule`. When the endpoint reads the database, it starts its own PostgreSQL container and applies the real migrations; otherwise the address of a closed port is enough. The examples are in `apps/api/test/integration/`. Go through HTTP.
 - No test needs a token or the network. GitHub is the recorded files in `apps/api/fixtures/github/` or a small file written by hand next to the test.
 
 ## Before you call it done

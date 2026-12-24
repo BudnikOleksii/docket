@@ -285,6 +285,12 @@ importers:
 
   apps/api:
     dependencies:
+      '@docket/config':
+        specifier: workspace:*
+        version: link:../../packages/shared/config
+      '@docket/core':
+        specifier: workspace:*
+        version: link:../../packages/shared/core
       '@nestjs/common':
         specifier: 12.7.4
         version: 12.7.4(reflect-metadata@0.2.2)(rxjs@7.8.2)

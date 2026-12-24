@@ -9,6 +9,72 @@ export type HealthResponseDto = {
     database: 'up' | 'down';
 };
 
+export type QuestionNotAnsweredReasonDto = {
+    code: 'QUESTION_NOT_ANSWERED';
+    questionCount: number;
+    /**
+     * Raw Markdown of the pull request
+     */
+    firstQuestion: string;
+};
+
+export type DiffersFromStoryReasonDto = {
+    code: 'DIFFERS_FROM_STORY';
+    itemIdList: Array<string>;
+};
+
+export type ReviewNotReadableReasonDto = {
+    code: 'REVIEW_NOT_READABLE';
+};
+
+export type MergedPastReviewReasonDto = {
+    code: 'MERGED_PAST_REVIEW';
+};
+
+export type UserCanNoticeReasonDto = {
+    code: 'USER_CAN_NOTICE';
+    capabilityList: Array<string>;
+};
+
+export type QueueRepositoryDto = {
+    owner: string;
+    name: string;
+};
+
+export type QueueRowDto = {
+    repository: QueueRepositoryDto;
+    number: number;
+    title: string;
+    /**
+     * The address on GitHub
+     */
+    url: string;
+    mergedAt: string;
+    reasonList: Array<QuestionNotAnsweredReasonDto | DiffersFromStoryReasonDto | ReviewNotReadableReasonDto | MergedPastReviewReasonDto | UserCanNoticeReasonDto>;
+};
+
+export type QueuePullRequestDto = {
+    repository: QueueRepositoryDto;
+    number: number;
+    title: string;
+    /**
+     * The address on GitHub
+     */
+    url: string;
+    mergedAt: string;
+};
+
+export type QueueDayDto = {
+    date: string;
+    mergedCount: number;
+    rowList: Array<QueueRowDto>;
+    quietList: Array<QueuePullRequestDto>;
+};
+
+export type QueueResponseDto = {
+    dayList: Array<QueueDayDto>;
+};
+
 export type HealthCheckData = {
     body?: never;
     path?: never;
@@ -27,3 +93,28 @@ export type HealthCheckResponses = {
 };
 
 export type HealthCheckResponse = HealthCheckResponses[keyof HealthCheckResponses];
+
+export type QueueListData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * IANA time zone
+         */
+        timeZone: string;
+    };
+    url: '/api/queue';
+};
+
+export type QueueListErrors = {
+    /**
+     * The time zone is missing or unknown
+     */
+    400: unknown;
+};
+
+export type QueueListResponses = {
+    200: QueueResponseDto;
+};
+
+export type QueueListResponse = QueueListResponses[keyof QueueListResponses];

@@ -65,7 +65,7 @@ The behaviour of the product is written down per capability in `docs/specs/<capa
 
 | Route | Does |
 |---|---|
-| `GET /api/queue` | waiting items, days with rows and quiet lists, the state of each repository |
+| `GET /api/queue?timeZone=` | waiting items, days with rows and quiet lists, the state of each repository. Today only the days with what was merged. `timeZone` is required and decides what a day is |
 | `GET /api/items/:owner/:repo/:number` | everything the page shows, with the head SHA |
 | `POST …/approvals` `{ headSha }` | sets `approved` |
 | `POST …/comments` `{ body, resume }` | posts the comment; `resume` also removes `needs human` |
