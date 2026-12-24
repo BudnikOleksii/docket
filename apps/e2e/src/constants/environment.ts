@@ -7,3 +7,8 @@ export const API_HEALTH_URL = 'http://127.0.0.1:4001/api/health';
 export const BROWSER_SERVER_WS_ENDPOINT = 'ws://127.0.0.1:4200/';
 export const API_PACKAGE_DIR = join(PACKAGE_ROOT, '..', 'api');
 export const WEB_PACKAGE_DIR = join(PACKAGE_ROOT, '..', 'web');
+
+export const API_ENVIRONMENT = {
+  PORT: '4001',
+  DATABASE_URL: 'postgres://docket:docket@127.0.0.1:5443/docket_e2e',
+} as const;

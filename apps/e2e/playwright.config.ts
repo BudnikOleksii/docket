@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 import {
+  API_ENVIRONMENT,
   API_HEALTH_URL,
   API_PACKAGE_DIR,
   BROWSER_SERVER_WS_ENDPOINT,
@@ -31,6 +32,7 @@ export default defineConfig({
       name: 'api',
       command: 'node dist/main.js',
       cwd: API_PACKAGE_DIR,
+      env: API_ENVIRONMENT,
       url: API_HEALTH_URL,
       reuseExistingServer: false,
       timeout: SERVER_START_TIMEOUT_MS,

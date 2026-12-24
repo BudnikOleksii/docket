@@ -1,3 +1,4 @@
+import '@docket/ui/src/styles/index.scss';
 import type { Preview } from '@storybook/react-vite';
 
 import { withThemeByDataAttribute } from '@storybook/addon-themes';

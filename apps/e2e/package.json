@@ -7,7 +7,11 @@
   "scripts": {
     "stack:up": "docker compose -f docker-compose.yml up --detach --wait",
     "stack:down": "docker compose -f docker-compose.yml down --volumes",
-    "type-check": "tsc --noEmit -p tsconfig.json"
+    "type-check": "tsc --noEmit -p tsconfig.json",
+    "test:e2e": "node ../../scripts/ops/e2e-run.mjs",
+    "report": "playwright show-report",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix"
   },
   "devDependencies": {
     "@docket/api": "workspace:*",
@@ -15,6 +19,7 @@
     "@docket/web": "workspace:*",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",
+    "oxlint": "catalog:",
     "typescript": "catalog:"
   }
 }
