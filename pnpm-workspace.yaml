@@ -3,6 +3,7 @@ packages:
   - 'packages/*'
   - 'packages/shared/*'
   - 'packages/adapters/*'
+  - 'scripts/afk'
   - 'scripts/ops'
 allowBuilds:
   # install-time telemetry (via swagger-ui-dist) is never allowed

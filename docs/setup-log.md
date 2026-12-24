@@ -27,12 +27,23 @@ What had to be edited in a file taken from supertool while the skeleton was buil
 | 2026-12-24 | `e2e-run.mjs` | Ports 4000, 4001, 5443, 4200; the build gets only `DATABASE_URL`. | The ports and the environment are written in the script, not in a config. |
 | 2026-12-24 | `changed-areas.mjs`, `turbo.json` | Without the path of the theme switcher. | No such file. |
 | 2026-12-24 | `check-pinned-versions.mjs` | Without the check of Dockerfiles. | No Dockerfile yet. |
-| 2026-12-24 | `run-gates.mjs` | Without `afk:specs`. | It comes back with step 7. |
+| 2026-12-24 | `run-gates.mjs`, `scripts/ops` tests | One gate more, `setup:check`; the tests of `scripts/setup` run with those of `scripts/ops`. | New here. |
 | 2026-12-24 | `check-i18n-parity.mjs` | Compares only the locale list; no labels of a language switcher. | No switcher yet. |
 | 2026-12-24 | `check-ai-setup.mjs`, budget | A shorter exception list; its own size budget. | The list names paths of supertool in the code. |
 | 2026-12-24 | CI, Dependabot, PR template | One variable in the environment, read-only permissions, no Docker section, a web-stack group, its own template. | Another stack; card numbers of supertool say nothing here. |
-| 2026-12-24 | `.claude/`, skills, `docs/ai/knowledge` | Not carried over yet. | Step 7. |
+| 2026-12-24 | Skills, rules, commands left out | `feature-slice`, `slice-migration`, `vercel-composition-patterns`, `grill-me`, `next-navigation.md`, the command `fix-issue`. | Next.js, a migration that Docket does not have, or not in the transfer table. |
 | 2026-12-24 | `packages/shared/lib` | Not created. | No story needs it yet; a package is created by its first story. |
+| 2026-12-24 | `scripts/afk` | Nothing, except the own `repository.test.mjs`. Taken from `b447673f` (S1b). | As planned. |
+| 2026-12-24 | afk needs a root `.env.example` | `afk:comment` reads this file before every post and fails without it. Docket keeps its variables in `apps/api/.env.example`, so the root file has no variables, only a comment. | The path is fixed in `redact.mjs`. A finding for supertool: the path belongs into the config, or a missing file means no names. |
+| 2026-12-24 | The guard against `.env*` | The owner creates the root `.env.example` by hand: `guard-bash.mjs` stops an agent from writing any `.env*` file, examples included. | The rule is right for secrets, but a story that adds a variable (D4) will meet it too. |
+| 2026-12-24 | Roles: `afk-implementer`, `afk-reviewer` | Ports, the start of the app, generators and the Drizzle steps moved to `docs/ai/project-profile.md`; the sign-in step is gone. | S2 is not done. The profile has the sections that S2 names. |
+| 2026-12-24 | Roles: `afk-spec-writer`, `afk-spec-reviewer` | No cards and no slice migration; capabilities come from `docs/architecture.md`. | Work is tracked in issues only. |
+| 2026-12-24 | Role: `afk-code-reviewer` | Own list of `[review]` hard rules, other documents, no card as a source of requirements. | The skill repeats the hard rules of supertool in its own text. |
+| 2026-12-24 | `phase-rules.md`, `docs/sdd/spec.md` | The place of the architecture document and of the decisions; the contract says that the decisions `T-…` are in supertool. | Bound paths. |
+| 2026-12-24 | `.claude/rules` | `react`, `i18n` and `styles` rewritten, one line of `javascript`. | Next.js, next-intl and the tokens of supertool. |
+| 2026-12-24 | `.claude/settings.json` | `curl` only to ports 4000 and 4001; without Notion and compose; the stamp name. | The live mode on 4100 will be able to approve. The rule matches a prefix, so it stops accidents, not intent. |
+| 2026-12-24 | `afk.config.json` | Prefix and risky paths. The live gateway is `apps/api/src/modules/github/live/**`, not the whole gateway. | D2 builds the port and the fixture gateway and is planned without an approval. |
+| 2026-12-24 | Manifest | `setup-manifest.json`, `pnpm setup:check` (a gate and a CI step), `pnpm setup:pull --from <checkout>`. | 630 files are locked, 49 are edited and listed with a reason. |
 
 ## Stack notes
 

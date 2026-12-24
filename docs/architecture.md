@@ -24,7 +24,7 @@ The layers, segments and import rules of supertool stay. A package is created by
 | Package | Holds in the first version |
 |---|---|
 | `apps/web` | Vite entry, thin route files, messages, provider tree |
-| `apps/api` | modules `queue`, `item`, `decision`, `repository`; the GitHub gateway |
+| `apps/api` | modules `queue`, `item`, `decision`, `repository`; the GitHub gateway in `src/modules/github`, its live implementation in `live/` there |
 | `apps/storybook`, `apps/e2e` | as in supertool |
 | `packages/shared/core` | `AppError`, port interfaces, API contract types |
 | `packages/shared/config` | routes, locales, limits, reason codes |
@@ -47,6 +47,19 @@ No `widgets`, no `env` adapter: the web app has one origin and no environment.
 | Server actions return `ActionState` | a mutation in the `api` segment of the feature; errors stay `AppError` codes |
 | `next-intl` with locale routes | `use-intl`, language in `Preferences`, no locale in the address |
 | `next-boundaries/*` lint rules | a rule that keeps `@tanstack/react-router` in `apps/web` and one `lib` directory |
+
+## Capabilities
+
+The behaviour of the product is written down per capability in `docs/specs/<capability>/spec.md` ([format](sdd/spec.md)). The list is fixed; a new one is added here first.
+
+| Capability | Covers |
+|---|---|
+| `queue` | what is in the queue and why, and the screen that shows it |
+| `item` | the page of one pull request or issue |
+| `decisions` | approve, answer, mark as seen, create an issue |
+| `repositories` | which repositories are read, and the settings |
+| `design-system` | themes, language and the behaviour of the shared components |
+| `operations` | what starting and watching the API depends on: health, environment, live mode |
 
 ## API
 
@@ -110,7 +123,7 @@ Without a sign-in the danger is not another person but **another program on this
 1. **The fixture gateway is the default.** Development, tests, e2e and visual QA never see a token. `DOCKET_GITHUB=live` without a token does not start.
 2. **The live instance is separate:** its own port 4100, started only by the owner from the main checkout. Agents work in worktrees, where the `.env` does not exist.
 3. **The live instance answers only to `127.0.0.1:4100`,** not to `localhost`, so the allowed `curl` does not reach it by accident.
-4. **The permission is narrowed** to the ports 4000 and 4001 in Docket. supertool has the same line and needs the same change before the first live decision.
+4. **The permission is narrowed** to the ports 4000 and 4001 in `.claude/settings.json` of Docket. supertool has the same line and needs the same change before the first live decision.
 
 This stops accidents and shortcuts, not an agent that tries hard: it runs as the same user as the owner, today as well.
 

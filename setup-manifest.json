@@ -1,0 +1,2796 @@
+{
+  "source": "https://github.com/BudnikOleksii/supertool",
+  "commit": "b447673feaf977fd662d616c99bfa51970f7bf62",
+  "renameList": [
+    {
+      "from": "@supertool/",
+      "to": "@docket/"
+    },
+    {
+      "from": "SUPERTOOL_",
+      "to": "DOCKET_"
+    },
+    {
+      "from": "TOOLS-",
+      "to": "DOCKET-"
+    },
+    {
+      "from": "supertool",
+      "to": "docket"
+    }
+  ],
+  "completeDirectoryList": [
+    "scripts/afk"
+  ],
+  "fileMap": {
+    ".claude/agents/afk-implementer.md": {
+      "mode": "edited",
+      "reason": "names the project profile and the documents of Docket; becomes the same after story S2 of supertool",
+      "sourceHash": "0dea5eac9f9c74c7042f363960f63d06e6181a6cf36a36462a96ddf1b7cd4759"
+    },
+    ".claude/agents/afk-reviewer.md": {
+      "mode": "edited",
+      "reason": "names the project profile and the documents of Docket; becomes the same after story S2 of supertool",
+      "sourceHash": "fcb5c704c396e8b301cacf7d4fd888c916fc785d818d3d4faad3fb668c3cf589"
+    },
+    ".claude/agents/afk-spec-reviewer.md": {
+      "mode": "edited",
+      "reason": "names the project profile and the documents of Docket; becomes the same after story S2 of supertool",
+      "sourceHash": "9e920dd4c66d617f0941ffd7a19f33984ab5012b40360c97ee3fa48757e46216"
+    },
+    ".claude/agents/afk-spec-writer.md": {
+      "mode": "edited",
+      "reason": "names the project profile and the documents of Docket; becomes the same after story S2 of supertool",
+      "sourceHash": "c404d6356f0ec949bf8f599c95bc465fd5425544e3aa9d6ec3523e84fc56f226"
+    },
+    ".claude/hooks/format.sh": {
+      "mode": "same",
+      "hash": "d5c3e0a715f84a0fcb643157692c1b249b985ae46d58508c320bcf45d99d6f4b"
+    },
+    ".claude/rules/i18n.md": {
+      "mode": "edited",
+      "reason": "another stack: Vite, TanStack Query, use-intl",
+      "sourceHash": "8cb99b681efdab5028d1d71b96b817c24331a8ed27fe8557e821a5d0c7ff9aa9"
+    },
+    ".claude/rules/javascript.md": {
+      "mode": "edited",
+      "reason": "another stack: Vite, TanStack Query, use-intl",
+      "sourceHash": "011ac06598bce6d807945aa46fb91d0af66898b4d1b98a12b8641f42309e9ca7"
+    },
+    ".claude/rules/react.md": {
+      "mode": "edited",
+      "reason": "another stack: Vite, TanStack Query, use-intl",
+      "sourceHash": "11c91adbf4292e81d53a2074848d35f19d09d5d383e3be281a1696443cf7c089"
+    },
+    ".claude/rules/storybook.md": {
+      "mode": "renamed",
+      "hash": "356f6da05673a314b2ca9bd35ae743989974c7ca957ebf4d9b62c602c88d2b3d"
+    },
+    ".claude/rules/styles.md": {
+      "mode": "edited",
+      "reason": "another stack: Vite, TanStack Query, use-intl",
+      "sourceHash": "2c33bb448e3996dca8404041af730b1a4f99cf6bbf2568444440c6546d32992a"
+    },
+    ".claude/rules/typescript.md": {
+      "mode": "same",
+      "hash": "fdc87635823013a0622307aa96824f4bc722dd84e870842ca10ce34451a2d26e"
+    },
+    ".claude/settings.json": {
+      "mode": "edited",
+      "reason": "no Notion, no compose, curl only to the ports of Docket",
+      "sourceHash": "c4ddfae6eeca5ee22141f6f95893fbee4b4c790387eafa4b1a9e9f07d685e0c7"
+    },
+    ".claude/skills/afk-code-reviewer/SKILL.md": {
+      "mode": "edited",
+      "reason": "names the project profile and the documents of Docket; becomes the same after story S2 of supertool",
+      "sourceHash": "b2f0ac86bbdd5adc2212eade8ad2b3184c934c8164480fa1efa039c005fdcdeb"
+    },
+    ".claude/skills/afk-preamble/SKILL.md": {
+      "mode": "same",
+      "hash": "d158d6c5c9e13a1cfb205b529c5a6b91eddb9e4a9a29d6a9b3a13fb05498e4dc"
+    },
+    ".claude/skills/afk-team-lead/SKILL.md": {
+      "mode": "renamed",
+      "hash": "ba1cd7f7e11a7d164a49c24cd4d3aad055f13653dff51e8d7c4506a7ac5b8fcb"
+    },
+    ".claude/skills/afk-team-lead/phase-rules.md": {
+      "mode": "edited",
+      "reason": "names the project profile and the documents of Docket; becomes the same after story S2 of supertool",
+      "sourceHash": "7686d321ee830bb790c5133a1077f661f3c92558de1e9d06806895fcc9441c64"
+    },
+    ".claude/skills/create-pr/SKILL.md": {
+      "mode": "edited",
+      "reason": "no cards, no CodeRabbit",
+      "sourceHash": "d335c6e48aa5e1aed8cfdf1038d07c9667e25c0b54ca84ec324f961a5c4e2d75"
+    },
+    ".claude/skills/grilling/SKILL.md": {
+      "mode": "same",
+      "hash": "f0596f6b01bf15857a2f237f1243cb70e38663d6bf44f13955c83fb0263ca5bb"
+    },
+    ".claude/skills/grilling/agents/openai.yaml": {
+      "mode": "same",
+      "hash": "1411d7df7d99b7e621a1ff8283c8133cc2464be63d064e52d8ce169c6800ee9b"
+    },
+    ".claude/skills/handoff/SKILL.md": {
+      "mode": "same",
+      "hash": "b6976f8159ee2d55c4810f955bbf6e16183c80ffcaff6f9627c0d7b6fa96fb05"
+    },
+    ".claude/skills/handoff/agents/openai.yaml": {
+      "mode": "same",
+      "hash": "5c479fd562c691851690e8b18c8501045bef0943c10743d636b2fae26add1d28"
+    },
+    ".claude/skills/review-comments/SKILL.md": {
+      "mode": "edited",
+      "reason": "an example of supertool's product",
+      "sourceHash": "05141e1fe66eed8ec48d52dd35fdf510ea40a79169d97bd49e567d539982f9a6"
+    },
+    ".husky/commit-msg": {
+      "mode": "same",
+      "hash": "158956fa3e6ada35d8b85da58a997f6249299cec1d44fe81b621eab13b2dca0b"
+    },
+    ".husky/pre-commit": {
+      "mode": "same",
+      "hash": "41ceea3ad087b3b455e142a82d5a2cfa9ef3a8f5d42ab4d4cb648c176b080c69"
+    },
+    ".husky/pre-push": {
+      "mode": "same",
+      "hash": "97a5d24aeb01a01dc34290d955d159d6754502b3aa4e770f71b83652f16c95c9"
+    },
+    ".mcp.json": {
+      "mode": "same",
+      "hash": "15df82619fc5f3deb18279d9856f083c034d4318a7e8a127ceb622c4b0f96661"
+    },
+    "docs/sdd/spec.md": {
+      "mode": "edited",
+      "reason": "names the project profile and the documents of Docket; becomes the same after story S2 of supertool",
+      "sourceHash": "80ae11ec7c62b56fd11e5be0d91f4959ffeab91738eb8bb157a286a181ac534a"
+    },
+    "packages/lint-config/AGENTS.md": {
+      "mode": "edited",
+      "reason": "describes this copy",
+      "sourceHash": "1e210891afc37288825bc981fd8d6e5fe760d9335ed1aae09c24f1b20e6b48aa"
+    },
+    "packages/lint-config/CLAUDE.md": {
+      "mode": "same",
+      "hash": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
+    },
+    "packages/lint-config/architecture-limits.json": {
+      "mode": "edited",
+      "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
+      "sourceHash": "b5874e7599a1ce979caf65fc8db2b2a7211f52aa926ccf552570c39d6f365254"
+    },
+    "packages/lint-config/configs/architecture.json": {
+      "mode": "edited",
+      "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
+      "sourceHash": "43b355061c1b39143c9fc626a39d1a72cdf9cb1ec10ef7c574c98e26e1cc53a3"
+    },
+    "packages/lint-config/configs/base.json": {
+      "mode": "edited",
+      "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
+      "sourceHash": "912d4bb6cba4a46ba708e49ba20ae2a81994fddd5d68b2c3d5e4c7c0a1f58f33"
+    },
+    "packages/lint-config/configs/library.json": {
+      "mode": "same",
+      "hash": "8c419ec2524ce65914b1ac1f94173413056ccc10c1b023e1d28de1257a447256"
+    },
+    "packages/lint-config/configs/nest.json": {
+      "mode": "same",
+      "hash": "0279f73b15f4062316f3581af4202a756ff5d1dc8242525e3ca6ecadc6c4f4cc"
+    },
+    "packages/lint-config/contour/architecture-check.mjs": {
+      "mode": "edited",
+      "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
+      "sourceHash": "4fd844561cdddd610ba6e752c2aa905927f9c4042a40b611c787afb4102523df"
+    },
+    "packages/lint-config/contour/architecture-check.test.mjs": {
+      "mode": "same",
+      "hash": "f986755107c5ec52e986c2e3a0838814b0cda8825c0f271c5882aece0313d0b3"
+    },
+    "packages/lint-config/contour/base-limits.mjs": {
+      "mode": "edited",
+      "reason": "a base without the contour is allowed; belongs into supertool",
+      "sourceHash": "9376e807cb99f252bd69b0fc93e3c617842b04debc22eb51417d7ddc9c8f3877"
+    },
+    "packages/lint-config/contour/base-limits.test.mjs": {
+      "mode": "edited",
+      "reason": "a base without the contour is allowed; belongs into supertool",
+      "sourceHash": "6fb262124a4d3c773d4c3f1f2c47d07c7d579eca9e3b35b88e87fdf7366139b7"
+    },
+    "packages/lint-config/contour/concurrency-limit.mjs": {
+      "mode": "same",
+      "hash": "daa7692f917df691d3ac6bd9db94ff4bca7735c3b734fdaccb92f267d7e57568"
+    },
+    "packages/lint-config/contour/concurrency-limit.test.mjs": {
+      "mode": "same",
+      "hash": "5a0cdd8e3aaed0fba3e630e22c266394bf70e0e736815c02e98880277f94e051"
+    },
+    "packages/lint-config/contour/config-severity.mjs": {
+      "mode": "same",
+      "hash": "7f8d33812e5123baf0539dc5ff10cd2f68de4114482d4dedbeda6c44368b89ff"
+    },
+    "packages/lint-config/contour/config-severity.test.mjs": {
+      "mode": "same",
+      "hash": "a6cbb9ce0fd5aa56dc2506e24d9b150e771f86892db6338a4b3dd09e37df9141"
+    },
+    "packages/lint-config/contour/fixture-harness-runs.test.mjs": {
+      "mode": "renamed",
+      "hash": "1f3820c0ec41eef6883f9773185486e3cdf482d42bfdeffd281d113a1927cd6e"
+    },
+    "packages/lint-config/contour/fixture-harness.mjs": {
+      "mode": "renamed",
+      "hash": "c5dac6b02926bc36a7e77424ad92704d2d0b4bfced0251510e29652e29b2531f"
+    },
+    "packages/lint-config/contour/fixture-harness.test.mjs": {
+      "mode": "renamed",
+      "hash": "1878f115edad3c8b4add6675c23a2e67d356b9d48161ab6d3c4ee826742c0b18"
+    },
+    "packages/lint-config/contour/limits.mjs": {
+      "mode": "same",
+      "hash": "f14831305c509964adb0d069bde5036d6784490543d6f3db71b8777cdce9085f"
+    },
+    "packages/lint-config/contour/limits.test.mjs": {
+      "mode": "same",
+      "hash": "cf183abb5af1f5c348cb06f618aad1a9349ca542b93c4575cabbe5b8d79deabb"
+    },
+    "packages/lint-config/contour/oxlint-runner.mjs": {
+      "mode": "same",
+      "hash": "d8c94bdc9a539f62b0bb8862250ad0a367085f4b6b454ff123a50ae51a2f25f8"
+    },
+    "packages/lint-config/contour/oxlint-runner.test.mjs": {
+      "mode": "same",
+      "hash": "47969f6c282cf0191d1d82e3f6daa35c813be683620dc54d417c87210c5bc717"
+    },
+    "packages/lint-config/contour/paths.mjs": {
+      "mode": "same",
+      "hash": "98d0ad3845d2a16d35046f3d40042bbaace376cd3db65578507aa497eba9cbee"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/auth-sdk/bad/feature-imports-better-auth-react/packages/features/src/auth/ui/auth-client.ts": {
+      "mode": "same",
+      "hash": "1671b04af97ed826a999aeee5d9f436525c659ebceb67f54e08200829fd14b6b"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/auth-sdk/bad/proxy-imports-better-auth-cookies/apps/money-tracker/src/proxy.ts": {
+      "mode": "same",
+      "hash": "36b226a306170db317e1144ece6bc58aa83632893b350277ee7bbfa4d639f322"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/auth-sdk/good/adapter-auth-imports-better-auth/packages/adapters/auth/src/create-auth-gateway.ts": {
+      "mode": "same",
+      "hash": "4a14a11c12e02614d778b8a596045139d2f509368fdce158b5bbb06f26dd84b4"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/backend-sdk/bad/app-shell-imports-sdk/packages/app-shell/src/composition/create-server-ports.ts": {
+      "mode": "renamed",
+      "hash": "e49751ae0628f56d66b82a969d20a4c76483cea03412cb1c9095078dc76a5c49"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/backend-sdk/bad/feature-imports-hey-api/packages/features/src/profile/api/create-client.ts": {
+      "mode": "same",
+      "hash": "deaf267df4c1d6d1836e503d899631348ca58154600ea0ff1ea400fa89ea3681"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/backend-sdk/bad/feature-imports-sdk/packages/features/src/profile/api/fetch-profile.ts": {
+      "mode": "renamed",
+      "hash": "a4cee2e08362e0e343500f6e82587bbef0c18d0b28b54e9fc142d16a56c4bb4e"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/backend-sdk/bad/nested-openapi-ts-config-imports-hey-api/packages/shared/src/openapi-ts.config.ts": {
+      "mode": "same",
+      "hash": "1657360db7203d584d9062588aa28cbfe1971ce6cc17bea73598f663f0ffc2b3"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/backend-sdk/bad/openapi-ts-config-raw-fetch/packages/shared/openapi-ts.config.ts": {
+      "mode": "same",
+      "hash": "3c58d0d2dba96c61121e4f265d6de79add7468dc8dd5272ae1cce32710e9ff7c"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/backend-sdk/bad/raw-fetch-api/packages/features/src/profile/ui/load-profile.ts": {
+      "mode": "same",
+      "hash": "9808543c884958048247f4eca1397f321300d355f691a4d343d5d553bc5cf089"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/backend-sdk/good/adapter-imports-sdk/packages/adapters/backend-api/src/create-backend-api.ts": {
+      "mode": "same",
+      "hash": "afa9fdc90f60dfb16dff6102fcae960cb718b2e8f08d5bbdf92199c3c9d85685"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/backend-sdk/good/feature-imports-api-contract-types/packages/features/src/profile/api/fetch-profile.ts": {
+      "mode": "renamed",
+      "hash": "beb8dd385b36ca55cdc6eb078e6ddb4ab715174727fe027630d5d58e14e25074"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/backend-sdk/good/openapi-ts-config-imports-hey-api/packages/shared/openapi-ts.config.ts": {
+      "mode": "same",
+      "hash": "950c4cb6af663006aa2c82d4bb2d4022b234b72126652a7b9b8b3a5744367b3c"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/console/bad/destructured-console/apps/money-tracker/src/app/[locale]/error.tsx": {
+      "mode": "same",
+      "hash": "ea935a2a609140285a4e5069a67c011410c235ea95aa3af814b57977c22cbba4"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/console/bad/feature-console-error/packages/features/src/profile/api/save-profile.ts": {
+      "mode": "same",
+      "hash": "d66d20ae2481136186736e97a054246949ff11cc684f2bf5480120a65129ef65"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/console/bad/global-this-console/packages/shared/lib/src/action-state/report.ts": {
+      "mode": "same",
+      "hash": "6fbabc3b330c7767bc3f7611a86ef303dd1d48c8a0434f2c9e3e07008bd52f2c"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/console/good/adapter-console/packages/adapters/error-reporter/src/create-console-reporter.ts": {
+      "mode": "same",
+      "hash": "07e9f2225253ac0a8b5cfc0f0db27d6de7e8911e78c4992effc8701f9a5343b8"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/cookies/bad/app-route-imports-next-headers/apps/money-tracker/src/app/[locale]/page.tsx": {
+      "mode": "same",
+      "hash": "57fbdc0b9992c4c059c82f10543f35688662debc0852c3ccf05693e8c3bdc4e8"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/cookies/bad/document-cookie-read/packages/features/src/auth/ui/read-session.ts": {
+      "mode": "same",
+      "hash": "64a870f46c9d5603a7d8b866d6e4403f1310ff7a9ea391f629dd954b9a6642ec"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/cookies/bad/document-cookie-write/packages/features/src/auth/ui/clear-session.ts": {
+      "mode": "same",
+      "hash": "a9aa8089f0ee18e5d04f99f36339db49644dc99027b65a07a0d29155f5a035f1"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/cookies/bad/feature-imports-next-headers/packages/features/src/auth/api/read-session.ts": {
+      "mode": "same",
+      "hash": "f270cd324655f1517660cd6959c344942ddac2d85c6759a9a4b8017b2095943b"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/cookies/good/composition-imports-next-headers/packages/app-shell/src/composition/create-server-ports.ts": {
+      "mode": "same",
+      "hash": "836c46507ca73e03b3a074f8d6422be75b924cfd93ae9f037a6544c69918b9da"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/process-env/bad/destructured-env/packages/features/src/profile/model/read-api-url.ts": {
+      "mode": "same",
+      "hash": "6599642736f47f1a972b8d2f70b61c365439c1bf5b1fd4f94d4a1e7c4364893d"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/process-env/bad/feature-reads-env/packages/features/src/profile/api/fetch-profile.ts": {
+      "mode": "same",
+      "hash": "d7f02656371ab58e73ce4b0f9faa661a1d05dc27f2280d6988c239c3cb6d7849"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/process-env/bad/global-this-env/packages/app-shell/src/composition/read-api-url.ts": {
+      "mode": "same",
+      "hash": "3b519dca31f6cdcb84e115cf2ff898ccc84e286ea55f778fa4aa67ecb54fec4b"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/process-env/bad/import-meta-env/packages/widgets/src/app-frame/ui/read-mode.ts": {
+      "mode": "same",
+      "hash": "9624b3f01191b138134956eea332c36f161b4d887d5fb73cfd846af7ee97d99c"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/process-env/bad/node-process-env-import/packages/entities/src/session/lib/read-api-url.ts": {
+      "mode": "same",
+      "hash": "27664cdd539db442a1e174b74359bb75a21bd983f85077ef9803f34c53dbb1c3"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/process-env/good/adapter-env-reads-env/packages/adapters/env/src/read-env-config.ts": {
+      "mode": "same",
+      "hash": "8ffb771b7bc0e04fe713016d93edb5d93860c97ae3f5d002ed9d961be7576847"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/process-env/good/next-config-reads-env/apps/money-tracker/next.config.ts": {
+      "mode": "same",
+      "hash": "5ed02077a2a7573458f3f91d03cba0e8738ae570c067009b211a028a12d9511c"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/ui-vendors/bad/feature-imports-base-ui/packages/features/src/profile/ui/ProfileDialog.tsx": {
+      "mode": "same",
+      "hash": "863e9c60bd301034d99747adf0e774988fbed6e08b56b3c72bf9fbdee8ae2601"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/ui-vendors/bad/feature-imports-next-themes/packages/features/src/profile/ui/ThemeLabel.tsx": {
+      "mode": "same",
+      "hash": "e6bfce91178f9a053113f6bfd93203c8dd9c7cd862f391af87f88338fc0e8ed2"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/ui-vendors/bad/feature-imports-radix-ui/packages/features/src/profile/ui/ProfileDialog.tsx": {
+      "mode": "same",
+      "hash": "5dc41e6b2d3b8e88c069dafcaf60305376fdd3c9badd3cc5f6b25cb4b2590ea9"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/ui-vendors/bad/feature-imports-sonner/packages/features/src/profile/ui/notify-saved.ts": {
+      "mode": "same",
+      "hash": "3e2593c8e14cd37dc20813c141975fb792836249f9b34a963e3bc0043c2b9ac4"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/ui-vendors/bad/model-imports-lucide/packages/entities/src/category/model/category-icon.ts": {
+      "mode": "same",
+      "hash": "ec51af980ab5b5c73c4a156757105f95fcade083c1aa1fb19508ca88b9268981"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/ui-vendors/bad/model-imports-rhf/packages/features/src/profile/model/profile-form.ts": {
+      "mode": "same",
+      "hash": "5e1cbe5080c13810071c9b5122005b2f66dbb0a124a2934a2ebd2465bbc4337a"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/ui-vendors/bad/surface-imports-recharts/packages/surfaces/src/dashboard/ui/DashboardChart.tsx": {
+      "mode": "same",
+      "hash": "3e5c39bcba4bdba0bdfa9ec5efac1bd0f8b17e32c287653c81dde40e3cf16c65"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/ui-vendors/good/feature-ui-imports-recharts/packages/features/src/analytics/ui/TrendChart.tsx": {
+      "mode": "same",
+      "hash": "311c6676f47034c5fdfc526ffcf5314d178d8a3826ed6acd9a8a93669e771422"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/ui-vendors/good/shared-ui-imports-base-ui/packages/shared/ui/src/components/atoms/avatar/Avatar.tsx": {
+      "mode": "same",
+      "hash": "0034e4c86a782849775b0a495f5d8ca08054ae7fa6dcd07e4ce018e98ee9c555"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/ui-vendors/good/ui-imports-base-ui/packages/shared/ui/src/dialog/Dialog.tsx": {
+      "mode": "same",
+      "hash": "cf5d82b75d9cf683a9c69205c2b0b2e652e035262cb81e0762eeaa73c3f18c6d"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/ui-vendors/good/widget-ui-imports-next-themes/packages/widgets/src/app-frame/ui/ThemeSwitch.tsx": {
+      "mode": "same",
+      "hash": "8dba760f417709fa6facd0ef6cc270c5d6d6e565da400c07e318cf3751ef2c1c"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/web-storage/bad/bare-local-storage/packages/features/src/theme/ui/read-theme.ts": {
+      "mode": "same",
+      "hash": "bdfb248b10267259d8452c690413d5c4d47dbf822480efe24ef9507e06095fa1"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/web-storage/bad/destructured-storage/packages/app-shell/src/providers/read-theme.ts": {
+      "mode": "same",
+      "hash": "21fce39ffd6e2bda6b824a4b2524eb2ee95afba54cce52b8fba2b904791f1666"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/web-storage/bad/global-this-local-storage/apps/money-tracker/src/components/read-theme.ts": {
+      "mode": "same",
+      "hash": "c1ad47b047408a21409226724d725de620ac7d71d1eae44536fec8c860c6a38b"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/web-storage/bad/window-session-storage/packages/widgets/src/app-frame/ui/save-draft.ts": {
+      "mode": "same",
+      "hash": "3fa4731972955cce2ca59246f538945d87cb8376bd1158a16c8074533b6763a7"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/web-storage/good/no-storage-use/packages/features/src/theme/ui/read-theme.ts": {
+      "mode": "same",
+      "hash": "7e4d3d9694663432161d5697022663b84be3b030025869f9a43795da68cee786"
+    },
+    "packages/lint-config/fixtures/api-boundaries/explicit-inject/bad/constructor-param-without-inject.ts": {
+      "mode": "same",
+      "hash": "61c5bc505af56da8efee44a560527f3a27012454d78b13c0dce3c5b1d04bd745"
+    },
+    "packages/lint-config/fixtures/api-boundaries/explicit-inject/bad/inline-type-import-of-injectable.ts": {
+      "mode": "same",
+      "hash": "af3baa96db96ea4f626b944de9330c235829e25f4401b677fd9bcc8b2b457f89"
+    },
+    "packages/lint-config/fixtures/api-boundaries/explicit-inject/bad/plain-param-without-inject.ts": {
+      "mode": "same",
+      "hash": "62b1ada76bf455826f650c125dd9e1d8528c6b8e7e15f74db85008b616f01a28"
+    },
+    "packages/lint-config/fixtures/api-boundaries/explicit-inject/bad/type-import-of-injectable.ts": {
+      "mode": "same",
+      "hash": "e183abb67cfecba386e41b2b1e9636df40cc7d7899a58cf636982c003ef5bfb7"
+    },
+    "packages/lint-config/fixtures/api-boundaries/explicit-inject/good/explicit-inject.ts": {
+      "mode": "same",
+      "hash": "561e001a8411506dd9f4b7fa051134a88c11f8fe4b39b75928645a15935890b9"
+    },
+    "packages/lint-config/fixtures/api-boundaries/explicit-inject/good/plain-class-without-inject.ts": {
+      "mode": "same",
+      "hash": "d5bfaa40549210597aa44e2832e9b4dc47dd74b35dd6deeede7e5504fa6f7063"
+    },
+    "packages/lint-config/fixtures/api-boundaries/explicit-inject/good/symbol-token-type-import.ts": {
+      "mode": "same",
+      "hash": "78bf81030171d0273205b26d0283088fa3b3df971b85c35e2d0cd2c329024aa7"
+    },
+    "packages/lint-config/fixtures/api-boundaries/layer-direction/bad/bootstrap-imports-drizzle/apps/api/src/auth/auth.ts": {
+      "mode": "same",
+      "hash": "d85591b5b4bbf79e2135af715d25911e28a691b966d0e35d00fc766b0842c5d9"
+    },
+    "packages/lint-config/fixtures/api-boundaries/layer-direction/bad/controller-imports-db-client/apps/api/src/modules/users/users.controller.ts": {
+      "mode": "same",
+      "hash": "6deeea304bc50dff783171250c19c64270f6e9279962a9aa3304e0cf8097c368"
+    },
+    "packages/lint-config/fixtures/api-boundaries/layer-direction/bad/controller-imports-repository/apps/api/src/modules/users/users.controller.ts": {
+      "mode": "same",
+      "hash": "1ddbbbc6220fa4aaae794db49c2871466523bc02556f246c0332d8254d619d63"
+    },
+    "packages/lint-config/fixtures/api-boundaries/layer-direction/bad/dynamic-import-of-drizzle/apps/api/src/modules/users/users.service.ts": {
+      "mode": "same",
+      "hash": "e2bbaa22960c3c869fb569699479bc8eb484a2200d65a7596151eb46ae5605a5"
+    },
+    "packages/lint-config/fixtures/api-boundaries/layer-direction/bad/service-imports-controller/apps/api/src/modules/users/users.service.ts": {
+      "mode": "same",
+      "hash": "94875f2d3c8e94c29c17ae3ec3053c90cb4d24d73575f4c330f63adc12149e4f"
+    },
+    "packages/lint-config/fixtures/api-boundaries/layer-direction/bad/service-imports-database-helper/apps/api/src/modules/transactions/transactions.service.ts": {
+      "mode": "same",
+      "hash": "cf2c6bd667e2d800b11e6c9cdefd8c31ad2723a2b003314189d3a51db614c553"
+    },
+    "packages/lint-config/fixtures/api-boundaries/layer-direction/bad/service-imports-drizzle/apps/api/src/modules/users/users.service.ts": {
+      "mode": "same",
+      "hash": "2c785a25fdb451f4b6c05db134255656693aee8d1a32e4fc12f96fa681475f20"
+    },
+    "packages/lint-config/fixtures/api-boundaries/layer-direction/good/app-module-imports-database-module/apps/api/src/app/app.module.ts": {
+      "mode": "same",
+      "hash": "56559ad7fa78d6f2fdbf864614ee72ab4fc85f240d31b4642cebc795d9a2e442"
+    },
+    "packages/lint-config/fixtures/api-boundaries/layer-direction/good/controller-imports-service/apps/api/src/modules/users/users.controller.ts": {
+      "mode": "same",
+      "hash": "cd1e795d0bd5ece8ce0012ac40b00b80d6d9dcd31e2423fdb291668efdc85f07"
+    },
+    "packages/lint-config/fixtures/api-boundaries/layer-direction/good/database-imports-drizzle/apps/api/src/database/schemas/users.ts": {
+      "mode": "same",
+      "hash": "6f0dd715ce986a66b88168438de1d4f7a9ef0064e08c0a728b65e91877afd831"
+    },
+    "packages/lint-config/fixtures/api-boundaries/layer-direction/good/dto-imports-db-enum/apps/api/src/modules/users/dtos/user-response.dto.ts": {
+      "mode": "same",
+      "hash": "b9a4a0bc7ac290171abbfef9280f15298727805d001763af71f4b5b5dc30243e"
+    },
+    "packages/lint-config/fixtures/api-boundaries/layer-direction/good/frontend-imports-drizzle/apps/money-tracker/src/drizzle-preview.ts": {
+      "mode": "same",
+      "hash": "5ade7ee81a007b85b5785e6f419e9fd1816fd8249d42110dbce7c7816b4eb285"
+    },
+    "packages/lint-config/fixtures/api-boundaries/layer-direction/good/integration-test-imports-drizzle/apps/api/test/integration/users.integration.spec.ts": {
+      "mode": "same",
+      "hash": "5ade7ee81a007b85b5785e6f419e9fd1816fd8249d42110dbce7c7816b4eb285"
+    },
+    "packages/lint-config/fixtures/api-boundaries/layer-direction/good/repository-imports-drizzle/apps/api/src/modules/users/users.repository.ts": {
+      "mode": "same",
+      "hash": "96e4ebba818091985bd3d770b441f3aaba44bf0d93ff24950f2d66a171d21aa5"
+    },
+    "packages/lint-config/fixtures/api-boundaries/module-isolation/bad/module-imports-foreign-dto-internals/apps/api/src/modules/analytics/dtos/owner-response.dto.ts": {
+      "mode": "same",
+      "hash": "450fccc59de38f9efb5aca1582060c78224b23af0f06d43c8ca2e1016f49b479"
+    },
+    "packages/lint-config/fixtures/api-boundaries/module-isolation/bad/module-imports-foreign-nested-service/apps/api/src/modules/transactions/transactions.service.ts": {
+      "mode": "same",
+      "hash": "2aa59bc6249247436bdd16da4af53dcb10a32745afec19b37f05d48c67a4c95d"
+    },
+    "packages/lint-config/fixtures/api-boundaries/module-isolation/bad/module-imports-foreign-repository/apps/api/src/modules/analytics/analytics.service.ts": {
+      "mode": "same",
+      "hash": "97cef8c885bba248dbba59eecc4111258be7e7565cb4ec761be34881b17a26ae"
+    },
+    "packages/lint-config/fixtures/api-boundaries/module-isolation/good/app-module-imports-modules/apps/api/src/app/app.module.ts": {
+      "mode": "same",
+      "hash": "0edbd617c8111284498458be117b1a6dcdbab71907c90f2b7626fedf0d596ed1"
+    },
+    "packages/lint-config/fixtures/api-boundaries/module-isolation/good/module-imports-foreign-module/apps/api/src/modules/transactions/transactions.module.ts": {
+      "mode": "same",
+      "hash": "03b458d8e9825329d2483eea662b877415d04320a0d7b7db95ceccab507b39fc"
+    },
+    "packages/lint-config/fixtures/api-boundaries/module-isolation/good/module-imports-foreign-service/apps/api/src/modules/transactions/transactions.service.ts": {
+      "mode": "same",
+      "hash": "ed3be97996abc4a6aa4e7ba609c456203c2b00831858900fddeb31410a29da40"
+    },
+    "packages/lint-config/fixtures/api-boundaries/module-isolation/good/module-imports-own-internals/apps/api/src/modules/transactions/transactions.controller.ts": {
+      "mode": "same",
+      "hash": "9d81d19c5faa7ede5ab0251774f92c617f2b2a9db68a0f33a4bd286f5f99d3f0"
+    },
+    "packages/lint-config/fixtures/api-boundaries/money-string/bad/dto-amount-number-validator.dto.ts": {
+      "mode": "same",
+      "hash": "2cf636970c501f37ba203a2bbc7fb8ab2ff168e630e6c00793833a49ded1d9d7"
+    },
+    "packages/lint-config/fixtures/api-boundaries/money-string/bad/dto-amount-number.dto.ts": {
+      "mode": "same",
+      "hash": "bfa55c1a87dd7d6d4382d5153ef1cd9899f36647c7fb7d88c36eeb88666165a5"
+    },
+    "packages/lint-config/fixtures/api-boundaries/money-string/bad/dto-amount-openapi-number.dto.ts": {
+      "mode": "same",
+      "hash": "9a29d296bb0ffc707d27f04dc9062b5261de5847c52af2605596e9a4ea28bce9"
+    },
+    "packages/lint-config/fixtures/api-boundaries/money-string/bad/dto-total-nullable-number.dto.ts": {
+      "mode": "same",
+      "hash": "e3fce6b3a08839381a933bd0a3bd24d613b96cc3cedba78749684caf6b209776"
+    },
+    "packages/lint-config/fixtures/api-boundaries/money-string/good/dto-amount-string.dto.ts": {
+      "mode": "same",
+      "hash": "61bcb957bf7ccd0289309a3dd505f0428d6b00a9722cc653bdcac5804ea8e7bc"
+    },
+    "packages/lint-config/fixtures/api-boundaries/money-string/good/dto-count-number.dto.ts": {
+      "mode": "same",
+      "hash": "8ee4ef74b922b934ecb8f663189812993bf0ba9c5e0e3bfea3a1f095fd476b0d"
+    },
+    "packages/lint-config/fixtures/api-boundaries/money-string/good/listed-count-property.dto.ts": {
+      "mode": "same",
+      "hash": "8f375e62d55d49bb1df3704f5d89e92675224bc71e8a6801ebadd4443331ecde"
+    },
+    "packages/lint-config/fixtures/api-boundaries/money-string/good/money-number-outside-dto.ts": {
+      "mode": "same",
+      "hash": "fd0b5824be5c39c83db99177735a473c4ea47e87658a9221c224812584aa5360"
+    },
+    "packages/lint-config/fixtures/api-boundaries/money-string/options.json": {
+      "mode": "same",
+      "hash": "df38d2d1e88470bbaed2bf38304fecee749917f790586562ee29201d661004c8"
+    },
+    "packages/lint-config/fixtures/api-boundaries/shared-imports/bad/api-imports-adapter/apps/api/src/modules/users/users.service.ts": {
+      "mode": "renamed",
+      "hash": "c9e2d5b16c26969066e391443d91f512e36c750244ede57cf8e43252226b3fa2"
+    },
+    "packages/lint-config/fixtures/api-boundaries/shared-imports/bad/api-imports-shared/apps/api/src/modules/users/users.service.ts": {
+      "mode": "renamed",
+      "hash": "cbddd97c90e70126efa4914c704e1230ec1d90903d5610788b7000eb40bedf39"
+    },
+    "packages/lint-config/fixtures/api-boundaries/shared-imports/bad/api-imports-ui/apps/api/src/modules/users/users.controller.ts": {
+      "mode": "renamed",
+      "hash": "a032d03cf840b82e6f0beb13a6da005a38063b24c33a57715e59988a6fb14957"
+    },
+    "packages/lint-config/fixtures/api-boundaries/shared-imports/bad/api-spec-imports-ui/apps/api/src/modules/categories/categories.dto.spec.ts": {
+      "mode": "renamed",
+      "hash": "c1452ab3670839a6106055fbecc2beaa3ad428fddf59291643cca1d59fe8411f"
+    },
+    "packages/lint-config/fixtures/api-boundaries/shared-imports/bad/api-test-imports-shell/apps/api/test/integration/users.integration.spec.ts": {
+      "mode": "renamed",
+      "hash": "efd57fe087711c0c70d11460f50bbaa4a1fadc4ed4afe554126a2e00f715aa30"
+    },
+    "packages/lint-config/fixtures/api-boundaries/shared-imports/good/api-imports-config/apps/api/src/modules/users/users.service.ts": {
+      "mode": "renamed",
+      "hash": "bcc5743433cf489a1a3fd69790d2baa039b145e9b45a5dfc6047961c234fc41d"
+    },
+    "packages/lint-config/fixtures/api-boundaries/shared-imports/good/api-imports-core/apps/api/src/modules/users/users.service.ts": {
+      "mode": "renamed",
+      "hash": "edbe96d65a5a668a26afdca17806631de0d8c527f7431dfd750be9f0b1888fa4"
+    },
+    "packages/lint-config/fixtures/api-boundaries/shared-imports/good/frontend-imports-ui/apps/money-tracker/src/home.ts": {
+      "mode": "renamed",
+      "hash": "116be89bf8e6ff484351e16ec0911ca86c0f0319069e156a368bd0fd69bc6fba"
+    },
+    "packages/lint-config/fixtures/code-conventions/component-fc-type/bad/inline-props-type.tsx": {
+      "mode": "same",
+      "hash": "ee6eb0c2d79d7a6c49681c8e437c6333104635770384b7a2894eac76a39007b2"
+    },
+    "packages/lint-config/fixtures/code-conventions/component-fc-type/bad/typed-destructured-props.tsx": {
+      "mode": "same",
+      "hash": "c27c12449ed88eb71c5296768e046520cf8b62375607f79611fc9c8e3ddef33b"
+    },
+    "packages/lint-config/fixtures/code-conventions/component-fc-type/bad/typed-props-parameter.tsx": {
+      "mode": "same",
+      "hash": "c2c21dccdcc35f00d8f90b8752d8850d1d328fc1b949d869193319eb5f27b26f"
+    },
+    "packages/lint-config/fixtures/code-conventions/component-fc-type/good/camel-case-helper.tsx": {
+      "mode": "same",
+      "hash": "2898cbfd7a156f5ceb419f4369f7ecf9768aae26e2df30a73baae2285685fc63"
+    },
+    "packages/lint-config/fixtures/code-conventions/component-fc-type/good/fc-typed-component.tsx": {
+      "mode": "same",
+      "hash": "9cc2cf8996b9ba8aeb22105d88bdaa59b56643de37567e80b900e187b867eb98"
+    },
+    "packages/lint-config/fixtures/code-conventions/component-fc-type/good/generic-polymorphic-component.tsx": {
+      "mode": "same",
+      "hash": "156b3dd5c603a9483ebfecd6ebaa555f26096a32aa03c4be2a580f18c1c5efa8"
+    },
+    "packages/lint-config/fixtures/code-conventions/component-fc-type/good/typed-parameter-outside-tsx.ts": {
+      "mode": "same",
+      "hash": "60743ac975d9a0b268f2b78e2104ba83ea7cc7eb30fa04473a2f0d2a6c7c1f49"
+    },
+    "packages/lint-config/fixtures/code-conventions/component-fc-type/good/upper-snake-case-function.tsx": {
+      "mode": "same",
+      "hash": "e331947872ece19ee434dd3a3fc6e85a74978516f58b32ef7d53ad72b6c29a8d"
+    },
+    "packages/lint-config/fixtures/code-conventions/directory-case/bad/camel-case-directory/packages/ui/src/components/dateField/date-field.ts": {
+      "mode": "same",
+      "hash": "62884855b14b80ce2f26656a1d471e111dbaaffa6bfded82def3f5237489a728"
+    },
+    "packages/lint-config/fixtures/code-conventions/directory-case/bad/pascal-case-directory/apps/money-tracker/src/components/BulkDelete/bulk-delete.ts": {
+      "mode": "same",
+      "hash": "05ab35008a4c2929ef0f6d124b32d20af708b9856780280b254b1842d2fe4465"
+    },
+    "packages/lint-config/fixtures/code-conventions/directory-case/bad/route-segment-outside-app-router/packages/ui/src/[id]/item.ts": {
+      "mode": "same",
+      "hash": "35b6bdc1c46cfff49646614a952abed0a5119346f857f08f0c2e84cae47787f2"
+    },
+    "packages/lint-config/fixtures/code-conventions/directory-case/bad/snake-case-directory/packages/shell/src/app_sidebar/sidebar.ts": {
+      "mode": "same",
+      "hash": "79265305a2695c79c7aac761aa3412da4f379477ef49abf64e01bdccb8415a82"
+    },
+    "packages/lint-config/fixtures/code-conventions/directory-case/good/hidden-directory/apps/storybook/.storybook/preview.ts": {
+      "mode": "same",
+      "hash": "d52a8ce6f253b1fea7f185773096d7eba33082b600d0988b50ff8d34bdbd06d5"
+    },
+    "packages/lint-config/fixtures/code-conventions/directory-case/good/kebab-case-directories/packages/ui/src/components/date-field/date-field.ts": {
+      "mode": "same",
+      "hash": "62884855b14b80ce2f26656a1d471e111dbaaffa6bfded82def3f5237489a728"
+    },
+    "packages/lint-config/fixtures/code-conventions/directory-case/good/next-route-segments/apps/money-tracker/src/app/[locale]/(auth)/transactions/[...slug]/page.ts": {
+      "mode": "same",
+      "hash": "ab0a7a4b189a8b300946af3d68df687da294813cf9d49e2aa2f3a78074664d69"
+    },
+    "packages/lint-config/fixtures/code-conventions/directory-case/good/outside-workspace/scripts/someTool/run.ts": {
+      "mode": "same",
+      "hash": "4093292ec9af6d2321f9ebc5ea27b8c35ba1cb98d61cd0967cccebd92f2acc0c"
+    },
+    "packages/lint-config/fixtures/code-conventions/no-enum/bad/const-enum.ts": {
+      "mode": "same",
+      "hash": "1be6c703ffe9eef763739044312fa6cc9fab24af178cd9133a67c64500e9c631"
+    },
+    "packages/lint-config/fixtures/code-conventions/no-enum/bad/declared-enum.ts": {
+      "mode": "same",
+      "hash": "9d3aa282bc936767c40aceb938b89c5f59d2d8e25db24e6191f96ddf2f5c568a"
+    },
+    "packages/lint-config/fixtures/code-conventions/no-enum/bad/enum-declaration.ts": {
+      "mode": "same",
+      "hash": "b15829396bb43fa7a91ec4b46f4b5cc4025fdfc9a96d3d736c3e7188d80b78ba"
+    },
+    "packages/lint-config/fixtures/code-conventions/no-enum/good/as-const-object.ts": {
+      "mode": "same",
+      "hash": "18512d4eb3b5e73089fc8a6cf9db1b6c83ee9745cdfa362c5abfc3843385981d"
+    },
+    "packages/lint-config/fixtures/code-conventions/pascal-case-file/bad/pascal-case-context-file/apps/money-tracker/src/components/bulk-delete/BulkDeleteContext.ts": {
+      "mode": "same",
+      "hash": "0fdf39daaffa53e4569db8b92280094012670f6f86eb1b4432b06a23c79de5ef"
+    },
+    "packages/lint-config/fixtures/code-conventions/pascal-case-file/bad/pascal-case-hook-file/packages/shell/src/components/sidebar/UseSidebar.ts": {
+      "mode": "same",
+      "hash": "79265305a2695c79c7aac761aa3412da4f379477ef49abf64e01bdccb8415a82"
+    },
+    "packages/lint-config/fixtures/code-conventions/pascal-case-file/good/component-file/packages/ui/src/components/button/Button.tsx": {
+      "mode": "same",
+      "hash": "303faf5b257968ccc8d65d80171da520e716b0a9beb65b01d79e7e1488196dcf"
+    },
+    "packages/lint-config/fixtures/code-conventions/pascal-case-file/good/component-test-and-story/apps/storybook/src/stories/Button.stories.tsx": {
+      "mode": "same",
+      "hash": "3c5b3ebf1b6966585958c84420dcdcba2f5522ce798d90367506ae093370c593"
+    },
+    "packages/lint-config/fixtures/code-conventions/pascal-case-file/good/component-test-and-story/packages/ui/src/components/button/Button.test.tsx": {
+      "mode": "same",
+      "hash": "1b878252498719ddc5c3129ab722d5a00ef421e03d5470330003a468dca4a8e7"
+    },
+    "packages/lint-config/fixtures/code-conventions/pascal-case-file/good/kebab-case-file/apps/money-tracker/src/components/bulk-delete/bulk-delete-context.ts": {
+      "mode": "same",
+      "hash": "0fdf39daaffa53e4569db8b92280094012670f6f86eb1b4432b06a23c79de5ef"
+    },
+    "packages/lint-config/fixtures/code-conventions/test-file-suffix/bad/spec-in-frontend-app/apps/money-tracker/src/components/row/Row.spec.tsx": {
+      "mode": "same",
+      "hash": "3b022e9a5feae6f264194c1f6df7f3a29fcdd81e8b63ac3612a948f2ea4ac434"
+    },
+    "packages/lint-config/fixtures/code-conventions/test-file-suffix/bad/spec-in-frontend-package/packages/shared/src/utils/full-name.spec.ts": {
+      "mode": "same",
+      "hash": "4723123e980ba4667c764fe8fedbc4988a230a675f0080c4082c9a68e1e1211e"
+    },
+    "packages/lint-config/fixtures/code-conventions/test-file-suffix/bad/test-in-api/apps/api/src/modules/users/users.service.test.ts": {
+      "mode": "same",
+      "hash": "7bfb4a6d91bd4afa055e67e47b4169aba8f0b6f31aec78ca8c73afd98bb6c11e"
+    },
+    "packages/lint-config/fixtures/code-conventions/test-file-suffix/good/playwright-spec-in-e2e/apps/e2e/src/specs/transactions.spec.ts": {
+      "mode": "same",
+      "hash": "9c45e6fa3aa053cc166c5f38454735242daddedcd0c47a9bf975dbe81492d73a"
+    },
+    "packages/lint-config/fixtures/code-conventions/test-file-suffix/good/spec-in-api/apps/api/src/modules/users/users.service.spec.ts": {
+      "mode": "same",
+      "hash": "7bfb4a6d91bd4afa055e67e47b4169aba8f0b6f31aec78ca8c73afd98bb6c11e"
+    },
+    "packages/lint-config/fixtures/code-conventions/test-file-suffix/good/test-in-frontend-package/packages/shared/src/utils/full-name.test.ts": {
+      "mode": "same",
+      "hash": "4723123e980ba4667c764fe8fedbc4988a230a675f0080c4082c9a68e1e1211e"
+    },
+    "packages/lint-config/fixtures/code-conventions/test-file-suffix/good/test-in-lint-config/packages/lint-config/rules/registry.test.mjs": {
+      "mode": "same",
+      "hash": "00550335d49c1ba30e6649630b3c925fc178f58c86bc9501fe3f420baa211f71"
+    },
+    "packages/lint-config/fixtures/code-conventions/translations-namespace/bad/get-translations-object-namespace.ts": {
+      "mode": "same",
+      "hash": "822e121c45f9f1b14324a446259811f813becda19e0a5124a20efbeba47bc977"
+    },
+    "packages/lint-config/fixtures/code-conventions/translations-namespace/bad/get-translations-string.ts": {
+      "mode": "same",
+      "hash": "07d57b8ae38f585b4e2b2e972e3b347af212a903e97cdab1022a1a5fbd4f0e81"
+    },
+    "packages/lint-config/fixtures/code-conventions/translations-namespace/bad/string-namespace.tsx": {
+      "mode": "same",
+      "hash": "3928b3a4fcbf4e7500b013d319023d0bf8e0ec844b6d3f3c895cb237f693ac40"
+    },
+    "packages/lint-config/fixtures/code-conventions/translations-namespace/bad/template-literal-without-constant.tsx": {
+      "mode": "same",
+      "hash": "886ec78409894e1ef9835b68f13007d2298e2d685a30d2b05de56691c8f16eff"
+    },
+    "packages/lint-config/fixtures/code-conventions/translations-namespace/good/namespace-constant.tsx": {
+      "mode": "same",
+      "hash": "f2c8bffd1784cc2a85bc17c384c9a74b025ce89345db39c1bdf2e3d2a62ed31e"
+    },
+    "packages/lint-config/fixtures/code-conventions/translations-namespace/good/nested-namespace-template.tsx": {
+      "mode": "same",
+      "hash": "e5647e0da9944de5562b8fc8a49c92627f350892959ece69a0208a08c65b0762"
+    },
+    "packages/lint-config/fixtures/code-conventions/translations-namespace/good/object-namespace-constant.ts": {
+      "mode": "same",
+      "hash": "d77751920a160961862efc8f93fe72c36edca1e8f4b9c3a7fac5e1001eab97bb"
+    },
+    "packages/lint-config/fixtures/code-conventions/translations-namespace/good/root-translations.tsx": {
+      "mode": "same",
+      "hash": "9ac2cf2ba0efd4b8dc7cb4e02b5bd6d03c7713a1064de37f3f5dc5aff818327c"
+    },
+    "packages/lint-config/fixtures/contour/config-severity/bad/lowered-severity.json": {
+      "mode": "same",
+      "hash": "fea4ce4f1811360cf27a1b8b6ab17541cad34b54f84a3cfabfa1be1bb4375067"
+    },
+    "packages/lint-config/fixtures/contour/config-severity/bad/override-lowers-severity.json": {
+      "mode": "same",
+      "hash": "c4b29f45ac7009b11d2f37935853078621f6ba9aae631ee66fec78dadb0eddcf"
+    },
+    "packages/lint-config/fixtures/contour/config-severity/bad/own-ignore-patterns.json": {
+      "mode": "same",
+      "hash": "2633a205618d644d5bc1830a1c56546cae2174492618cf1e608967ce431e4e95"
+    },
+    "packages/lint-config/fixtures/contour/config-severity/bad/rule-not-configured.json": {
+      "mode": "same",
+      "hash": "c369a5fe034aacd57c581a9cdf80780002d6a92143965e152244611646fd4fde"
+    },
+    "packages/lint-config/fixtures/contour/config-severity/bad/rule-switched-off.json": {
+      "mode": "same",
+      "hash": "6b99062950636e0b40a8a9641af2cd1dc6e2a0a318cde53755d9b5e135108396"
+    },
+    "packages/lint-config/fixtures/contour/config-severity/bad/unregistered-rule.json": {
+      "mode": "same",
+      "hash": "43a0d35d3082b8234bb866f2ec058bacb651eaa47767be675d6b06dbd2b203e9"
+    },
+    "packages/lint-config/fixtures/contour/config-severity/good/every-rule-error.json": {
+      "mode": "same",
+      "hash": "0ea68179e7a330bea18bf0fae86d6ce23d5d36903351053d73d7a581e7f69531"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/allow-listed-for-another-rule.ts": {
+      "mode": "same",
+      "hash": "ba69653a54421e829b1dae21ffc7bc6657942de85fa9272d5305331b70855c2c"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/blanket-block-file-level.ts": {
+      "mode": "same",
+      "hash": "c78580d402ff52b7e2525c290617f9fae8996405eb72dd1f6d2bc48bbad8edfd"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/blanket-block-line.ts": {
+      "mode": "same",
+      "hash": "aaddf01af98ee6925190273a6995a348410405ffcdfa21e7297b49605620a25f"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/blanket-block-next-line.ts": {
+      "mode": "same",
+      "hash": "0ff906416f4386198f32bbbe7307f9a184c63a54a2d28933e2de901af1de00ff"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/blanket-eslint-block.ts": {
+      "mode": "same",
+      "hash": "860af19ea9104527f9eea11910e75496f4464087368de2267b60a6da670d7937"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/blanket-eslint-line.ts": {
+      "mode": "same",
+      "hash": "f98334cef02722aad4f705236a701a63814f6ec550c5181ba72067e4dbb3305d"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/blanket-eslint-next-line.ts": {
+      "mode": "same",
+      "hash": "fb75e4b326292969723e21a8bcce89e76d9d3d190ce8ce467bf486d2b4009f11"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/blanket-in-jsx.tsx": {
+      "mode": "same",
+      "hash": "9485af641b687469c4b9bf8ec048154da09f099ff551f314c72f88094df305a2"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/blanket-in-script.mjs": {
+      "mode": "same",
+      "hash": "c78580d402ff52b7e2525c290617f9fae8996405eb72dd1f6d2bc48bbad8edfd"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/blanket-line-file-level.ts": {
+      "mode": "same",
+      "hash": "5fa4d12ba7339949413ca07045bfccfd84f0658b4df4c90872a66382ce1a8f30"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/blanket-line.ts": {
+      "mode": "same",
+      "hash": "ca44781b2c4729494758b164f63dd9e1f5855a8cf21bed7ea60331e7315a8efc"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/blanket-next-line.ts": {
+      "mode": "same",
+      "hash": "89fe7cb1d175431782363e0823919a5b731aac6c7052f8619b51f023cadf0f8a"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/blanket-reenabled.ts": {
+      "mode": "same",
+      "hash": "e84ff88f1fbb99262bc3ae128f64bdf55ffbb7ce9a1023672d0ab68701c0c2bf"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/blanket-with-reason.ts": {
+      "mode": "same",
+      "hash": "e15f874734deb8be5a1ae771a6d3ce28710b0f1c84964156c4eeab7948b520f0"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/block-line-disable.ts": {
+      "mode": "same",
+      "hash": "caa141d0067623008c92ebd506fb01d624d5e0d1b9fad115522e5fe9f512dc34"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/disable-architecture-rule.ts": {
+      "mode": "same",
+      "hash": "ba69653a54421e829b1dae21ffc7bc6657942de85fa9272d5305331b70855c2c"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/disable-in-jsx.tsx": {
+      "mode": "same",
+      "hash": "15181c4f629f2b6d6f420d8ff6b39c821df7f3ad61ae859a17c154aaf10bd39f"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/disable-rule-not-written-yet.ts": {
+      "mode": "same",
+      "hash": "3961df2ac4c3133a657775a2bf76526786750c5e8f16db2885dd56d8a4e9587d"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/disable-self.ts": {
+      "mode": "same",
+      "hash": "b766384c6b15919e170e378fe39fe2e8a0ce10e80ea8d531e06d32c1654a15e4"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/disable-suppresses-nothing.ts": {
+      "mode": "same",
+      "hash": "f15a05f3edf40a8f10f4a2727ee9125f6f668f643f1435d9d62fb31e2f1f3449"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/disable-with-reason.ts": {
+      "mode": "same",
+      "hash": "6f9687d59424ebb536aa8d598549ae719e937a664303ecbecc3f8e122027b062"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/disable-without-space.ts": {
+      "mode": "same",
+      "hash": "67938f46dbbbfbbd19481e9df040dc07dae8d8e4022ecce967a95c13a46fb62e"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/eslint-file-level-disable.ts": {
+      "mode": "same",
+      "hash": "bca04e1870ccbc00edf575cba998d096dae7c7194076dbad66f6b87703fc2f1e"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/eslint-line-disable.ts": {
+      "mode": "same",
+      "hash": "03b9d834b3049cbcdf74bf45fcb916b2ecff675880ef711c4b0dd39a2094c56f"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/eslint-next-line-disable.ts": {
+      "mode": "same",
+      "hash": "fa96ec32081c2ff6bac60bb8943d23c2628f7489ac083c229e1b820bbe777b8b"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/file-level-disable.ts": {
+      "mode": "same",
+      "hash": "ab71256e760f31e80caf3650fdc86ad4d99c33f2c57ffb0ec6e73104025a374b"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/file-level-line-comment.ts": {
+      "mode": "same",
+      "hash": "cf92c4d2987eea4268b8342f1e869d5eee64f3a0306c305b810ee9a71c399c14"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/line-disable.ts": {
+      "mode": "same",
+      "hash": "349866a38bdbdb187c4095e7555871d9e8460a14bc4801d921120d32bce934b4"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/multi-line-block-disable.ts": {
+      "mode": "same",
+      "hash": "f52c7e58dc18ae2d267c8d10b59fa810314d55ba28b6d25ddd94f4ee4501851b"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/rule-list-disable.ts": {
+      "mode": "same",
+      "hash": "4fc548da0b1568bf8f457940088d3d179c7e91084d50c699a91ba18106f4e5b2"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/bad/space-separated-rule-list.ts": {
+      "mode": "same",
+      "hash": "2d09cbbb2ba6c223d9c3fbe2f45d45d890f17fb085ff81d785fa7d25133e31c6"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/good/allow-listed-disable.ts": {
+      "mode": "same",
+      "hash": "7525a2a40ea88e2e0a884117db9922bb3f8129aabac35b913a0a9be17c5cfa9f"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/good/enable-comment.ts": {
+      "mode": "same",
+      "hash": "19dcaf5727fddb6b97ea3ed6b411e043689ca82f7f0229bb916d2b6e82aa339e"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/good/no-comments.ts": {
+      "mode": "same",
+      "hash": "5d8f65d2774e206bc9f7a7a4ad39ca2dc563b5c31e46ab57ef4874961237ce29"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/good/ordinary-rule-disable.ts": {
+      "mode": "same",
+      "hash": "18c0116ddb8d575a9ee253fa5553cb1e89d4ab486086b070ff876b4a8f62ec9b"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/good/prose-mentions-directive.ts": {
+      "mode": "same",
+      "hash": "f0bae1f0205cf68a81ee6a4d65a4274d307b967c8bcbbd2f7a877f33923fabe2"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/good/reason-mentions-architecture-rule.ts": {
+      "mode": "same",
+      "hash": "72c5c366809ba8eef5a3a9c358e3c45f1e5269f7ecad6716ce8651a7290d36dd"
+    },
+    "packages/lint-config/fixtures/contour/no-unsanctioned-disable/options.json": {
+      "mode": "same",
+      "hash": "cf8a8406400374cbeb1a9d47eed05f9a1394efe6b0f499ccba5a875d33148bdf"
+    },
+    "packages/lint-config/fixtures/contour/suppressions-descend/bad/fractional-limit.json": {
+      "mode": "same",
+      "hash": "f3201228ebbe6418c5485862d39935539eebc78ee7888e8fa4246f639992001e"
+    },
+    "packages/lint-config/fixtures/contour/suppressions-descend/bad/grown-count.json": {
+      "mode": "same",
+      "hash": "29c0257f9e104b02a96a2d3f5847e5ce766e97c750f4f93cdf6cd5a37a2383ce"
+    },
+    "packages/lint-config/fixtures/contour/suppressions-descend/bad/missing-limit.json": {
+      "mode": "same",
+      "hash": "ae664418ebb7beebe7b10901bab2eb0882b045cc64ea7ed75f2ef253657dfdb4"
+    },
+    "packages/lint-config/fixtures/contour/suppressions-descend/bad/moved-between-rules.json": {
+      "mode": "same",
+      "hash": "99749c9e6e6bc1b07427c7157d2cce74198ecd768c8543be242d7de04aab0fcb"
+    },
+    "packages/lint-config/fixtures/contour/suppressions-descend/bad/stale-limit-all-fixed.json": {
+      "mode": "same",
+      "hash": "d2d25302609c462e557a13d93bb4f8fb35d2ef870a93319c6822955f654ce6a4"
+    },
+    "packages/lint-config/fixtures/contour/suppressions-descend/bad/stale-limit.json": {
+      "mode": "same",
+      "hash": "aed592d1c2550daf570b5c1a23c19a4f1562d33bad317060e3e0963f10f741de"
+    },
+    "packages/lint-config/fixtures/contour/suppressions-descend/bad/unknown-package.json": {
+      "mode": "same",
+      "hash": "83e0499eb026599c6632a73f3344f4dad3b3f316f3c3f9bf94cd861b6dc0eed9"
+    },
+    "packages/lint-config/fixtures/contour/suppressions-descend/bad/unknown-rule.json": {
+      "mode": "same",
+      "hash": "a8b9f0c49022d88ec8f3ff43537a7c37cc07b55f59ac5619dc07b3fcec63be43"
+    },
+    "packages/lint-config/fixtures/contour/suppressions-descend/bad/zero-limit.json": {
+      "mode": "same",
+      "hash": "fe8595e0ca35c5c7f7fc4f9d875807b5f91b9e9c2e3b2e62313313ab1ea590f5"
+    },
+    "packages/lint-config/fixtures/contour/suppressions-descend/good/empty-limits.json": {
+      "mode": "same",
+      "hash": "04b46bba946fefd5957041e718b66c5a67221b947ea4d6752955d57e4cda2a9f"
+    },
+    "packages/lint-config/fixtures/contour/suppressions-descend/good/equal-count.json": {
+      "mode": "same",
+      "hash": "67bd8c3e4a7232949f9c7340475652086cd895cbe67095ed3d8dd31cea6c2969"
+    },
+    "packages/lint-config/fixtures/package-boundaries/adapter-isolation/bad/adapter-imports-adapter/packages/adapters/auth/package.json": {
+      "mode": "renamed",
+      "hash": "eb6157c3ca5ce47e315fd5b102df9f24c9ec818b9efb6c43d18a13cd9304c710"
+    },
+    "packages/lint-config/fixtures/package-boundaries/adapter-isolation/bad/adapter-imports-adapter/packages/adapters/auth/src/create-auth-gateway.ts": {
+      "mode": "renamed",
+      "hash": "76d0785503479819dfc3b1560b286c55b416a128caf8a7c1a2b5c5ae687b5d7d"
+    },
+    "packages/lint-config/fixtures/package-boundaries/adapter-isolation/bad/adapter-imports-lib/packages/adapters/backend-api/package.json": {
+      "mode": "renamed",
+      "hash": "dc1d6f708b49804624425f9b1931d710a8d8e383d6533dbc65c0fabf5806189e"
+    },
+    "packages/lint-config/fixtures/package-boundaries/adapter-isolation/bad/adapter-imports-lib/packages/adapters/backend-api/src/create-backend-api.ts": {
+      "mode": "renamed",
+      "hash": "8a6291d2921509eaa05d6342d185128f8a2442b293a27cbe62762b264eb4fb26"
+    },
+    "packages/lint-config/fixtures/package-boundaries/adapter-isolation/bad/app-shell-provider-imports-adapter/packages/app-shell/package.json": {
+      "mode": "renamed",
+      "hash": "5ddfed4cb0c8b356ce4a25c0a869a3feb718a83d02571c878caabe3d2f70a11b"
+    },
+    "packages/lint-config/fixtures/package-boundaries/adapter-isolation/bad/app-shell-provider-imports-adapter/packages/app-shell/src/providers/app-providers.ts": {
+      "mode": "renamed",
+      "hash": "5fc0a5ce21d27ec9884c4f77e6a3bfcd666dc93f254872fe3e6d8569c2f90a45"
+    },
+    "packages/lint-config/fixtures/package-boundaries/adapter-isolation/bad/feature-imports-adapter/packages/features/package.json": {
+      "mode": "renamed",
+      "hash": "90e8d7cfbce3c9ad6e44a065adc8c37ed2cf8aba86239b74ad6acb7a3fa3d448"
+    },
+    "packages/lint-config/fixtures/package-boundaries/adapter-isolation/bad/feature-imports-adapter/packages/features/src/auth/ui/SignInForm.ts": {
+      "mode": "renamed",
+      "hash": "5fc0a5ce21d27ec9884c4f77e6a3bfcd666dc93f254872fe3e6d8569c2f90a45"
+    },
+    "packages/lint-config/fixtures/package-boundaries/adapter-isolation/bad/legacy-app-imports-adapter/apps/money-tracker/package.json": {
+      "mode": "renamed",
+      "hash": "9a17cff9b012881a70e4a4286630f73b823fba548b90ab4f3cf71ad00e607907"
+    },
+    "packages/lint-config/fixtures/package-boundaries/adapter-isolation/bad/legacy-app-imports-adapter/apps/money-tracker/src/proxy.ts": {
+      "mode": "renamed",
+      "hash": "5fc0a5ce21d27ec9884c4f77e6a3bfcd666dc93f254872fe3e6d8569c2f90a45"
+    },
+    "packages/lint-config/fixtures/package-boundaries/adapter-isolation/good/adapter-imports-core/packages/adapters/env/package.json": {
+      "mode": "renamed",
+      "hash": "7c1e8264a258dd9e42dada6d204476ea246da79b4a704e8e9cdc5a4f980feb22"
+    },
+    "packages/lint-config/fixtures/package-boundaries/adapter-isolation/good/adapter-imports-core/packages/adapters/env/src/create-env-config.ts": {
+      "mode": "renamed",
+      "hash": "1975a0d53ed34cd7bc0cec28e4ff45fda452a455bcd397935fb1593307ce3d6f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/adapter-isolation/good/app-shell-composition-imports-adapter/packages/app-shell/package.json": {
+      "mode": "renamed",
+      "hash": "5ddfed4cb0c8b356ce4a25c0a869a3feb718a83d02571c878caabe3d2f70a11b"
+    },
+    "packages/lint-config/fixtures/package-boundaries/adapter-isolation/good/app-shell-composition-imports-adapter/packages/app-shell/src/composition/create-server-ports.ts": {
+      "mode": "renamed",
+      "hash": "2dc3e041e1c596cfec13051622a70d9b85b86c45d90b263c9e7b830c96bc0c92"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/adapter-declared-as-dev-dependency/apps/money-tracker/package.json": {
+      "mode": "renamed",
+      "hash": "c240bd7f65471e6b521e403aa1182de942fa704a16e45bde0c9b5d782a3cb582"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/adapter-declared-as-dev-dependency/package.json": {
+      "mode": "renamed",
+      "hash": "d12654879a7e9a8bd353b7d7ce281096c0a6bedca78c5d0f3e7116550a4fa49d"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/adapter-declared-as-dev-dependency/pnpm-workspace.yaml": {
+      "mode": "same",
+      "hash": "baddfa2caffc898e265eff70fc9ec0dd1ea25a32906441ab7c6d323aa14c49c2"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/core-declares-react/package.json": {
+      "mode": "renamed",
+      "hash": "d12654879a7e9a8bd353b7d7ce281096c0a6bedca78c5d0f3e7116550a4fa49d"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/core-declares-react/packages/shared/core/package.json": {
+      "mode": "renamed",
+      "hash": "407e9b71f69fa937a244bb80a5ac9162c321aca22cd68c0559ca25b06669aa1e"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/core-declares-react/pnpm-workspace.yaml": {
+      "mode": "same",
+      "hash": "baddfa2caffc898e265eff70fc9ec0dd1ea25a32906441ab7c6d323aa14c49c2"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/entity-declares-feature/package.json": {
+      "mode": "renamed",
+      "hash": "d12654879a7e9a8bd353b7d7ce281096c0a6bedca78c5d0f3e7116550a4fa49d"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/entity-declares-feature/packages/entities/package.json": {
+      "mode": "renamed",
+      "hash": "f1b8da060a68579cac602e5a4363d550698b2cea2b7bb91e995d73793eeb3f91"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/entity-declares-feature/pnpm-workspace.yaml": {
+      "mode": "same",
+      "hash": "baddfa2caffc898e265eff70fc9ec0dd1ea25a32906441ab7c6d323aa14c49c2"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/feature-declares-adapter/package.json": {
+      "mode": "renamed",
+      "hash": "d12654879a7e9a8bd353b7d7ce281096c0a6bedca78c5d0f3e7116550a4fa49d"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/feature-declares-adapter/packages/features/package.json": {
+      "mode": "renamed",
+      "hash": "b520b6d2ead80303d9f7764d1d149c583a8a2a5651810521a04e0115061d7fd5"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/feature-declares-adapter/pnpm-workspace.yaml": {
+      "mode": "same",
+      "hash": "baddfa2caffc898e265eff70fc9ec0dd1ea25a32906441ab7c6d323aa14c49c2"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/legacy-app-declares-unclassified-package/apps/money-tracker/package.json": {
+      "mode": "renamed",
+      "hash": "af1cdb40a805d28e6b52c0e92a7b01249ed5b55c85434589c4b081ee0b0c8bc3"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/legacy-app-declares-unclassified-package/package.json": {
+      "mode": "renamed",
+      "hash": "d12654879a7e9a8bd353b7d7ce281096c0a6bedca78c5d0f3e7116550a4fa49d"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/legacy-app-declares-unclassified-package/pnpm-workspace.yaml": {
+      "mode": "same",
+      "hash": "baddfa2caffc898e265eff70fc9ec0dd1ea25a32906441ab7c6d323aa14c49c2"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/port-fakes-as-dependency/package.json": {
+      "mode": "renamed",
+      "hash": "d12654879a7e9a8bd353b7d7ce281096c0a6bedca78c5d0f3e7116550a4fa49d"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/port-fakes-as-dependency/packages/features/package.json": {
+      "mode": "renamed",
+      "hash": "2471b183e0e7c108fd15b1ff67d129913891c29ffe4d564ff52c8bc0640eaf83"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/bad/port-fakes-as-dependency/pnpm-workspace.yaml": {
+      "mode": "same",
+      "hash": "baddfa2caffc898e265eff70fc9ec0dd1ea25a32906441ab7c6d323aa14c49c2"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/good/app-shell-declares-adapter/package.json": {
+      "mode": "renamed",
+      "hash": "d12654879a7e9a8bd353b7d7ce281096c0a6bedca78c5d0f3e7116550a4fa49d"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/good/app-shell-declares-adapter/packages/app-shell/package.json": {
+      "mode": "renamed",
+      "hash": "c490ed1abe069bbafd86f8b3aee7075fea574576ccd3512d8453289da925572a"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/good/app-shell-declares-adapter/pnpm-workspace.yaml": {
+      "mode": "same",
+      "hash": "baddfa2caffc898e265eff70fc9ec0dd1ea25a32906441ab7c6d323aa14c49c2"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/good/core-with-dev-dependencies-only/package.json": {
+      "mode": "renamed",
+      "hash": "d12654879a7e9a8bd353b7d7ce281096c0a6bedca78c5d0f3e7116550a4fa49d"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/good/core-with-dev-dependencies-only/packages/shared/core/package.json": {
+      "mode": "renamed",
+      "hash": "e6eeade6106479b326144ff9d16e8c59d523e56a0366d7b330b60d3e916d27db"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/good/core-with-dev-dependencies-only/pnpm-workspace.yaml": {
+      "mode": "same",
+      "hash": "baddfa2caffc898e265eff70fc9ec0dd1ea25a32906441ab7c6d323aa14c49c2"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/good/e2e-declares-the-apps-it-drives/apps/e2e/package.json": {
+      "mode": "renamed",
+      "hash": "a5a31d919ff8706152d64b7f962765d65507302bd33a7f25726877a8427233b3"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/good/e2e-declares-the-apps-it-drives/package.json": {
+      "mode": "renamed",
+      "hash": "d12654879a7e9a8bd353b7d7ce281096c0a6bedca78c5d0f3e7116550a4fa49d"
+    },
+    "packages/lint-config/fixtures/package-boundaries/declared-dependencies/good/e2e-declares-the-apps-it-drives/pnpm-workspace.yaml": {
+      "mode": "same",
+      "hash": "baddfa2caffc898e265eff70fc9ec0dd1ea25a32906441ab7c6d323aa14c49c2"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/app-imports-feature/apps/budget-tool/package.json": {
+      "mode": "renamed",
+      "hash": "d9b784551c1cdb56680f92d3a5be94a6f6b65a25cf51fccae76b724871ec174f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/app-imports-feature/apps/budget-tool/src/app/page.ts": {
+      "mode": "renamed",
+      "hash": "c2295c9bac7c2adaa516ae9d37e005a50158b6f0caf716c238fc85861687f142"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/app-shell-imports-surface/packages/app-shell/package.json": {
+      "mode": "renamed",
+      "hash": "5ddfed4cb0c8b356ce4a25c0a869a3feb718a83d02571c878caabe3d2f70a11b"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/app-shell-imports-surface/packages/app-shell/src/providers/app-providers.ts": {
+      "mode": "renamed",
+      "hash": "c190c0ea656f707ee94dc9e3bb9ff49cfa7a057a9dc5addff7231aec41a73657"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/core-imports-lib/packages/shared/core/package.json": {
+      "mode": "renamed",
+      "hash": "1b2c5b9601c692d7a3588fa5e9be60917233e4b8ca5f4f2c2723a5ba473add24"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/core-imports-lib/packages/shared/core/src/primitives/money/format-amount.ts": {
+      "mode": "renamed",
+      "hash": "aeb946fb16a8bc57071909f3a45f63b807d843646ef9f0e558d21503de95d471"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/entity-imports-feature/packages/entities/package.json": {
+      "mode": "renamed",
+      "hash": "88af7d822cd9594a8ba3cd28e4b02b953ad64d243d59bc041c43a1809ecb9eeb"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/entity-imports-feature/packages/entities/src/category/model/category.ts": {
+      "mode": "renamed",
+      "hash": "bc6370896ca6e3ae4100d902cb2bfcb7cfe5df361da32ebf02348cc031f3dadc"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/feature-dynamic-imports-surface/packages/features/package.json": {
+      "mode": "renamed",
+      "hash": "90e8d7cfbce3c9ad6e44a065adc8c37ed2cf8aba86239b74ad6acb7a3fa3d448"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/feature-dynamic-imports-surface/packages/features/src/transaction-form/ui/TransactionForm.ts": {
+      "mode": "edited",
+      "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
+      "sourceHash": "5217fe54e17a6330dcc4bfa544b1c79e81b3351971f2f1b37deadb5489fd7184"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/feature-imports-surface/packages/features/package.json": {
+      "mode": "renamed",
+      "hash": "90e8d7cfbce3c9ad6e44a065adc8c37ed2cf8aba86239b74ad6acb7a3fa3d448"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/feature-imports-surface/packages/features/src/transaction-form/ui/TransactionForm.ts": {
+      "mode": "renamed",
+      "hash": "f7da3fb6eba8511fa9a8116506a9b64aa84f9460df7c12e02401a7924b47728c"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/feature-imports-unclassified-package/packages/features/package.json": {
+      "mode": "renamed",
+      "hash": "90e8d7cfbce3c9ad6e44a065adc8c37ed2cf8aba86239b74ad6acb7a3fa3d448"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/feature-imports-unclassified-package/packages/features/src/transaction-form/model/limits.ts": {
+      "mode": "renamed",
+      "hash": "c373b6774af6bdcd9cd61051eedf97f9a19687dcb385c5b0b405bd0de5e656cb"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/feature-reexports-surface/packages/features/package.json": {
+      "mode": "renamed",
+      "hash": "90e8d7cfbce3c9ad6e44a065adc8c37ed2cf8aba86239b74ad6acb7a3fa3d448"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/feature-reexports-surface/packages/features/src/transaction-form/ui/TransactionForm.ts": {
+      "mode": "renamed",
+      "hash": "168416e9dee87b67406213ba12ad71c7d05ed97aa06b89fd9137eaf776c668b5"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/feature-requires-surface/packages/features/package.json": {
+      "mode": "renamed",
+      "hash": "90e8d7cfbce3c9ad6e44a065adc8c37ed2cf8aba86239b74ad6acb7a3fa3d448"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/feature-requires-surface/packages/features/src/transaction-form/lib/load.cjs": {
+      "mode": "renamed",
+      "hash": "e210b9cd1ebe8723035fef7847d69f389b46f778ebc32ca8c3ca5bb57f0e1999"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/port-fakes-outside-test/packages/features/package.json": {
+      "mode": "renamed",
+      "hash": "90e8d7cfbce3c9ad6e44a065adc8c37ed2cf8aba86239b74ad6acb7a3fa3d448"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/port-fakes-outside-test/packages/features/src/transaction-form/api/create-action.ts": {
+      "mode": "renamed",
+      "hash": "a0f8c8c2577da0b7849bb51660cb87ad3a6ccd4f6c24bd2e17e6b485305c2432"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/relative-import-across-packages/packages/features/package.json": {
+      "mode": "renamed",
+      "hash": "90e8d7cfbce3c9ad6e44a065adc8c37ed2cf8aba86239b74ad6acb7a3fa3d448"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/relative-import-across-packages/packages/features/src/transaction-form/ui/TransactionForm.ts": {
+      "mode": "same",
+      "hash": "6538cab446aaf3a44463e801ce64c33ea891bdf0ae0b0801fa8d20faf9b8d96d"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/relative-import-across-packages/packages/surfaces/package.json": {
+      "mode": "renamed",
+      "hash": "4d7525f663d53194b807511d63a1be76c5022f893f139d6f55aa4a89ad142c54"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/storybook-imports-app-shell/apps/storybook/package.json": {
+      "mode": "renamed",
+      "hash": "6de8877889300a643049564ab2fa4cc58c3af654e786afe5efa35ec606bf97e0"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/storybook-imports-app-shell/apps/storybook/src/stories/AppProviders.stories.tsx": {
+      "mode": "renamed",
+      "hash": "5e42de0acca06e366a6c24cbbdd7fdacb96268ec384f11fd949984214fe029c3"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/ui-imports-entities/packages/shared/ui/package.json": {
+      "mode": "renamed",
+      "hash": "74eb298a703e81530ea9054a1be8651a0464ff32a626595dcd4ec21dab385bdc"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/bad/ui-imports-entities/packages/shared/ui/src/components/button/Button.ts": {
+      "mode": "renamed",
+      "hash": "f52911e02faebbed4ec0a9365a66e95cf370e20bef2feca8c57db010854c3ab7"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/good/app-imports-surface-and-config/apps/budget-tool/package.json": {
+      "mode": "renamed",
+      "hash": "d9b784551c1cdb56680f92d3a5be94a6f6b65a25cf51fccae76b724871ec174f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/good/app-imports-surface-and-config/apps/budget-tool/src/app/page.ts": {
+      "mode": "renamed",
+      "hash": "6a6b2a3b079a5e8316d911505262d7b677b65704d090fb94204037c191be21cd"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/good/feature-imports-entity/packages/features/package.json": {
+      "mode": "renamed",
+      "hash": "90e8d7cfbce3c9ad6e44a065adc8c37ed2cf8aba86239b74ad6acb7a3fa3d448"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/good/feature-imports-entity/packages/features/src/transaction-form/ui/TransactionForm.ts": {
+      "mode": "renamed",
+      "hash": "f52911e02faebbed4ec0a9365a66e95cf370e20bef2feca8c57db010854c3ab7"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/good/legacy-app-imports-feature/apps/money-tracker/package.json": {
+      "mode": "renamed",
+      "hash": "9a17cff9b012881a70e4a4286630f73b823fba548b90ab4f3cf71ad00e607907"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/good/legacy-app-imports-feature/apps/money-tracker/src/app/page.ts": {
+      "mode": "renamed",
+      "hash": "c2295c9bac7c2adaa516ae9d37e005a50158b6f0caf716c238fc85861687f142"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/good/package-imports-tooling/package.json": {
+      "mode": "renamed",
+      "hash": "d12654879a7e9a8bd353b7d7ce281096c0a6bedca78c5d0f3e7116550a4fa49d"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/good/package-imports-tooling/packages/lint-config/package.json": {
+      "mode": "renamed",
+      "hash": "425a44ca73abfd33408748ae81773ea7cee40c94b43694b70e4342b9e76aa4d8"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/good/package-imports-tooling/scripts/check.mjs": {
+      "mode": "same",
+      "hash": "b9a24bf6b18ef74cdc3b02f2642cf3789c79a66ad7c53470718df77183415b5c"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/good/port-fakes-in-test/packages/features/package.json": {
+      "mode": "renamed",
+      "hash": "90e8d7cfbce3c9ad6e44a065adc8c37ed2cf8aba86239b74ad6acb7a3fa3d448"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/good/port-fakes-in-test/packages/features/src/transaction-form/api/create-action.test.ts": {
+      "mode": "renamed",
+      "hash": "a0f8c8c2577da0b7849bb51660cb87ad3a6ccd4f6c24bd2e17e6b485305c2432"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/good/relative-import-inside-package/packages/features/package.json": {
+      "mode": "renamed",
+      "hash": "90e8d7cfbce3c9ad6e44a065adc8c37ed2cf8aba86239b74ad6acb7a3fa3d448"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/good/relative-import-inside-package/packages/features/src/transaction-form/ui/TransactionForm.ts": {
+      "mode": "same",
+      "hash": "88aabd04737a8d9271c3ddb990c22162c771ae687152f90788baddea2b649e70"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/good/surface-imports-feature/packages/surfaces/package.json": {
+      "mode": "renamed",
+      "hash": "4d7525f663d53194b807511d63a1be76c5022f893f139d6f55aa4a89ad142c54"
+    },
+    "packages/lint-config/fixtures/package-boundaries/layer-direction/good/surface-imports-feature/packages/surfaces/src/transactions/ui/TransactionsScreen.ts": {
+      "mode": "renamed",
+      "hash": "c2295c9bac7c2adaa516ae9d37e005a50158b6f0caf716c238fc85861687f142"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/bad/entity-ui-imports-ports-context/packages/entities/package.json": {
+      "mode": "renamed",
+      "hash": "88af7d822cd9594a8ba3cd28e4b02b953ad64d243d59bc041c43a1809ecb9eeb"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/bad/entity-ui-imports-ports-context/packages/entities/src/category/ui/CategoryPicker.ts": {
+      "mode": "renamed",
+      "hash": "ffd21c7903c34ce85c775476810ffbbd9b4f36def57f04d5de643104819670bc"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/bad/lib-segment-imports-ports-context/packages/widgets/package.json": {
+      "mode": "renamed",
+      "hash": "c855398e87b1740cfb2850d4d3ccd9fa783ce7e0ceffe1d9d4b9b46adf11344c"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/bad/lib-segment-imports-ports-context/packages/widgets/src/app-frame/lib/get-ports.ts": {
+      "mode": "renamed",
+      "hash": "ffd21c7903c34ce85c775476810ffbbd9b4f36def57f04d5de643104819670bc"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/bad/model-imports-ports-context/packages/features/package.json": {
+      "mode": "renamed",
+      "hash": "90e8d7cfbce3c9ad6e44a065adc8c37ed2cf8aba86239b74ad6acb7a3fa3d448"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/bad/model-imports-ports-context/packages/features/src/transaction-form/model/submit.ts": {
+      "mode": "renamed",
+      "hash": "ffd21c7903c34ce85c775476810ffbbd9b4f36def57f04d5de643104819670bc"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/bad/storybook-imports-feature-model/apps/storybook/package.json": {
+      "mode": "renamed",
+      "hash": "6de8877889300a643049564ab2fa4cc58c3af654e786afe5efa35ec606bf97e0"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/bad/storybook-imports-feature-model/apps/storybook/src/stories/ExportMenu.stories.tsx": {
+      "mode": "renamed",
+      "hash": "bc6370896ca6e3ae4100d902cb2bfcb7cfe5df361da32ebf02348cc031f3dadc"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/bad/surface-imports-ports-context/packages/surfaces/package.json": {
+      "mode": "renamed",
+      "hash": "4d7525f663d53194b807511d63a1be76c5022f893f139d6f55aa4a89ad142c54"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/bad/surface-imports-ports-context/packages/surfaces/src/dashboard/ui/DashboardScreen.ts": {
+      "mode": "renamed",
+      "hash": "ffd21c7903c34ce85c775476810ffbbd9b4f36def57f04d5de643104819670bc"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/bad/ui-imports-api-contract/packages/shared/ui/package.json": {
+      "mode": "renamed",
+      "hash": "74eb298a703e81530ea9054a1be8651a0464ff32a626595dcd4ec21dab385bdc"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/bad/ui-imports-api-contract/packages/shared/ui/src/components/table/Table.ts": {
+      "mode": "renamed",
+      "hash": "ed08460d24f4283ae949100988975b69e6398fafc3d1e28e5c9855ced3bff363"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/bad/ui-imports-ports-context/packages/shared/ui/package.json": {
+      "mode": "renamed",
+      "hash": "74eb298a703e81530ea9054a1be8651a0464ff32a626595dcd4ec21dab385bdc"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/bad/ui-imports-ports-context/packages/shared/ui/src/components/menu/Menu.ts": {
+      "mode": "renamed",
+      "hash": "d1122cbc3e24a2d4dd684ef0b1cca0a3ab9deff244764b75981fddf7d7d87978"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/bad/ui-imports-ports/packages/shared/ui/package.json": {
+      "mode": "renamed",
+      "hash": "74eb298a703e81530ea9054a1be8651a0464ff32a626595dcd4ec21dab385bdc"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/bad/ui-imports-ports/packages/shared/ui/src/components/button/Button.ts": {
+      "mode": "renamed",
+      "hash": "8031e4c69de00ecd4dce47641ff40d460b1ebde9da6122904bf73691ab0a27e5"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/good/feature-ui-imports-ports-context/packages/features/package.json": {
+      "mode": "renamed",
+      "hash": "90e8d7cfbce3c9ad6e44a065adc8c37ed2cf8aba86239b74ad6acb7a3fa3d448"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/good/feature-ui-imports-ports-context/packages/features/src/auth/ui/SignOutButton.ts": {
+      "mode": "renamed",
+      "hash": "ffd21c7903c34ce85c775476810ffbbd9b4f36def57f04d5de643104819670bc"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/good/storybook-imports-feature-ui/apps/storybook/package.json": {
+      "mode": "renamed",
+      "hash": "6de8877889300a643049564ab2fa4cc58c3af654e786afe5efa35ec606bf97e0"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/good/storybook-imports-feature-ui/apps/storybook/src/stories/ExportMenu.stories.tsx": {
+      "mode": "renamed",
+      "hash": "c2295c9bac7c2adaa516ae9d37e005a50158b6f0caf716c238fc85861687f142"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/good/surface-type-imports-port/packages/surfaces/package.json": {
+      "mode": "renamed",
+      "hash": "4d7525f663d53194b807511d63a1be76c5022f893f139d6f55aa4a89ad142c54"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/good/surface-type-imports-port/packages/surfaces/src/dashboard/ui/DashboardScreen.ts": {
+      "mode": "renamed",
+      "hash": "e77eebcafd8128311e0600cc80e77fa083d6a6eb380585102b6d663d4ace3cf2"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/good/ui-imports-primitives/packages/shared/ui/package.json": {
+      "mode": "renamed",
+      "hash": "74eb298a703e81530ea9054a1be8651a0464ff32a626595dcd4ec21dab385bdc"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/good/ui-imports-primitives/packages/shared/ui/src/components/amount/Amount.ts": {
+      "mode": "renamed",
+      "hash": "7a07b40de8def5edbabce45f2ab1cbe8acf954763c835be5249d2aa055039822"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/good/ui-imports-strict-context/packages/shared/ui/package.json": {
+      "mode": "renamed",
+      "hash": "74eb298a703e81530ea9054a1be8651a0464ff32a626595dcd4ec21dab385bdc"
+    },
+    "packages/lint-config/fixtures/package-boundaries/shared-subpaths/good/ui-imports-strict-context/packages/shared/ui/src/components/tabs/Tabs.ts": {
+      "mode": "renamed",
+      "hash": "aeb946fb16a8bc57071909f3a45f63b807d843646ef9f0e558d21503de95d471"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/bad/package-without-name/package.json": {
+      "mode": "renamed",
+      "hash": "d12654879a7e9a8bd353b7d7ce281096c0a6bedca78c5d0f3e7116550a4fa49d"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/bad/package-without-name/packages/scratch/package.json": {
+      "mode": "same",
+      "hash": "d866fdcb8dc8d2f8038193fb6765500d7565c1c542139d7719ce25b574bf8b6c"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/bad/package-without-name/pnpm-workspace.yaml": {
+      "mode": "same",
+      "hash": "baddfa2caffc898e265eff70fc9ec0dd1ea25a32906441ab7c6d323aa14c49c2"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/bad/unknown-package/package.json": {
+      "mode": "renamed",
+      "hash": "d12654879a7e9a8bd353b7d7ce281096c0a6bedca78c5d0f3e7116550a4fa49d"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/bad/unknown-package/packages/features/package.json": {
+      "mode": "renamed",
+      "hash": "90e8d7cfbce3c9ad6e44a065adc8c37ed2cf8aba86239b74ad6acb7a3fa3d448"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/bad/unknown-package/packages/legacy-kit/package.json": {
+      "mode": "renamed",
+      "hash": "eaeab65c3225906cc4310868b2584e8c727d89785e37b4854c3644c8c025f95e"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/bad/unknown-package/pnpm-workspace.yaml": {
+      "mode": "same",
+      "hash": "baddfa2caffc898e265eff70fc9ec0dd1ea25a32906441ab7c6d323aa14c49c2"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/apps/api @supertool/api/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/apps/budget-tool @supertool/budget-tool/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/apps/e2e @supertool/e2e/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/apps/money-tracker @supertool/money-tracker/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/apps/storybook @supertool/storybook/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/package.json": {
+      "mode": "renamed",
+      "hash": "d12654879a7e9a8bd353b7d7ce281096c0a6bedca78c5d0f3e7116550a4fa49d"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/packages/adapters/env @supertool/adapter-env/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/packages/app-shell @supertool/app-shell/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/packages/entities @supertool/entities/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/packages/features @supertool/features/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/packages/lint-config @supertool/lint-config/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/packages/port-fakes @supertool/port-fakes/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/packages/shared/config @supertool/config/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/packages/shared/core @supertool/core/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/packages/shared/lib @supertool/lib/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/packages/shared/ui @supertool/ui/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/packages/surfaces @supertool/surfaces/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/packages/typescript-config @supertool/typescript-config/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/packages/widgets @supertool/widgets/package.json": {
+      "mode": "same",
+      "hash": "12dc1f5e383e78d72cbf5daa00f00ee153f31d74df1477e6c08609385936e19f"
+    },
+    "packages/lint-config/fixtures/package-boundaries/unclassified-package/good/classified-package/pnpm-workspace.yaml": {
+      "mode": "same",
+      "hash": "baddfa2caffc898e265eff70fc9ec0dd1ea25a32906441ab7c6d323aa14c49c2"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/hook-reactions/bad/private-hook-calls-router-push/packages/features/src/transaction-delete/ui/row-actions/use-delete-transaction.ts": {
+      "mode": "same",
+      "hash": "c215b7c5be054a223f77ce084b4535f9fa89538c8eb3a4b0d2d6a4b4d6444e2e"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/hook-reactions/bad/private-hook-shows-toast/packages/features/src/transaction-delete/ui/row-actions/use-delete-transaction.ts": {
+      "mode": "renamed",
+      "hash": "27acddb24bd2ae3ae5c6dfcd95e208f008b7a41188ec623b88c98c11ccfabf2d"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/hook-reactions/good/private-hook-takes-callbacks/packages/features/src/transaction-delete/ui/row-actions/use-delete-transaction.ts": {
+      "mode": "same",
+      "hash": "20806777e3c6658355e1ea09a3012d3e8a276ac5e76c72a0047b9361359fb87b"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/hook-reactions/good/public-action-hook-navigates/packages/features/src/transaction-delete/ui/use-delete-transaction-action.ts": {
+      "mode": "same",
+      "hash": "7bf1f829f27c41762368f62423a681e9a30f4b115f83e57dfab44e8ee22519e1"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/no-barrel-files/bad/import-then-export-file/packages/entities/src/category/model/category-entries.ts": {
+      "mode": "same",
+      "hash": "d0da3be0912ebbfe7fcb4bb07e12cecf155b69dbad053a7d3e211395517de0b1"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/no-barrel-files/bad/reexport-only-file/packages/features/src/transactions-export/ui/export-entries.ts": {
+      "mode": "same",
+      "hash": "4dc40aa5f7457905ebd2697a18e05e23b516dc3039999541a7ca5ae400379d1c"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/no-barrel-files/bad/segment-index/packages/features/src/transactions-export/ui/index.ts": {
+      "mode": "same",
+      "hash": "606db65ea4a91a11dfdf4ddff9c123866e8e31213b4d3246be6b429f3fe77d9b"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/no-barrel-files/bad/slice-index/packages/features/src/transactions-export/index.ts": {
+      "mode": "same",
+      "hash": "ae457bf3e2f27734abf7e437375abcb284ca93b39661f3c1eca5e0f4601d383a"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/no-barrel-files/good/file-with-own-export/packages/features/src/transactions-export/ui/ExportMenu.tsx": {
+      "mode": "same",
+      "hash": "7d56044616559c9dbc936579ecdda22a21c6ff6fc077510cbae37c16986b98cb"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/no-cross-slice-import/bad/entity-imports-entity/packages/entities/src/transaction/model/get-transaction-label.ts": {
+      "mode": "renamed",
+      "hash": "428494f5fdb87f30f9cdd6ca974e6832715f53f4016e7c1f8bcd5914393e76c4"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/no-cross-slice-import/bad/feature-imports-feature/packages/features/src/transactions-list/ui/TransactionCard.tsx": {
+      "mode": "renamed",
+      "hash": "332030e889f58cae6516a590861e468a860b3d93739ef3b1725edcbd933740ea"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/no-cross-slice-import/bad/relative-escape-to-sibling-slice/packages/features/src/transactions-list/ui/TransactionCard.tsx": {
+      "mode": "same",
+      "hash": "601c8a7bd3e70d6848623603089fa76eea01313bab082e7dbad1c1a1bc0635bc"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/no-cross-slice-import/bad/surface-imports-surface/packages/surfaces/src/dashboard/ui/DashboardScreen.tsx": {
+      "mode": "renamed",
+      "hash": "770318b57b48d7d6ab723405bc877275d33a49c17e5c0b6a08c42053fb08ac22"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/no-cross-slice-import/bad/widget-imports-widget/packages/widgets/src/app-frame/ui/AppFrame.tsx": {
+      "mode": "renamed",
+      "hash": "4309f92352f850eb4b977f4434a62842f7cbf5a22b090d04aafafe8801d50608"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/no-cross-slice-import/good/feature-imports-own-segment/packages/features/src/transactions-export/ui/ExportMenu.tsx": {
+      "mode": "same",
+      "hash": "781dde6fa8cbd7704c2f4f7292132f5921146402a4a3bd3531bae05f2eedf731"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/no-cross-slice-import/good/surface-imports-two-features/packages/surfaces/src/transactions/ui/TransactionsScreen.tsx": {
+      "mode": "renamed",
+      "hash": "04de22ff088b51fe9e14a132e5775a0c9a66461a0fcd6e382bc6836f804ae7d7"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/private-access/bad/other-segment-reaches-segment-dir/packages/features/src/transactions-export/model/export-result.ts": {
+      "mode": "same",
+      "hash": "5a86eea64a17b474cbf45d4748822b2ba50d10c80d4f00465a7b292706763480"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/private-access/bad/other-segment-reaches-segment-dir/packages/features/src/transactions-export/ui/ExportMenu.tsx": {
+      "mode": "same",
+      "hash": "a3e54329cb320a4de63ad4567e66a6b8c5402b89cda5a1f8e99bef26c1a665c5"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/private-access/bad/other-segment-reaches-segment-dir/packages/features/src/transactions-export/ui/file-name/format-file-name.ts": {
+      "mode": "same",
+      "hash": "a0c03be94e5f7a6c9cd698fc8578b4a7b80780f6c6b00c4b7db04cf9abe449a5"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/private-access/bad/sibling-reaches-private-dir/packages/features/src/transactions-export/ui/ExportButton.tsx": {
+      "mode": "same",
+      "hash": "8b3506aebeff345af51f5094a638b792175d2f1f948b2706bacef127fa6d406a"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/private-access/bad/sibling-reaches-private-dir/packages/features/src/transactions-export/ui/ExportMenu.tsx": {
+      "mode": "same",
+      "hash": "d0a818502424dad9cba844a6d41fad20d27d550e4251152a3ff1e494b2e427dd"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/private-access/bad/sibling-reaches-private-dir/packages/features/src/transactions-export/ui/export-menu/download-blob.ts": {
+      "mode": "same",
+      "hash": "67822dd5e01b6984695970afa010b79caeb0677756a80434a477c51a4e2f2eeb"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/private-access/bad/sibling-reaches-private-dir/packages/features/src/transactions-export/ui/export-menu/use-export-menu.ts": {
+      "mode": "same",
+      "hash": "1ad3fb66e10ab2ead814948872363689ec4ac571b293ba663d84ff1688c0a33b"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/private-access/good/owner-imports-private-dir/packages/features/src/transactions-export/ui/ExportMenu.tsx": {
+      "mode": "same",
+      "hash": "d0a818502424dad9cba844a6d41fad20d27d550e4251152a3ff1e494b2e427dd"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/private-access/good/owner-imports-private-dir/packages/features/src/transactions-export/ui/export-menu/download-blob.ts": {
+      "mode": "same",
+      "hash": "67822dd5e01b6984695970afa010b79caeb0677756a80434a477c51a4e2f2eeb"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/private-access/good/owner-imports-private-dir/packages/features/src/transactions-export/ui/export-menu/use-export-menu.ts": {
+      "mode": "same",
+      "hash": "1ad3fb66e10ab2ead814948872363689ec4ac571b293ba663d84ff1688c0a33b"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/private-access/good/private-dir-internal-import/packages/features/src/transactions-export/ui/ExportMenu.tsx": {
+      "mode": "same",
+      "hash": "d0a818502424dad9cba844a6d41fad20d27d550e4251152a3ff1e494b2e427dd"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/private-access/good/private-dir-internal-import/packages/features/src/transactions-export/ui/export-menu/download-blob.ts": {
+      "mode": "same",
+      "hash": "67822dd5e01b6984695970afa010b79caeb0677756a80434a477c51a4e2f2eeb"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/private-access/good/private-dir-internal-import/packages/features/src/transactions-export/ui/export-menu/use-export-menu.ts": {
+      "mode": "same",
+      "hash": "1ad3fb66e10ab2ead814948872363689ec4ac571b293ba663d84ff1688c0a33b"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/private-access/good/segment-shared-private-dir/packages/features/src/transactions-export/ui/ExportButton.tsx": {
+      "mode": "same",
+      "hash": "6eaa8f84eb8eed8b637440dfa5d7cbd9b85f9250bdec8e441e264d921b6ae495"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/private-access/good/segment-shared-private-dir/packages/features/src/transactions-export/ui/ExportMenu.tsx": {
+      "mode": "same",
+      "hash": "d2bcce1403434a418636d5cd8080ac5ddd0112a418ee54904f3f6c50b028e92b"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/private-access/good/segment-shared-private-dir/packages/features/src/transactions-export/ui/file-name/format-file-name.ts": {
+      "mode": "same",
+      "hash": "a0c03be94e5f7a6c9cd698fc8578b4a7b80780f6c6b00c4b7db04cf9abe449a5"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-direction/bad/api-imports-ui/packages/features/src/transactions-export/api/create-export-action.ts": {
+      "mode": "same",
+      "hash": "5f0b3ec1e7cff4c4f0607effc157a85278af2a1397897012cc5bcf5d525f86bc"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-direction/bad/lib-imports-model/packages/features/src/transactions-export/lib/format-row.ts": {
+      "mode": "same",
+      "hash": "17ae094812dd91b527e4e7192345a7917616699ea98144f374395aa2002fefe9"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-direction/bad/model-imports-api/packages/features/src/transactions-export/model/export-result.ts": {
+      "mode": "same",
+      "hash": "18e3f325819950d57004e159482d46e2b683228747a64aabf67db92f06d6297a"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-direction/bad/model-imports-ui-through-package/packages/features/src/transactions-export/model/export-result.ts": {
+      "mode": "renamed",
+      "hash": "24cc3eadea0a947ebb8222f62ab7840a65ca8b9f520d7c7811d8d2e4cbf31e32"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-direction/bad/model-imports-ui/packages/features/src/transactions-export/model/export-result.ts": {
+      "mode": "same",
+      "hash": "5f0b3ec1e7cff4c4f0607effc157a85278af2a1397897012cc5bcf5d525f86bc"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-direction/good/api-imports-model/packages/features/src/transactions-export/api/create-export-action.ts": {
+      "mode": "same",
+      "hash": "17ae094812dd91b527e4e7192345a7917616699ea98144f374395aa2002fefe9"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-direction/good/model-imports-lib/packages/features/src/transactions-export/model/export-result.ts": {
+      "mode": "same",
+      "hash": "168148359787dd90bc5a578618897bcd305a655c96238747603bf8dccac7f87c"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-direction/good/ui-imports-api/packages/features/src/transactions-export/ui/export-menu.ts": {
+      "mode": "same",
+      "hash": "18e3f325819950d57004e159482d46e2b683228747a64aabf67db92f06d6297a"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-imports/bad/api-imports-adapter/packages/features/src/transactions-export/api/create-export-action.ts": {
+      "mode": "renamed",
+      "hash": "b3b2138e524cc0f8523ade184bb6ef06e41ed1dcb342a4837ba2a901f81917fc"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-imports/bad/api-imports-react-hook/packages/features/src/transactions-export/api/create-export-action.ts": {
+      "mode": "same",
+      "hash": "342266cb552d9c12409f26fcc865be54c6919a4f3c75c0b80bdbbcccb60258fe"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-imports/bad/api-imports-unlisted-vendor/packages/features/src/transactions-export/api/create-export-action.ts": {
+      "mode": "same",
+      "hash": "c489d3b03956ecbec364e798a834d323d943723176196c3cb2f8038187431c0d"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-imports/bad/lib-imports-react/packages/features/src/transactions-export/lib/format-row.ts": {
+      "mode": "same",
+      "hash": "416f2c76fd537e6da9e3fe03bb155ba8f14eec636127ee4bfd55a4a9d1c90046"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-imports/bad/lib-imports-vitest/packages/features/src/transactions-export/lib/format-row.ts": {
+      "mode": "same",
+      "hash": "6dcbb7b50094f85f9f20156fb2c78675b28345eb626034f0188df552c567a419"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-imports/bad/model-imports-lower-layer-ui/packages/features/src/transactions-export/model/export-result.ts": {
+      "mode": "renamed",
+      "hash": "22c27a6c752e65c59fba44f539433f83a32c69d06e545b15419e730ba0367c26"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-imports/bad/model-imports-port-value/packages/features/src/transactions-export/model/export-result.ts": {
+      "mode": "renamed",
+      "hash": "26e134355e8f9741f26e1921b51819cf62755defa594701ca92878031d088ce9"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-imports/bad/model-imports-react/packages/features/src/transactions-export/model/export-state.ts": {
+      "mode": "same",
+      "hash": "503b2006bfcf8c30384e18497025b415e378a906c56b52dc91adb5a4ba9094dd"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-imports/bad/model-imports-state-library/packages/features/src/transactions-export/model/export-state.ts": {
+      "mode": "same",
+      "hash": "294f4d354efe236b40e6ef7cace14dc169178d3e49ae4eb64631ef8ff27b3ad7"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-imports/bad/surface-lib-imports-react/packages/surfaces/src/dashboard/lib/get-layout.ts": {
+      "mode": "same",
+      "hash": "5f795184d4111a664fb49b3e35ae1ace1d3c32e574e556ca6a7137c6737bff85"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-imports/bad/ui-imports-unlisted-vendor/packages/features/src/transactions-export/ui/ExportMenu.tsx": {
+      "mode": "same",
+      "hash": "6c2d685b23350efcc7dae78fa18a6b87c2b449e96b62955d8a249ee0359d5356"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-imports/good/lib-imports-primitives/packages/features/src/transactions-export/lib/format-row.ts": {
+      "mode": "renamed",
+      "hash": "954aa164b5b71db9653608c4b396990cdccfb2e9bdf77bb722fb7bba168edd72"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-imports/good/lib-test-imports-vitest/packages/features/src/transactions-export/lib/format-row.test.ts": {
+      "mode": "same",
+      "hash": "ace6f311759ffad68cdf293e463d3951aaeecec136d18bcdd11a88b89f74d9e6"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-imports/good/model-imports-zod/packages/features/src/transactions-export/model/export-format.ts": {
+      "mode": "renamed",
+      "hash": "53155780fffb527ee03b9f635da90b660beaa45bf78d0d43f44523ac2c5e607d"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-imports/good/ui-imports-listed-vendors/packages/features/src/transactions-export/ui/ExportMenu.tsx": {
+      "mode": "edited",
+      "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
+      "sourceHash": "b3b5af5bd364f77f64a0994fadcdb421b58f8a973b5c27d482f224d8f23af61d"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/segment-imports/good/ui-test-imports-test-tools/packages/features/src/transactions-export/ui/ExportMenu.test.tsx": {
+      "mode": "renamed",
+      "hash": "2b1d2338954e835858b2d21850c13d70b6aa10493774153fe923e1764e1293ae"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-public-api/bad/deep-import-private-dir.ts": {
+      "mode": "renamed",
+      "hash": "c9cc97c1f2b1479e49480484be0d76f03e64eac9ea5984ff564782177a590f29"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-public-api/bad/import-package-root.ts": {
+      "mode": "renamed",
+      "hash": "7090ff53f29aff698cb9130f0a9dbedde3ddf18703b7ac0ad1ed80657795fecd"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-public-api/bad/import-segment-root.ts": {
+      "mode": "renamed",
+      "hash": "d87d41796716f4a049a12e49cd73034483c50947138c78bd26a9cdb0d6240295"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-public-api/bad/import-slice-root.ts": {
+      "mode": "renamed",
+      "hash": "06ab604c1cece54f812384f341c3e6c959888065fd2d2c5f1a49cbb23f3a36d8"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-public-api/good/import-segment-file.ts": {
+      "mode": "renamed",
+      "hash": "2411854f49a7d73613e19bf1b0429d16e028b3611557140f3eaddd4c31decd58"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/bad/app-shell-with-components-dir/packages/app-shell/src/providers/components/theme-provider.ts": {
+      "mode": "same",
+      "hash": "6db5e11548642d5536c9bcb7d54bb97d37b009a1f9602f9b8c76f10c2676ca3e"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/bad/feature-with-config-segment/packages/features/src/transactions-export/config/export-limit.ts": {
+      "mode": "same",
+      "hash": "6db5e11548642d5536c9bcb7d54bb97d37b009a1f9602f9b8c76f10c2676ca3e"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/bad/feature-with-hooks-dir/packages/features/src/transactions-export/ui/hooks/use-export.ts": {
+      "mode": "same",
+      "hash": "6db5e11548642d5536c9bcb7d54bb97d37b009a1f9602f9b8c76f10c2676ca3e"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/bad/file-in-slice-root/packages/features/src/transactions-export/export-format.ts": {
+      "mode": "same",
+      "hash": "6db5e11548642d5536c9bcb7d54bb97d37b009a1f9602f9b8c76f10c2676ca3e"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/bad/file-in-src-root/packages/features/src/shared-format.ts": {
+      "mode": "same",
+      "hash": "6db5e11548642d5536c9bcb7d54bb97d37b009a1f9602f9b8c76f10c2676ca3e"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/bad/nested-utils-dir/packages/features/src/transactions-export/model/utils/format-row.ts": {
+      "mode": "same",
+      "hash": "6db5e11548642d5536c9bcb7d54bb97d37b009a1f9602f9b8c76f10c2676ca3e"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/bad/shared-ui-with-components-dir/packages/shared/ui/src/components/button/Button.tsx": {
+      "mode": "same",
+      "hash": "79fe3069aa3a548c864df415cb96bd4a68e04d93d38d2f34cdab57c7f46982ca"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/bad/surface-with-api/packages/surfaces/src/dashboard/api/fetch-dashboard.ts": {
+      "mode": "same",
+      "hash": "6db5e11548642d5536c9bcb7d54bb97d37b009a1f9602f9b8c76f10c2676ca3e"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/bad/surface-with-model/packages/surfaces/src/dashboard/model/dashboard-state.ts": {
+      "mode": "same",
+      "hash": "6db5e11548642d5536c9bcb7d54bb97d37b009a1f9602f9b8c76f10c2676ca3e"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/bad/widget-with-api/packages/widgets/src/app-frame/api/fetch-profile.ts": {
+      "mode": "same",
+      "hash": "6db5e11548642d5536c9bcb7d54bb97d37b009a1f9602f9b8c76f10c2676ca3e"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/good/feature-four-segments/packages/features/src/global.d.ts": {
+      "mode": "same",
+      "hash": "365cc298d5641ed208812df6445f8558afe47c9b768048711b2af436eddae9d4"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/good/feature-four-segments/packages/features/src/transactions-export/api/create-export-action.ts": {
+      "mode": "same",
+      "hash": "bd5c25e5c712b60d9dd94f94f0fb866ea1a3257ade0ace9844126fca7ba51b62"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/good/feature-four-segments/packages/features/src/transactions-export/lib/format-row.ts": {
+      "mode": "same",
+      "hash": "e93b7e39dc0f0e7657f529930020517ac0f00b3ad96f4d6eaf3837312ebf269c"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/good/feature-four-segments/packages/features/src/transactions-export/model/export-format.ts": {
+      "mode": "same",
+      "hash": "0b28e8cc484306768985a2fd958905ec1d2e6b75ed356da553dc8c28b4e1f1ae"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/good/feature-four-segments/packages/features/src/transactions-export/ui/export-menu.ts": {
+      "mode": "same",
+      "hash": "6db5e11548642d5536c9bcb7d54bb97d37b009a1f9602f9b8c76f10c2676ca3e"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/good/shared-ui-purpose-dirs/packages/shared/ui/src/button/Button.tsx": {
+      "mode": "same",
+      "hash": "79fe3069aa3a548c864df415cb96bd4a68e04d93d38d2f34cdab57c7f46982ca"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/good/surface-ui-lib/packages/surfaces/src/dashboard/lib/get-layout.ts": {
+      "mode": "same",
+      "hash": "bd5c25e5c712b60d9dd94f94f0fb866ea1a3257ade0ace9844126fca7ba51b62"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/good/surface-ui-lib/packages/surfaces/src/dashboard/ui/dashboard-screen.ts": {
+      "mode": "same",
+      "hash": "6db5e11548642d5536c9bcb7d54bb97d37b009a1f9602f9b8c76f10c2676ca3e"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/good/widget-ui-model-lib/packages/widgets/src/app-frame/lib/get-width.ts": {
+      "mode": "same",
+      "hash": "0b28e8cc484306768985a2fd958905ec1d2e6b75ed356da553dc8c28b4e1f1ae"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/good/widget-ui-model-lib/packages/widgets/src/app-frame/model/sidebar-state.ts": {
+      "mode": "same",
+      "hash": "bd5c25e5c712b60d9dd94f94f0fb866ea1a3257ade0ace9844126fca7ba51b62"
+    },
+    "packages/lint-config/fixtures/slice-boundaries/slice-segments/good/widget-ui-model-lib/packages/widgets/src/app-frame/ui/app-frame.ts": {
+      "mode": "same",
+      "hash": "6db5e11548642d5536c9bcb7d54bb97d37b009a1f9602f9b8c76f10c2676ca3e"
+    },
+    "packages/lint-config/fixtures/state-boundaries/no-effector/bad/dynamic-import-effector.ts": {
+      "mode": "same",
+      "hash": "14cbf06dc1b1a3b2d111a75ff39e1c6d738b9a20288e820dd12f93f38b399300"
+    },
+    "packages/lint-config/fixtures/state-boundaries/no-effector/bad/import-effector-react.ts": {
+      "mode": "same",
+      "hash": "2a7610fb7c437c0a5b65b88c3559c615fee4d6259d32cfa7b5c58188441dead7"
+    },
+    "packages/lint-config/fixtures/state-boundaries/no-effector/bad/import-effector.ts": {
+      "mode": "same",
+      "hash": "d5887f3a7ee1eba0e8775df12f7c20bf393c4b7fe9f5eb17da53b7a80ca492c1"
+    },
+    "packages/lint-config/fixtures/state-boundaries/no-effector/bad/reexport-effector.ts": {
+      "mode": "same",
+      "hash": "34656f40d3c4eab31a780aa891d287eece5da1544db8de3a4bc26d835f7b6b89"
+    },
+    "packages/lint-config/fixtures/state-boundaries/no-effector/bad/require-effector.ts": {
+      "mode": "same",
+      "hash": "d033dd132539902eac0c537c6dd8b8615794aa9f3ea0301c2d402a19d7e49e0d"
+    },
+    "packages/lint-config/fixtures/state-boundaries/no-effector/good/import-zustand-in-model.ts": {
+      "mode": "same",
+      "hash": "72be9499106bfd36afd164794eab30285e3494966be34c598af65103030c1dea"
+    },
+    "packages/lint-config/fixtures/state-boundaries/segment-store/bad/store-in-app-shell/packages/app-shell/src/providers/selection-store.ts": {
+      "mode": "same",
+      "hash": "56414f9ddbe8621df8907e1d9790c19fdd9ec9e23c5a43dee2158fce571b447a"
+    },
+    "packages/lint-config/fixtures/state-boundaries/segment-store/bad/store-in-entity/packages/entities/src/transaction/model/selection-store.ts": {
+      "mode": "same",
+      "hash": "56414f9ddbe8621df8907e1d9790c19fdd9ec9e23c5a43dee2158fce571b447a"
+    },
+    "packages/lint-config/fixtures/state-boundaries/segment-store/bad/store-in-legacy-app/apps/money-tracker/src/lib/selection-store.ts": {
+      "mode": "same",
+      "hash": "56414f9ddbe8621df8907e1d9790c19fdd9ec9e23c5a43dee2158fce571b447a"
+    },
+    "packages/lint-config/fixtures/state-boundaries/segment-store/bad/store-in-surface/packages/surfaces/src/transactions/ui/selection-store.ts": {
+      "mode": "same",
+      "hash": "56414f9ddbe8621df8907e1d9790c19fdd9ec9e23c5a43dee2158fce571b447a"
+    },
+    "packages/lint-config/fixtures/state-boundaries/segment-store/bad/store-in-ui/packages/features/src/bulk-delete/ui/selection-store.ts": {
+      "mode": "same",
+      "hash": "56414f9ddbe8621df8907e1d9790c19fdd9ec9e23c5a43dee2158fce571b447a"
+    },
+    "packages/lint-config/fixtures/state-boundaries/segment-store/bad/store-in-widget/packages/widgets/src/app-frame/model/sidebar-store.ts": {
+      "mode": "same",
+      "hash": "56414f9ddbe8621df8907e1d9790c19fdd9ec9e23c5a43dee2158fce571b447a"
+    },
+    "packages/lint-config/fixtures/state-boundaries/segment-store/good/store-in-feature-model/packages/features/src/bulk-delete/model/selection-store.ts": {
+      "mode": "same",
+      "hash": "56414f9ddbe8621df8907e1d9790c19fdd9ec9e23c5a43dee2158fce571b447a"
+    },
+    "packages/lint-config/fixtures/strict-context/no-direct-create-context/bad/aliased-create-context.ts": {
+      "mode": "same",
+      "hash": "ed3053489738baef9a985de9f24ba187b00e2f75188570b64dffaa6f378c921b"
+    },
+    "packages/lint-config/fixtures/strict-context/no-direct-create-context/bad/named-create-context.ts": {
+      "mode": "same",
+      "hash": "a423b2886a4391e92c968ae58ea811dcc35cd8fa15cfc9f95cc5b4343650a443"
+    },
+    "packages/lint-config/fixtures/strict-context/no-direct-create-context/bad/namespace-create-context.ts": {
+      "mode": "same",
+      "hash": "b552b053f09fc5b2df2271a0999c1afbd857c6e14e78ea0c067e23b9dc8edd3c"
+    },
+    "packages/lint-config/fixtures/strict-context/no-direct-create-context/bad/react-dot-create-context.ts": {
+      "mode": "same",
+      "hash": "b76b0e988e39cdc26cfadb375da96d8f27392635eb223f69274066a88a412dcc"
+    },
+    "packages/lint-config/fixtures/strict-context/no-direct-create-context/good/create-strict-context/packages/features/src/bulk-delete/ui/selection-context/selection-context.ts": {
+      "mode": "renamed",
+      "hash": "6a77e3927f6d4b64fc95eb3008855cf60bb15a73610ed3b4a54f91dbd8ec8cb0"
+    },
+    "packages/lint-config/fixtures/strict-context/no-direct-create-context/good/create-strict-context/packages/shared/lib/src/strict-context/create-strict-context.ts": {
+      "mode": "same",
+      "hash": "023a4f0dc219122d168b23a92fa085c74d777d4d423a1caeabd2a1960c0623c7"
+    },
+    "packages/lint-config/fixtures/support/contour-fixture-plugin.mjs": {
+      "mode": "same",
+      "hash": "dccda0d34e9d9dac80c9d1ce3c082b899f34633878890011235dbd5f5f00f9ce"
+    },
+    "packages/lint-config/fixtures/surfaces-boundaries/no-state-no-transport/bad/surface-calls-port-method-through-fc-props/packages/surfaces/src/transactions/ui/TransactionsScreen.tsx": {
+      "mode": "renamed",
+      "hash": "e851f32248f558478a2d2bae7c56e1a45c68dce21fc824daa42b4520a5f7b763"
+    },
+    "packages/lint-config/fixtures/surfaces-boundaries/no-state-no-transport/bad/surface-calls-port-method/packages/surfaces/src/transactions/ui/TransactionsScreen.tsx": {
+      "mode": "renamed",
+      "hash": "ef98b83fbf25327a4eae349676794b2f18c8011f3c77dc1334feb3fc769f581f"
+    },
+    "packages/lint-config/fixtures/surfaces-boundaries/no-state-no-transport/bad/surface-creates-context/packages/surfaces/src/transactions/ui/TransactionsScreen.tsx": {
+      "mode": "same",
+      "hash": "2ca590ac21fbe4f3607a1b270ad7a195eee70ef12734d122f74037a36fddbad4"
+    },
+    "packages/lint-config/fixtures/surfaces-boundaries/no-state-no-transport/bad/surface-creates-store/packages/surfaces/src/transactions/ui/TransactionsScreen.tsx": {
+      "mode": "same",
+      "hash": "475bfb63e336a4ad257e67e2e040ccf19fb895da9cb1928070616595a705a06e"
+    },
+    "packages/lint-config/fixtures/surfaces-boundaries/no-state-no-transport/bad/surface-creates-strict-context/packages/surfaces/src/transactions/ui/screen-context/screen-context.ts": {
+      "mode": "renamed",
+      "hash": "6757f6408ae0a0278e43a21d9cf1a70fa22171ac334e6352274ab041fb9e7561"
+    },
+    "packages/lint-config/fixtures/surfaces-boundaries/no-state-no-transport/bad/surface-use-server-file/packages/surfaces/src/transactions/ui/transactions-actions.ts": {
+      "mode": "same",
+      "hash": "9ff775b1de1e57ebf9a0aff78048925db461e2c682100374c04c268c43292718"
+    },
+    "packages/lint-config/fixtures/surfaces-boundaries/no-state-no-transport/bad/surface-use-server/packages/surfaces/src/transactions/ui/TransactionsScreen.tsx": {
+      "mode": "same",
+      "hash": "629c9c413a47bf99b46d922a949a932f42f4f8d7c96cef820c847b8abaeba4d8"
+    },
+    "packages/lint-config/fixtures/surfaces-boundaries/no-state-no-transport/good/surface-local-use-state/packages/surfaces/src/transactions/ui/TransactionsScreen.tsx": {
+      "mode": "same",
+      "hash": "95ba8d821c1b530ca28696ae8711011128573ad74e2c9fe0c305b5458a42ae76"
+    },
+    "packages/lint-config/fixtures/surfaces-boundaries/no-state-no-transport/good/surface-passes-port-prop/packages/surfaces/src/transactions/ui/TransactionsScreen.tsx": {
+      "mode": "renamed",
+      "hash": "8d9cf26f89252deb71841d1c273caecce6c95628a8003abc498c24ad96824ee5"
+    },
+    "packages/lint-config/package.json": {
+      "mode": "edited",
+      "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
+      "sourceHash": "154858e1bab112f7230501a7b8e452a280dc611012221b93036d508ae0da0399"
+    },
+    "packages/lint-config/plugins/adapter-boundaries.mjs": {
+      "mode": "same",
+      "hash": "3d1d3d31d6759266e2cf989334b1836578eee941b9ac5b576574988c01cbacbb"
+    },
+    "packages/lint-config/plugins/api-boundaries.mjs": {
+      "mode": "same",
+      "hash": "796f3eb067a551dcd3d507013901152c4be0c77b2096eebad942421972a651d1"
+    },
+    "packages/lint-config/plugins/code-conventions.mjs": {
+      "mode": "same",
+      "hash": "82711e160369672e3ce8f90afe7d082600505383bb072af54bc9bdfd106503a8"
+    },
+    "packages/lint-config/plugins/contour.mjs": {
+      "mode": "same",
+      "hash": "00ebd127f0dff073cbde1dba12087c49f9c76d843547bdbd1dedcb824d74342c"
+    },
+    "packages/lint-config/plugins/package-boundaries.mjs": {
+      "mode": "same",
+      "hash": "f82f3d4cda5118fd0d04cfb084bb8c837720d36071fe09e76ecf20ba5caf5828"
+    },
+    "packages/lint-config/plugins/slice-boundaries.mjs": {
+      "mode": "same",
+      "hash": "8771e62371457bcbfc1aa142cc75870986ef1b419f743819b60eb616f10da40c"
+    },
+    "packages/lint-config/plugins/state-boundaries.mjs": {
+      "mode": "same",
+      "hash": "3b973587ef8dd523647aaac70a63c267e31732b3293af0a263cc46183552f74e"
+    },
+    "packages/lint-config/plugins/strict-context.mjs": {
+      "mode": "same",
+      "hash": "5c58859905dce03d294c5b6ebea82c99332fa86d043f022775f7a87f9d022ae6"
+    },
+    "packages/lint-config/plugins/surfaces-boundaries.mjs": {
+      "mode": "same",
+      "hash": "4f4bff2d69ad37a327399c1c24ff4062bf35d4597ed10987592dbe850d16d4fb"
+    },
+    "packages/lint-config/rules/adapter-boundaries/auth-sdk.mjs": {
+      "mode": "renamed",
+      "hash": "fa6ae8cbd26513e2b69eb98273e175baa0bf3da0a652948a1beaf7ad4ffa84b0"
+    },
+    "packages/lint-config/rules/adapter-boundaries/auth-sdk.test.mjs": {
+      "mode": "same",
+      "hash": "bff62ebadba1e6b589927963f7fda446499942e090e8a9ab5b6ad2e234e6fc43"
+    },
+    "packages/lint-config/rules/adapter-boundaries/backend-sdk.mjs": {
+      "mode": "renamed",
+      "hash": "29d7321a6a539306309cdbf07022187de42bdd0521473334942fde49c08c4e40"
+    },
+    "packages/lint-config/rules/adapter-boundaries/backend-sdk.test.mjs": {
+      "mode": "renamed",
+      "hash": "cce11c274086423a5e47b2990b983c0f2051a281d12a442a457351b4f6fb1d00"
+    },
+    "packages/lint-config/rules/adapter-boundaries/console.mjs": {
+      "mode": "renamed",
+      "hash": "5a7ca85147c94db84972a50f68a40f5bc0d0a755b4c57bc4efd3fba875e65896"
+    },
+    "packages/lint-config/rules/adapter-boundaries/console.test.mjs": {
+      "mode": "same",
+      "hash": "c86590d3cba7f10e65c56a26103085308303df9d675ee02f2c131c52a987d03a"
+    },
+    "packages/lint-config/rules/adapter-boundaries/cookies.mjs": {
+      "mode": "renamed",
+      "hash": "3f62a0a69571c346571fbe66e72efcfc9e3d7e65240a50891aed0f5a33e37577"
+    },
+    "packages/lint-config/rules/adapter-boundaries/cookies.test.mjs": {
+      "mode": "same",
+      "hash": "18fd67658d8d9c7e8b57241df8e149ab6c12c5cc256925b79a37e94127c44203"
+    },
+    "packages/lint-config/rules/adapter-boundaries/process-env.mjs": {
+      "mode": "renamed",
+      "hash": "0a6303241ce677c10436a64a2df7da9cf79ea0e73380a1f90ec878c9d5903ead"
+    },
+    "packages/lint-config/rules/adapter-boundaries/process-env.test.mjs": {
+      "mode": "same",
+      "hash": "9cff8b4b7660d365ec35c6e29a45d4ffa77191e5ec89eda7198cd40ec7bbf007"
+    },
+    "packages/lint-config/rules/adapter-boundaries/ui-vendors.mjs": {
+      "mode": "renamed",
+      "hash": "5c961583154013852f233c488aac5f203076397a3ed3a904745cc3c894bf8596"
+    },
+    "packages/lint-config/rules/adapter-boundaries/ui-vendors.test.mjs": {
+      "mode": "renamed",
+      "hash": "c73ad2db7c01c06750a215ccab706e124f3217ef1626ce8a6ec565522bee3086"
+    },
+    "packages/lint-config/rules/adapter-boundaries/web-storage.mjs": {
+      "mode": "same",
+      "hash": "5aa962aae4165c4ffd08a937b56afb34c6684ba9b483935be89229a29a61cd7c"
+    },
+    "packages/lint-config/rules/adapter-boundaries/web-storage.test.mjs": {
+      "mode": "same",
+      "hash": "7911638766dfd860e195067652b20f893632635519e8bb18a3a9b9fc663e222a"
+    },
+    "packages/lint-config/rules/api-boundaries/api-import.mjs": {
+      "mode": "same",
+      "hash": "674b322702e24b50f85df29bac4052f51591ad2bd80ef6352052663ebe9c06b1"
+    },
+    "packages/lint-config/rules/api-boundaries/api-import.test.mjs": {
+      "mode": "same",
+      "hash": "d74a253a51abd8490bbe3e61c5f4e811d5b054c671796878f261407564d1e089"
+    },
+    "packages/lint-config/rules/api-boundaries/explicit-inject.mjs": {
+      "mode": "same",
+      "hash": "0107428a04a92948c92f957c41f48b8fb69308043b3d69882677264387c8d081"
+    },
+    "packages/lint-config/rules/api-boundaries/explicit-inject.test.mjs": {
+      "mode": "same",
+      "hash": "947e5016eac09b6b11343ade3d22d405304d39038167400374fa4881269d33aa"
+    },
+    "packages/lint-config/rules/api-boundaries/layer-direction.mjs": {
+      "mode": "same",
+      "hash": "a6ac291f35f3186f37303aea9901ee74626661dfacbe2882d705afec0e0e2afa"
+    },
+    "packages/lint-config/rules/api-boundaries/layer-direction.test.mjs": {
+      "mode": "same",
+      "hash": "3808658d314cb6dd0ca2066f4d6e4c1f5580114f1f525415e674df0ac6749d96"
+    },
+    "packages/lint-config/rules/api-boundaries/module-isolation.mjs": {
+      "mode": "same",
+      "hash": "a6f5953d66bf40f05f36308399947a5357ece2c49259f76b8beeb820be89d38f"
+    },
+    "packages/lint-config/rules/api-boundaries/module-isolation.test.mjs": {
+      "mode": "same",
+      "hash": "9488ef12d618597c21593b46922f5372a0380ae306a848f6cd0b5de6e72518ac"
+    },
+    "packages/lint-config/rules/api-boundaries/money-string.mjs": {
+      "mode": "same",
+      "hash": "6c47fd5d0889dffd57602e000c5f6b6d69dab6b93b14387bbb40a33ee446da1e"
+    },
+    "packages/lint-config/rules/api-boundaries/money-string.test.mjs": {
+      "mode": "same",
+      "hash": "1eaf525889a66ba0110f36cc87e04d44f53e466f29a41287ff0d91484bb174b5"
+    },
+    "packages/lint-config/rules/api-boundaries/shared-imports.mjs": {
+      "mode": "renamed",
+      "hash": "ea863c297ddcb855a0be75dd057e85113609d48a99786f68776f7fc0d529966b"
+    },
+    "packages/lint-config/rules/api-boundaries/shared-imports.test.mjs": {
+      "mode": "renamed",
+      "hash": "801d13a175585ba17c37e7a77b141fc521e590f567e6666ebaf675c9b264beb4"
+    },
+    "packages/lint-config/rules/code-conventions/code-conventions.test.mjs": {
+      "mode": "same",
+      "hash": "c0d3a104558150a9970941bf2d03f236b044ec1f214ada5457e9315d9b9beb7d"
+    },
+    "packages/lint-config/rules/code-conventions/component-fc-type.mjs": {
+      "mode": "same",
+      "hash": "ad3d9a239af1a129871839a188851796e1dbc226b4f592ddf23bca0ad35aa304"
+    },
+    "packages/lint-config/rules/code-conventions/directory-case.mjs": {
+      "mode": "same",
+      "hash": "387427f40daec2615560d88df173268d014687699fd89a220db3d94dc11b55cc"
+    },
+    "packages/lint-config/rules/code-conventions/no-enum.mjs": {
+      "mode": "renamed",
+      "hash": "040ddeb7e3eb38461e5beb57b15410d4eca8b023da3fd920eb7ec770e0ec20ab"
+    },
+    "packages/lint-config/rules/code-conventions/pascal-case-file.mjs": {
+      "mode": "same",
+      "hash": "7f9496a68cbf85ccae07dfa58de2e8886d479d34d05c0dc5b0c25ae890d975f0"
+    },
+    "packages/lint-config/rules/code-conventions/test-file-suffix.mjs": {
+      "mode": "same",
+      "hash": "7dfbbba0ae0ace2093717cc053703467147edddef17e4e5903bd2a289243d9b4"
+    },
+    "packages/lint-config/rules/code-conventions/translations-namespace.mjs": {
+      "mode": "renamed",
+      "hash": "66b46d00eab49254a8c73d279329fa666a2669ed5118b1acd5d0c2108fb38d58"
+    },
+    "packages/lint-config/rules/code-conventions/workspace-file.mjs": {
+      "mode": "same",
+      "hash": "b07fd434ff9077bbbdb3d1e17dbffc813a27f820585e0f275d7b693b178ce2bb"
+    },
+    "packages/lint-config/rules/contour/disable-directive.mjs": {
+      "mode": "same",
+      "hash": "0c6ee25089a6a2f0cf286336e2f2fd9d4e11380a737bcc63b1f9f12a1836943f"
+    },
+    "packages/lint-config/rules/contour/disable-directive.test.mjs": {
+      "mode": "same",
+      "hash": "4dbc39292e037ee494d8dd2c31e48da67e20e333e9b8e11125ae3a953e34b390"
+    },
+    "packages/lint-config/rules/contour/no-unsanctioned-disable.mjs": {
+      "mode": "same",
+      "hash": "b39d1235bfcf554f35a31b4fccf86475babe0a9c5322af8bfb9a118cfedb5f59"
+    },
+    "packages/lint-config/rules/contour/no-unsanctioned-disable.test.mjs": {
+      "mode": "same",
+      "hash": "caf96c6156e36807e4cb9f2db48c80b3c882f2cc574e0ac66d02b631d8452a80"
+    },
+    "packages/lint-config/rules/namespaces.mjs": {
+      "mode": "edited",
+      "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
+      "sourceHash": "689aecbd7bcf260676ba0186061644cdf81b2c106773f112ec7cf42599222109"
+    },
+    "packages/lint-config/rules/package-boundaries/adapter-isolation.mjs": {
+      "mode": "renamed",
+      "hash": "e5ab01e04a614e33b2f2143a11a5f739d14262b28563b66728cedd4310e4211f"
+    },
+    "packages/lint-config/rules/package-boundaries/declared-dependencies.mjs": {
+      "mode": "renamed",
+      "hash": "26c7242301f687e0fe9753b917386a9d5ae9edfdea1c3cf6254977496a5928e7"
+    },
+    "packages/lint-config/rules/package-boundaries/import-visitor.mjs": {
+      "mode": "same",
+      "hash": "cb990d45e3299681548aea7d2de3077fcfb894a05c8a82c66622087d727aac8e"
+    },
+    "packages/lint-config/rules/package-boundaries/layer-direction.mjs": {
+      "mode": "same",
+      "hash": "f1345d518f28cbec28391859b4fd70ec169a5612cbb821f2be0077c63f3ba188"
+    },
+    "packages/lint-config/rules/package-boundaries/package-map.mjs": {
+      "mode": "edited",
+      "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
+      "sourceHash": "acbd7b6b0e7f92c00b314b936228f06c5fe323221501c36ec746ef341dbbd07a"
+    },
+    "packages/lint-config/rules/package-boundaries/package-map.test.mjs": {
+      "mode": "renamed",
+      "hash": "36f0e7560251fa18791b394683189028d7478c9894d18333eff2694edae2599c"
+    },
+    "packages/lint-config/rules/package-boundaries/rule-problems.test.mjs": {
+      "mode": "renamed",
+      "hash": "58a8aeb2e927471c596caf7a434cdef762c610e30966139b48e5dd6a05727840"
+    },
+    "packages/lint-config/rules/package-boundaries/shared-subpaths.mjs": {
+      "mode": "edited",
+      "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
+      "sourceHash": "90b7cdb0b9ce1a2a8b8994ece4187a8c7c6255ec1f2557970bd38f22e3b6f534"
+    },
+    "packages/lint-config/rules/package-boundaries/unclassified-package.mjs": {
+      "mode": "same",
+      "hash": "a8089a5af7b4d4ad303d81bde012a15bc900b1cebcb34ed036be6393ba07717f"
+    },
+    "packages/lint-config/rules/package-boundaries/workspace.mjs": {
+      "mode": "renamed",
+      "hash": "2c2f563a7c31a40c148356a4ef15b88d57f52ec12474c9db1887a3ce2950f5d1"
+    },
+    "packages/lint-config/rules/package-boundaries/workspace.test.mjs": {
+      "mode": "renamed",
+      "hash": "4eb468be8c4353d67c881745a9d1fe347de1c9998f55aef3860652d276a34387"
+    },
+    "packages/lint-config/rules/prepare-plugin.mjs": {
+      "mode": "same",
+      "hash": "773db35cc3d2954434e9cdf9523c54b3b60f655ef0b8b08fe985e57cddc5cba6"
+    },
+    "packages/lint-config/rules/registry.mjs": {
+      "mode": "edited",
+      "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
+      "sourceHash": "b0cd4b6fa025ef7ad43fb3f35a192a7faf9d8c97a71310e5aec270dd22779f0d"
+    },
+    "packages/lint-config/rules/registry.test.mjs": {
+      "mode": "same",
+      "hash": "a0f46b096529e4d2f2280222ca0c66e36099923c9009051b919b843e9c4f0f87"
+    },
+    "packages/lint-config/rules/slice-boundaries/ast-walk.mjs": {
+      "mode": "same",
+      "hash": "caed17231832884387cad8152a1e7cd9d0abcb142530261ca44bc87b2bd6991c"
+    },
+    "packages/lint-config/rules/slice-boundaries/hook-reactions.mjs": {
+      "mode": "same",
+      "hash": "a960baead72672480c78c472586446fdda88d56bab42c768bb5e5b4be3503229"
+    },
+    "packages/lint-config/rules/slice-boundaries/hook-reactions.test.mjs": {
+      "mode": "same",
+      "hash": "9947749916b2f43f71b050a1c27b02d402b6335a20b786395e29d8ab48c88161"
+    },
+    "packages/lint-config/rules/slice-boundaries/import-source.mjs": {
+      "mode": "same",
+      "hash": "213cb10eae76674b439cf4512fd35062f42f1763189166b76aa14777915fc05a"
+    },
+    "packages/lint-config/rules/slice-boundaries/layer-path.mjs": {
+      "mode": "renamed",
+      "hash": "f2052cca8dd89f7ba7d66da2aebfebdb9e4af38289a830096b0bbb095a651394"
+    },
+    "packages/lint-config/rules/slice-boundaries/layer-path.test.mjs": {
+      "mode": "renamed",
+      "hash": "3b7a86bfd47a31a0c5f10d374f64d5570880e98f3b76359644cbf2498e5dfc89"
+    },
+    "packages/lint-config/rules/slice-boundaries/no-barrel-files.mjs": {
+      "mode": "same",
+      "hash": "0b67841beb977835c285cf3d3dcb6b769f9efbc6f84b5de0f6eefb8f7bfd9944"
+    },
+    "packages/lint-config/rules/slice-boundaries/no-barrel-files.test.mjs": {
+      "mode": "same",
+      "hash": "fb9d7291db60ed6b9cbdb5bcdf7e8147468a0ee2c7b74e6548c7f71a972999ac"
+    },
+    "packages/lint-config/rules/slice-boundaries/no-cross-slice-import.mjs": {
+      "mode": "same",
+      "hash": "606c053f68c8eccf68a258e825b0f40bad2e8de6776fd5e4e234a4fd79e4a6ae"
+    },
+    "packages/lint-config/rules/slice-boundaries/no-cross-slice-import.test.mjs": {
+      "mode": "edited",
+      "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
+      "sourceHash": "0bb9ba4fb0ea8e7e4feb48c9248c236df317873eb9c6e5ef3eee11da986394ad"
+    },
+    "packages/lint-config/rules/slice-boundaries/private-access.mjs": {
+      "mode": "same",
+      "hash": "885d017eae6773b4876cd589bd05a4a558fbfb07566f8f70a60f72358118a21d"
+    },
+    "packages/lint-config/rules/slice-boundaries/private-access.test.mjs": {
+      "mode": "same",
+      "hash": "9b52391acaea2944705754a39e1c0f6ba85f792ab1bbf3505feb9caa8a2882c7"
+    },
+    "packages/lint-config/rules/slice-boundaries/segment-direction.mjs": {
+      "mode": "same",
+      "hash": "5e0b6806b2129fbb3da23815e82b8e422c8fe62efad38cfda37852f5828151da"
+    },
+    "packages/lint-config/rules/slice-boundaries/segment-direction.test.mjs": {
+      "mode": "renamed",
+      "hash": "6db2846e68b4c0d1fa1e433bd9d049ee925b3893ec484cf05fefb999493a25f8"
+    },
+    "packages/lint-config/rules/slice-boundaries/segment-imports.mjs": {
+      "mode": "edited",
+      "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
+      "sourceHash": "db16bc6fe1c972c6eb555318845c42d9519a3a68bac611d761187147d6b25df9"
+    },
+    "packages/lint-config/rules/slice-boundaries/segment-imports.test.mjs": {
+      "mode": "edited",
+      "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
+      "sourceHash": "1a9e2281d2b4437e7ecec9ab50e7968a88a70e9538c16327dc45ed57a26f09bc"
+    },
+    "packages/lint-config/rules/slice-boundaries/slice-public-api.mjs": {
+      "mode": "same",
+      "hash": "28563fcc1122426c49fabcce4d04a5f8b3136b8b4f5031d79a38c043c2b0c25b"
+    },
+    "packages/lint-config/rules/slice-boundaries/slice-public-api.test.mjs": {
+      "mode": "renamed",
+      "hash": "2cdb4ccf128d406c77ede5d6689d871a899f9fd034bbdb7a3aae28619bb38a59"
+    },
+    "packages/lint-config/rules/slice-boundaries/slice-segments.mjs": {
+      "mode": "same",
+      "hash": "e3dddfdfc76135302c0f5a78fdaab1780dde63ed7f511cbed5e35d0817fd7893"
+    },
+    "packages/lint-config/rules/slice-boundaries/slice-segments.test.mjs": {
+      "mode": "same",
+      "hash": "214a48dd6b26328e380dc4531322062873f0425561010bbb0a85809139dbd8cb"
+    },
+    "packages/lint-config/rules/state-boundaries/no-effector.mjs": {
+      "mode": "same",
+      "hash": "c8937bd0299910edd2338ea01324e37d60df0a939dc9605a51adf89a35e983e2"
+    },
+    "packages/lint-config/rules/state-boundaries/segment-store.mjs": {
+      "mode": "same",
+      "hash": "741f1c5f3f8fd16ce6b375e92c66b0f3fb75d5bbe42c8370c17e616c77c33a01"
+    },
+    "packages/lint-config/rules/state-boundaries/state-boundaries.test.mjs": {
+      "mode": "same",
+      "hash": "eaf363885f81d936107aee19db12c07243873f2765a93db14a2e6aafd39eef22"
+    },
+    "packages/lint-config/rules/strict-context/no-direct-create-context.mjs": {
+      "mode": "renamed",
+      "hash": "19f81b4dd9438c8e623dbd14f96a5552c1076a99cb0d574c861f2fd6c595b108"
+    },
+    "packages/lint-config/rules/strict-context/no-direct-create-context.test.mjs": {
+      "mode": "same",
+      "hash": "ec8065236ed88fac525e414cff06f913c303f2c1bb66ed04fd0272f480358866"
+    },
+    "packages/lint-config/rules/support/frontend-location.mjs": {
+      "mode": "same",
+      "hash": "114035d610368dd332301b3e67921662e3b9197b51625046fcfabd43b0dad441"
+    },
+    "packages/lint-config/rules/support/frontend-location.test.mjs": {
+      "mode": "same",
+      "hash": "0f9e7cf1d53da727eee0fb5585a4f4a6220f6f9f138e76567e739cb0a0ad8432"
+    },
+    "packages/lint-config/rules/support/module-allow-list.mjs": {
+      "mode": "same",
+      "hash": "b56f6806f4496af8a81a0e19051553c9f23e1eddf40a32d42061953f4d5abbbe"
+    },
+    "packages/lint-config/rules/support/module-allow-list.test.mjs": {
+      "mode": "same",
+      "hash": "34cddb8b83cea46f8f36d8c0739cfbb438392ac3a6061483e669737639956106"
+    },
+    "packages/lint-config/rules/support/visitor.mjs": {
+      "mode": "same",
+      "hash": "413b35d52c5f61297149fb4a19401b102677c416a037ee0d7096266c321efd49"
+    },
+    "packages/lint-config/rules/support/visitor.test.mjs": {
+      "mode": "same",
+      "hash": "3f079e4d36fa8000de28878583ee50f555b85973337ceb85d185f63f8912f39a"
+    },
+    "packages/lint-config/rules/surfaces-boundaries/no-state-no-transport.mjs": {
+      "mode": "edited",
+      "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
+      "sourceHash": "d301d5b28644fcccad42a325cd93813ef10928cd6fea7a1bd1daa4a08a746bc2"
+    },
+    "packages/lint-config/rules/surfaces-boundaries/no-state-no-transport.test.mjs": {
+      "mode": "same",
+      "hash": "98df01fbf56d6b12dccc130ae60f3e72c03792f06aa37d56dff873640deed78a"
+    },
+    "packages/lint-config/vitest.config.mjs": {
+      "mode": "same",
+      "hash": "8851e3f116ce1db222b00a6287d3344d6e5c746e57db00ca3da18df9073f79ca"
+    },
+    "packages/stylelint-config/groups.js": {
+      "mode": "same",
+      "hash": "5e152e81c8892a6f5570763ae1b8b86b318a12600ab35414aec20526de874841"
+    },
+    "packages/stylelint-config/index.js": {
+      "mode": "same",
+      "hash": "dfa8aec88d2731aee490993207cebf6d57d095e4ce730f5624bfc7fb5c95ef27"
+    },
+    "packages/stylelint-config/package.json": {
+      "mode": "renamed",
+      "hash": "bf79b059f0744124120fa7edac36c65367b33368a0d47df7ebf6410a2be3491f"
+    },
+    "packages/typescript-config/base.json": {
+      "mode": "same",
+      "hash": "9e24120ca28b1635e7cca2440c48475bc122728be97732964e91a8e281f7cbab"
+    },
+    "packages/typescript-config/package.json": {
+      "mode": "renamed",
+      "hash": "398501bdd11d01ee76551103e0153f81c8a19882520b19c9e512f326b6f9a5db"
+    },
+    "packages/typescript-config/react-library.json": {
+      "mode": "same",
+      "hash": "89c2856fbbdc182f8774e89a67764c20a1e1bcfb3a343f49b8824710c16a2730"
+    },
+    "scripts/afk/afk-loop.mjs": {
+      "mode": "same",
+      "hash": "fa13e7fb0bedd3ba8e63e6b71e38beed13580b4e7c87d55bd802716a9846286b"
+    },
+    "scripts/afk/afk-loop.test.mjs": {
+      "mode": "same",
+      "hash": "d13cf68eb8aa4fd20bb114a73b05b7e2b51e7d0d9b2a5a53df083aa7adaeb087"
+    },
+    "scripts/afk/afk-next.mjs": {
+      "mode": "same",
+      "hash": "8c6c2ffa7c79b28ec37b50cac1f769d99cf5a2efa045763194ea4c9f50401f67"
+    },
+    "scripts/afk/afk-next.test.mjs": {
+      "mode": "same",
+      "hash": "f7e832006928f0386acc58abac7fbf402366d24c06e2d740bdfa9edb90f8733e"
+    },
+    "scripts/afk/afk.config.schema.json": {
+      "mode": "same",
+      "hash": "8a4c21d6a5b2ffd2f9a602ddd4c0cce4b594913d8fe378035329e3b30aea9186"
+    },
+    "scripts/afk/bootstrap-labels.mjs": {
+      "mode": "same",
+      "hash": "44c453a93baf8d8250ff383c94bc66088e9e986ba8139633c90dc0bd6d2e9530"
+    },
+    "scripts/afk/bootstrap-labels.test.mjs": {
+      "mode": "same",
+      "hash": "0444925ef4fffc50d7d694dedac8b5c1ee2a2f418df9e9fbbb5894735e83351b"
+    },
+    "scripts/afk/ci-scripts.mjs": {
+      "mode": "same",
+      "hash": "8d3ffa475e0adf1e96aec4820a22665980bd0fe7c147696ee21cc038bc6f546b"
+    },
+    "scripts/afk/ci-scripts.test.mjs": {
+      "mode": "same",
+      "hash": "507dd2e25e012fa3d974a6739ea340fa47f15e77da3793733566bb09c2952cb5"
+    },
+    "scripts/afk/claim.mjs": {
+      "mode": "same",
+      "hash": "fdf6bf5b3a5cd0f8929763076545e13cc3c6647996d3734443131f3c711882fc"
+    },
+    "scripts/afk/claim.test.mjs": {
+      "mode": "same",
+      "hash": "3fa3c6502ac49ee04a5d0fcf40fd1c91118ef286a500da628857000381d2a256"
+    },
+    "scripts/afk/cli.mjs": {
+      "mode": "same",
+      "hash": "5d95ed5bb97897bdac77e2c904d6f157e48365b30c54dcd3834699959a3bf63f"
+    },
+    "scripts/afk/cli.test.mjs": {
+      "mode": "same",
+      "hash": "4cbd9b87d81c0bf3e57a8f0b8a3635432cf17004a6868768af6388385165419a"
+    },
+    "scripts/afk/comment.mjs": {
+      "mode": "same",
+      "hash": "951c00d5a32b20d83e329cd53b5b8c902f7d3df6e55e636afb39668ef70c5e2d"
+    },
+    "scripts/afk/comment.test.mjs": {
+      "mode": "same",
+      "hash": "96f171fc45bb7d0f155d8e64e4b2a3cfe4897bbb969f97a53a52b2fa9122e2cb"
+    },
+    "scripts/afk/config.mjs": {
+      "mode": "same",
+      "hash": "45ddfffcf888c4e22a0c241d463c4ffa3e8af19e46f26b966049684763e97a7b"
+    },
+    "scripts/afk/config.test.mjs": {
+      "mode": "same",
+      "hash": "2f4bbf0bb459303465f4891c630a57006ff2f22c1615fb805cdc63d60a820922"
+    },
+    "scripts/afk/context.mjs": {
+      "mode": "same",
+      "hash": "36112663907c382a5426bb6d191e1c54e39042bd79e40897d86c6aa431c3ec7f"
+    },
+    "scripts/afk/criteria.mjs": {
+      "mode": "same",
+      "hash": "f36d986e1440e4d56584b785aa15fe8ba70ba7e8dbd07535c19228ae20f4b34e"
+    },
+    "scripts/afk/criteria.test.mjs": {
+      "mode": "same",
+      "hash": "fbd1260123f3c4eac58b9c7fb3887b86aca826c8c49303b73892564e8bc94372"
+    },
+    "scripts/afk/gates.mjs": {
+      "mode": "same",
+      "hash": "a254f8d6aff1e924bb9ba664e252a09a9dac6b2afe40442dd68308a939b977d1"
+    },
+    "scripts/afk/gates.test.mjs": {
+      "mode": "same",
+      "hash": "e647ebd0816c0fef3c0c7668c2c9806c51538319d14062c4d7bf982fad09a27e"
+    },
+    "scripts/afk/gh.mjs": {
+      "mode": "same",
+      "hash": "67e809fb32aca2b5ae2eb587567ca8d80c0314a4fa24c1580d6d53a607d3e1c6"
+    },
+    "scripts/afk/gh.test.mjs": {
+      "mode": "same",
+      "hash": "b42d490bd929ba89f059fd2b2571273f3548a09b0b1436a02f0115b3bd1ada29"
+    },
+    "scripts/afk/git.mjs": {
+      "mode": "same",
+      "hash": "d068858b1fc83b0d4f98954f0c91caf41bb9de6e4b238a14c33158efd0d7ace3"
+    },
+    "scripts/afk/git.test.mjs": {
+      "mode": "same",
+      "hash": "094f7a28d64bcf26f5c4bf7ab276070e404f9e19994e662f69918300a94250c6"
+    },
+    "scripts/afk/labels.mjs": {
+      "mode": "same",
+      "hash": "4a0eaa48dde4880b597a6843f0e687779fd3a891a587b3cd98f3ffaf52df46bf"
+    },
+    "scripts/afk/labels.test.mjs": {
+      "mode": "same",
+      "hash": "e9c094e9e173fd9d39afa87b3ca8dbcbe973b864b93451a3026b1d1c6e2113d9"
+    },
+    "scripts/afk/markers.mjs": {
+      "mode": "same",
+      "hash": "fe2daf687d51b4eca202959c9ec1d6d9ee8ad0dcc660df47ad3e0a7ca0faf92e"
+    },
+    "scripts/afk/markers.test.mjs": {
+      "mode": "same",
+      "hash": "83a70b34494f17c67e8b11c2910c0c8c54c155239242fc11cf25ddbeac8d9e77"
+    },
+    "scripts/afk/mergeability.mjs": {
+      "mode": "same",
+      "hash": "345af328f9aa281da9eace8d38062c1be6ac488dabea2a3779e9b7a1cc3dfe11"
+    },
+    "scripts/afk/mergeability.test.mjs": {
+      "mode": "same",
+      "hash": "1f754a6d4be9c954de90f3e34b26403c42fd1a3bdae3bc820a6a3985372ee500"
+    },
+    "scripts/afk/notify-macos.mjs": {
+      "mode": "same",
+      "hash": "f644afbd7802a820289432dd56973fd9879d56ccf663ceb6a4dd590f4c07c0a2"
+    },
+    "scripts/afk/notify-macos.test.mjs": {
+      "mode": "same",
+      "hash": "712dc66b0e9817b7f86810b7538246b2e78e8045e5ba36168db05d782b92dfb2"
+    },
+    "scripts/afk/package.json": {
+      "mode": "same",
+      "hash": "ecf0639946d3731058995ddbe73736931de4640602cb3bc47deaa9c02d359e02"
+    },
+    "scripts/afk/pr-body.mjs": {
+      "mode": "same",
+      "hash": "024b7f3b638594f28a5ccc219778226d572bdeeb36c8d09da6d42d6396e2af83"
+    },
+    "scripts/afk/pr-body.test.mjs": {
+      "mode": "same",
+      "hash": "c768b697c142eebf45a3be3e04bb9f206ad9152fc6ddee9b8a7026e17ef167b8"
+    },
+    "scripts/afk/prototype/claim-race.mjs": {
+      "mode": "same",
+      "hash": "5b15fb3ba9943456d403ff5fc79190f7c2e2c4bf8ddb906dfc6fb703f6a9d079"
+    },
+    "scripts/afk/prototype/claim-race.test.mjs": {
+      "mode": "same",
+      "hash": "affb74853553d0460e0623f09788eb5315c809c7e739361f0c6d5e7629dc4ede"
+    },
+    "scripts/afk/queue.mjs": {
+      "mode": "same",
+      "hash": "d61c826bad360da6c0b24cabde83a59ad2a7573ae96951e785c045b8838b2260"
+    },
+    "scripts/afk/queue.test.mjs": {
+      "mode": "same",
+      "hash": "50409fccc8ac59c3602b3a323c7b9181c300188662d07fd5f99ef53e06de8902"
+    },
+    "scripts/afk/redact.mjs": {
+      "mode": "same",
+      "hash": "0f19a45c3e71f72c144ecceb93b829cb228f766df427957d0101f740b6295908"
+    },
+    "scripts/afk/repository.test.mjs": {
+      "mode": "own",
+      "reason": "the values of this repository; every other file of scripts/afk is the same"
+    },
+    "scripts/afk/requirements.mjs": {
+      "mode": "same",
+      "hash": "833556c053d9159326bbd7bc6540314ddd87c3e47a9a4bfe4f9493138725c525"
+    },
+    "scripts/afk/requirements.test.mjs": {
+      "mode": "same",
+      "hash": "326b488400c7a06f2f3188db9b44fa14fc83e6ead45c8966d263c19a2aa0663f"
+    },
+    "scripts/afk/review.mjs": {
+      "mode": "same",
+      "hash": "be8ba21bddfab5b46f44d3a4e049c7edfc1bb717bf869dd29444f2270af7462e"
+    },
+    "scripts/afk/review.test.mjs": {
+      "mode": "same",
+      "hash": "fd0745765b90ff2757880ae53493cf268ae387cbdee4d3c4e8774e9f6ab945c8"
+    },
+    "scripts/afk/run-log.mjs": {
+      "mode": "same",
+      "hash": "fc8b8c7896895b219a158617f4a3b79d6e15af737ec2f374ccef9c2cc24c5e28"
+    },
+    "scripts/afk/run-log.test.mjs": {
+      "mode": "same",
+      "hash": "2c1f21b8ea67becbaf75d8496cc7cade2b210e7f4d28736f082942f567aa3034"
+    },
+    "scripts/afk/specs.mjs": {
+      "mode": "same",
+      "hash": "75d5c8e35ed9fa6f9afd60507b2e7c2d95fbac69fa7c346f166ac4a06394800f"
+    },
+    "scripts/afk/specs.test.mjs": {
+      "mode": "same",
+      "hash": "4ed01adc2b0a6f5283c2abbd908dae23b3027c630f22068554d84b34040b596a"
+    },
+    "scripts/afk/story-review.mjs": {
+      "mode": "same",
+      "hash": "9a1f30a5022252888218c33447a3197d98aa4d69ec0870773688377266864e8a"
+    },
+    "scripts/afk/story-review.test.mjs": {
+      "mode": "same",
+      "hash": "8590b6946e4dd3fbb75b7f78004e39575eb79a2fc950ec903f6c3a8bb5d92448"
+    },
+    "scripts/afk/testing/afk.config.json": {
+      "mode": "same",
+      "hash": "d19c05d530e88e3cb54b50308e2f0bf4949ec09d2fc533aa9f019b3d8413e537"
+    },
+    "scripts/afk/testing/fake-gh.mjs": {
+      "mode": "same",
+      "hash": "a357d54babcefdb0dd2564d476aa0bf3023115e730b4653242e6577b79b97c0d"
+    },
+    "scripts/afk/testing/fixtures.mjs": {
+      "mode": "same",
+      "hash": "b54366964991d3ca209facd9f778574d7e7bca2cf715d0055ebfe10c4e1059ab"
+    },
+    "scripts/afk/turbo.json": {
+      "mode": "same",
+      "hash": "c9d8374f98d9410da5188faf79cb9889d10a758ab4bafbe61c7d9d063809bd9d"
+    },
+    "scripts/afk/unblock.mjs": {
+      "mode": "same",
+      "hash": "bbb9548711f42bd67aab8ab2e78d151bfa120a07c91450a69d69d9c1b0f18164"
+    },
+    "scripts/afk/unblock.test.mjs": {
+      "mode": "same",
+      "hash": "4721c992c12eb2c860dc253227f3370e5ca004bf6d6f5a55d2fa5ec56e13cca5"
+    },
+    "scripts/afk/vitest.config.mjs": {
+      "mode": "same",
+      "hash": "26a72b9bb48e2b92ee85c546896b70650ffcad6a50f08eda5b37edea438f17cf"
+    },
+    "scripts/ai-setup-budget.json": {
+      "mode": "same",
+      "hash": "fb067aa377d60635ae2fb2049279da1b793cc4471f05a3a9a84b9a59f252fd78"
+    },
+    "scripts/check-ai-setup.mjs": {
+      "mode": "edited",
+      "reason": "the list of allowed missing paths",
+      "sourceHash": "3b50d9baed2f675af6e63c7cad61f74116a0a1a63aba8cd5a9590971482ae3ff"
+    },
+    "scripts/check-ai-setup.test.mjs": {
+      "mode": "edited",
+      "reason": "the list of allowed missing paths",
+      "sourceHash": "b2006a329f5f115e9930824b3ef6c70016d57b28edec6d63e8357692d2364d7d"
+    },
+    "scripts/check-architecture.mjs": {
+      "mode": "same",
+      "hash": "c039dbe33fd1d884ed12365711cf149be8237fadae9d6807e4b67c06f1e2ad84"
+    },
+    "scripts/check-fixtures.mjs": {
+      "mode": "same",
+      "hash": "5e46c1dfa73c20849f0596760405c906a334a8e8f024d85be6448362cc73f09b"
+    },
+    "scripts/check-i18n-parity.mjs": {
+      "mode": "edited",
+      "reason": "no language switcher yet",
+      "sourceHash": "645ade46e87aa961083129a9d561cd926ae1048caba0b80e8bec39fe9d63bad7"
+    },
+    "scripts/check-i18n-parity.test.mjs": {
+      "mode": "edited",
+      "reason": "no language switcher yet",
+      "sourceHash": "b300e67f6e4e83a47930889d0c1f4a1542aa211a891335d42e20250f67647c9d"
+    },
+    "scripts/ops/changed-areas.mjs": {
+      "mode": "edited",
+      "reason": "the path map; story S2",
+      "sourceHash": "d8d1f3f1dd09aede140ed6927aeb03c2a464b7d7dfa431bf2ff8d8aa9bc8a169"
+    },
+    "scripts/ops/changed-areas.test.mjs": {
+      "mode": "edited",
+      "reason": "the path map; story S2",
+      "sourceHash": "3fb40ff0786d0945b962bcad33c3d32da74db10c4f9c5957204a998239918e29"
+    },
+    "scripts/ops/check-pinned-versions.mjs": {
+      "mode": "edited",
+      "reason": "no Dockerfile yet",
+      "sourceHash": "1859157cc78909fd3ef5fa57bb45e841849f23afef55c22a1fc30cbe65017af9"
+    },
+    "scripts/ops/check-pinned-versions.test.mjs": {
+      "mode": "edited",
+      "reason": "no Dockerfile yet",
+      "sourceHash": "f81164b6b47f0321ba8e9f709da5df7a48f1894c80519e5f1c5c0392c55ce193"
+    },
+    "scripts/ops/ci-ok.mjs": {
+      "mode": "same",
+      "hash": "8216f9c415c1bc3678f8ed8c6d6248cff413183ef73bba3f90100cce0adc51ff"
+    },
+    "scripts/ops/ci-ok.test.mjs": {
+      "mode": "same",
+      "hash": "dae0338eb57ff1952984963f61019b3f172a3d30c55493ed9c6dc5f245310bdb"
+    },
+    "scripts/ops/constant-list.mjs": {
+      "mode": "same",
+      "hash": "df51693fbea5c5f4ec8c0ee28c6aa80e54a9581908d2c9da29e9969a4d8d9d43"
+    },
+    "scripts/ops/constant-list.test.mjs": {
+      "mode": "same",
+      "hash": "3a95ec1a30afc13eb8496b020b7ed6f8c8f620749ecf223f8b4d22e12765e5af"
+    },
+    "scripts/ops/docker-clean-selection.mjs": {
+      "mode": "renamed",
+      "hash": "4c9f220683992a4f852f70eb293a89c47b1f4df2ab7f901b0af3f835b6de2a3c"
+    },
+    "scripts/ops/docker-clean-selection.test.mjs": {
+      "mode": "edited",
+      "reason": "paths, ports or variables of Docket in the test; story S2",
+      "sourceHash": "e00baf8be39484939797c726d52b966dca4fc48dbf0c113895e4f670646c71c2"
+    },
+    "scripts/ops/docker-clean.mjs": {
+      "mode": "same",
+      "hash": "5430a68fa2f072745ed8ae5040145ff35df6ee7b6748577a114baace6992ec29"
+    },
+    "scripts/ops/e2e-run.mjs": {
+      "mode": "edited",
+      "reason": "ports and environment; story S2",
+      "sourceHash": "f5175841194e63283e927a7ca6218e50b1156d006369246ac550f8b9d66a078a"
+    },
+    "scripts/ops/guard-bash.mjs": {
+      "mode": "same",
+      "hash": "fd0491effc5d8e785b8c053daee530dd95a6c545690ccf18d1c893cdbbe32fe5"
+    },
+    "scripts/ops/guard-bash.test.mjs": {
+      "mode": "edited",
+      "reason": "paths, ports or variables of Docket in the test; story S2",
+      "sourceHash": "fed02e0027835cdaf783af0cf5e497d10de3c876768867590b7e30114123ca7c"
+    },
+    "scripts/ops/machine-lock.mjs": {
+      "mode": "renamed",
+      "hash": "f452a2fae4e8bfe2a442d87deac4975ee9dcbaa54b7708c0ba65705001f00e4a"
+    },
+    "scripts/ops/machine-lock.test.mjs": {
+      "mode": "same",
+      "hash": "350b61316a53bf9943240f537facbe747c22c0d305ca2012e16a1586009ba1ee"
+    },
+    "scripts/ops/package.json": {
+      "mode": "renamed",
+      "hash": "a059e3817f86a3f51aeb47e7922560d53bcf70fb85f727e2e41017e683022450"
+    },
+    "scripts/ops/pre-push.mjs": {
+      "mode": "same",
+      "hash": "1e0e8522820619d0178a8ef1903e965d2cba8cbaeacf7ccdacf1b82a40413acc"
+    },
+    "scripts/ops/pre-push.test.mjs": {
+      "mode": "edited",
+      "reason": "paths, ports or variables of Docket in the test; story S2",
+      "sourceHash": "2478c442717d481ba3398622ba27750ac1dd48beaa28016d56a6c441079232ce"
+    },
+    "scripts/ops/push-stamp.mjs": {
+      "mode": "renamed",
+      "hash": "1ac0ca792c650d6c0226673f1b12b7079e6a092671e1f24315e67d21aca6f3dd"
+    },
+    "scripts/ops/push-stamp.test.mjs": {
+      "mode": "same",
+      "hash": "0d3b622beae5b8750078d5ce97124f842bd46228b96fdd9dfd32d95a3816e5a5"
+    },
+    "scripts/ops/push.mjs": {
+      "mode": "same",
+      "hash": "e942751261a43853d436bc520aa902c0c90c28a210ab24712ea118e3dc3c2a66"
+    },
+    "scripts/ops/push.test.mjs": {
+      "mode": "edited",
+      "reason": "paths, ports or variables of Docket in the test; story S2",
+      "sourceHash": "b0acef1c8c91198255cc6afa4e048ffcbc852736fb2ab2335ed15ca336c542c9"
+    },
+    "scripts/ops/run-gates.mjs": {
+      "mode": "edited",
+      "reason": "one gate more, setup:check; the environment of ci.yml",
+      "sourceHash": "d674022249ade20ff3fba87a6ad1250e70eab7c2fe9eb6bfc52afbd12b5e9dda"
+    },
+    "scripts/ops/run-gates.test.mjs": {
+      "mode": "edited",
+      "reason": "one gate more, setup:check; the environment of ci.yml",
+      "sourceHash": "67302c3aa71d482131acb801eb3618c5a6ac8296137f2ea5329e4c160c8982ce"
+    },
+    "scripts/ops/turbo.json": {
+      "mode": "edited",
+      "reason": "runs the tests of scripts/setup",
+      "sourceHash": "1ff46e6ce81be2cd9befb44a590f255a1d6203598d4dd244a5e979b0c7fd2657"
+    },
+    "scripts/ops/vitest.config.mjs": {
+      "mode": "edited",
+      "reason": "runs the tests of scripts/setup",
+      "sourceHash": "578a7a069fb801523b4e47586eb65b695385f38d5b8156565d63698f1154e08d"
+    }
+  }
+}

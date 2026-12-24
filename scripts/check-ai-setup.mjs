@@ -25,6 +25,7 @@ const EXCEPTION_LIST = [
   { path: '.afk/', reason: 'git-ignored working directory of the afk roles' },
   { path: '.afk/scratch/', reason: 'git-ignored working directory of the afk roles' },
   { path: '.afk/tick/pr-body.md', reason: 'git-ignored file of an afk tick' },
+  { path: 'types/', reason: 'a directory name that the slice rules forbid' },
   { path: '.playwright-cli/', reason: 'git-ignored output of playwright-cli' },
 ];
 
