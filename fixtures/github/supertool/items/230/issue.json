@@ -1,0 +1,75 @@
+{
+ "url": "https://api.github.com/repos/owner/supertool/issues/230",
+ "html_url": "https://github.com/owner/supertool/issues/230",
+ "id": 7245655890,
+ "number": 230,
+ "title": "The import screen reads well on a phone",
+ "user": {
+  "login": "owner",
+  "type": "User"
+ },
+ "labels": [
+  {
+   "id": 13557415352,
+   "url": "https://api.github.com/repos/owner/supertool/labels/story",
+   "name": "story",
+   "color": "0052cc",
+   "default": false,
+   "description": "afk: a story to implement",
+   "archived_at": null,
+   "archived_by": null
+  },
+  {
+   "id": 13557415422,
+   "url": "https://api.github.com/repos/owner/supertool/labels/ready",
+   "name": "ready",
+   "color": "2ea44f",
+   "default": false,
+   "description": "afk: every blocker is closed; the story can be claimed",
+   "archived_at": null,
+   "archived_by": null
+  },
+  {
+   "id": 13557415820,
+   "url": "https://api.github.com/repos/owner/supertool/labels/needs%20human",
+   "name": "needs human",
+   "color": "b60205",
+   "default": false,
+   "description": "afk: retries exhausted or a risky path; a human must act",
+   "archived_at": null,
+   "archived_by": null
+  }
+ ],
+ "state": "open",
+ "locked": false,
+ "assignees": [],
+ "milestone": null,
+ "comments": 9,
+ "created_at": "2026-12-24T12:17:43Z",
+ "updated_at": "2026-12-24T12:46:05Z",
+ "closed_at": null,
+ "assignee": null,
+ "issue_field_values": [],
+ "type": null,
+ "status": {
+  "id": 8,
+  "name": "In review",
+  "category": "started"
+ },
+ "active_lock_reason": null,
+ "sub_issues_summary": {
+  "total": 0,
+  "completed": 0,
+  "percent_completed": 0
+ },
+ "issue_dependencies_summary": {
+  "blocked_by": 0,
+  "total_blocked_by": 0,
+  "blocking": 0,
+  "total_blocking": 0
+ },
+ "body": "## What\n\nThree visible defects of the import, found in the review of #188:\n\n1. **The names stand in the wrong column.** In the alert for similar category names, the list of names stands to the left of the title: it is a direct child of `Alert`, whose grid puts such a child into the column of the icon.\n2. **A long file name breaks into many short lines** beside the buttons \"Replace file\" and \"Remove file\" on a phone.\n3. **\"5.2 MB\" is torn apart.** In onboarding on a phone the hint of the import area wraps between the number and the unit.\n\nSource: DEBT-06 items 16, 17 and 18 (`docs/modernization/tasks/DEBT-06-design-system-a11y.md`); backlog story 18 (`docs/modernization/workstreams/ws4-sdd.md`). This is a UI story.\n\n## Scope\n\nIn: `packages/features/src/transactions-import/ui/near-duplicate-alert/`, `packages/features/src/transactions-import/ui/import-flow/ImportDropzone.*`, the message of the hint in both locales if the fix needs it, tests, the DEBT-06 rows.\n\nOut: the import engine and its API (frozen until ARCH-10, T-66), the grid of `Alert` in `packages/shared/ui` for other callers, the texts beyond a non-breaking space.\n\n## Behaviour\n\n1. In the alert for similar names, the list stands under the description, in the same column as the title.\n2. At a width of 390 px a file name of 60 characters without spaces does not share its row with the buttons, and nothing is cut off or scrolls sideways.\n3. A size and its unit stay on one line in the hint and next to the file name, in English and in Ukrainian.\n4. On a desktop width the file card looks as it does today.\n\n## Acceptance criteria\n\n- [ ] Behaviour 3 has a test on the text in both locales. Behaviours 1, 2 and 4 are shown by visual QA; a unit test of a class name is not a proof.\n- [ ] Visual QA through `docs/ai/knowledge/visual-qa.md` in both themes and both locales, desktop and mobile, on `/transactions/import` and in the categories step of onboarding: an empty import area, a long and a short file name, the report with similar names. The PR has the captures before and after.\n- [ ] The page has no axe violation that `main` does not have.\n- [ ] The visual baselines of `apps/e2e` do not change, and the `lint:arch` limits do not grow.\n- [ ] `pnpm gates` is green in the last commit of the branch; the PR body gives its last line.\n- [ ] The DEBT-06 rows 16, 17 and 18 and the backlog row 18 say that it is done, with this issue number.\n- [ ] The change folder is archived in the same PR and says `No behaviour change`, or has a spec delta for `import-export` when the phase finds one is needed (`docs/sdd/spec.md` §9.2).\n- [ ] The PR body has a true `Knowledge delta:` line.\n\n## Notes for the agents\n\nNone of them is a requirement of this story.\n\n- Run the gates with `pnpm gates` (T-126). Do not build their environment yourself.\n- For a temporary checkout of `main` use `git worktree add --detach .afk/scratch/<name> origin/main`, never `git clone`. Remove it before you report.\n- Look at the captures one by one, or as one stitched image. Do not start a web server for them, and do not end a process with `kill`.\n",
+ "closed_by": null,
+ "state_reason": null,
+ "pinned_comment": null
+}

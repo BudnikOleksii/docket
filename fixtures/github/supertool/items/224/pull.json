@@ -1,0 +1,71 @@
+{
+ "url": "https://api.github.com/repos/owner/supertool/pulls/224",
+ "id": 6022227994,
+ "html_url": "https://github.com/owner/supertool/pull/224",
+ "number": 224,
+ "state": "closed",
+ "locked": false,
+ "title": "test(api): check the seed data files in the build output (#223)",
+ "user": {
+  "login": "owner",
+  "type": "User"
+ },
+ "body": "## Summary\n\n- `build-output.integration.spec.ts` has a new test, \"holds every seed data file of the source folder unchanged\". It compares the relative path and SHA-256 of every file in `src/database/data` with `database/data` of the build output, and expects at least one source file.\n- It uses the build the spec already makes; there is no second build.\n- A wrong `database/data` glob in `nest-cli.json` would otherwise break only the container, at boot.\n- DEBT-04 row 20 and backlog row 15 are marked done, `docs/ai/knowledge/testing.md` is updated, and the change folder is archived. No behaviour change.\n\n## Test plan\n\n- `pnpm gates` on the head commit `fbb9dada`, last line: `gates: 10 of 10 green`.\n- `pnpm turbo run test --filter=@supertool/api --force` (before the commit): 69 files, 606 tests passed.\n- `pnpm push`: pre-push checks passed, 128 e2e tests passed.\n- Visual QA: not applicable, no UI change.\n\nDeliberate breaks, each undone and not committed:\n\n1. `database/data` glob in `nest-cli.json` changed to `database/data-broken/**/*.json`: the new test failed, the other 4 tests of the spec passed. The only data file is gone, so the build has no `database/data` folder and the message is an ENOENT:\n   ```\n   FAIL  test/integration/build-output.integration.spec.ts > API build output > holds every seed data file of the source folder unchanged\n   Error: ENOENT: no such file or directory, scandir '<repo>/apps/api/node_modules/.tmp/api-build-1xy1qc/dist/database/data'\n   ```\n2. A byte appended to the built file: failed on the comparison, `expected Map{ …(1) } to deeply equal Map{ …(1) }`.\n3. Source and built folders both empty: failed with `expected 0 to be greater than 0`. With only the source folder emptied, the build makes no `database/data` folder and the test fails with ENOENT before that expectation.\n\nKnowledge delta: `docs/ai/knowledge/testing.md`\n\nCloses #223\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+ "labels": [],
+ "milestone": null,
+ "active_lock_reason": null,
+ "created_at": "2026-12-24T07:38:19Z",
+ "updated_at": "2026-12-24T07:50:06Z",
+ "closed_at": "2026-12-24T07:50:03Z",
+ "merged_at": "2026-12-24T07:50:03Z",
+ "merge_commit_sha": "7e1e9b348dc7ec3f318b3b898ef1bfa9a7f026bb",
+ "assignee": null,
+ "assignees": [],
+ "requested_reviewers": [],
+ "requested_teams": [],
+ "head": {
+  "label": "owner:TOOLS-223/build-output-seed-data",
+  "ref": "TOOLS-223/build-output-seed-data",
+  "repo": {
+   "full_name": "owner/supertool",
+   "fork": false,
+   "default_branch": "main"
+  },
+  "sha": "fbb9dada8eb8725a73cf5766c40dff4f587edc55",
+  "user": {
+   "login": "owner",
+   "type": "User"
+  }
+ },
+ "base": {
+  "label": "owner:main",
+  "ref": "main",
+  "repo": {
+   "full_name": "owner/supertool",
+   "fork": false,
+   "default_branch": "main"
+  },
+  "sha": "6317f40cfaa013717111977853633506ce9056f4",
+  "user": {
+   "login": "owner",
+   "type": "User"
+  }
+ },
+ "auto_merge": null,
+ "draft": false,
+ "merged": true,
+ "mergeable": null,
+ "rebaseable": null,
+ "mergeable_state": "unknown",
+ "merged_by": {
+  "login": "owner",
+  "type": "User"
+ },
+ "comments": 1,
+ "review_comments": 0,
+ "maintainer_can_modify": false,
+ "commits": 2,
+ "additions": 68,
+ "deletions": 4,
+ "changed_files": 5
+}

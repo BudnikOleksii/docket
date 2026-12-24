@@ -1,0 +1,469 @@
+[
+ {
+  "sha": "9f19ef5b101ec9c882547125afe9d5bb61c9a8a7",
+  "filename": "AGENTS.md",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 3,
+  "changes": 5
+ },
+ {
+  "sha": "5975fcb38aa03f518e533280372fc7aba2f45763",
+  "filename": "README.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "46443d8d9d9d536ec1c19254d8c5ab25842edf90",
+  "filename": "apps/money-tracker/AGENTS.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "b81bd116a4616f30b760ba8bb7a9f415823b21b6",
+  "filename": "apps/money-tracker/messages/en/auth.json",
+  "status": "renamed",
+  "additions": 2,
+  "deletions": 0,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/messages/en/auth-shared.json"
+ },
+ {
+  "sha": "f7aa03c4c62ddf350c0a7f5a10ea75ed7123e091",
+  "filename": "apps/money-tracker/messages/uk/auth.json",
+  "status": "renamed",
+  "additions": 2,
+  "deletions": 0,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/messages/uk/auth-shared.json"
+ },
+ {
+  "sha": "cf58c56495d2b193112b6dd1005cf1fb57cfd323",
+  "filename": "apps/money-tracker/next.config.ts",
+  "status": "modified",
+  "additions": 0,
+  "deletions": 1,
+  "changes": 1
+ },
+ {
+  "sha": "25e5ce8a2b150f217429e7f1f1e1bed654766b32",
+  "filename": "apps/money-tracker/package.json",
+  "status": "modified",
+  "additions": 0,
+  "deletions": 1,
+  "changes": 1
+ },
+ {
+  "sha": "40492cc74ccff4e08cbfbb5bd82dc2961d93ec78",
+  "filename": "apps/money-tracker/src/app/[locale]/settings/page.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 5,
+  "changes": 7
+ },
+ {
+  "sha": "839907d58c0b6b03d620f9182ab4ef2dfd299036",
+  "filename": "apps/money-tracker/src/app/[locale]/sign-in/SignInFormSection.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "55b70e7e618a933917e6f78357ff876479fcbe9e",
+  "filename": "apps/money-tracker/src/app/[locale]/sign-up/SignUpFormSection.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "b3ed6bf18e335903c8d766dbb8f62138ba1f39af",
+  "filename": "apps/money-tracker/src/i18n/constants/localization-messages-file-name-by-namespace.ts",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "aa62fbe2d2c370bba1cf4d104d1c1ae8028d7ce4",
+  "filename": "apps/storybook/AGENTS.md",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "91fa103d8e72e4106408499a3b89fd7d252f1215",
+  "filename": "apps/storybook/package.json",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "43aaf643bfe7e4fbc6830b8f7afe773887b706a2",
+  "filename": "apps/storybook/src/stories/SignInForm.stories.tsx",
+  "status": "modified",
+  "additions": 4,
+  "deletions": 8,
+  "changes": 12
+ },
+ {
+  "sha": "a0cf1f62df5722f49cfe8c04d2e4f2303b6fa17a",
+  "filename": "apps/storybook/src/stories/SignUpForm.stories.tsx",
+  "status": "modified",
+  "additions": 11,
+  "deletions": 8,
+  "changes": 19
+ },
+ {
+  "sha": "8180061c52b4d45a1ee757da0907d0263c4ba4d8",
+  "filename": "docs/ai/knowledge/skills.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "abfb8dfa6da5146ceab62b97e6f235dfb942ec52",
+  "filename": "docs/ai/knowledge/slice-migration.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "5df4be6a33a047ba3f46b7683cc212a8531413df",
+  "filename": "docs/ai/knowledge/testing.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "8f934889bf8dcbe76cc32d9b3e62c581479ac558",
+  "filename": "docs/ai/knowledge/visual-qa.md",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "32269cc177c2301125921b2fa2224333336d3523",
+  "filename": "docs/modernization/tasks/ARCH-08-feature-slices.md",
+  "status": "modified",
+  "additions": 14,
+  "deletions": 0,
+  "changes": 14
+ },
+ {
+  "sha": "acd34bb2a9974a7ecd9a69cbe12712db9c2a054e",
+  "filename": "docs/modernization/tasks/DEBT-01-auth-fetch-resilience.md",
+  "status": "modified",
+  "additions": 4,
+  "deletions": 4,
+  "changes": 8
+ },
+ {
+  "sha": "8440e7f76339b839def43a86c51bc8cb7fad3f9a",
+  "filename": "docs/modernization/tasks/DEBT-04-api-robustness-tests.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 0,
+  "changes": 1
+ },
+ {
+  "sha": "4006ebacbb4477b5dcf2cbc1d3224e6ce31cf09a",
+  "filename": "docs/modernization/tasks/DEBT-06-design-system-a11y.md",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 1,
+  "changes": 3
+ },
+ {
+  "sha": "23d1552f9e78ddbe53cbc32d10eee883afa115e5",
+  "filename": "docs/modernization/workstreams/ws3-architecture.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "54b9ac25b33711ca4575737eece249b217a2b301",
+  "filename": "docs/specs/auth/spec.md",
+  "status": "added",
+  "additions": 166,
+  "deletions": 0,
+  "changes": 166
+ },
+ {
+  "sha": "15664ee481f06b410b4dbddc309b5bf1685a0eed",
+  "filename": "docs/specs/settings/spec.md",
+  "status": "modified",
+  "additions": 68,
+  "deletions": 1,
+  "changes": 69
+ },
+ {
+  "sha": "988b9db8b128f0c4dc9836bbe617df4cd4dda6be",
+  "filename": "packages/features/AGENTS.md",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 0,
+  "changes": 3
+ },
+ {
+  "sha": "5f023c7af64937a0594a409e2870e3442758ec83",
+  "filename": "packages/features/src/auth/model/auth-form-schema.ts",
+  "status": "renamed",
+  "additions": 7,
+  "deletions": 3,
+  "changes": 10,
+  "previous_filename": "packages/widgets/src/constants/auth-form-schema.ts"
+ },
+ {
+  "sha": "bf7495e4e4db8cfa84d3dd2804fa32401c5685fd",
+  "filename": "packages/features/src/auth/model/get-auth-error-message-key.test.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/widgets/src/auth/get-auth-error-message-key.test.ts"
+ },
+ {
+  "sha": "23d9b8224443479dec9c5a4e20625c27b588a634",
+  "filename": "packages/features/src/auth/model/get-auth-error-message-key.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/widgets/src/auth/get-auth-error-message-key.ts"
+ },
+ {
+  "sha": "b9d63bac34c6c46ea80e6b7d0077c9544a20b843",
+  "filename": "packages/features/src/auth/ui/ChangePasswordForm.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/widgets/src/components/change-password-form/ChangePasswordForm.module.scss"
+ },
+ {
+  "sha": "23c2c8a0c1e5aac9ae6fc5f021d722d55c324208",
+  "filename": "packages/features/src/auth/ui/ChangePasswordForm.test.tsx",
+  "status": "added",
+  "additions": 263,
+  "deletions": 0,
+  "changes": 263
+ },
+ {
+  "sha": "990bc37aca66a99b2eed91f2c36a7775f9264d86",
+  "filename": "packages/features/src/auth/ui/ChangePasswordForm.tsx",
+  "status": "renamed",
+  "additions": 35,
+  "deletions": 34,
+  "changes": 69,
+  "previous_filename": "packages/widgets/src/components/change-password-form/ChangePasswordForm.tsx"
+ },
+ {
+  "sha": "b9d63bac34c6c46ea80e6b7d0077c9544a20b843",
+  "filename": "packages/features/src/auth/ui/SignInForm.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/widgets/src/components/sign-in-form/SignInForm.module.scss"
+ },
+ {
+  "sha": "77bfa3aed132eb51e18e216022f1e1c78f1f21c6",
+  "filename": "packages/features/src/auth/ui/SignInForm.test.tsx",
+  "status": "added",
+  "additions": 188,
+  "deletions": 0,
+  "changes": 188
+ },
+ {
+  "sha": "037dde404bb90f409c845d3db7577280e413c43e",
+  "filename": "packages/features/src/auth/ui/SignInForm.tsx",
+  "status": "renamed",
+  "additions": 21,
+  "deletions": 23,
+  "changes": 44,
+  "previous_filename": "packages/widgets/src/components/sign-in-form/SignInForm.tsx"
+ },
+ {
+  "sha": "b9d63bac34c6c46ea80e6b7d0077c9544a20b843",
+  "filename": "packages/features/src/auth/ui/SignUpForm.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/widgets/src/components/sign-up-form/SignUpForm.module.scss"
+ },
+ {
+  "sha": "b631656e0aeacca2f17ef44394438378ceea2868",
+  "filename": "packages/features/src/auth/ui/SignUpForm.test.tsx",
+  "status": "added",
+  "additions": 268,
+  "deletions": 0,
+  "changes": 268
+ },
+ {
+  "sha": "e4e5a6f430b5ba704bcd0faa188702a807ef0416",
+  "filename": "packages/features/src/auth/ui/SignUpForm.tsx",
+  "status": "renamed",
+  "additions": 37,
+  "deletions": 28,
+  "changes": 65,
+  "previous_filename": "packages/widgets/src/components/sign-up-form/SignUpForm.tsx"
+ },
+ {
+  "sha": "804ba45d9bfa8e95704303f3f596312da5d92829",
+  "filename": "packages/features/src/auth/ui/test-support/TestMessages.tsx",
+  "status": "added",
+  "additions": 45,
+  "deletions": 0,
+  "changes": 45
+ },
+ {
+  "sha": "5296adfec45f7ff82d9897eaa85d412e49b5f920",
+  "filename": "packages/features/src/auth/ui/test-support/find-leak-list.ts",
+  "status": "added",
+  "additions": 18,
+  "deletions": 0,
+  "changes": 18
+ },
+ {
+  "sha": "83c3e9f7c60c931e629ed174c38c7b368211760f",
+  "filename": "packages/features/src/auth/ui/test-support/prepare-deferred.ts",
+  "status": "added",
+  "additions": 15,
+  "deletions": 0,
+  "changes": 15
+ },
+ {
+  "sha": "881d1264d0407a63329394ce05ca5f5a7efb7d34",
+  "filename": "packages/features/src/onboarding/ui/CategoriesStep.test.tsx",
+  "status": "modified",
+  "additions": 4,
+  "deletions": 4,
+  "changes": 8
+ },
+ {
+  "sha": "de72198ea0d605f0e53f29449affa15b3da06eb2",
+  "filename": "packages/features/src/onboarding/ui/test-support/TestMessages.tsx",
+  "status": "modified",
+  "additions": 7,
+  "deletions": 4,
+  "changes": 11
+ },
+ {
+  "sha": "9800d5ff58bd7a6179319cbac95eba5b9a16881b",
+  "filename": "packages/lint-config/AGENTS.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "222221cd031efc5a61458741061c3c917f0b1ced",
+  "filename": "packages/lint-config/architecture-limits.json",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 8,
+  "changes": 9
+ },
+ {
+  "sha": "a2d6b39701a2f16d06637201195d0d271e1b3558",
+  "filename": "packages/shared/config/src/i18n/i18n-namespace.ts",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "1608200b5358159ace0dc131436d1a27b5ec664a",
+  "filename": "packages/shared/core/src/ports/auth-gateway.ts",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 0,
+  "changes": 1
+ },
+ {
+  "sha": "cdde91218c3d5241f6634e6b8e4343051fdcf459",
+  "filename": "packages/widgets/.oxlintrc.json",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 21,
+  "changes": 21
+ },
+ {
+  "sha": "bc5dcd03df983e99a85836da1feacb4af29a7c69",
+  "filename": "packages/widgets/package.json",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 44,
+  "changes": 44
+ },
+ {
+  "sha": "ef917ce111dd83979d7002e4d2546c180f3b650d",
+  "filename": "packages/widgets/src/components/change-password-form/ChangePasswordForm.test.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 180,
+  "changes": 180
+ },
+ {
+  "sha": "41c7f10d6ac50aad309d67592503bf5c4c019712",
+  "filename": "packages/widgets/src/components/sign-in-form/SignInForm.test.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 124,
+  "changes": 124
+ },
+ {
+  "sha": "4b63c439b3b01ccb764d6dc957269ff0ecd9da42",
+  "filename": "packages/widgets/src/components/sign-up-form/SignUpForm.test.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 153,
+  "changes": 153
+ },
+ {
+  "sha": "b201206122f25f32c761c8a790227383ee48e65a",
+  "filename": "packages/widgets/src/global.d.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 4,
+  "changes": 4
+ },
+ {
+  "sha": "9ebb97570d49866baaed202eeb0740e1694086df",
+  "filename": "packages/widgets/tsconfig.json",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 9,
+  "changes": 9
+ },
+ {
+  "sha": "a8db208e2d902d0366c7da45b7836aa4b2fb7419",
+  "filename": "packages/widgets/vitest.config.mts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 9,
+  "changes": 9
+ },
+ {
+  "sha": "2c343b6542f2507ab252ec5e89675138b17a4660",
+  "filename": "pnpm-lock.yaml",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 76,
+  "changes": 79
+ }
+]

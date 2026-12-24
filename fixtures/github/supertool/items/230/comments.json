@@ -1,0 +1,128 @@
+[
+ {
+  "url": "https://api.github.com/repos/owner/supertool/issues/comments/8032630289",
+  "html_url": "https://github.com/owner/supertool/issues/230#issuecomment-8032630289",
+  "id": 8032630289,
+  "user": {
+   "login": "owner",
+   "type": "User"
+  },
+  "created_at": "2026-12-24T12:18:14Z",
+  "updated_at": "2026-12-24T12:41:40Z",
+  "body": "<!-- afk:role=team-lead agent=team-lead-1 kind=report at=2026-12-24T12:36:57.119Z -->\nClaimed by team-lead-1.\n\nReleased by team-lead-1: the owner decides on the deviation of A2; the merge is held with needs human.",
+  "pin": null,
+  "minimized": null
+ },
+ {
+  "url": "https://api.github.com/repos/owner/supertool/issues/comments/8032643939",
+  "html_url": "https://github.com/owner/supertool/issues/230#issuecomment-8032643939",
+  "id": 8032643939,
+  "user": {
+   "login": "owner",
+   "type": "User"
+  },
+  "created_at": "2026-12-24T12:18:43Z",
+  "updated_at": "2026-12-24T12:18:43Z",
+  "body": "<!-- afk:role=team-lead agent=team-lead-1 kind=status phase=spec round=1 -->\nClaimed the story and pushed the branch `TOOLS-230/import-screen-reads-well` from `main` (1df9ca61e3b17bef88935f956571af7c28f52787). No code yet. Next: spec, round 1.\n",
+  "pin": null,
+  "minimized": null
+ },
+ {
+  "url": "https://api.github.com/repos/owner/supertool/issues/comments/8032707072",
+  "html_url": "https://github.com/owner/supertool/issues/230#issuecomment-8032707072",
+  "id": 8032707072,
+  "user": {
+   "login": "owner",
+   "type": "User"
+  },
+  "created_at": "2026-12-24T12:21:10Z",
+  "updated_at": "2026-12-24T12:21:10Z",
+  "body": "<!-- afk:role=team-lead agent=team-lead-1 kind=status phase=spec-review round=1 -->\nPhase `spec`, round 1: pass. The change folder `docs/changes/230-import-screen-reads-well/` (`tasks.md` and the `import-export` spec delta) is pushed in `6a2a794a`.\n\nReported by the spec writer: `pnpm afk:specs check` exits 0; `pnpm push` passed the contour and skipped e2e (docs only). The app was not run; the layout approach comes from reading the CSS, and tasks 4.3 and 4.4 check it in the browser.\n\nPoints for the spec review:\n\n- The delta holds one ADDED requirement, for behaviour 3 only. Behaviours 1, 2 and 4 are proved by visual QA, as the story says.\n- Scope: the fix for behaviour 3 is in `import-flow/format-file-size.ts`, which the \"In\" list of the story does not name. It is the one source of the size text, so the \"file too large\" message also gets the no-break space, and one assertion in `ImportErrorPanel.test.tsx` changes. The writer reports that no behaviour or acceptance criterion is narrowed or changed.\n- The story does not say what happens to a short file name on a phone. The spec keeps it beside the buttons when it fits.\n- The Ukrainian size tests use English test messages with the `uk` locale, through a new optional `locale` prop on `TestMessages`.\n",
+  "pin": null,
+  "minimized": null
+ },
+ {
+  "url": "https://api.github.com/repos/owner/supertool/issues/comments/8032750531",
+  "html_url": "https://github.com/owner/supertool/issues/230#issuecomment-8032750531",
+  "id": 8032750531,
+  "user": {
+   "login": "owner",
+   "type": "User"
+  },
+  "created_at": "2026-12-24T12:22:50Z",
+  "updated_at": "2026-12-24T12:22:50Z",
+  "body": "<!-- afk:role=team-lead agent=team-lead-1 kind=status phase=implement round=1 attempt=1 -->\nSpec review of round 1 is finished: **VERDICT: pass**, no must-fix findings. Reviewed commit: 6a2a794a73fe0bb22316961575290d7d659eeece. The reviewer read the code and the CSS; it did no browser experiment, so the layout is still to be proven by the visual QA.\n\nNits for the implementer (they do not block):\n\n1. `tasks.md` 4.2: A2 asks for the report with similar names on both screens, but the onboarding screen never shows one: `NearDuplicateAlert` appears there only in the preview. Capturing the preview is the right substitute. Add one clause that says so, and list it under `Deviations` for A2.\n2. `tasks.md` 1.2-1.4: the `uk` cases show English messages with a Ukrainian size, so the real Ukrainian hint is proven only by the captures of 4.1 and 4.2. Check it there explicitly.\n\nRisky paths: none in the plan.\n",
+  "pin": null,
+  "minimized": null
+ },
+ {
+  "url": "https://api.github.com/repos/owner/supertool/issues/comments/8032988100",
+  "html_url": "https://github.com/owner/supertool/issues/230#issuecomment-8032988100",
+  "id": 8032988100,
+  "user": {
+   "login": "owner",
+   "type": "User"
+  },
+  "created_at": "2026-12-24T12:31:58Z",
+  "updated_at": "2026-12-24T12:31:58Z",
+  "body": "<!-- afk:role=team-lead agent=team-lead-1 kind=status phase=review round=1 -->\nImplement phase finished (round 1, attempt 1): `RESULT: pass`. Pushed `3b279fed0b6ebc22c2717bf536ba5bdfdfe17382`.\n\n**Checked by the team lead:** the tree is clean, the remote branch is at this SHA, the change folder is archived as `docs/changes/archive/2026-12-24-import-screen-reads-well/`, and the diff has 12 files.\n\n**Built (as reported by the implementer)**\n- Behaviour 1: the list of similar names stands under the description, in the column of the title (`NearDuplicateAlert.module.scss`).\n- Behaviour 2: the file card and its buttons wrap below `media-m` (`ImportDropzone.module.scss`).\n- Behaviour 3: a no-break space joins the number and the unit of a file size (`format-file-size.ts`).\n- Docs: DEBT-06 rows 16 to 18, backlog row 18, `docs/specs/import-export/spec.md`.\n\n**Gates (as reported by the implementer)**\n- `pnpm gates`: 10 of 10 green. `pnpm push`: contour passed, e2e 128 passed, visual baselines included.\n- New and updated unit tests failed on the old code first (14 failures) and pass now.\n\n**Visual QA by the implementer:** 80 captures per side against `origin/main`. Limits: only two of the four desktop sheets were looked at, as thumbnails; the rest of desktop rests on a file comparison. The hint was checked by eye, not measured.\n\n**Notes for the review**\n- The onboarding hint does not break between \"5.2\" and \"MB\" on `main` either; the before/after proof for the hint is the import page plus the unit tests.\n- At 390 px a short name such as `may.json` also gets the buttons under it.\n- After an import, onboarding shows its own report without the alert, so there the alert exists only in the preview.\n\n**For the pr phase:** the before/after sheets are in `.playwright-cli/230/` of this worktree (git-ignored, `{phone,desktop}-{import,onboarding}-{light,dark}.png`). They are not attached to anything yet, and the story asks for them in the PR.\n\nDeviations: none.\n\nUI: yes\nKNOWLEDGE-DELTA: none\n\n## Story candidates\n- The import and onboarding pages have no document title and no level-one heading, and the import preview skips a heading level (axe, also on `main`). `generateMetadata` was found only in `apps/money-tracker/src/app/[locale]/page.tsx`, so other pages probably lack a title too. It matters for screen reader users.\n",
+  "pin": null,
+  "minimized": null
+ },
+ {
+  "url": "https://api.github.com/repos/owner/supertool/issues/comments/8033110116",
+  "html_url": "https://github.com/owner/supertool/issues/230#issuecomment-8033110116",
+  "id": 8033110116,
+  "user": {
+   "login": "owner",
+   "type": "User"
+  },
+  "created_at": "2026-12-24T12:36:33Z",
+  "updated_at": "2026-12-24T12:36:33Z",
+  "body": "<!-- afk:role=team-lead agent=team-lead-1 kind=status phase=pr -->\nReview phase finished (round 1): `VERDICT: pass` on `3b279fed0b6ebc22c2717bf536ba5bdfdfe17382`. No must-fix findings, no nits. Nothing was committed or pushed in this phase.\n\n**Gates (as reported by the reviewer):** `pnpm gates` with `--force`: 10 of 10 green. The e2e suite was not run in this phase; the push of the implement phase ran it (128 passed, as reported by the implementer).\n\n**Visual QA (as reported by the reviewer): done, pass**\n- Production build, `en` and `uk`, light and dark, 390x844 and 1440x900: the import page and the onboarding categories step (empty area, short name, 60-character name, preview with similar names), plus the report on the import page and the preview at 320 px.\n- Behaviour 1: the list has the left edge of the title and starts 8 px under the description.\n- Behaviour 2: at 390 px and 320 px the long name has its own row, the buttons are below it, all inside the card, with no horizontal overflow.\n- Behaviour 3: every size shown holds `U+00A0` and stays on one line.\n- Behaviour 4: on desktop the name and the buttons share one row; compared with `main` through the CSS, not with a capture of `main`.\n- axe: only `document-title`, `page-has-heading-one` and `heading-order`, no contrast violation. The reviewer did not run axe on `main`; that comparison rests on the implementer's run.\n- Not captured: the \"file too large\" message (unit tests cover it) and the onboarding result after an import.\n\n**For the pr phase:** the story asks for before and after captures in the PR. The before/after sheets of the implementer are in `.playwright-cli/230/`, the \"after\" sheets of the reviewer in `.playwright-cli/review/sheet-*.png` (both in this worktree, git-ignored, not attached to anything yet).\n\nDeviations: none. No risky path is touched.\n\nUI: yes\nKNOWLEDGE-DELTA: none\n\n## Story candidates\n- The import and onboarding pages have no document title and no level-one heading, and the import preview skips a heading level when the similar-names alert is shown (axe). It matters for screen reader users. Found by the implementer and again by the reviewer; the reviewer did not check whether DEBT-06 already lists them.\n\n## Denied side steps\n- `ls` of `apps/money-tracker/.next/BUILD_ID` (review phase): a side check that a build existed. The server started from the build of `pnpm gates`, so nothing stayed unverified or was left behind.\n",
+  "pin": null,
+  "minimized": null
+ },
+ {
+  "url": "https://api.github.com/repos/owner/supertool/issues/comments/8033163255",
+  "html_url": "https://github.com/owner/supertool/issues/230#issuecomment-8033163255",
+  "id": 8033163255,
+  "user": {
+   "login": "owner",
+   "type": "User"
+  },
+  "created_at": "2026-12-24T12:38:37Z",
+  "updated_at": "2026-12-24T12:38:37Z",
+  "body": "<!-- afk:role=team-lead agent=team-lead-1 kind=deviation item=A2 of=c44471d14f14 -->\nA2 is met with two differences.\n\n1. The before and after captures are not attached to the PR. `gh` cannot upload an image into a PR body, and captures are never committed (`docs/ai/knowledge/visual-qa.md`). The PR describes the visual QA in text; the sheets stay in the git-ignored `.playwright-cli/230/` of the `afk-team-lead-1` worktree.\n2. The report with similar names was captured on the import page only. The onboarding report has no such alert, so in onboarding the preview, which has it, was captured instead.\n",
+  "pin": null,
+  "minimized": null
+ },
+ {
+  "url": "https://api.github.com/repos/owner/supertool/issues/comments/8033170002",
+  "html_url": "https://github.com/owner/supertool/issues/230#issuecomment-8033170002",
+  "id": 8033170002,
+  "user": {
+   "login": "owner",
+   "type": "User"
+  },
+  "created_at": "2026-12-24T12:38:53Z",
+  "updated_at": "2026-12-24T12:38:53Z",
+  "body": "<!-- afk:role=team-lead agent=team-lead-1 kind=status phase=gate -->\nPhase `pr` finished: opened PR #231 on `3b279fed0b6ebc22c2717bf536ba5bdfdfe17382`. `pnpm gates` on that commit, last line: `gates: 10 of 10 green`.\n\nRecorded a deviation on A2: the before and after captures are not attached to the PR (`gh` cannot upload images), and the report with similar names was captured on the import page only.\n\n## Story candidates\n\n- The import and onboarding pages have no document title and no level-one heading, and the import preview skips a heading level when the similar-names alert is shown (axe). It matters for screen reader users.\n\n## Denied side steps\n\n- `ls` of `apps/money-tracker/.next/BUILD_ID` (review phase): a side check that a build existed. Nothing stayed unverified or was left behind.\n",
+  "pin": null,
+  "minimized": null
+ },
+ {
+  "url": "https://api.github.com/repos/owner/supertool/issues/comments/8033233308",
+  "html_url": "https://github.com/owner/supertool/issues/230#issuecomment-8033233308",
+  "id": 8033233308,
+  "user": {
+   "login": "owner",
+   "type": "User"
+  },
+  "created_at": "2026-12-24T12:41:20Z",
+  "updated_at": "2026-12-24T12:46:05Z",
+  "body": "<!-- afk:role=orchestrator agent=orchestrator-1 kind=report -->\nThis story waits for the owner's decision on `A2`. Everything else goes on: CI and the code review of #231 run, and the merge is held with `needs human`.\n\n`A2` is not met as written, in two places (the deviation comment above has the reasons):\n\n1. The captures before and after are not in the pull request. The tools of the agents cannot upload an image to GitHub, and captures are never committed. The eight sheets are kept in `.afk/handoff/captures-230/` of the main checkout.\n2. \"The report with similar names\" was captured on `/transactions/import` only. The onboarding report does not show that alert, so its import preview, which does, was captured there.\n\nOptions:\n\n- **Accept both differences:** write so in a comment here and remove `needs human` (recommended: the screens were looked at in both themes and on both screen sizes, only the place of the evidence differs).\n- **Keep the first part as written:** drag the sheets from that directory into a comment on #231, then accept only the second difference here.\n- **Neither:** say here what has to change, and the story goes back to the `fix` phase.\n\n**State of #231 (after the first code review).** CI is green. The verdict is `changes` with four must-fix findings that have nothing to do with `A2`: browser tests for `B1`, `B2` and `B4`, and one repeated locale type. The reviewer finds both reasons of the `A2` deviation valid. The fix round starts after the answer here, so that one round covers everything.\n",
+  "pin": null,
+  "minimized": null
+ }
+]

@@ -1,0 +1,71 @@
+{
+ "url": "https://api.github.com/repos/owner/supertool/pulls/228",
+ "id": 6023175039,
+ "html_url": "https://github.com/owner/supertool/pull/228",
+ "number": 228,
+ "state": "closed",
+ "locked": false,
+ "title": "fix(api): stop the monthly trend at dateTo",
+ "user": {
+  "login": "owner",
+  "type": "User"
+ },
+ "body": "## Summary\n\n- `GET /api/v1/analytics/trend` now counts no transaction after `dateTo`; a transaction on `dateTo` counts. The one production change is `t.date <= dateTo` in the `ON` of the `LEFT JOIN` in `getMonthlyTrend`.\n- The month of `dateTo` stays in the answer, with the amounts up to that day, or `0.00` when there are none.\n- A window that ends on the last day of a month answers as before, so the dashboard chart does not change.\n- Spec delta for `dashboard`, the change folder is archived, DEBT-04 row 18 and the backlog row 17 say done in #227.\n- Drift class: `no-op`. No DTO, controller or package changed; `generate:client` was not run, and the CI job `client-drift` confirms it.\n\n## Test plan\n\n- Three HTTP integration tests in `analytics-cache.integration.spec.ts` (\"trend window\").\n  - Two cover the new behaviour (a `dateTo` inside a month, income and expense; the month of `dateTo` with `0.00`) and fail on `origin/main`.\n  - **Regression guard:** `dateTo` on the last day of a month. It passes on `main` and fails with `<` instead of `<=`.\n- `pnpm gates` on the head `75533352`, last line: `gates: 10 of 10 green`.\n- E2e through `pnpm push`: 128 passed.\n- Visual QA: not applicable (API query, tests and docs only).\n\nKnowledge delta: none\n\n## Denied side steps\n\n- A diagnostic Bash call with a `kill` of the implementer's own background `docker info` probe (phase `implement`), denied by guard-bash. As the implementer reported, nothing stayed unverified or was left behind.\n\nCloses #227\n",
+ "labels": [],
+ "milestone": null,
+ "active_lock_reason": null,
+ "created_at": "2026-12-24T08:35:31Z",
+ "updated_at": "2026-12-24T08:42:05Z",
+ "closed_at": "2026-12-24T08:42:02Z",
+ "merged_at": "2026-12-24T08:42:02Z",
+ "merge_commit_sha": "1df9ca61e3b17bef88935f956571af7c28f52787",
+ "assignee": null,
+ "assignees": [],
+ "requested_reviewers": [],
+ "requested_teams": [],
+ "head": {
+  "label": "owner:TOOLS-227/trend-counts-nothing-after-dateto",
+  "ref": "TOOLS-227/trend-counts-nothing-after-dateto",
+  "repo": {
+   "full_name": "owner/supertool",
+   "fork": false,
+   "default_branch": "main"
+  },
+  "sha": "75533352b09d46b1e5b2369d088632ba42f27c55",
+  "user": {
+   "login": "owner",
+   "type": "User"
+  }
+ },
+ "base": {
+  "label": "owner:main",
+  "ref": "main",
+  "repo": {
+   "full_name": "owner/supertool",
+   "fork": false,
+   "default_branch": "main"
+  },
+  "sha": "70ffca0dfc87454edb1ad4101c2eff6beb826f02",
+  "user": {
+   "login": "owner",
+   "type": "User"
+  }
+ },
+ "auto_merge": null,
+ "draft": false,
+ "merged": true,
+ "mergeable": null,
+ "rebaseable": null,
+ "mergeable_state": "unknown",
+ "merged_by": {
+  "login": "owner",
+  "type": "User"
+ },
+ "comments": 1,
+ "review_comments": 0,
+ "maintainer_can_modify": false,
+ "commits": 2,
+ "additions": 159,
+ "deletions": 5,
+ "changed_files": 7
+}

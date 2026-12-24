@@ -1,0 +1,55 @@
+{
+ "url": "https://api.github.com/repos/owner/supertool/issues/219",
+ "html_url": "https://github.com/owner/supertool/pull/219",
+ "id": 7214924498,
+ "number": 219,
+ "title": "feat(ops): run the gates through one script (SDD-12)",
+ "user": {
+  "login": "owner",
+  "type": "User"
+ },
+ "labels": [
+  {
+   "id": 13557415210,
+   "url": "https://api.github.com/repos/owner/supertool/labels/approved",
+   "name": "approved",
+   "color": "0e8a16",
+   "default": false,
+   "description": "afk: human approval for the current head SHA (human only)",
+   "archived_at": null,
+   "archived_by": null
+  }
+ ],
+ "state": "closed",
+ "locked": false,
+ "assignees": [
+  {
+   "login": "owner",
+   "type": "User"
+  }
+ ],
+ "milestone": null,
+ "comments": 2,
+ "created_at": "2026-12-23T11:52:08Z",
+ "updated_at": "2026-12-23T12:32:05Z",
+ "closed_at": "2026-12-23T12:32:04Z",
+ "assignee": {
+  "login": "owner",
+  "type": "User"
+ },
+ "issue_field_values": [],
+ "type": null,
+ "active_lock_reason": null,
+ "draft": false,
+ "pull_request": {
+  "url": "https://api.github.com/repos/owner/supertool/pulls/219",
+  "html_url": "https://github.com/owner/supertool/pull/219",
+  "merged_at": "2026-12-23T12:32:04Z"
+ },
+ "body": "## What & why\n\nPart 12c of SDD-12: agents run the gates through one script, so that they no longer build the environment themselves and get denied.\n\n- **`pnpm gates`** (`scripts/ops/run-gates.mjs`, T-126) runs every gate of `docs/ai/knowledge/testing.md` plus `lint:arch` and `afk:specs check` in two parallel streams, the turbo ones with `--force`. It reads the public placeholders from the `env:` block of `ci.yml`, so it works in a worktree without `.env`. One gate or one package: `pnpm gates test --filter=@supertool/<name>`. CI keeps its own steps; the script is no gate itself.\n- **Deny rules.** The card records why a `cd` into `[locale]` was denied, and the tested replacement lines for `.claude/settings.json`. The owner applies them; this PR does not touch that file.\n- Two review notes of #217 and #218: a subagent names the compose project and ports of a container it left behind, and the test of the `pnpm` commands in `ci.yml` also sees `- run: pnpm …`.\n\n## Card / issue\n\n`docs/modernization/tasks/SDD-12-fewer-team-lead-stops.md`, part 12c. The card moves to `review`: its last two criteria need the next five stories.\n\n## Evidence\n\n- An unattended agent (`claude-sonnet-5-6`, permission mode `auto`) ran `pnpm gates` in a worktree without `.env`: 10 of 10 green, no denied command.\n- The deny rules, old and new form, against 15 commands with Claude Code 2.1.357: the table is in the card.\n- `pnpm gates` on this branch: 10 of 10 green.\n\nRisky paths: `.claude/**`, `scripts/afk/**`, so this needs `approved`.\n\nKnowledge delta: T-126 in `docs/modernization/decisions.md`, `docs/ai/knowledge/testing.md`, `phase-rules.md` of the team lead.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nhttps://claude.ai/code/session_01TSBMxMHk35tJ63sLwmrD4N\n",
+ "closed_by": {
+  "login": "owner",
+  "type": "User"
+ },
+ "state_reason": null
+}

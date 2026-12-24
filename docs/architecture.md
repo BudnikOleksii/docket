@@ -1,0 +1,146 @@
+# Docket: architecture
+
+How the first version is built. Product: [brief.md](brief.md), screens: [design/README.md](design/README.md), who decided what: [open-questions.md](open-questions.md).
+
+## The shape
+
+```mermaid
+flowchart LR
+  B["Browser<br>React + Vite"] -->|same origin, /api| A["NestJS API"]
+  A --> D[("PostgreSQL")]
+  A --> P{{GitHubGateway}}
+  P -->|live| G[GitHub REST]
+  P -->|fixture, the default| F[recorded files]
+```
+
+- **Why an API at all:** the browser must never hold a token that can approve, and "seen" needs a place that GitHub does not offer.
+- **Why PostgreSQL:** the product alone would be fine with SQLite. PostgreSQL stays because the owner keeps supertool's backend stack, and migrations are a part of the afk setup worth testing.
+- **Docket does not run or merge anything.** It reads GitHub, computes the reasons and writes what the owner clicks.
+
+## Layers and packages
+
+The layers, segments and import rules of supertool stay. A package is created by the first story that needs it, not in advance.
+
+| Package | Holds in the first version |
+|---|---|
+| `apps/web` | Vite entry, thin route files, messages, provider tree |
+| `apps/api` | modules `queue`, `item`, `decision`, `repository`; the GitHub gateway |
+| `apps/storybook`, `apps/e2e` | as in supertool |
+| `packages/shared/core` | `AppError`, port interfaces, API contract types |
+| `packages/shared/config` | routes, locales, limits, reason codes |
+| `packages/shared/ui`, `packages/shared/lib` | design system; strict and ports context |
+| `packages/adapters/backend-api` | the generated client behind the `BackendApi` port |
+| `packages/adapters/preferences` | theme and language in `localStorage`, behind a port |
+| `packages/adapters/error-reporter` | the only user of `console` |
+| `packages/app-shell` | composition root, `PortsProvider`, query client, `IntlProvider` |
+| `packages/entities` | `item` (reasons, proofs), `repository` |
+| `packages/features` | `item-approve`, `item-answer`, `item-mark-seen`, `issue-create`, `repository-manage` |
+| `packages/surfaces` | `queue`, `item`, `settings` |
+
+No `widgets`, no `env` adapter: the web app has one origin and no environment.
+
+**What changes because Next.js is gone**
+
+| In supertool | In Docket |
+|---|---|
+| Server components read through ports | TanStack Query is the only home of server data (`entities/*/api`, `surfaces`) |
+| Server actions return `ActionState` | a mutation in the `api` segment of the feature; errors stay `AppError` codes |
+| `next-intl` with locale routes | `use-intl`, language in `Preferences`, no locale in the address |
+| `next-boundaries/*` lint rules | a rule that keeps `@tanstack/react-router` in `apps/web` and one `lib` directory |
+
+## API
+
+| Route | Does |
+|---|---|
+| `GET /api/queue` | waiting items, days with rows and quiet lists, the state of each repository |
+| `GET /api/items/:owner/:repo/:number` | everything the page shows, with the head SHA |
+| `POST …/approvals` `{ headSha }` | sets `approved` |
+| `POST …/comments` `{ body, resume }` | posts the comment; `resume` also removes `needs human` |
+| `PUT`, `DELETE …/seen/:itemKey` | marks one question or the whole row |
+| `POST …/issues` `{ itemKey, title, body }` | creates an issue and marks the question |
+| `GET`, `POST`, `DELETE /api/repositories` | settings |
+
+The API returns a reason as a code with values, `{ code: 'APPROVAL_NEEDED', riskyLineCount: 104 }`; the text lives in both locales of the web app. OpenAPI and the generated client work as in supertool, with the same drift check.
+
+## Data
+
+| Table | Holds | Lost with the database |
+|---|---|---|
+| `repository` | owner, name, when it was added | typed again in a minute |
+| `item_snapshot` | the last answer of GitHub (`jsonb`), head SHA, ETags, time | nothing, it is a cache |
+| `seen_mark` | item, question key, time, issue number | what was looked at |
+| `decision` | kind, SHA, time, result | only the usefulness numbers of the brief |
+
+A question key is a hash of its text, so editing the PR body does not move ticks to other questions.
+
+## Reading GitHub
+
+- **Reasons are computed by Docket** from pull requests, issues, labels, comments and `afk.config.json` on the default branch (`riskyPaths`, `humans`, label names).
+- **afk data is parsed strictly.** The marker line and the `afk-data` JSON go through a zod schema with the version in it. An unknown version becomes a visible row. As in afk, a marker counts only when its author is in `humans`.
+- **A contract test keeps both sides together:** Docket's repository holds the same `scripts/afk`, so a test formats a marker and a story review with those scripts and feeds them to Docket's parser. A change of the format in afk then fails in Docket's CI.
+- **The worst mistake is an extra row or a missing one.** The gates of afk stay the judge of what may be merged.
+- **Refresh on demand:** the web app asks once a minute while the tab is visible; the API asks GitHub only when its data is older than that. Requests carry ETags, and a 304 does not count against the limit of 5,000 an hour. The first read of 109 PRs is about 450 requests (estimate: four per PR).
+
+## Writing to GitHub
+
+`approved` counts in afk when the label event is newer than the push of the head. A push between the owner's look and the label would therefore approve code nobody saw. So:
+
+1. Read the head. If it is not the `headSha` the page showed, refuse with `HEAD_MOVED`.
+2. Remove an old `approved`, then add it, so that there is a new label event.
+3. Read the head again. If it moved, remove the label and answer `HEAD_MOVED`.
+
+GitHub has no way to bind a label to a commit, so a gap of about a second remains between 2 and 3. It is harmless: afk also wants a passed review of the new head, and that cannot exist yet.
+
+- A comment is posted **without** a marker, because only an unmarked comment is the owner's word for afk.
+- `needs input` needs only the comment. `needs human` on an issue needs the comment, then the removal of the label. On a pull request with risky paths afk removes `needs human` itself after `approved`.
+
+## Token and safety
+
+Without a sign-in the danger is not another person but **another program on this machine**: a web page in the browser, or an agent that builds Docket.
+
+| Danger | Answer |
+|---|---|
+| Token leaks to the browser or the logs | only the API reads it, from a git-ignored `.env`; never in an answer; redacted in logs |
+| Token can do too much | fine-grained, only these repositories: Contents read, Issues and Pull requests write |
+| A web page calls the API | listens on `127.0.0.1`; checks `Host` and `Origin`; writes need JSON and a header a foreign page cannot send |
+| **An agent sets `approved` through Docket** | below |
+
+`approved` is for the human only, and `.claude/settings.json` lets agents run `curl -s http://localhost:*` without a question. So:
+
+1. **The fixture gateway is the default.** Development, tests, e2e and visual QA never see a token. `DOCKET_GITHUB=live` without a token does not start.
+2. **The live instance is separate:** its own port 4100, started only by the owner from the main checkout. Agents work in worktrees, where the `.env` does not exist.
+3. **The live instance answers only to `127.0.0.1:4100`,** not to `localhost`, so the allowed `curl` does not reach it by accident.
+4. **The permission is narrowed** to the ports 4000 and 4001 in Docket. supertool has the same line and needs the same change before the first live decision.
+
+This stops accidents and shortcuts, not an agent that tries hard: it runs as the same user as the owner, today as well.
+
+## Running it
+
+| Mode | Command | Address | GitHub |
+|---|---|---|---|
+| Development | `pnpm dev` | web 4000 (proxies `/api`), API 4001, Storybook 4006 | fixture |
+| e2e | `pnpm test:e2e` | web 4000, API 4001, browser 4200, database 5443 | fixture |
+| Live | `pnpm compose:up` | 4100, the API serves the built web app | live |
+
+The development database is on 5442, the live one has no open port. Docker names start with `docket-`. These ports were free on 2026-12-24 and do not meet supertool's 3000, 3001, 6006, 3200 and 5433.
+
+## Libraries
+
+| For | Choice | Instead of | Why |
+|---|---|---|---|
+| Build | Vite 8.4.6 | | owner's decision; Storybook already uses Vite |
+| Routes | TanStack Router 1.172.1 | React Router | typed parameters and search, routes in files |
+| Server data | TanStack Query 5.108.9 | plain `fetch` in effects | refresh, cache and error states are its job |
+| Texts | use-intl 4.16.2 | i18next | the same message format and hooks as next-intl, so the i18n rules and the parity check stay |
+| GitHub | octokit 5.0.7, REST | `gh`, GraphQL | typed; ETags work with REST; no login of the machine is borrowed |
+| Static files in live mode | @nestjs/serve-static 12.1.2 | nginx | one process, one origin |
+| Fonts | @fontsource IBM Plex Sans 5.3.1, Mono 5.3.2 | Google Fonts | no request to the outside, has Cyrillic |
+
+Everything else (NestJS 12, Drizzle, zod, Base UI, SCSS modules, oxlint, Vitest, Playwright) is at supertool's versions. Versions are from npm and behaviour from the current docs, both read on 2026-12-24. octokit throws an error for 304, so the gateway has to catch it.
+
+## Not verified
+
+- **No build was made with this set.** The skeleton session tries Vite 8, the TanStack Router plugin, TypeScript 7 and Storybook 11 together first.
+- Whether `drizzle-kit` and `@hey-api/openapi-ts` behave with TypeScript 7 in Docket as they do in supertool.
+- The exact rights of the token on a real label and a real comment. GitHub's docs name them; nobody tried.
+- Whether one minute of refresh is right in daily use.

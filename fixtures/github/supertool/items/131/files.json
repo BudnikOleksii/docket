@@ -1,0 +1,2119 @@
+[
+ {
+  "sha": "7eaf70eeea8092003728a6aae11e8fdfa0027cc1",
+  "filename": ".coderabbit.yaml",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "ba1bac76a24e109e82b432298ee1c6cf41d478aa",
+  "filename": "AGENTS.md",
+  "status": "modified",
+  "additions": 5,
+  "deletions": 4,
+  "changes": 9
+ },
+ {
+  "sha": "40dab3342ac4fd35949e899735bb630fa1544845",
+  "filename": "apps/money-tracker/next.config.ts",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 0,
+  "changes": 1
+ },
+ {
+  "sha": "f02b1fdcb6cd4de58f97f9809e8b8b8207c44721",
+  "filename": "apps/money-tracker/src/app/[locale]/categories/[id]/edit/page.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "061d0ddc477d41bcb613b082349787772886aa9c",
+  "filename": "apps/money-tracker/src/app/[locale]/categories/components/category-form/CategoryForm.tsx",
+  "status": "modified",
+  "additions": 6,
+  "deletions": 6,
+  "changes": 12
+ },
+ {
+  "sha": "a361dcd419e08d58177cefc165282189962abdc5",
+  "filename": "apps/money-tracker/src/app/[locale]/categories/components/category-tree/CategoryTree.tsx",
+  "status": "modified",
+  "additions": 4,
+  "deletions": 4,
+  "changes": 8
+ },
+ {
+  "sha": "d43fb318d6a93c9fcf6b9b2dda7c160b6628e02b",
+  "filename": "apps/money-tracker/src/app/[locale]/categories/components/delete-category-dialog/DeleteCategoryDialog.tsx",
+  "status": "modified",
+  "additions": 5,
+  "deletions": 10,
+  "changes": 15
+ },
+ {
+  "sha": "c870b50fcf1424e2c8eb71db54ce44de8fbd5f0b",
+  "filename": "apps/money-tracker/src/app/[locale]/categories/components/delete-category-dialog/hooks/use-delete-category.ts",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "f515025c7786a01caa4dae3af9187c71938093b1",
+  "filename": "apps/money-tracker/src/app/[locale]/categories/new/page.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "d3c884a0fd0820a21445e041688ce9f36a09d358",
+  "filename": "apps/money-tracker/src/app/[locale]/categories/page.tsx",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6
+ },
+ {
+  "sha": "396585eb4b1a1ff399eaacfd726aba0207213792",
+  "filename": "apps/money-tracker/src/app/[locale]/components/landing/advantages-section/AdvantagesSection.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 7,
+  "changes": 9
+ },
+ {
+  "sha": "af022433fcbf91f5ad9b3c56677b3d781ac89de2",
+  "filename": "apps/money-tracker/src/app/[locale]/components/landing/faq-section/FaqSection.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "e3e1db46288a67614bf35933ddfef7165475dd48",
+  "filename": "apps/money-tracker/src/app/[locale]/components/landing/footer-section/FooterSection.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "aea49c4215afe6104d2687d2bf162d28ed85f377",
+  "filename": "apps/money-tracker/src/app/[locale]/components/landing/hero-section/HeroSection.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "98ed9747a5d747cc25f6ee6d501ca2fac150bfa9",
+  "filename": "apps/money-tracker/src/app/[locale]/components/landing/reviews-section/ReviewsSection.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "e13432f8c8f072669896d643606fa549881b7200",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-breakdown-skeleton/DashboardBreakdownSkeleton.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "ea74b9dd4ec09a06ed9c379736b3e09ec7a0fb39",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-breakdown/DashboardBreakdown.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "454672240c8a9327591bd587a9444b6c07da3ac6",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-daily-spending-skeleton/DashboardDailySpendingSkeleton.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "4b7026776fb6737751a562567179a0dcf6726aed",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-daily-spending/DashboardDailySpending.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "7261f728137023078508e15beafb9b28bc5d42f5",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-filters/DashboardFilters.test.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "70099a8d37ccf55a121420988117d416f1ef6ee1",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-filters/DashboardFilters.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "222f5da014121aa5df5a196e489673c7adeae9d4",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-recent-transactions-skeleton/DashboardRecentTransactionsSkeleton.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "e4b70974966d529a65b86dcc8f147d9ac4b7b624",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-recent-transactions/DashboardRecentTransactions.tsx",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6
+ },
+ {
+  "sha": "3187106d8bd7e749df5b22d5cc27a99ccad15418",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-summary-skeleton/DashboardSummarySkeleton.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "19fdf4be0a647ff4a68b2d039cc45bbc00ce11f4",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-summary/DashboardSummary.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "8275c7d0de2d27dfcc1055f37657d80034e9cd2e",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-top-categories-skeleton/DashboardTopCategoriesSkeleton.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "20be50f928e5c068eeb9cbb4ddc773043ea4ff5f",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-top-categories/DashboardTopCategories.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "36de070aced8c7f65ffff69eba334988487167da",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-trend-skeleton/DashboardTrendSkeleton.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "76f58aad82d7928624b46d43882d3f22d35521d7",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-trend/DashboardTrend.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "39f106caa2c17bba5bb7b9c48ad58eea5021d1a4",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/page.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "2850e51aff383ddc9ca5a242ff47f33d4d42d28d",
+  "filename": "apps/money-tracker/src/app/[locale]/onboarding/components/categories-step/CategoriesStep.tsx",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6
+ },
+ {
+  "sha": "880a613faad1b6c455eedc95f0468cc2ff7d0e79",
+  "filename": "apps/money-tracker/src/app/[locale]/onboarding/components/currency-step/CurrencyStep.test.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "e81ebf91b41c927ae36e597f381e82e7f4aa9a11",
+  "filename": "apps/money-tracker/src/app/[locale]/onboarding/components/currency-step/CurrencyStep.tsx",
+  "status": "modified",
+  "additions": 4,
+  "deletions": 4,
+  "changes": 8
+ },
+ {
+  "sha": "ae2363f12c52c12694a65896b1bdc05931502370",
+  "filename": "apps/money-tracker/src/app/[locale]/onboarding/components/step-indicator/StepIndicator.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "fad8c185d66f2bd2a45063e8eeef8109c746d8e5",
+  "filename": "apps/money-tracker/src/app/[locale]/onboarding/page.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "bf2002e0df686cd3003d1d2987f901533fb9cea2",
+  "filename": "apps/money-tracker/src/app/[locale]/settings/components/delete-account-section/DeleteAccountSection.tsx",
+  "status": "modified",
+  "additions": 5,
+  "deletions": 10,
+  "changes": 15
+ },
+ {
+  "sha": "fb42475f710d608dadac0e7e9caa237781e766dd",
+  "filename": "apps/money-tracker/src/app/[locale]/settings/components/profile-form/ProfileForm.tsx",
+  "status": "modified",
+  "additions": 6,
+  "deletions": 6,
+  "changes": 12
+ },
+ {
+  "sha": "f669a4f71ac4044287b7900547b90f3cc2506e00",
+  "filename": "apps/money-tracker/src/app/[locale]/settings/page.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "6ddb19c901a44eb198b179fa31ce86f44c6a9a25",
+  "filename": "apps/money-tracker/src/app/[locale]/sign-in/page.tsx",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6
+ },
+ {
+  "sha": "4ab63e687e390d7a499f3acc3836bb981e897fdf",
+  "filename": "apps/money-tracker/src/app/[locale]/sign-up/page.tsx",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6
+ },
+ {
+  "sha": "448822aaca203d154d9f0e640758ecbb0eb86f8f",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/[id]/edit/page.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 6,
+  "changes": 7
+ },
+ {
+  "sha": "f40137de1581e990b2c5f0118b634c61b80f7b64",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/[categoryId]/components/category-detail-list/CategoryDetailList.tsx",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6
+ },
+ {
+  "sha": "41f3c8f0b39843fa6e74aa8637cd1355fafb9273",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/[categoryId]/components/category-detail-skeleton/CategoryDetailSkeleton.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "e495c9a5f591dc507cc49fffb562c6cb64c7ccf3",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/[categoryId]/page.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "eeb68b7f05cde3672f4dd2e974903792634cb99d",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/components/by-category-accordion/ByCategoryAccordion.tsx",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6
+ },
+ {
+  "sha": "495e930f5d5e9f55defe81242d0ad7063a278fbb",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/components/by-category-skeleton/ByCategorySkeleton.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "92a98d485340d448b175d4bdbea8544de3646e7b",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/by-category/page.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "d78f913a3a2b132b9a2e31ab5348e91c3781d40b",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/components/export-menu/ExportMenu.tsx",
+  "status": "modified",
+  "additions": 4,
+  "deletions": 4,
+  "changes": 8
+ },
+ {
+  "sha": "25f14beabcd7c58d35c1e48c72cf08334a12b6c5",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-card/TransactionCard.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "6be198eef39e6104944fd0051c1c7fbd203a3c2f",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-empty-state/TransactionEmptyState.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "ff6ac30cbadfeca6d9388659fefbbf4d60aac63a",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-error/TransactionError.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "01097008b62e1268495699ba6427033a5744e34f",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-filters/TransactionFilters.test.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "901256c4aa59b97fc31d0f4cad06d63bb838e6ac",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-filters/TransactionFilters.tsx",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6
+ },
+ {
+  "sha": "a474ddd7cf02ed5aa18cb3e27c0ccc40f4a85415",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-form/TransactionForm.tsx",
+  "status": "modified",
+  "additions": 5,
+  "deletions": 5,
+  "changes": 10
+ },
+ {
+  "sha": "0624ab91448e272a85ccb2ed8f5e14b2a420bb10",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-list-skeleton/TransactionListSkeleton.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "87ae71ae5f54cb4b86972f80cfbc66be3d45f508",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-list/TransactionList.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "37591d4620139686fd5065065fda48cdffa13a2a",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-pagination/TransactionPagination.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "0f2a6bc465e1469698bc1b445c61e1f53822d75f",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/components/transaction-row-actions/TransactionRowActions.tsx",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6
+ },
+ {
+  "sha": "13610d6792130723dd46129ddaf688caf98a852b",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/constants/currency-option-list.ts",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "eec39d4368952c10bdc5bc1a16ed3ca4a36da9a1",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/import/components/import-page-content/ImportPageContent.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "1bba0dc9b954a14af431202f5b6d75b968251668",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/import/components/import-result-panel/ImportResultPanel.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "a6bd6d6ae1cf790191cf4be5d134ba4a8bcad83d",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/import/page.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 6,
+  "changes": 7
+ },
+ {
+  "sha": "197763f0507064943eb505c2152454d8ce9fed66",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/new/page.tsx",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 8,
+  "changes": 11
+ },
+ {
+  "sha": "4ad38af0f9a0b788530dc90869e413900695c44b",
+  "filename": "apps/money-tracker/src/app/[locale]/transactions/page.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "a9f3c85a6d0c7b24960292ce189f7e102477d596",
+  "filename": "apps/money-tracker/src/components/bulk-delete/BulkDeleteActionBar.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "cae2f5d412c924df90b6b4ac2ab6414b9e51b4fc",
+  "filename": "apps/money-tracker/src/components/bulk-delete/BulkDeleteConfirmDialog.tsx",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6
+ },
+ {
+  "sha": "4f37de5dc10e1b77d46364b22c93378a368b4123",
+  "filename": "apps/money-tracker/src/components/bulk-delete/BulkDeleteProvider.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "7d16cb93e2d2c28eab702c107c6572304e776344",
+  "filename": "apps/money-tracker/src/components/bulk-delete/TransactionSelectCheckbox.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "b73f88a3bedc85b549d39cdeb0013362ef096104",
+  "filename": "apps/money-tracker/src/components/month-navigator/MonthNavigator.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "7e10140148b5c60de81122508221c35f215c05de",
+  "filename": "apps/money-tracker/src/components/transaction-import/import-dropzone/ImportDropzone.tsx",
+  "status": "modified",
+  "additions": 4,
+  "deletions": 8,
+  "changes": 12
+ },
+ {
+  "sha": "3b82bf52c77bc331443f0e4cc44ad053baa697d9",
+  "filename": "apps/money-tracker/src/components/transaction-import/import-error-panel/ImportErrorPanel.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "51da229575347cb536f132ba6ee7698215b6b225",
+  "filename": "apps/money-tracker/src/components/transaction-import/import-preview-panel/ImportPreviewPanel.tsx",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6
+ },
+ {
+  "sha": "5c9f5ded3801913848085081bebac0c955f2f8f3",
+  "filename": "apps/money-tracker/src/components/transaction-import/near-duplicate-alert/NearDuplicateAlert.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 6,
+  "changes": 8
+ },
+ {
+  "sha": "13610d6792130723dd46129ddaf688caf98a852b",
+  "filename": "apps/money-tracker/src/constants/currency-option-list.ts",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "d1b0e496e294cf52d49003fdda2bfe6fbc7ade40",
+  "filename": "apps/storybook/AGENTS.md",
+  "status": "modified",
+  "additions": 5,
+  "deletions": 5,
+  "changes": 10
+ },
+ {
+  "sha": "f42b8cb721d197dbdf86e76ab1c9057b3ee78d21",
+  "filename": "apps/storybook/src/stories/Accordion.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "ba65f045dfcbb287e9055c760efb1367da8c92a1",
+  "filename": "apps/storybook/src/stories/Alert.stories.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 7,
+  "changes": 9
+ },
+ {
+  "sha": "f40869dccbd307574c36dccbc1669770cba2d970",
+  "filename": "apps/storybook/src/stories/AlertDialog.stories.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "a659129311c20799a3bd7c856d67d79061e08868",
+  "filename": "apps/storybook/src/stories/AspectRatio.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "47bf3f86f3532c814cd2399656cc806056b367e1",
+  "filename": "apps/storybook/src/stories/Avatar.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 5,
+  "changes": 6
+ },
+ {
+  "sha": "a0501708ace1883a0b59146145f2888d6d888ef7",
+  "filename": "apps/storybook/src/stories/Badge.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "20d32e2c269301135a4a7bdf8ef19b1e62487c91",
+  "filename": "apps/storybook/src/stories/Breadcrumb.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "d72d1bda4c48ec2d44991d3d05492e32cc550c68",
+  "filename": "apps/storybook/src/stories/Button.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "92dffcff279241172eedf0d86908a030ad70ba2e",
+  "filename": "apps/storybook/src/stories/Card.stories.tsx",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6
+ },
+ {
+  "sha": "678a17b3eac64c1acf47f9e1348f9d114a3a757e",
+  "filename": "apps/storybook/src/stories/Checkbox.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "e0532b47837083113898a01b192d1f963d4e569e",
+  "filename": "apps/storybook/src/stories/Combobox.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "ade41ea46420e8f34b13388855eda25eb5a7fe91",
+  "filename": "apps/storybook/src/stories/Dialog.stories.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "d84e9e38c3fe50f69625f348db0fbaa1e4d46722",
+  "filename": "apps/storybook/src/stories/DropdownMenu.stories.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "6c8be602a197cc9e245fc53895ad5d2e7f593333",
+  "filename": "apps/storybook/src/stories/ErrorState.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "f2634435fd9bcbadb7d1181a1fd8314c58b52ec4",
+  "filename": "apps/storybook/src/stories/Field.stories.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "1473c0694dc8e50a95730a9b7609b91da398004e",
+  "filename": "apps/storybook/src/stories/Input.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "98554cfcb2d62c9d2979d5d0121e2c85ebce2dd9",
+  "filename": "apps/storybook/src/stories/Label.stories.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "0afda7bdd14d345b3c958d25a6b98f388d1fe06d",
+  "filename": "apps/storybook/src/stories/Pagination.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "94ea6ef082e643ced32360b51c080d70d3217738",
+  "filename": "apps/storybook/src/stories/RadioGroup.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 4,
+  "changes": 5
+ },
+ {
+  "sha": "ff0ac7b17ae5f4f8cf3b6ea95b18115c15a7f8fa",
+  "filename": "apps/storybook/src/stories/Select.stories.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "16860c5ea9a5b4592dee4584fdd4d5c6b05d4b98",
+  "filename": "apps/storybook/src/stories/Separator.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "b29588e001e109f5b2f211e317fc11831a2f53dd",
+  "filename": "apps/storybook/src/stories/Skeleton.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "0a6b71fcddc1049115e4d2f77ee12cfc262a12f7",
+  "filename": "apps/storybook/src/stories/Table.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "a6064e76ba4e615c9b6000a7d8aeb61d1c1dc880",
+  "filename": "apps/storybook/src/stories/TimePicker.stories.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "0d7e5e84f6be00f34d465bc01cafec3fbed4448b",
+  "filename": "apps/storybook/src/stories/Toaster.stories.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 3,
+  "changes": 5
+ },
+ {
+  "sha": "52d4bdaa66de538708dded472a54151b8cb4a970",
+  "filename": "apps/storybook/src/stories/Typography.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "6a251a99a49318d12b82eb98a92e85606b32af5a",
+  "filename": "apps/storybook/src/stories/UnderlineLink.stories.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "94acc2c8b6bc7ada6e62a71ad5f52da28c058e4e",
+  "filename": "docs/ai/knowledge/skills.md",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "eabf4be6d010c296386bdc97f754f7e5b5c2a2b1",
+  "filename": "docs/ai/knowledge/visual-qa.md",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6
+ },
+ {
+  "sha": "8cf5ce6e4a1efc9a24c5733372fce29009a2c243",
+  "filename": "docs/architecture/target-architecture.md",
+  "status": "modified",
+  "additions": 6,
+  "deletions": 4,
+  "changes": 10
+ },
+ {
+  "sha": "a8f63673577d7eff7f3b57719d33b5bcb0b82489",
+  "filename": "docs/modernization/README.md",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "99f8f13af38dfcdb3593a2d391bdc43adc35cabc",
+  "filename": "docs/modernization/decisions.md",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 0,
+  "changes": 2
+ },
+ {
+  "sha": "ea8adb6974da9632e489d24c33cf9ef4eefd4fc0",
+  "filename": "docs/modernization/tasks/ARCH-04-shared-foundation.md",
+  "status": "modified",
+  "additions": 28,
+  "deletions": 1,
+  "changes": 29
+ },
+ {
+  "sha": "610f3e34623e5299f0609c99a7c4764d95442219",
+  "filename": "packages/lint-config/AGENTS.md",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "a465eb7e19421a791e9f6bd13f046021ceec6a10",
+  "filename": "packages/lint-config/architecture-limits.json",
+  "status": "modified",
+  "additions": 0,
+  "deletions": 5,
+  "changes": 5
+ },
+ {
+  "sha": "2aa3a72a75998a18b2a1f34776739531459f8f0f",
+  "filename": "packages/lint-config/fixtures/adapter-boundaries/ui-vendors/good/ui-imports-base-ui/packages/shared/ui/src/dialog/Dialog.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/lint-config/fixtures/adapter-boundaries/ui-vendors/good/ui-imports-base-ui/packages/ui/src/components/molecules/dialog/Dialog.tsx"
+ },
+ {
+  "sha": "9869cbffbe6e10196041fcc328c6f8987fdee3f7",
+  "filename": "packages/lint-config/fixtures/next-boundaries/allowed-modules/bad/ui-kit-imports-next-link/packages/shared/ui/src/link/Link.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/lint-config/fixtures/next-boundaries/allowed-modules/bad/ui-kit-imports-next-link/packages/ui/src/components/atoms/link/Link.tsx"
+ },
+ {
+  "sha": "ba6bdf9dbcce5fcd7b5e62d5c29e282297c93fd6",
+  "filename": "packages/lint-config/fixtures/slice-boundaries/slice-segments/good/legacy-ui-components-dir/packages/ui/src/components/atoms/button/Button.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 1,
+  "changes": 1
+ },
+ {
+  "sha": "f30dd49a6c3483d0a8816c9a730ba80e123bf31f",
+  "filename": "packages/lint-config/rules/adapter-boundaries/ui-vendors.test.mjs",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "fe76ca4b77d272805afda3e4802a7cb7509414e8",
+  "filename": "packages/lint-config/rules/next-boundaries/allowed-modules.test.mjs",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "ae769375ad2834115a3f3301f39a3c11abdb7f10",
+  "filename": "packages/lint-config/rules/slice-boundaries/layer-path.mjs",
+  "status": "modified",
+  "additions": 0,
+  "deletions": 2,
+  "changes": 2
+ },
+ {
+  "sha": "86b531e9cbbcdfc3448301d51c7b646beea0c39b",
+  "filename": "packages/lint-config/rules/slice-boundaries/layer-path.test.mjs",
+  "status": "modified",
+  "additions": 6,
+  "deletions": 2,
+  "changes": 8
+ },
+ {
+  "sha": "38dbc724091cac2228dbc8b9bdb57485db9681a9",
+  "filename": "packages/lint-config/rules/slice-boundaries/slice-segments.mjs",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "f56d964b32ff6ca8aba34c5b920d8676238bf0d3",
+  "filename": "packages/lint-config/rules/slice-boundaries/slice-segments.test.mjs",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "291ae588e5da43247ed0b8f6ec65d04f537d19ab",
+  "filename": "packages/lint-config/rules/support/frontend-location.mjs",
+  "status": "modified",
+  "additions": 0,
+  "deletions": 4,
+  "changes": 4
+ },
+ {
+  "sha": "1aae12ef331cf4f17243169c3fb77b19128d8c92",
+  "filename": "packages/lint-config/rules/support/frontend-location.test.mjs",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 7,
+  "changes": 9
+ },
+ {
+  "sha": "7e909afcb7c289adc8e0abea78e45d3d7f9a8601",
+  "filename": "packages/shared/.oxlintrc.json",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "1cf5e5369471a13cdbbd009990c5748a84bef8ab",
+  "filename": "packages/shared/lib/.oxlintrc.json",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/.oxlintrc.json"
+ },
+ {
+  "sha": "9d491829eaa4e2ccdd29c386b0cce951d1e72c48",
+  "filename": "packages/shared/lib/AGENTS.md",
+  "status": "added",
+  "additions": 29,
+  "deletions": 0,
+  "changes": 29
+ },
+ {
+  "sha": "43c994c2d3617f947bcb5adf1933e21dabe46bb5",
+  "filename": "packages/shared/lib/CLAUDE.md",
+  "status": "added",
+  "additions": 1,
+  "deletions": 0,
+  "changes": 1
+ },
+ {
+  "sha": "d369aee21176bb906d4d091ea0a6923f4bc5c4db",
+  "filename": "packages/shared/lib/package.json",
+  "status": "added",
+  "additions": 29,
+  "deletions": 0,
+  "changes": 29
+ },
+ {
+  "sha": "f6eb6e53a42758ee59ab55c49c281e6a2a0d0fdd",
+  "filename": "packages/shared/lib/src/strict-context/create-strict-context.test.tsx",
+  "status": "added",
+  "additions": 46,
+  "deletions": 0,
+  "changes": 46
+ },
+ {
+  "sha": "c526e6a6450dc3741d981ef6111bbfd613c95cc3",
+  "filename": "packages/shared/lib/src/strict-context/create-strict-context.ts",
+  "status": "added",
+  "additions": 28,
+  "deletions": 0,
+  "changes": 28
+ },
+ {
+  "sha": "c8df105d6d27365251f09ff66541962cad947676",
+  "filename": "packages/shared/lib/tsconfig.json",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/tsconfig.json"
+ },
+ {
+  "sha": "a8db208e2d902d0366c7da45b7836aa4b2fb7419",
+  "filename": "packages/shared/lib/vitest.config.mts",
+  "status": "added",
+  "additions": 9,
+  "deletions": 0,
+  "changes": 9
+ },
+ {
+  "sha": "f911428e5381f83ecb9d9cb163f31ef4f38d16c2",
+  "filename": "packages/shared/turbo.json",
+  "status": "added",
+  "additions": 10,
+  "deletions": 0,
+  "changes": 10
+ },
+ {
+  "sha": "1cf5e5369471a13cdbbd009990c5748a84bef8ab",
+  "filename": "packages/shared/ui/.oxlintrc.json",
+  "status": "added",
+  "additions": 7,
+  "deletions": 0,
+  "changes": 7
+ },
+ {
+  "sha": "1914251fe7c4552982c92e596973c187c5febd2c",
+  "filename": "packages/shared/ui/AGENTS.md",
+  "status": "added",
+  "additions": 31,
+  "deletions": 0,
+  "changes": 31
+ },
+ {
+  "sha": "43c994c2d3617f947bcb5adf1933e21dabe46bb5",
+  "filename": "packages/shared/ui/CLAUDE.md",
+  "status": "added",
+  "additions": 1,
+  "deletions": 0,
+  "changes": 1
+ },
+ {
+  "sha": "0fb233d06e934e8225791da4173706b2d80cc57c",
+  "filename": "packages/shared/ui/package.json",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 0,
+  "changes": 1,
+  "previous_filename": "packages/ui/package.json"
+ },
+ {
+  "sha": "361056427287e91e90691dc52b9664ebee566b90",
+  "filename": "packages/shared/ui/src/accordion/Accordion.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/accordion/Accordion.module.scss"
+ },
+ {
+  "sha": "b9c233bc085503f638db108d839140c621511c35",
+  "filename": "packages/shared/ui/src/accordion/Accordion.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/accordion/Accordion.test.tsx"
+ },
+ {
+  "sha": "2e732bdd03dd3d437ac5add7839798d9268d60b8",
+  "filename": "packages/shared/ui/src/accordion/Accordion.tsx",
+  "status": "renamed",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6,
+  "previous_filename": "packages/ui/src/components/molecules/accordion/Accordion.tsx"
+ },
+ {
+  "sha": "3da8ef514b627a62c161637e11b74b19d49e0688",
+  "filename": "packages/shared/ui/src/accordion/get-accordion-navigation-target.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/accordion/utils/get-accordion-navigation-target.test.tsx"
+ },
+ {
+  "sha": "f66dfc558112e8b4e5384acd45c329b765d3925a",
+  "filename": "packages/shared/ui/src/accordion/get-accordion-navigation-target.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/accordion/utils/get-accordion-navigation-target.ts"
+ },
+ {
+  "sha": "75482b1263695800a15dced2bd9f494e6ab354c6",
+  "filename": "packages/shared/ui/src/alert-dialog/AlertDialog.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/alert-dialog/AlertDialog.module.scss"
+ },
+ {
+  "sha": "0c82e390f3f2de68a0ce3f071f1850c25ccf095f",
+  "filename": "packages/shared/ui/src/alert-dialog/AlertDialog.test.tsx",
+  "status": "renamed",
+  "additions": 11,
+  "deletions": 1,
+  "changes": 12,
+  "previous_filename": "packages/ui/src/components/molecules/alert-dialog/AlertDialog.test.tsx"
+ },
+ {
+  "sha": "95072ca24b65d05e0374289cecbef60ada785653",
+  "filename": "packages/shared/ui/src/alert-dialog/AlertDialog.tsx",
+  "status": "renamed",
+  "additions": 11,
+  "deletions": 7,
+  "changes": 18,
+  "previous_filename": "packages/ui/src/components/molecules/alert-dialog/AlertDialog.tsx"
+ },
+ {
+  "sha": "fa54d67b484f0e537725c1caeb3ec23f8c9ffc8b",
+  "filename": "packages/shared/ui/src/alert/Alert.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/alert/Alert.module.scss"
+ },
+ {
+  "sha": "091d4ad97df4ad278df9218ab6fe9a517959b8c3",
+  "filename": "packages/shared/ui/src/alert/Alert.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/alert/Alert.test.tsx"
+ },
+ {
+  "sha": "dfef44960c252ce0777715291b9fecba7e33bac1",
+  "filename": "packages/shared/ui/src/alert/Alert.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/atoms/alert/Alert.tsx"
+ },
+ {
+  "sha": "a32bdcdbfbff614c59c55e5d02a71bfdf5afe46b",
+  "filename": "packages/shared/ui/src/aspect-ratio/AspectRatio.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/aspect-ratio/AspectRatio.module.scss"
+ },
+ {
+  "sha": "06d80d268822d5ed1fff7fde219731aab5a8f01d",
+  "filename": "packages/shared/ui/src/aspect-ratio/AspectRatio.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/aspect-ratio/AspectRatio.test.tsx"
+ },
+ {
+  "sha": "5bc506674fb4a461db782fb836c9433d138a02fb",
+  "filename": "packages/shared/ui/src/aspect-ratio/AspectRatio.tsx",
+  "status": "renamed",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4,
+  "previous_filename": "packages/ui/src/components/atoms/aspect-ratio/AspectRatio.tsx"
+ },
+ {
+  "sha": "dd92577c78870e7f6c6bff3e0b8242497b83d92a",
+  "filename": "packages/shared/ui/src/avatar/Avatar.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/avatar/Avatar.module.scss"
+ },
+ {
+  "sha": "221ea720325a71bc4cefca852b788f7099e49eb3",
+  "filename": "packages/shared/ui/src/avatar/Avatar.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/avatar/Avatar.test.tsx"
+ },
+ {
+  "sha": "b68a51bcb6186e0144bf7bd7ce2fe5eeecdf6c7c",
+  "filename": "packages/shared/ui/src/avatar/Avatar.tsx",
+  "status": "renamed",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4,
+  "previous_filename": "packages/ui/src/components/atoms/avatar/Avatar.tsx"
+ },
+ {
+  "sha": "1705884d3385f4916e4ba04c51ba885fca9d8080",
+  "filename": "packages/shared/ui/src/badge/Badge.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/badge/Badge.module.scss"
+ },
+ {
+  "sha": "5ab627ed757ada00bb4c8aa97b5a2575e8deb071",
+  "filename": "packages/shared/ui/src/badge/Badge.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/badge/Badge.test.tsx"
+ },
+ {
+  "sha": "7338ce90f635bb074b76311c56dbd7cccdeab853",
+  "filename": "packages/shared/ui/src/badge/Badge.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/atoms/badge/Badge.tsx"
+ },
+ {
+  "sha": "cc2f9c330353449e3acdde3b6af6011e62a53893",
+  "filename": "packages/shared/ui/src/breadcrumb/Breadcrumb.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/breadcrumb/Breadcrumb.module.scss"
+ },
+ {
+  "sha": "e4a22e9480a665bdab9feb6668cce4259e707de2",
+  "filename": "packages/shared/ui/src/breadcrumb/Breadcrumb.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/breadcrumb/Breadcrumb.test.tsx"
+ },
+ {
+  "sha": "90cc94b8c0a41bbc313d75ed621687d0a8b9e5dd",
+  "filename": "packages/shared/ui/src/breadcrumb/Breadcrumb.tsx",
+  "status": "renamed",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4,
+  "previous_filename": "packages/ui/src/components/molecules/breadcrumb/Breadcrumb.tsx"
+ },
+ {
+  "sha": "a31df9b24e12df760a38f603ae34f38afb07ca42",
+  "filename": "packages/shared/ui/src/button/Button.module.scss",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/atoms/button/Button.module.scss"
+ },
+ {
+  "sha": "1149fb8128e611b437f3918281f376db4331887e",
+  "filename": "packages/shared/ui/src/button/Button.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/button/Button.test.tsx"
+ },
+ {
+  "sha": "5b2629bcf346d659f59d3b464e41eaea0a06f7e1",
+  "filename": "packages/shared/ui/src/button/Button.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/atoms/button/Button.tsx"
+ },
+ {
+  "sha": "588e406346bf3993c7b78054d827b302db2870fb",
+  "filename": "packages/shared/ui/src/card/Card.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/card/Card.module.scss"
+ },
+ {
+  "sha": "8ad22f06e86aadad82fb541bcd5e063f3af6ef6e",
+  "filename": "packages/shared/ui/src/card/Card.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/card/Card.test.tsx"
+ },
+ {
+  "sha": "7b9ac50fcceef8e2b61c3b6533348749c92ac9ba",
+  "filename": "packages/shared/ui/src/card/Card.tsx",
+  "status": "renamed",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4,
+  "previous_filename": "packages/ui/src/components/molecules/card/Card.tsx"
+ },
+ {
+  "sha": "d081aa96b6544efb757021fd22963f67c1d49ea7",
+  "filename": "packages/shared/ui/src/checkbox/Checkbox.module.scss",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/atoms/checkbox/Checkbox.module.scss"
+ },
+ {
+  "sha": "52c7d8d37045b4c29b2c46c6e0b76db4763cb167",
+  "filename": "packages/shared/ui/src/checkbox/Checkbox.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/checkbox/Checkbox.test.tsx"
+ },
+ {
+  "sha": "7422cabff4e0c6d47cc6805266ea7edb472a2911",
+  "filename": "packages/shared/ui/src/checkbox/Checkbox.tsx",
+  "status": "renamed",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4,
+  "previous_filename": "packages/ui/src/components/atoms/checkbox/Checkbox.tsx"
+ },
+ {
+  "sha": "7ad0342357e05b3bd9b43d0d77dc2c035a76dd47",
+  "filename": "packages/shared/ui/src/combobox/Combobox.module.scss",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/molecules/combobox/Combobox.module.scss"
+ },
+ {
+  "sha": "21ec3bc65842e090679eb2aa3117587d68c44f85",
+  "filename": "packages/shared/ui/src/combobox/Combobox.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/combobox/Combobox.test.tsx"
+ },
+ {
+  "sha": "4140d7311b2730b60e1fc9d8abb8096d70063e55",
+  "filename": "packages/shared/ui/src/combobox/Combobox.tsx",
+  "status": "renamed",
+  "additions": 5,
+  "deletions": 5,
+  "changes": 10,
+  "previous_filename": "packages/ui/src/components/molecules/combobox/Combobox.tsx"
+ },
+ {
+  "sha": "d6fea3e5a09586cca3477ce3a1702347f07f6c8a",
+  "filename": "packages/shared/ui/src/combobox/use-combobox-highlight.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/combobox/hooks/use-combobox-highlight.ts"
+ },
+ {
+  "sha": "dc2664471839db1f7cd1a927bc5ffddb23875f1a",
+  "filename": "packages/shared/ui/src/combobox/use-combobox-ids.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/combobox/hooks/use-combobox-ids.ts"
+ },
+ {
+  "sha": "cb3d3a3029b2504a5be72a4273c085f2a3dc4e31",
+  "filename": "packages/shared/ui/src/combobox/use-combobox-keyboard.ts",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/molecules/combobox/hooks/use-combobox-keyboard.ts"
+ },
+ {
+  "sha": "81d7eb4b4241c09992837ade1e31e96a387156a1",
+  "filename": "packages/shared/ui/src/combobox/use-combobox-search.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/combobox/hooks/use-combobox-search.ts"
+ },
+ {
+  "sha": "f3f3de1c833874024845c995ab20ee48b9238dc0",
+  "filename": "packages/shared/ui/src/dialog/Dialog.module.scss",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/molecules/dialog/Dialog.module.scss"
+ },
+ {
+  "sha": "ad9bcd957124c7e4eaf6b5648f997c6ff4234555",
+  "filename": "packages/shared/ui/src/dialog/Dialog.test.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/molecules/dialog/Dialog.test.tsx"
+ },
+ {
+  "sha": "ed3f8fad3bfb0667afb17ee423574ef2c38fb598",
+  "filename": "packages/shared/ui/src/dialog/Dialog.tsx",
+  "status": "renamed",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6,
+  "previous_filename": "packages/ui/src/components/molecules/dialog/Dialog.tsx"
+ },
+ {
+  "sha": "537ded8840b5959b433b0819e5756f61d6ef166e",
+  "filename": "packages/shared/ui/src/dropdown-menu/DropdownMenu.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/dropdown-menu/DropdownMenu.module.scss"
+ },
+ {
+  "sha": "740c94682d372923a4640cfda3ad5e64076609cf",
+  "filename": "packages/shared/ui/src/dropdown-menu/DropdownMenu.test.tsx",
+  "status": "renamed",
+  "additions": 11,
+  "deletions": 1,
+  "changes": 12,
+  "previous_filename": "packages/ui/src/components/molecules/dropdown-menu/DropdownMenu.test.tsx"
+ },
+ {
+  "sha": "79fb00b9378fd969f5eba49e9da5bfc470abf08b",
+  "filename": "packages/shared/ui/src/dropdown-menu/DropdownMenu.tsx",
+  "status": "renamed",
+  "additions": 11,
+  "deletions": 7,
+  "changes": 18,
+  "previous_filename": "packages/ui/src/components/molecules/dropdown-menu/DropdownMenu.tsx"
+ },
+ {
+  "sha": "43e9500b2e3589637698bc53dc96146fe692b59e",
+  "filename": "packages/shared/ui/src/error-state/ErrorState.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/error-state/ErrorState.module.scss"
+ },
+ {
+  "sha": "470c3e31f46bc127b264253a9b6da817f6f615b3",
+  "filename": "packages/shared/ui/src/error-state/ErrorState.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/error-state/ErrorState.test.tsx"
+ },
+ {
+  "sha": "ae8c95ad970d0b12204fc3757383b6e5f4a5c63c",
+  "filename": "packages/shared/ui/src/error-state/ErrorState.tsx",
+  "status": "renamed",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6,
+  "previous_filename": "packages/ui/src/components/molecules/error-state/ErrorState.tsx"
+ },
+ {
+  "sha": "34779e0abe27992c8ff3b58b036636b1efa32187",
+  "filename": "packages/shared/ui/src/field/Field.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/field/Field.module.scss"
+ },
+ {
+  "sha": "0b230bf02f57670d0c08e7b2cb9fc4e86493a19b",
+  "filename": "packages/shared/ui/src/field/Field.test.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/molecules/field/Field.test.tsx"
+ },
+ {
+  "sha": "7a7edc689eedb5bb5f7f92f6b9fea49b34b816aa",
+  "filename": "packages/shared/ui/src/field/Field.tsx",
+  "status": "renamed",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6,
+  "previous_filename": "packages/ui/src/components/molecules/field/Field.tsx"
+ },
+ {
+  "sha": "b201206122f25f32c761c8a790227383ee48e65a",
+  "filename": "packages/shared/ui/src/global.d.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/global.d.ts"
+ },
+ {
+  "sha": "4fe0362392785c04944dbec5f684131f0579717f",
+  "filename": "packages/shared/ui/src/input/Input.module.scss",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/atoms/input/Input.module.scss"
+ },
+ {
+  "sha": "b17178cb0eab8543e624137b1137772e6aa9019e",
+  "filename": "packages/shared/ui/src/input/Input.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/input/Input.test.tsx"
+ },
+ {
+  "sha": "e13fff5c94143166d8c2b7a3787cfdbf7635d5ed",
+  "filename": "packages/shared/ui/src/input/Input.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/atoms/input/Input.tsx"
+ },
+ {
+  "sha": "922603cb7814f5da00651fc5b32d78c7e3fb3e3d",
+  "filename": "packages/shared/ui/src/label/Label.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/label/Label.module.scss"
+ },
+ {
+  "sha": "e3d1f28d2ddf1f576a10b76649da6f57f217f20b",
+  "filename": "packages/shared/ui/src/label/Label.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/label/Label.test.tsx"
+ },
+ {
+  "sha": "d99b4a704616929d73466f50002529644be11af8",
+  "filename": "packages/shared/ui/src/label/Label.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/atoms/label/Label.tsx"
+ },
+ {
+  "sha": "6d3c244eade1fbe40fb354f035b6186bbbb1db35",
+  "filename": "packages/shared/ui/src/lib/check-is-native-button-render.test.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/lib/check-is-native-button-render.test.tsx"
+ },
+ {
+  "sha": "0e52dfe13d7e0cedcb9f38c1a4785544c644be9f",
+  "filename": "packages/shared/ui/src/lib/check-is-native-button-render.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/lib/check-is-native-button-render.ts"
+ },
+ {
+  "sha": "80cdfb5c2c86170b425adfafb8e004efb57d3dc3",
+  "filename": "packages/shared/ui/src/lib/prepare-as-child-props.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/lib/prepare-as-child-props.test.tsx"
+ },
+ {
+  "sha": "543ea30fc9371b502e709669ab3198940db951aa",
+  "filename": "packages/shared/ui/src/lib/prepare-as-child-props.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/lib/prepare-as-child-props.ts"
+ },
+ {
+  "sha": "a5ef6a7f77eca3b9def2d3b3dab880e6a97d24cf",
+  "filename": "packages/shared/ui/src/lib/utils.ts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/lib/utils.ts"
+ },
+ {
+  "sha": "28c57bc3e02919c230a798fa51f2ecadd83ac9f6",
+  "filename": "packages/shared/ui/src/pagination/Pagination.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/pagination/Pagination.module.scss"
+ },
+ {
+  "sha": "644f4c9fc9a82da719c830accfb585338063f7d9",
+  "filename": "packages/shared/ui/src/pagination/Pagination.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/pagination/Pagination.test.tsx"
+ },
+ {
+  "sha": "b0bfb75519ed2a6de786f2c50e8ca93693be9269",
+  "filename": "packages/shared/ui/src/pagination/Pagination.tsx",
+  "status": "renamed",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6,
+  "previous_filename": "packages/ui/src/components/molecules/pagination/Pagination.tsx"
+ },
+ {
+  "sha": "44c364c93e24660a0227264acdcfb0e42e6ac0a7",
+  "filename": "packages/shared/ui/src/radio-group/RadioGroup.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/radio-group/RadioGroup.module.scss"
+ },
+ {
+  "sha": "3cb060b8fe9ca733367bcf65c2824651bd074bfb",
+  "filename": "packages/shared/ui/src/radio-group/RadioGroup.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/radio-group/RadioGroup.test.tsx"
+ },
+ {
+  "sha": "7570c6d3f7bd4929cdb24c74c477f1e27db1cb14",
+  "filename": "packages/shared/ui/src/radio-group/RadioGroup.tsx",
+  "status": "renamed",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4,
+  "previous_filename": "packages/ui/src/components/atoms/radio-group/RadioGroup.tsx"
+ },
+ {
+  "sha": "cb7364f217a70f06a660b06f1ba74e506503144e",
+  "filename": "packages/shared/ui/src/select/Select.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/select/Select.module.scss"
+ },
+ {
+  "sha": "fbfa0592047e461c3db89e8217490c67fdfbe537",
+  "filename": "packages/shared/ui/src/select/Select.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/select/Select.test.tsx"
+ },
+ {
+  "sha": "f8fd1c1fcb47713bc7929123925affa82d7716cc",
+  "filename": "packages/shared/ui/src/select/Select.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/atoms/select/Select.tsx"
+ },
+ {
+  "sha": "56d5cb9fa6f3c81fa9fbb04ed9ab2cb414b536b9",
+  "filename": "packages/shared/ui/src/separator/Separator.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/separator/Separator.module.scss"
+ },
+ {
+  "sha": "3c3727ff8da44c3606ee76763d53ee8bb5c219cb",
+  "filename": "packages/shared/ui/src/separator/Separator.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/separator/Separator.test.tsx"
+ },
+ {
+  "sha": "e37bbb0397b97d248ebdf2ee8034267b84712e12",
+  "filename": "packages/shared/ui/src/separator/Separator.tsx",
+  "status": "renamed",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4,
+  "previous_filename": "packages/ui/src/components/atoms/separator/Separator.tsx"
+ },
+ {
+  "sha": "ee315c7907fefbef4288175c1b5a927bb512117b",
+  "filename": "packages/shared/ui/src/skeleton/Skeleton.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/skeleton/Skeleton.module.scss"
+ },
+ {
+  "sha": "a9726075e6bbc72d913a3b8ac0974e4ae60e0e85",
+  "filename": "packages/shared/ui/src/skeleton/Skeleton.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/skeleton/Skeleton.test.tsx"
+ },
+ {
+  "sha": "33128d5a5f902fcbf13b0d9ef9b5382d2893a913",
+  "filename": "packages/shared/ui/src/skeleton/Skeleton.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/atoms/skeleton/Skeleton.tsx"
+ },
+ {
+  "sha": "a84ee8637a1da420bdcd62621aad5c144483313a",
+  "filename": "packages/shared/ui/src/styles/_breakpoints.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/styles/_breakpoints.scss"
+ },
+ {
+  "sha": "95d34b0f8d7a17f304d75d5241f234f55b40d72b",
+  "filename": "packages/shared/ui/src/styles/_mixins.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/styles/_mixins.scss"
+ },
+ {
+  "sha": "add34173abd7a53da981f2a4a8d1e9ba9fcd5c0a",
+  "filename": "packages/shared/ui/src/styles/_normalize.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/styles/_normalize.scss"
+ },
+ {
+  "sha": "5d679f387b4f26750777ffbcfeea2f211059c0a2",
+  "filename": "packages/shared/ui/src/styles/index.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/styles/index.scss"
+ },
+ {
+  "sha": "efbdfc41fbff1aaacae01e367d6889263eb1b626",
+  "filename": "packages/shared/ui/src/styles/tokens/fonts.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/styles/tokens/fonts.scss"
+ },
+ {
+  "sha": "54e7b1e15e7e4734fc6c8efa8265d2ac56a0207b",
+  "filename": "packages/shared/ui/src/styles/tokens/index.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/styles/tokens/index.scss"
+ },
+ {
+  "sha": "84b7bb69413928fd371ee9b04a45b11b290697ce",
+  "filename": "packages/shared/ui/src/styles/tokens/metrics.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/styles/tokens/metrics.scss"
+ },
+ {
+  "sha": "1179903162aa523a1f1e1acf22c161a908e5534f",
+  "filename": "packages/shared/ui/src/styles/tokens/palette.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/styles/tokens/palette.scss"
+ },
+ {
+  "sha": "d7e844abfcbec1f23ec484d181c9df63ae0c6a2b",
+  "filename": "packages/shared/ui/src/styles/tokens/shadows.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/styles/tokens/shadows.scss"
+ },
+ {
+  "sha": "5575d694ed80fc5ef2611ece576d7e77ce531cfa",
+  "filename": "packages/shared/ui/src/styles/tokens/theme.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/styles/tokens/theme.scss"
+ },
+ {
+  "sha": "bc52ba6fe661ec464fe06fed4218d6b31c8aadf4",
+  "filename": "packages/shared/ui/src/table/Table.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/table/Table.module.scss"
+ },
+ {
+  "sha": "54797ca7d1ebfc939d7c7daceaa0eb7017b31e92",
+  "filename": "packages/shared/ui/src/table/Table.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/table/Table.test.tsx"
+ },
+ {
+  "sha": "e7fb38b6623d552a1e636067cc2d20bf5b643b88",
+  "filename": "packages/shared/ui/src/table/Table.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/molecules/table/Table.tsx"
+ },
+ {
+  "sha": "c6045621e04fdb2b495f0e9bee4fddda136cea6f",
+  "filename": "packages/shared/ui/src/time-picker/TimePicker.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/time-picker/TimePicker.module.scss"
+ },
+ {
+  "sha": "6539777044d41a309e9fa071c78e7770f77509e8",
+  "filename": "packages/shared/ui/src/time-picker/TimePicker.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/time-picker/TimePicker.test.tsx"
+ },
+ {
+  "sha": "655dd611ac09a2eab665ff6209d6182346762f56",
+  "filename": "packages/shared/ui/src/time-picker/TimePicker.tsx",
+  "status": "renamed",
+  "additions": 4,
+  "deletions": 4,
+  "changes": 8,
+  "previous_filename": "packages/ui/src/components/atoms/time-picker/TimePicker.tsx"
+ },
+ {
+  "sha": "f85784759f77d41332458a6b49c3db0fbc16b6f1",
+  "filename": "packages/shared/ui/src/toaster/Toaster.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/molecules/toaster/Toaster.module.scss"
+ },
+ {
+  "sha": "669f3c8f75978ad0d17721f9ac94cc2a269acb4d",
+  "filename": "packages/shared/ui/src/toaster/Toaster.test.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 2,
+  "changes": 3,
+  "previous_filename": "packages/ui/src/components/molecules/toaster/Toaster.test.tsx"
+ },
+ {
+  "sha": "bcaae70a8a5bd121971f3358080bb596074eeda2",
+  "filename": "packages/shared/ui/src/toaster/Toaster.tsx",
+  "status": "renamed",
+  "additions": 4,
+  "deletions": 1,
+  "changes": 5,
+  "previous_filename": "packages/ui/src/components/molecules/toaster/Toaster.tsx"
+ },
+ {
+  "sha": "7723e66d2635c782869ef5f1a4c66db10910e178",
+  "filename": "packages/shared/ui/src/typography/Typography.module.scss",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/atoms/typography/Typography.module.scss"
+ },
+ {
+  "sha": "693d8287b34542f873783cceeed49226f8a8a8dc",
+  "filename": "packages/shared/ui/src/typography/Typography.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/typography/Typography.test.tsx"
+ },
+ {
+  "sha": "3101913b7b661bd57f62a7dac255965826a539c8",
+  "filename": "packages/shared/ui/src/typography/Typography.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/atoms/typography/Typography.tsx"
+ },
+ {
+  "sha": "68af3694a3999998d77d46f7e265079762e37a1e",
+  "filename": "packages/shared/ui/src/underline-link/UnderlineLink.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/underline-link/UnderlineLink.module.scss"
+ },
+ {
+  "sha": "a4551fb285e0539a74fcce73e6d28bcbce7c7c2f",
+  "filename": "packages/shared/ui/src/underline-link/UnderlineLink.test.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/src/components/atoms/underline-link/UnderlineLink.test.tsx"
+ },
+ {
+  "sha": "c1035fcf7213018fbad7033b5daaf0389b993994",
+  "filename": "packages/shared/ui/src/underline-link/UnderlineLink.tsx",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "packages/ui/src/components/atoms/underline-link/UnderlineLink.tsx"
+ },
+ {
+  "sha": "c8df105d6d27365251f09ff66541962cad947676",
+  "filename": "packages/shared/ui/tsconfig.json",
+  "status": "added",
+  "additions": 5,
+  "deletions": 0,
+  "changes": 5
+ },
+ {
+  "sha": "ca0bad0d2334480c7950c001893728885ce87ed3",
+  "filename": "packages/shared/ui/vitest.config.mts",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "packages/ui/vitest.config.mts"
+ },
+ {
+  "sha": "33161a153ed22593b284f0f099bcebf0e59cfd6c",
+  "filename": "packages/shell/src/components/app-shell/AppTopbar.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "7df4f07b4923cbe16cbcbe731a2c65456150612c",
+  "filename": "packages/shell/src/components/app-sidebar/AppSidebar.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "da8fc4849cdc03ae37a4fbebd9a32030c6080d1a",
+  "filename": "packages/shell/src/components/locale-switcher/LocaleSwitcher.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "3cfd04badaf716ce9258c976d928837ce0d4bf20",
+  "filename": "packages/shell/src/components/theme-switcher/ThemeSwitcher.tsx",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2
+ },
+ {
+  "sha": "97cbff9d400799b7eceb5a19f58c906cd77fea09",
+  "filename": "packages/shell/src/components/user-menu/UserMenu.tsx",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "84bdebefd8a80392ec6949e3286f2b7476bf3f5f",
+  "filename": "packages/ui/src/components/molecules/toaster/toast.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 1,
+  "changes": 1
+ },
+ {
+  "sha": "5f6a20365f1e8a052c7b856640f7b44dc9eadaaf",
+  "filename": "packages/widgets/src/components/change-password-form/ChangePasswordForm.tsx",
+  "status": "modified",
+  "additions": 4,
+  "deletions": 4,
+  "changes": 8
+ },
+ {
+  "sha": "1c18bc2d7e3da178f9f5d3504f5df9ed7f9751ff",
+  "filename": "packages/widgets/src/components/sign-in-form/SignInForm.tsx",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6
+ },
+ {
+  "sha": "8cdc9f49f64dfe86cff38df08e008b7c284bc9c2",
+  "filename": "packages/widgets/src/components/sign-up-form/SignUpForm.tsx",
+  "status": "modified",
+  "additions": 3,
+  "deletions": 3,
+  "changes": 6
+ },
+ {
+  "sha": "35722483b4f21044fbb33627d9b15adfdfe7a2fd",
+  "filename": "pnpm-lock.yaml",
+  "status": "modified",
+  "additions": 95,
+  "deletions": 56,
+  "changes": 151
+ },
+ {
+  "sha": "d176f0092c812d2d81ae853ce743b828140075b6",
+  "filename": "pnpm-workspace.yaml",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 0,
+  "changes": 1
+ }
+]

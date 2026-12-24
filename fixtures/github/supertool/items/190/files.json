@@ -1,0 +1,782 @@
+[
+ {
+  "sha": "6f98f800468c29023419d2a6ed64278994d7c8c8",
+  "filename": "apps/e2e/src/specs/dashboard.spec.ts",
+  "status": "modified",
+  "additions": 109,
+  "deletions": 0,
+  "changes": 109
+ },
+ {
+  "sha": "0fdfcae52598be3e1f3b4a93039e7190079b70f3",
+  "filename": "apps/e2e/src/specs/visual.spec.ts",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 8,
+  "changes": 10
+ },
+ {
+  "sha": "4f30d284146fa4f76a338e6e4aaa7cee280dabb6",
+  "filename": "apps/e2e/src/support/force-theme.ts",
+  "status": "added",
+  "additions": 7,
+  "deletions": 0,
+  "changes": 7
+ },
+ {
+  "sha": "7c111913a2c90d9f8efa01c71d495eb7c6e59c09",
+  "filename": "apps/money-tracker/messages/en/analytics.json",
+  "status": "added",
+  "additions": 84,
+  "deletions": 0,
+  "changes": 84
+ },
+ {
+  "sha": "27b0225ccf357c52e27ff02aa16caddacc7c81ca",
+  "filename": "apps/money-tracker/messages/en/dashboard-page.json",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 83,
+  "changes": 84
+ },
+ {
+  "sha": "b51232699abcd5e54d14ab617d971c2d4de2b4b7",
+  "filename": "apps/money-tracker/messages/uk/analytics.json",
+  "status": "added",
+  "additions": 84,
+  "deletions": 0,
+  "changes": 84
+ },
+ {
+  "sha": "a1bcd9b65df80870817f9c7842bbec247a41dad1",
+  "filename": "apps/money-tracker/messages/uk/dashboard-page.json",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 83,
+  "changes": 84
+ },
+ {
+  "sha": "bc4f8f6b833928c18dc2f8845ac1593d529ff06b",
+  "filename": "apps/money-tracker/package.json",
+  "status": "modified",
+  "additions": 0,
+  "deletions": 1,
+  "changes": 1
+ },
+ {
+  "sha": "bb89fba17f6f9af49e7fc1d75bc556047264d230",
+  "filename": "apps/money-tracker/src/actions/fetch-actions.test.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 113,
+  "changes": 113
+ },
+ {
+  "sha": "b51c7ed272f3b3183e797b36e809657d76757028",
+  "filename": "apps/money-tracker/src/actions/fetch-daily-spending.test.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 55,
+  "changes": 55
+ },
+ {
+  "sha": "ce4f85da677bd93b8eb1534ea420a5cae236926c",
+  "filename": "apps/money-tracker/src/actions/fetch-top-categories.test.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 68,
+  "changes": 68
+ },
+ {
+  "sha": "2ae48de54037679dde270d67a9a1caf2c0c27cf6",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-daily-spending/DashboardDailySpendingContent.test.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 60,
+  "changes": 60
+ },
+ {
+  "sha": "10b994ffb13fe9854ac47ba0972c5f3a600ddf06",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-daily-spending/DashboardDailySpendingContent.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 130,
+  "changes": 130
+ },
+ {
+  "sha": "9e4f13c78395b978804be77cc1b6914eecf248db",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-filters/DashboardFilters.test.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 144,
+  "changes": 144
+ },
+ {
+  "sha": "c8d4bf9d53e3050d3e531be166a5da5607060012",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-filters/DashboardFilters.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 74,
+  "changes": 74
+ },
+ {
+  "sha": "61aa89eda06d65ae50cdd23814e2809e0a93cdc4",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-filters/constants.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 1,
+  "changes": 1
+ },
+ {
+  "sha": "359d37d7b9b595ebfb99116eaf6cec290de8543a",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-filters/hooks/use-dashboard-filters.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 67,
+  "changes": 67
+ },
+ {
+  "sha": "ac31f73c1c5c3a6d9cc19c0009ea4e91b22da324",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-top-categories/DashboardTopCategories.test.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 148,
+  "changes": 148
+ },
+ {
+  "sha": "3a9134f6bd7939f9ce4d39e159c4db91c1e8079c",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-trend/DashboardTrendContent.test.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 63,
+  "changes": 63
+ },
+ {
+  "sha": "0af872c9e64073a521a6fad0f17dd74e000f12d0",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-trend/DashboardTrendContent.tsx",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 149,
+  "changes": 149
+ },
+ {
+  "sha": "8c49b60cab7456f900511b1106919b17e1257dae",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/page.test.tsx",
+  "status": "added",
+  "additions": 76,
+  "deletions": 0,
+  "changes": 76
+ },
+ {
+  "sha": "edf28cdb9f9e356ef0cda17ca431b7493617ced0",
+  "filename": "apps/money-tracker/src/app/[locale]/dashboard/page.tsx",
+  "status": "modified",
+  "additions": 42,
+  "deletions": 21,
+  "changes": 63
+ },
+ {
+  "sha": "24c4a12eef187fe896151d6466a5ce88e3175806",
+  "filename": "apps/money-tracker/src/i18n/constants/localization-messages-file-name-by-namespace.ts",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 0,
+  "changes": 1
+ },
+ {
+  "sha": "e5a330ddf5ccccbf3fb55a15bc063d6209885543",
+  "filename": "apps/money-tracker/src/utils/parse-dashboard-search-params.ts",
+  "status": "removed",
+  "additions": 0,
+  "deletions": 68,
+  "changes": 68
+ },
+ {
+  "sha": "e76eadf7fb4a7b4a17cf06890559b3e17dee1309",
+  "filename": "docs/modernization/tasks/ARCH-08-feature-slices.md",
+  "status": "modified",
+  "additions": 16,
+  "deletions": 0,
+  "changes": 16
+ },
+ {
+  "sha": "113bfaf5bfc1cf4f10ff1c9efd1d93640284f2d6",
+  "filename": "docs/modernization/tasks/DEBT-05-frontend-ux-edges.md",
+  "status": "modified",
+  "additions": 6,
+  "deletions": 6,
+  "changes": 12
+ },
+ {
+  "sha": "2f6ef6dd961c8f7d175727877491b88b5f10a52e",
+  "filename": "docs/specs/dashboard/spec.md",
+  "status": "modified",
+  "additions": 180,
+  "deletions": 1,
+  "changes": 181
+ },
+ {
+  "sha": "c10a434dd289f82f2c62d04c9b2f63174e13f732",
+  "filename": "packages/features/AGENTS.md",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 0,
+  "changes": 2
+ },
+ {
+  "sha": "ada43409d87846e232a5503a81ac1eec906fcc7c",
+  "filename": "packages/features/package.json",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 0,
+  "changes": 1
+ },
+ {
+  "sha": "189ae0c5854bea08e4572a34409c568dac05de12",
+  "filename": "packages/features/src/analytics/api/analytics-readers.test.ts",
+  "status": "added",
+  "additions": 168,
+  "deletions": 0,
+  "changes": 168
+ },
+ {
+  "sha": "b79ce6d030a1bea7694015347f36b1d3f5adc5ba",
+  "filename": "packages/features/src/analytics/api/fetch-category-breakdown.ts",
+  "status": "renamed",
+  "additions": 10,
+  "deletions": 6,
+  "changes": 16,
+  "previous_filename": "apps/money-tracker/src/actions/fetch-category-breakdown.ts"
+ },
+ {
+  "sha": "1480748416cca08ba73323501d98865cbb1279c4",
+  "filename": "packages/features/src/analytics/api/fetch-daily-spending.ts",
+  "status": "renamed",
+  "additions": 10,
+  "deletions": 6,
+  "changes": 16,
+  "previous_filename": "apps/money-tracker/src/actions/fetch-daily-spending.ts"
+ },
+ {
+  "sha": "56d7c5055b9bdb909eba8ab8eb804bd16c88b148",
+  "filename": "packages/features/src/analytics/api/fetch-monthly-summary.ts",
+  "status": "renamed",
+  "additions": 10,
+  "deletions": 6,
+  "changes": 16,
+  "previous_filename": "apps/money-tracker/src/actions/fetch-monthly-summary.ts"
+ },
+ {
+  "sha": "19f635f7ed58ed7c4e07a4caf635fdedecff1198",
+  "filename": "packages/features/src/analytics/api/fetch-monthly-trend.ts",
+  "status": "renamed",
+  "additions": 10,
+  "deletions": 6,
+  "changes": 16,
+  "previous_filename": "apps/money-tracker/src/actions/fetch-monthly-trend.ts"
+ },
+ {
+  "sha": "f9b893610d34a7988bbc89446434a5a68a1bd1c2",
+  "filename": "packages/features/src/analytics/api/fetch-top-categories.ts",
+  "status": "renamed",
+  "additions": 10,
+  "deletions": 6,
+  "changes": 16,
+  "previous_filename": "apps/money-tracker/src/actions/fetch-top-categories.ts"
+ },
+ {
+  "sha": "8128170ace8dd9d719b40be415ddd7a03e0b9e4a",
+  "filename": "packages/features/src/analytics/api/resolve-dashboard-search-params.test.ts",
+  "status": "renamed",
+  "additions": 14,
+  "deletions": 11,
+  "changes": 25,
+  "previous_filename": "apps/money-tracker/src/utils/parse-dashboard-search-params.test.ts"
+ },
+ {
+  "sha": "69dd209cb6a080f00f613a696a2777eacf592065",
+  "filename": "packages/features/src/analytics/api/resolve-dashboard-search-params.ts",
+  "status": "added",
+  "additions": 30,
+  "deletions": 0,
+  "changes": 30
+ },
+ {
+  "sha": "066a2506a4d5c7d28752724875252bd66e32ae78",
+  "filename": "packages/features/src/analytics/model/amount.test.ts",
+  "status": "added",
+  "additions": 24,
+  "deletions": 0,
+  "changes": 24
+ },
+ {
+  "sha": "61d9bb590a4395332a8741988e10d26ab6149238",
+  "filename": "packages/features/src/analytics/model/amount.ts",
+  "status": "added",
+  "additions": 7,
+  "deletions": 0,
+  "changes": 7
+ },
+ {
+  "sha": "a53144dd42fe4b693da7e51edd6aba2a7bbf31c5",
+  "filename": "packages/features/src/analytics/model/build-dashboard-query.test.ts",
+  "status": "added",
+  "additions": 18,
+  "deletions": 0,
+  "changes": 18
+ },
+ {
+  "sha": "25b6f38e70b7536d1719ba2fdb53c306a2b0672c",
+  "filename": "packages/features/src/analytics/model/build-dashboard-query.ts",
+  "status": "added",
+  "additions": 31,
+  "deletions": 0,
+  "changes": 31
+ },
+ {
+  "sha": "4b6a5f6d030259005d2466c3c8bb2fcce5e9c0b2",
+  "filename": "packages/features/src/analytics/model/dashboard-filter.test.ts",
+  "status": "added",
+  "additions": 37,
+  "deletions": 0,
+  "changes": 37
+ },
+ {
+  "sha": "09cf098b1b3c56680c084023c9b5fc306d0baa25",
+  "filename": "packages/features/src/analytics/model/dashboard-filter.ts",
+  "status": "added",
+  "additions": 23,
+  "deletions": 0,
+  "changes": 23
+ },
+ {
+  "sha": "33ff50b820cad7f8124c4982e0e939d71eb0692a",
+  "filename": "packages/features/src/analytics/model/parse-dashboard-search-params.test.ts",
+  "status": "added",
+  "additions": 37,
+  "deletions": 0,
+  "changes": 37
+ },
+ {
+  "sha": "5bde2e6af4843e81b5ae5ef3eb98180f4ca385ed",
+  "filename": "packages/features/src/analytics/model/parse-dashboard-search-params.ts",
+  "status": "added",
+  "additions": 65,
+  "deletions": 0,
+  "changes": 65
+ },
+ {
+  "sha": "2e0f6fcd6cc97e7f46f5cf7573223de78c2c41cb",
+  "filename": "packages/features/src/analytics/model/resolve-date-draft.test.ts",
+  "status": "added",
+  "additions": 26,
+  "deletions": 0,
+  "changes": 26
+ },
+ {
+  "sha": "745fc4e7a7e3b0a5fdd02ccdffc5d162b8bab182",
+  "filename": "packages/features/src/analytics/model/resolve-date-draft.ts",
+  "status": "added",
+  "additions": 20,
+  "deletions": 0,
+  "changes": 20
+ },
+ {
+  "sha": "989a0e878dff5ed42291e07db0b9699bd2598ac1",
+  "filename": "packages/features/src/analytics/model/trend-chart.test.ts",
+  "status": "added",
+  "additions": 65,
+  "deletions": 0,
+  "changes": 65
+ },
+ {
+  "sha": "2233a8a992bf5226778597997729a6a74cca0edc",
+  "filename": "packages/features/src/analytics/model/trend-chart.ts",
+  "status": "added",
+  "additions": 56,
+  "deletions": 0,
+  "changes": 56
+ },
+ {
+  "sha": "d0e9c4acc2bfe669772c823ee661e7aa5f443542",
+  "filename": "packages/features/src/analytics/ui/DashboardBreakdown.module.scss",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-breakdown/DashboardBreakdown.module.scss"
+ },
+ {
+  "sha": "f0f2160ee3524fe7b32c1c7790b2ea96cb8939b4",
+  "filename": "packages/features/src/analytics/ui/DashboardBreakdown.test.tsx",
+  "status": "renamed",
+  "additions": 48,
+  "deletions": 37,
+  "changes": 85,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-breakdown/DashboardBreakdown.test.tsx"
+ },
+ {
+  "sha": "e83465b9917f34b65d69234e40eea01c82246879",
+  "filename": "packages/features/src/analytics/ui/DashboardBreakdown.tsx",
+  "status": "renamed",
+  "additions": 6,
+  "deletions": 4,
+  "changes": 10,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-breakdown/DashboardBreakdown.tsx"
+ },
+ {
+  "sha": "8339b222bb975d7e1b318690925facd712d62660",
+  "filename": "packages/features/src/analytics/ui/DashboardBreakdownSkeleton.module.scss",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-breakdown-skeleton/DashboardBreakdownSkeleton.module.scss"
+ },
+ {
+  "sha": "e13432f8c8f072669896d643606fa549881b7200",
+  "filename": "packages/features/src/analytics/ui/DashboardBreakdownSkeleton.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-breakdown-skeleton/DashboardBreakdownSkeleton.tsx"
+ },
+ {
+  "sha": "29ad432e897df78ba723e6b69920cd46e3b6b481",
+  "filename": "packages/features/src/analytics/ui/DashboardDailySpending.module.scss",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-daily-spending/DashboardDailySpending.module.scss"
+ },
+ {
+  "sha": "baccf48484ce36f471bebf2c4c1b0484529344db",
+  "filename": "packages/features/src/analytics/ui/DashboardDailySpending.test.tsx",
+  "status": "renamed",
+  "additions": 40,
+  "deletions": 20,
+  "changes": 60,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-daily-spending/DashboardDailySpending.test.tsx"
+ },
+ {
+  "sha": "1f7e1d9d84455e733171943d380f32b8870bb662",
+  "filename": "packages/features/src/analytics/ui/DashboardDailySpending.tsx",
+  "status": "renamed",
+  "additions": 17,
+  "deletions": 7,
+  "changes": 24,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-daily-spending/DashboardDailySpending.tsx"
+ },
+ {
+  "sha": "3565200f24efeb3e57a0851663a048054e44cd85",
+  "filename": "packages/features/src/analytics/ui/DashboardDailySpendingSkeleton.module.scss",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-daily-spending-skeleton/DashboardDailySpendingSkeleton.module.scss"
+ },
+ {
+  "sha": "454672240c8a9327591bd587a9444b6c07da3ac6",
+  "filename": "packages/features/src/analytics/ui/DashboardDailySpendingSkeleton.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-daily-spending-skeleton/DashboardDailySpendingSkeleton.tsx"
+ },
+ {
+  "sha": "5a5ad8933ecb483c98aea96b76366d65b956184f",
+  "filename": "packages/features/src/analytics/ui/DashboardFilters.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-filters/DashboardFilters.module.scss"
+ },
+ {
+  "sha": "eb7a73f89afe9b1143ecdba6086be0e01b70d51f",
+  "filename": "packages/features/src/analytics/ui/DashboardFilters.test.tsx",
+  "status": "added",
+  "additions": 349,
+  "deletions": 0,
+  "changes": 349
+ },
+ {
+  "sha": "2c4f786bcbcaef7843460a86b303e9eb88be975a",
+  "filename": "packages/features/src/analytics/ui/DashboardFilters.tsx",
+  "status": "added",
+  "additions": 98,
+  "deletions": 0,
+  "changes": 98
+ },
+ {
+  "sha": "3eeaf3da6318b56c990c9f9c6759923309503e9e",
+  "filename": "packages/features/src/analytics/ui/DashboardRecentTransactions.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 3,
+  "changes": 3,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-recent-transactions/DashboardRecentTransactions.module.scss"
+ },
+ {
+  "sha": "61f01b79bc6df0082a288bab61fc59d207b6ea1b",
+  "filename": "packages/features/src/analytics/ui/DashboardRecentTransactions.test.tsx",
+  "status": "renamed",
+  "additions": 12,
+  "deletions": 0,
+  "changes": 12,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-recent-transactions/DashboardRecentTransactions.test.tsx"
+ },
+ {
+  "sha": "7a7dc2100defb336a1a39d9248cf6e6736d5e91c",
+  "filename": "packages/features/src/analytics/ui/DashboardRecentTransactions.tsx",
+  "status": "renamed",
+  "additions": 12,
+  "deletions": 3,
+  "changes": 15,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-recent-transactions/DashboardRecentTransactions.tsx"
+ },
+ {
+  "sha": "8339b222bb975d7e1b318690925facd712d62660",
+  "filename": "packages/features/src/analytics/ui/DashboardRecentTransactionsSkeleton.module.scss",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-recent-transactions-skeleton/DashboardRecentTransactionsSkeleton.module.scss"
+ },
+ {
+  "sha": "222f5da014121aa5df5a196e489673c7adeae9d4",
+  "filename": "packages/features/src/analytics/ui/DashboardRecentTransactionsSkeleton.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-recent-transactions-skeleton/DashboardRecentTransactionsSkeleton.tsx"
+ },
+ {
+  "sha": "71b435f169e7a86c8a42b1e2654c511fb4c0d571",
+  "filename": "packages/features/src/analytics/ui/DashboardSummary.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 2,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-summary/DashboardSummary.module.scss"
+ },
+ {
+  "sha": "3b6c072c46dd9169745b0159054cd5969d87a7cd",
+  "filename": "packages/features/src/analytics/ui/DashboardSummary.test.tsx",
+  "status": "renamed",
+  "additions": 52,
+  "deletions": 22,
+  "changes": 74,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-summary/DashboardSummary.test.tsx"
+ },
+ {
+  "sha": "b3dce995f377c217204d3a3fd3b17329e771204f",
+  "filename": "packages/features/src/analytics/ui/DashboardSummary.tsx",
+  "status": "renamed",
+  "additions": 9,
+  "deletions": 14,
+  "changes": 23,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-summary/DashboardSummary.tsx"
+ },
+ {
+  "sha": "d647f5e2d79719413f1e7ba91d2999e7a4292ddd",
+  "filename": "packages/features/src/analytics/ui/DashboardSummarySkeleton.module.scss",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-summary-skeleton/DashboardSummarySkeleton.module.scss"
+ },
+ {
+  "sha": "3187106d8bd7e749df5b22d5cc27a99ccad15418",
+  "filename": "packages/features/src/analytics/ui/DashboardSummarySkeleton.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-summary-skeleton/DashboardSummarySkeleton.tsx"
+ },
+ {
+  "sha": "49267d7b56fef240c913dff155a9fdcbc5c2749c",
+  "filename": "packages/features/src/analytics/ui/DashboardTopCategories.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 2,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-top-categories/DashboardTopCategories.module.scss"
+ },
+ {
+  "sha": "4f99b2c0e352d058b1b059011a099168565d22b0",
+  "filename": "packages/features/src/analytics/ui/DashboardTopCategories.test.tsx",
+  "status": "added",
+  "additions": 157,
+  "deletions": 0,
+  "changes": 157
+ },
+ {
+  "sha": "490fad82ca52a9e06c05ed658704465fa4413c82",
+  "filename": "packages/features/src/analytics/ui/DashboardTopCategories.tsx",
+  "status": "renamed",
+  "additions": 19,
+  "deletions": 8,
+  "changes": 27,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-top-categories/DashboardTopCategories.tsx"
+ },
+ {
+  "sha": "8339b222bb975d7e1b318690925facd712d62660",
+  "filename": "packages/features/src/analytics/ui/DashboardTopCategoriesSkeleton.module.scss",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-top-categories-skeleton/DashboardTopCategoriesSkeleton.module.scss"
+ },
+ {
+  "sha": "8275c7d0de2d27dfcc1055f37657d80034e9cd2e",
+  "filename": "packages/features/src/analytics/ui/DashboardTopCategoriesSkeleton.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-top-categories-skeleton/DashboardTopCategoriesSkeleton.tsx"
+ },
+ {
+  "sha": "1d16207ca2278916e612ea2e20052ac215ecfe65",
+  "filename": "packages/features/src/analytics/ui/DashboardTrend.module.scss",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 2,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-trend/DashboardTrend.module.scss"
+ },
+ {
+  "sha": "d596df506866c6205f581a5e3cb2bccb6bb52b8d",
+  "filename": "packages/features/src/analytics/ui/DashboardTrend.test.tsx",
+  "status": "renamed",
+  "additions": 32,
+  "deletions": 23,
+  "changes": 55,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-trend/DashboardTrend.test.tsx"
+ },
+ {
+  "sha": "2a86617760464118b9216a0500b0a47642a21b3f",
+  "filename": "packages/features/src/analytics/ui/DashboardTrend.tsx",
+  "status": "renamed",
+  "additions": 10,
+  "deletions": 48,
+  "changes": 58,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-trend/DashboardTrend.tsx"
+ },
+ {
+  "sha": "3565200f24efeb3e57a0851663a048054e44cd85",
+  "filename": "packages/features/src/analytics/ui/DashboardTrendSkeleton.module.scss",
+  "status": "renamed",
+  "additions": 1,
+  "deletions": 1,
+  "changes": 2,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-trend-skeleton/DashboardTrendSkeleton.module.scss"
+ },
+ {
+  "sha": "36de070aced8c7f65ffff69eba334988487167da",
+  "filename": "packages/features/src/analytics/ui/DashboardTrendSkeleton.tsx",
+  "status": "renamed",
+  "additions": 0,
+  "deletions": 0,
+  "changes": 0,
+  "previous_filename": "apps/money-tracker/src/app/[locale]/dashboard/components/dashboard-trend-skeleton/DashboardTrendSkeleton.tsx"
+ },
+ {
+  "sha": "e0d519a551138d954f262da2f71c8bafe0bd4603",
+  "filename": "packages/features/src/analytics/ui/bar-chart/bar-chart-style.ts",
+  "status": "added",
+  "additions": 25,
+  "deletions": 0,
+  "changes": 25
+ },
+ {
+  "sha": "facf436723be642e74e83746c9d7f80dce5d8dda",
+  "filename": "packages/features/src/analytics/ui/dashboard-daily-spending/DashboardDailySpendingContent.test.tsx",
+  "status": "added",
+  "additions": 68,
+  "deletions": 0,
+  "changes": 68
+ },
+ {
+  "sha": "78199171d68b6311d50540dbe72e92cfc0fb5e8a",
+  "filename": "packages/features/src/analytics/ui/dashboard-daily-spending/DashboardDailySpendingContent.tsx",
+  "status": "added",
+  "additions": 57,
+  "deletions": 0,
+  "changes": 57
+ },
+ {
+  "sha": "d24162d475c3f413706190cc4898a9003cfb3eaa",
+  "filename": "packages/features/src/analytics/ui/dashboard-filters/DateField.tsx",
+  "status": "added",
+  "additions": 29,
+  "deletions": 0,
+  "changes": 29
+ },
+ {
+  "sha": "0494f27c1b65cccd9498279e11b369981df5a048",
+  "filename": "packages/features/src/analytics/ui/dashboard-filters/use-date-draft.ts",
+  "status": "added",
+  "additions": 64,
+  "deletions": 0,
+  "changes": 64
+ },
+ {
+  "sha": "38d45f34f6b1ea3fd5546e32e4ac95cca8886d1f",
+  "filename": "packages/features/src/analytics/ui/dashboard-filters/use-shown-filter.ts",
+  "status": "added",
+  "additions": 10,
+  "deletions": 0,
+  "changes": 10
+ },
+ {
+  "sha": "0dbc157e0f49efdebe38bc3f14157d45f03c8086",
+  "filename": "packages/features/src/analytics/ui/dashboard-trend/DashboardTrendContent.test.tsx",
+  "status": "added",
+  "additions": 99,
+  "deletions": 0,
+  "changes": 99
+ },
+ {
+  "sha": "460959c16b7c842742ef0edb18d957d8b2a911c4",
+  "filename": "packages/features/src/analytics/ui/dashboard-trend/DashboardTrendContent.tsx",
+  "status": "added",
+  "additions": 70,
+  "deletions": 0,
+  "changes": 70
+ },
+ {
+  "sha": "b1c1ff67d41a585b6e5a7c190acace6be57f5e98",
+  "filename": "packages/lint-config/architecture-limits.json",
+  "status": "modified",
+  "additions": 2,
+  "deletions": 2,
+  "changes": 4
+ },
+ {
+  "sha": "05949198adf2dbb2c2755c0b2f90b62a790ad183",
+  "filename": "packages/shared/config/src/i18n/i18n-namespace.ts",
+  "status": "modified",
+  "additions": 1,
+  "deletions": 0,
+  "changes": 1
+ },
+ {
+  "sha": "d9ec9b0c53838cb9efd432b93af715f1d27fb98f",
+  "filename": "pnpm-lock.yaml",
+  "status": "modified",
+  "additions": 5,
+  "deletions": 14,
+  "changes": 19
+ }
+]

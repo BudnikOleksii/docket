@@ -1,0 +1,37 @@
+[
+ {
+  "id": 40551729421,
+  "url": "https://api.github.com/repos/owner/supertool/issues/events/40551729421",
+  "actor": {
+   "login": "owner",
+   "type": "User"
+  },
+  "event": "merged",
+  "commit_id": "1df9ca61e3b17bef88935f956571af7c28f52787",
+  "created_at": "2026-12-24T08:42:02Z"
+ },
+ {
+  "id": 40551729566,
+  "url": "https://api.github.com/repos/owner/supertool/issues/events/40551729566",
+  "actor": {
+   "login": "owner",
+   "type": "User"
+  },
+  "event": "closed",
+  "commit_id": null,
+  "created_at": "2026-12-24T08:42:02Z",
+  "state_reason": null,
+  "intent": null
+ },
+ {
+  "id": 40551734112,
+  "url": "https://api.github.com/repos/owner/supertool/issues/events/40551734112",
+  "actor": {
+   "login": "owner",
+   "type": "User"
+  },
+  "event": "head_ref_deleted",
+  "commit_id": null,
+  "created_at": "2026-12-24T08:42:05Z"
+ }
+]
