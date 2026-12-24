@@ -8,7 +8,7 @@ Any change of `packages/shared/ui`, of the `ui` segment of another package, of t
 
 ## What to capture
 
-- Every changed or added component or screen in **both themes**, light and dark (`data-theme` on `html`, once D1 has added it), and in **both languages**.
+- Every changed or added component or screen in **both themes**, light and dark (`data-theme` on `html`), and in **both languages**.
 - **Both widths**, 1440 and 412 px.
 - **Open and interactive states**, not only the resting one: an open disclosure, keyboard focus, an empty list, an error.
 - Next to the mockup in `docs/design/mockups/`. Name every difference.

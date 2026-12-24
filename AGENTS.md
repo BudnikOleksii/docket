@@ -2,7 +2,7 @@
 
 A local attention queue for repositories that a coding agent works in. pnpm + Turborepo monorepo: a React app built by Vite, a NestJS API, PostgreSQL. It runs on one machine for one user, without a sign-in. The GitHub repository is **public**: commit nothing internal, no token and no personal data.
 
-This file says what is where and which file to read for which task. Today the repository is a skeleton: no component, no product endpoint, no table.
+This file says what is where and which file to read for which task. Today the repository has the first components of the design system, but no screen, no product endpoint and no table.
 
 ## Map
 
@@ -15,7 +15,7 @@ apps/
 packages/
   shared/core/     @docket/core: API contract types, pure primitives; also used by the API
   shared/config/   @docket/config: locales and message namespaces; also used by the API
-  shared/ui/       @docket/ui: the global style sheet; no component yet
+  shared/ui/       @docket/ui: tokens, fonts, global styles, components  → packages/shared/ui/AGENTS.md
   adapters/backend-api/  @docket/adapter-backend-api: the generated API client; no port yet
   lint-config/     oxlint configs and the architecture rules              → packages/lint-config/AGENTS.md
   stylelint-config/  typescript-config/

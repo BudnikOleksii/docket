@@ -1,0 +1,43 @@
+:root {
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-badge-block: 2px;
+  --space-button-inline: 14px;
+
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-weight-strong: 600;
+  --type-title: var(--font-weight-strong) 24px/30px var(--font-sans);
+  --type-section: var(--font-weight-strong) 18px/26px var(--font-sans);
+  --type-card-title: var(--font-weight-strong) 16px/24px var(--font-sans);
+  --type-text: 400 14px/20px var(--font-sans);
+  --type-note: 400 13px/18px var(--font-sans);
+  --type-code: 400 13px/20px var(--font-mono);
+
+  --radius-small: 4px;
+  --radius-medium: 6px;
+  --radius-large: 8px;
+
+  --control-height: 44px;
+  --disclosure-height: 44px;
+}
+
+@media (min-width: 600px) {
+  :root {
+    --type-title: var(--font-weight-strong) 28px/34px var(--font-sans);
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --control-height: 36px;
+  }
+}

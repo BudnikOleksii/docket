@@ -33,7 +33,7 @@ Computed with the values of the mockup, all of them pass; the closest is `outlin
 
 ## Fonts
 
-`packages/shared/ui/src/styles/fonts.css` imports six files: `latin-400.css`, `cyrillic-400.css`, `latin-600.css` and `cyrillic-600.css` of `@fontsource/ibm-plex-sans`, `latin-400.css` and `cyrillic-400.css` of `@fontsource/ibm-plex-mono`. `apps/web/src/main.tsx` and `apps/storybook/.storybook/preview.ts` import it next to `index.scss`. It is a `.css` file so that Vite, not Sass, resolves the packages and the paths of the font files.
+`packages/shared/ui/src/styles/fonts.scss` imports six files: `latin-400.css`, `cyrillic-400.css`, `latin-600.css` and `cyrillic-600.css` of `@fontsource/ibm-plex-sans`, `latin-400.css` and `cyrillic-400.css` of `@fontsource/ibm-plex-mono`. `apps/web/src/main.tsx` and `apps/storybook/.storybook/preview.ts` import it next to `index.scss`. The imports name `.css` files, which Sass leaves as they are, so Vite resolves the packages and the paths of the font files. The file itself is `.scss`, because the shared stylelint config parses a `.css` file as SCSS and then refuses its own stylistic rules for it.
 
 The files of one subset have no `unicode-range`. The browser then loads both subsets and takes each letter from the file that has it. That costs a few local files more and keeps the list short; `400.css`, which has the ranges, would bring Greek, Vietnamese and the extended subsets.
 
