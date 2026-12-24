@@ -1,0 +1,23 @@
+# packages/shared/ui
+
+`@docket/ui`: tokens, fonts, global styles and the shared components. No barrel file: import `@docket/ui/src/<component>/<Component>`. An app takes only `src/styles`.
+
+## Styles
+
+- `src/styles/_colors.scss`: every colour once, as `light-dark(<light>, <dark>)`. `data-theme` on `html` only fixes the `color-scheme`.
+- `src/styles/_sizes.scss`: spacing, type, radii and the heights of controls. The breakpoints are here, so a component needs no media query for them.
+- `src/styles/fonts.scss`: the six font files. An entry imports it next to `index.scss`.
+- A new colour goes into the table of `src/styles/color-contrast.test.ts` with the backgrounds it is meant for, or into its list of exceptions. Otherwise that test fails.
+- **A control with a border may stand on `background`, `surface` and `surface-container`, not on `surface-container-high`:** `outline` has less than 3:1 there.
+- `outline-variant` is a divider, never the border of a control.
+
+## Components
+
+- A component holds no text: the caller passes it, already translated.
+- `Typography` separates the look (`variant`) from the element (`as`).
+
+## Tests
+
+- Roles, links, the keyboard and state: `<Component>.test.tsx` next to the component, in jsdom.
+- Sizes, borders, computed colours and font faces: the `play` function of the story in `apps/storybook/src/stories/`.
+- The theme and the origin of the fonts in the built app: `apps/e2e/src/specs/`.

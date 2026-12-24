@@ -1,0 +1,63 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import { Disclosure } from './Disclosure';
+
+const LABEL = '26 quiet merges';
+const CONTENT = 'docs: add stories to the backlog';
+
+describe('Disclosure', () => {
+  it('opens and closes with the mouse', async () => {
+    const user = userEvent.setup();
+
+    render(<Disclosure label={LABEL}>{CONTENT}</Disclosure>);
+    expect(screen.getByText(CONTENT)).not.toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: LABEL }));
+    expect(screen.getByText(CONTENT)).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: LABEL }));
+    expect(screen.getByText(CONTENT)).not.toBeVisible();
+  });
+
+  it('opens with Enter, closes with Space and keeps the focus', async () => {
+    const user = userEvent.setup();
+
+    render(<Disclosure label={LABEL}>{CONTENT}</Disclosure>);
+
+    await user.tab();
+    await user.keyboard('{Enter}');
+    expect(screen.getByText(CONTENT)).toBeVisible();
+
+    await user.keyboard(' ');
+    expect(screen.getByText(CONTENT)).not.toBeVisible();
+    expect(screen.getByRole('button', { name: LABEL })).toHaveFocus();
+  });
+
+  it('tells assistive technology whether it is open, and what it opens', async () => {
+    const user = userEvent.setup();
+
+    render(<Disclosure label={LABEL}>{CONTENT}</Disclosure>);
+
+    const button = screen.getByRole('button', { name: LABEL });
+
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(button);
+
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(button).toHaveAttribute('aria-controls', screen.getByText(CONTENT).id);
+  });
+
+  it('is open at first when the page asks for it', () => {
+    render(
+      <Disclosure defaultOpen label={LABEL}>
+        {CONTENT}
+      </Disclosure>,
+    );
+
+    expect(screen.getByText(CONTENT)).toBeVisible();
+    expect(screen.getByRole('button', { name: LABEL })).toHaveAttribute('aria-expanded', 'true');
+  });
+});

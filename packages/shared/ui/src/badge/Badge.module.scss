@@ -1,0 +1,40 @@
+.badge {
+  display: inline-block;
+
+  padding: var(--space-badge-block) var(--space-8);
+
+  font: var(--type-note);
+
+  border-radius: var(--radius-small);
+}
+
+.neutral {
+  color: var(--on-surface-variant);
+
+  background: var(--surface-container-high);
+}
+
+.waiting {
+  color: var(--on-warning-container);
+
+  background: var(--warning-container);
+}
+
+.good {
+  color: var(--on-success-container);
+
+  background: var(--success-container);
+}
+
+.bad {
+  color: var(--on-error-container);
+
+  background: var(--error-container);
+}
+
+.claim {
+  color: var(--on-surface-variant);
+
+  outline: 1px dashed var(--outline);
+  outline-offset: -1px;
+}

@@ -1,0 +1,10 @@
+{
+  "extends": "@docket/typescript-config/react-library.json",
+  "compilerOptions": {
+    "declaration": false,
+    "declarationMap": false,
+    "types": ["node", "vite/client"]
+  },
+  "include": ["src", "vitest.config.mts", "vitest.setup.ts"],
+  "exclude": ["node_modules"]
+}

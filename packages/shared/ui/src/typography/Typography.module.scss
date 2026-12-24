@@ -1,0 +1,29 @@
+.typography {
+  margin: 0;
+}
+
+.title {
+  font: var(--type-title);
+  text-wrap: balance;
+}
+
+.section {
+  font: var(--type-section);
+}
+
+.cardTitle {
+  font: var(--type-card-title);
+}
+
+.text {
+  font: var(--type-text);
+}
+
+.note {
+  font: var(--type-note);
+}
+
+.code {
+  font: var(--type-code);
+  overflow-wrap: anywhere;
+}

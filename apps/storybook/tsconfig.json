@@ -1,6 +1,10 @@
 {
   "extends": "@docket/typescript-config/react-library.json",
-  "compilerOptions": { "declaration": false, "declarationMap": false, "types": ["node"] },
+  "compilerOptions": {
+    "declaration": false,
+    "declarationMap": false,
+    "types": ["node", "vite/client"]
+  },
   "include": ["src", ".storybook", "vitest.config.ts"],
   "exclude": ["node_modules", "storybook-static"]
 }

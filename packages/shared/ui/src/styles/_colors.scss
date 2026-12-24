@@ -1,0 +1,31 @@
+:root {
+  --background: light-dark(#f5f6f8, #101319);
+  --surface: light-dark(#ffffff, #171b23);
+  --surface-container: light-dark(#eef0f3, #1f242e);
+  --surface-container-high: light-dark(#e2e5eb, #2a303c);
+  --on-surface: light-dark(#171a21, #e4e7ed);
+  --on-surface-variant: light-dark(#545b69, #a5adbc);
+  --outline: light-dark(#838b9a, #6f7889);
+  --outline-variant: light-dark(#d5d9e1, #313846);
+  --primary: light-dark(#274690, #a9c0f5);
+  --on-primary: light-dark(#ffffff, #13285c);
+  --primary-container: light-dark(#dde5f7, #26407f);
+  --on-primary-container: light-dark(#1c3470, #dde6fb);
+  --error: light-dark(#a8261c, #f2aaa3);
+  --error-container: light-dark(#f9dfdc, #6b1d17);
+  --on-error-container: light-dark(#7f1a13, #fbdcd8);
+  --success-container: light-dark(#d9efdf, #1c3d28);
+  --on-success-container: light-dark(#1c5c31, #9fdcb0);
+  --warning-container: light-dark(#fae8c8, #49340f);
+  --on-warning-container: light-dark(#6e4200, #f3cf8e);
+
+  color-scheme: light dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}

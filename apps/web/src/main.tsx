@@ -1,3 +1,4 @@
+import '@docket/ui/src/styles/fonts.scss';
 import '@docket/ui/src/styles/index.scss';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
