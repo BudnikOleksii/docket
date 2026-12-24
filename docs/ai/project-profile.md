@@ -25,7 +25,7 @@ To start the app from a worktree, which has no environment file, each step from 
 
 There is no sign-in. GitHub data comes from the recorded files in `apps/api/fixtures/github/`, never from the network.
 
-Afterwards stop both processes (the web server outlives its `pnpm` parent: stop the one that `lsof -nP -iTCP:4000 -sTCP:LISTEN` shows, after a look at its directory), then `docker compose -p afk-<agent-id> down --volumes` and `pnpm docker:clean --project afk-<agent-id>`.
+Afterwards run `pnpm servers:stop` from the worktree: it stops what listens on 4000, 4001 and 4006 and was started in this worktree, and leaves every other process. Do not use `kill`: the bash guard refuses it in an unattended run. Then `docker compose -p afk-<agent-id> down --volumes` and `pnpm docker:clean --project afk-<agent-id>`.
 
 ## Generated files
 
