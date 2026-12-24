@@ -42,7 +42,7 @@ pnpm build | type-check | test | lint | lint:arch | lint:arch:fixtures | styleli
 pnpm i18n:parity        # en and uk have the same keys
 pnpm ai:check           # this setup: size budget, dead paths, AGENTS/CLAUDE pairs
 pnpm setup:check        # the files taken from supertool are unchanged; lists every intended difference
-pnpm afk:loop <role>    # started by the owner only; --dry-run --once shows what it would do
+pnpm afk:loop <role>    # started by the owner, or by a session the owner told to; --dry-run --once shows what it would do
 pnpm generate:client    # build the API, then regenerate the contract types and the client
 pnpm test:e2e           # normally run by the pre-push checks; needs apps/api/.env for the build
 pnpm push               # architecture rules and e2e when the change needs them, then the push

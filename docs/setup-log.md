@@ -2,12 +2,37 @@
 
 One row for each intervention: anything a person or an orchestrator session did because the setup could not go on alone or did something wrong. The form and the categories are in [bootstrap-plan.md](bootstrap-plan.md#what-to-record).
 
-**Dates:** first commit of the skeleton 2026-12-24; first story merged: not yet; first screen the owner has seen: not yet.
+**Dates:** first commit of the skeleton 2026-12-24; first story merged: 2026-12-24 (#10, the trial story, in #11); first screen the owner has seen: not yet.
 
 ## Interventions
 
 | Date | Story | What happened | Who acted | Category | Minutes | What changed in the setup |
 |---|---|---|---|---|---|---|
+
+None in the trial story #10.
+
+## Trial story
+
+#10, merged by the runner in #11 on 2026-12-24. It does not count in the numbers of D1 to D5.
+
+| What | Value |
+|---|---|
+| Cost | 6.38 USD: team lead 5.47, code reviewer 0.91 |
+| Time | 39 minutes from the start of the runners to the merge; 23 minutes of model ticks, 21 of them by the team lead |
+| Ticks | 18, 7 of them with a model; none broken, none stopped for a person |
+| Review rounds | one each: spec review, local review, code review. No must-fix finding, no fix round |
+| Interventions | 0. Counted separately: an orchestrator session started and stopped the loop with the owner's permission |
+
+What it showed. Nothing of this is fixed yet:
+
+| Category | Finding |
+|---|---|
+| permission | `docs/ai/project-profile.md` tells a role to stop the servers it started, and `guard-bash.mjs` refuses `kill` in an unattended run. Refused twice, in `implement` and in `review`; no result was lost. |
+| environment | `docs/ai/knowledge/visual-qa.md` names `playwright-cli`, which is not installed on the machine. Both roles found another way to take the screenshots. |
+| environment | The local reviewer reported Node 24.19.0, not the 26.15.1 of `.nvmrc`. |
+| role | The implementer did not see the new e2e tests fail before the change. |
+| script | The code reviewer was in its backoff when the pull request came: it started 13 minutes after the pull request was opened, 11 minutes after CI was green. |
+| script | The runner cannot stop after one story. The merge tick makes the next stories `ready`, and the next tick starts at once, so a watch script created `.afk/STOP` one second after the merge. |
 
 ## Carried over with changes
 
@@ -51,7 +76,7 @@ What had to be edited in a file taken from supertool while the skeleton was buil
 | 2026-12-24 | `afk-code-reviewer`: knowledge delta, not reviewed, example | `docs/architecture.md` and `docs/decisions.md`; without `docs/history/**`; the example of a missing file is `packages/shared/ui/AGENTS.md`. | Files that do not exist here. |
 | 2026-12-24 | `phase-rules.md` | `docs/architecture.md` before a new dependency; "Where to look next" instead of "pattern authority". | The file and the section have other names. |
 | 2026-12-24 | `create-pr`, `review-comments` | No cards and no CodeRabbit; other examples. | Not used here. |
-| 2026-12-24 | `docs/sdd/spec.md` | The place of the decisions and the architecture, port 4000, the example of the risky paths, no capability has a file yet. The decisions `T-…` are linked in supertool. | Bound lines. Section 2 still names `docs/product/prds/` and `pnpm afk:inbox`: they are planned parts of afk. |
+| 2026-12-24 | `docs/sdd/spec.md` | The place of the decisions and the architecture, port 4000, the example of the risky paths, no capability has a file yet (this sentence is gone since #11). The decisions `T-…` are linked in supertool. | Bound lines. Section 2 still names `docs/product/prds/` and `pnpm afk:inbox`: they are planned parts of afk. |
 | 2026-12-24 | `.claude/rules` | `react`, `i18n` and `styles` rewritten, one line of `javascript`. | Next.js, next-intl and the tokens of supertool. |
 
 ## Stack notes
