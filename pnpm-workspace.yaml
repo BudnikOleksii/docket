@@ -1,8 +1,12 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+  - 'packages/shared/*'
+  - 'packages/adapters/*'
+  - 'scripts/ops'
 allowBuilds:
   # install-time telemetry (via swagger-ui-dist) is never allowed
+  '@parcel/watcher': false
   '@scarf/scarf': false
   '@swc/core': true
   cpu-features: false
@@ -12,21 +16,29 @@ allowBuilds:
 catalog:
   '@playwright/test': 1.66.1
   '@types/node': 26.6.12
+  '@types/pg': 8.23.1
   '@types/react': 19.3.4
   '@types/react-dom': 19.3.0
   # moves with vitest
   '@vitest/browser-playwright': 5.1.2
+  oxlint: 1.98.0
+  pg: 8.23.1
   # moves with @playwright/test
   playwright: 1.66.1
   react: 19.3.1
   react-dom: 19.3.1
+  sass: 2.2.0
+  stylelint: 18.2.0
   typescript: 7.1.2
   vite: 8.4.6
   vitest: 5.1.2
+  zod: 4.6.7
 catalogs:
-  # apps/api stays on TS 6 until nest build and the swagger CLI plugin run on TS 7
+  # apps/api and packages/adapters/backend-api stay on TS 6 until nest build, the swagger CLI
+  # plugin and hey-api run on TS 7
   nest-ts6:
     typescript: 6.0.3
+# Written by pnpm: the versions docs/architecture.md names were younger than its minimum release age.
 minimumReleaseAgeExclude:
   - '@tanstack/history@1.162.6'
   - '@tanstack/react-router@1.172.1'

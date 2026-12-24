@@ -1,0 +1,7 @@
+{
+  "name": "@docket/core",
+  "private": true,
+  "dependencies": {
+    "react": "19.3.0"
+  }
+}

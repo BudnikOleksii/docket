@@ -1,0 +1,13 @@
+{
+  "name": "@docket/app-shell",
+  "private": true,
+  "dependencies": {
+    "@docket/adapter-auth": "workspace:*",
+    "@docket/core": "workspace:*",
+    "@docket/features": "workspace:*"
+  },
+  "devDependencies": {
+    "@docket/port-fakes": "workspace:*",
+    "@docket/typescript-config": "workspace:*"
+  }
+}
