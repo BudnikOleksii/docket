@@ -1,0 +1,82 @@
+# Docket
+
+A local attention queue for repositories that a coding agent works in. pnpm + Turborepo monorepo: a React app built by Vite, a NestJS API, PostgreSQL. It runs on one machine for one user, without a sign-in. The GitHub repository is **public**: commit nothing internal, no token and no personal data.
+
+This file says what is where and which file to read for which task. Today the repository is a skeleton: no component, no product endpoint, no table.
+
+## Map
+
+```
+apps/
+  web/          Vite entry, thin route files, messages                    → apps/web/AGENTS.md
+  api/          NestJS API, owns PostgreSQL                               → apps/api/AGENTS.md
+  storybook/    component playground, story and a11y tests                → apps/storybook/AGENTS.md
+  e2e/          Playwright suite in a pinned browser container            → apps/e2e/AGENTS.md
+packages/
+  shared/core/     @docket/core: API contract types, pure primitives; also used by the API
+  shared/config/   @docket/config: locales and message namespaces; also used by the API
+  shared/ui/       @docket/ui: the global style sheet; no component yet
+  adapters/backend-api/  @docket/adapter-backend-api: the generated API client; no port yet
+  lint-config/     oxlint configs and the architecture rules              → packages/lint-config/AGENTS.md
+  stylelint-config/  typescript-config/
+docker/         the development database
+scripts/        gates, CI change detection, push checks, machine lock, i18n parity, AI setup check
+docs/           brief, architecture, design, decisions, stories
+```
+
+`docs/architecture.md` names more packages (`app-shell`, `entities`, `features`, `surfaces`, `lib`, more adapters). A package is created by the first story that needs it, together with its `AGENTS.md`. The lint rules for them exist already.
+
+Dependency direction: `core` → `config` → `lib` → `ui` → `entities` → `features` → `surfaces` → `app-shell` → `apps/web`. Adapters import only `core`, and only `app-shell` imports adapters. `apps/api` imports `core` and `config` only. `apps/web` takes only `src/styles` from `ui`.
+
+## Commands
+
+Node 26.15.1 (`.nvmrc`); pnpm switches itself to the pinned version.
+
+```bash
+pnpm install
+pnpm --filter @docket/api db:up   # the development database on :5442 (db:down removes the container, not the data)
+pnpm dev                # web :4000 (proxies /api), API :4001, Storybook :4006; needs apps/api/.env, see .env.example there
+pnpm gates              # every gate below with the environment of CI, in two parallel streams
+pnpm build | type-check | test | lint | lint:arch | lint:arch:fixtures | stylelint | fmt:check
+pnpm i18n:parity        # en and uk have the same keys
+pnpm ai:check           # this setup: size budget, dead paths, AGENTS/CLAUDE pairs
+pnpm generate:client    # build the API, then regenerate the contract types and the client
+pnpm test:e2e           # normally run by the pre-push checks; needs apps/api/.env for the build
+pnpm push               # architecture rules and e2e when the change needs them, then the push
+```
+
+- One package: `pnpm --filter @docket/<name> <script>`.
+- Turbo replays cached results. When a gate is your proof, use `pnpm gates` or add `--force`.
+
+## Hard rules
+
+The tag says who watches the rule: a CI job or only the reviewer.
+
+1. **The browser never holds a GitHub token**, and the API never returns or logs one. `[review]`
+2. **The API is reached only through the generated client.** A hand-written `fetch` to `/api/*` is a defect. `[ci: arch-contour]`; a stale client fails `[ci: client-drift]`
+3. **Repositories are the only layer that touches the database**: controllers → services → repositories. `[ci: arch-contour]`
+4. **Every user-facing string lands in both locales in the same commit.** `[ci: i18n-parity]`
+5. **Tests ship in the same change as the behaviour.** `[review]`
+6. **Exact dependency versions only**, and no eslint or prettier: this repository uses oxlint and oxfmt. `[review]`
+7. **No entry in `packages/lint-config/architecture-limits.json`.** The list of exceptions is empty and stays empty. `[review]`
+
+## Conventions
+
+- Files and directories are kebab-case; a component file and its test, story and style sheet are PascalCase.
+- Tests sit next to the code: `*.spec.ts` in the API, `*.test.ts(x)` elsewhere.
+- A constant used by more than one package lives once, in `@docket/config`.
+- Commits are conventional commits. Branches are `DOCKET-<issue>/<kebab-description>`. `main` receives squash merges of pull requests only.
+- Never push with `--no-verify`. Remove the containers you created; never touch others.
+- supertool is the source of this setup. A file taken from it is changed there first; what had to differ is in `docs/setup-log.md`.
+
+## Where to look next
+
+| If you are about to…                     | Read                                                   |
+| ---------------------------------------- | ------------------------------------------------------ |
+| Understand the product or a term         | `docs/brief.md`                                        |
+| Add a package, a dependency or a pattern | `docs/architecture.md`                                 |
+| Build something a user sees              | `docs/design/README.md` and the mockups next to it     |
+| Check who decided what                   | `docs/open-questions.md`                               |
+| Take a story                             | the GitHub issue; its first text is in `docs/stories/` |
+
+A PR that changes how the system is built updates the document that describes it, and says so in a line `Knowledge delta:`. A rule never describes something that does not exist.

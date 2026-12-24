@@ -1,0 +1,41 @@
+name: Set up pnpm, Node.js, install dependencies
+
+description: Set up pnpm (version from the root packageManager field), Node.js, install dependencies
+
+inputs:
+  node_version:
+    description: Node.js version
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Require the Node.js version from init-env
+      shell: bash
+      env:
+        NODE_VERSION: ${{ inputs.node_version }}
+      run: |
+        if [ -z "$NODE_VERSION" ]; then
+          echo "::error::init-env did not provide node_version; it failed or was cancelled"
+          exit 1
+        fi
+
+    # Pinned by commit SHA. This step only installs pnpm: Node.js comes from init-env
+    # through setup-node, which also caches the store, and the last step installs dependencies.
+    - name: Set up pnpm
+      uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+      with:
+        install: false
+        node-version-file: false
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v7
+      with:
+        cache: pnpm
+        node-version: ${{ inputs.node_version }}
+        cache-dependency-path: ./pnpm-lock.yaml
+
+    - name: Install dependencies
+      shell: bash
+      run: |
+        pnpm install --frozen-lockfile
