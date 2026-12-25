@@ -12,6 +12,8 @@ const REPOSITORY = {
   failure: null,
 };
 const HEAD_REVIEW = { state: 'PASSED', createdAt: '2026-12-24T10:00:00Z' };
+const NO_REVIEW = { state: 'NO_REVIEW', url: null, itemList: [] };
+const REVIEW_URL = 'https://github.com/owner/demo/pull/5#issuecomment-7';
 const RISKY_FILE = {
   path: 'scripts/afk/a.mjs',
   status: 'modified',
@@ -46,6 +48,7 @@ describe('ItemService', () => {
         pullRequest: PULL_REQUEST,
         reason: null,
         headReview: HEAD_REVIEW,
+        storyReview: NO_REVIEW,
         riskyFileList: [RISKY_FILE],
       },
     });
@@ -58,6 +61,7 @@ describe('ItemService', () => {
       headSha: 'abc',
       reason: null,
       headReview: HEAD_REVIEW,
+      storyReview: NO_REVIEW,
       fileCount: 2,
       lineCount: 7,
       riskyFileList: [
@@ -73,6 +77,60 @@ describe('ItemService', () => {
       ],
     });
     expect(fetchPullRequest).toHaveBeenCalledWith({ owner: 'owner', name: 'demo', number: '5' });
+  });
+
+  it('returns the items of the review with their groups and proofs', async () => {
+    const { service } = prepareService({
+      repository: REPOSITORY,
+      state: {
+        pullRequest: PULL_REQUEST,
+        reason: null,
+        headReview: HEAD_REVIEW,
+        storyReview: {
+          state: 'LISTED',
+          url: REVIEW_URL,
+          itemList: [
+            {
+              id: 'B1',
+              text: 'It works',
+              status: 'done',
+              evidenceList: ['src/a.ts:4'],
+              testList: [],
+              amendedBy: 'C1',
+            },
+          ],
+        },
+        riskyFileList: [],
+      },
+    });
+    const { storyReview } = await service.find(KEY);
+
+    expect(storyReview).toEqual({
+      state: 'LISTED',
+      url: REVIEW_URL,
+      itemList: [
+        {
+          id: 'B1',
+          text: 'It works',
+          status: 'done',
+          note: null,
+          group: 'REST',
+          isClaim: false,
+          proofList: [
+            {
+              kind: 'FILE',
+              text: 'src/a.ts:4',
+              place: {
+                path: 'src/a.ts',
+                startLine: 4,
+                endLine: 4,
+                url: 'https://github.com/owner/demo/blob/abc/src/a.ts#L4',
+              },
+            },
+          ],
+        },
+      ],
+    });
   });
 
   it.each([

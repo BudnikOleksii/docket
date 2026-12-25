@@ -99,20 +99,88 @@ describe('GET /api/items/:owner/:repo/:number', () => {
     expect(await fetchItem('Owner/SuperTool/229')).toEqual(await fetchItem('owner/supertool/229'));
   });
 
-  it.each(['999', '230', '190', 'abc', '229.0', '-229', '0'])(
-    'answers 404 with the state of the repository for %s',
-    async (number) => {
-      expect(await fetchItem(`owner/supertool/${number}`)).toEqual({
-        status: 404,
-        item: { code: 'ITEM_NOT_KNOWN', repository: REPOSITORY },
-      });
-    },
-  );
+  describe('the requirements in the review', () => {
+    it('returns what the review of #231 says about each requirement, the open points first', async () => {
+      const {
+        item: { storyReview },
+      } = await fetchItem('owner/supertool/231');
+      const { itemList } = storyReview;
 
-  it('answers 404 without a repository for one that Docket does not read', async () => {
-    expect(await fetchItem('owner/other/229')).toEqual({
-      status: 404,
-      item: { code: 'ITEM_NOT_KNOWN', repository: null },
+      expect(storyReview).toMatchObject({
+        state: 'LISTED',
+        url: 'https://github.com/owner/supertool/pull/231#issuecomment-8033339926',
+      });
+      expect(
+        itemList.map(({ id, status, group, isClaim }) => [id, status, group, isClaim]),
+      ).toEqual([
+        ['A2', 'deviated', 'DEVIATED', false],
+        ['B1', 'unclear', 'OPEN', false],
+        ['B2', 'unclear', 'OPEN', false],
+        ['B4', 'unclear', 'OPEN', false],
+        ['A3', 'done', 'CLAIM', true],
+        ['A5', 'done', 'CLAIM', true],
+        ['B3', 'done', 'REST', false],
+        ['A1', 'done', 'REST', false],
+        ['A4', 'done', 'REST', false],
+        ['A6', 'done', 'REST', false],
+        ['A7', 'done', 'REST', false],
+        ['A8', 'done', 'REST', false],
+      ]);
+      expect(itemList.find(({ id }) => id === 'A2')).toMatchObject({
+        note: expect.stringMatching(/^Both reasons hold\./u),
+        proofList: [],
+      });
+    });
+
+    it('returns the places in the code of #231 before the ones in its tests', async () => {
+      const {
+        item: { storyReview },
+      } = await fetchItem('owner/supertool/231');
+      const proofList = storyReview.itemList.find(({ id }) => id === 'B3')?.proofList ?? [];
+      const directory = 'packages/features/src/transactions-import/ui/import-flow';
+
+      expect(proofList.map(({ kind, text }) => [kind, text])).toEqual([
+        ['FILE', `${directory}/format-file-size.ts:8-11`],
+        ['FILE', `${directory}/ImportDropzone.tsx:40`],
+        ['FILE', `${directory}/ImportDropzone.tsx:72`],
+        ['FILE', `${directory}/format-file-size.test.ts:6-17`],
+        ['FILE', `${directory}/ImportDropzone.test.tsx:112-135`],
+      ]);
+      expect(proofList[0]?.place).toEqual({
+        path: `${directory}/format-file-size.ts`,
+        startLine: 8,
+        endLine: 11,
+        url: `https://github.com/owner/supertool/blob/3b279fed0b6ebc22c2717bf536ba5bdfdfe17382/${directory}/format-file-size.ts#L8-L11`,
+      });
+    });
+
+    it('has no items for #229, whose review belongs to no story', async () => {
+      const { item } = await fetchItem('owner/supertool/229');
+
+      expect(item.storyReview).toEqual({
+        state: 'NO_STORY',
+        url: 'https://github.com/owner/supertool/pull/229#issuecomment-8032606097',
+        itemList: [],
+      });
+    });
+  });
+
+  describe('an unknown item', () => {
+    it.each(['999', '230', '190', 'abc', '229.0', '-229', '0'])(
+      'answers 404 with the state of the repository for %s',
+      async (number) => {
+        expect(await fetchItem(`owner/supertool/${number}`)).toEqual({
+          status: 404,
+          item: { code: 'ITEM_NOT_KNOWN', repository: REPOSITORY },
+        });
+      },
+    );
+
+    it('answers 404 without a repository for one that Docket does not read', async () => {
+      expect(await fetchItem('owner/other/229')).toEqual({
+        status: 404,
+        item: { code: 'ITEM_NOT_KNOWN', repository: null },
+      });
     });
   });
 });

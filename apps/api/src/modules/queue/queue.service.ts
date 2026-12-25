@@ -9,6 +9,7 @@ import { GitHubService } from '../github/github.service';
 import { getHeadReview } from './head-review';
 import { DAY_COUNT, prepareQueueDayList } from './queue-days';
 import { getRiskyFileList } from './risky-files';
+import { getStoryReview } from './story-review';
 import { getReason, prepareWaitingList } from './waiting-list';
 
 const DAY_MS = 86_400_000;
@@ -25,6 +26,7 @@ interface OpenPullRequestState {
   pullRequest: OpenPullRequest;
   reason: WaitingReasonDto | null;
   headReview: ReturnType<typeof getHeadReview>;
+  storyReview: ReturnType<typeof getStoryReview>;
   riskyFileList: DiffFile[];
 }
 
@@ -50,6 +52,7 @@ const prepareState = (
   pullRequest,
   reason: getReason(pullRequest, repository),
   headReview: getHeadReview(pullRequest, repository.humanLoginList),
+  storyReview: getStoryReview(pullRequest, repository.humanLoginList),
   riskyFileList: getRiskyFileList({
     fileList: pullRequest.fileList,
     riskyPathList: repository.riskyPathList,
