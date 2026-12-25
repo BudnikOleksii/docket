@@ -131,18 +131,18 @@ describe('an item of the review', () => {
     expect(claimed.getByText(done).className).not.toBe(proven.getByText(done).className);
   });
 
-  it.each<{ locale: LocaleCode; claim: string; proofs: string[] }>([
+  it.each<{ locale: LocaleCode; claim: string; proofTextList: string[] }>([
     {
       locale: 'en',
       claim: 'Claim',
-      proofs: ['Shown by CI', 'In the diff', 'Reported by the author', 'see the PR body'],
+      proofTextList: ['Shown by CI', 'In the diff', 'Reported by the author', 'see the PR body'],
     },
     {
       locale: 'uk',
       claim: 'Твердження',
-      proofs: ['Показує CI', 'Видно в diff', 'Зі слів автора', 'see the PR body'],
+      proofTextList: ['Показує CI', 'Видно в diff', 'Зі слів автора', 'see the PR body'],
     },
-  ])('names its proofs in the language $locale', async ({ locale, claim, proofs }) => {
+  ])('names its proofs in the language $locale', async ({ locale, claim, proofTextList }) => {
     const proofList = [
       prepareProof('CI'),
       prepareProof('DIFF'),
@@ -152,7 +152,9 @@ describe('an item of the review', () => {
     await openList([prepareReviewItem({ group: 'OPEN', proofList })], { locale });
     const item = within(getListItem('B1'));
 
-    expect(item.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual(proofs);
+    expect(item.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual(
+      proofTextList,
+    );
     expect(item.queryByText(claim)).not.toBeInTheDocument();
     expect(item.queryByRole('link')).not.toBeInTheDocument();
   });
@@ -279,10 +281,10 @@ describe('the list of the requirements', () => {
 describe('the place of the list', () => {
   const DEVIATED = { status: 'deviated', group: 'DEVIATED' } as const;
 
-  it.each<{ locale: LocaleCode; outline: string[]; link: string }>([
+  it.each<{ locale: LocaleCode; outlineList: string[]; link: string }>([
     {
       locale: 'en',
-      outline: [
+      outlineList: [
         'Differs from the story',
         'B2',
         'A1',
@@ -296,7 +298,7 @@ describe('the place of the list', () => {
     },
     {
       locale: 'uk',
-      outline: [
+      outlineList: [
         'Відрізняється від story',
         'B2',
         'A1',
@@ -310,7 +312,7 @@ describe('the place of the list', () => {
     },
   ])(
     'puts every deviated item above the risky lines when one waits: $locale',
-    async ({ locale, outline, link }) => {
+    async ({ locale, outlineList, link }) => {
       await openList(
         [
           prepareReviewItem({ id: 'B2', ...DEVIATED }),
@@ -321,7 +323,7 @@ describe('the place of the list', () => {
         { locale, reason: DEVIATION_REASON },
       );
 
-      expect(getOutline().filter((text) => outline.includes(text))).toEqual(outline);
+      expect(getOutline().filter((text) => outlineList.includes(text))).toEqual(outlineList);
       expect(screen.getAllByRole('link', { name: link })).toHaveLength(LINK_IN_BOTH_PARTS);
       expect(getVisibleIdList()).toEqual(['B2', 'A1', 'B1']);
     },
