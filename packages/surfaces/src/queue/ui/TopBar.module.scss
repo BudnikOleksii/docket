@@ -1,0 +1,27 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+
+  background: var(--surface);
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+.content {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+
+  max-width: var(--page-width);
+  min-height: var(--bar-height);
+
+  margin: 0 auto;
+  padding: 0 var(--space-16);
+}
+
+.age {
+  text-align: end;
+  color: var(--on-surface-variant);
+}

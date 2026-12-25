@@ -15,7 +15,7 @@ Long-form companion of the root `AGENTS.md` (hard rule 5: tests ship in the same
 | Repository scripts | `scripts/**/*.test.mjs` | Vitest |
 | Browser flows | `apps/e2e/src/specs/` | Playwright in a pinned container |
 
-`apps/web` has no Vitest: it holds only the entry, thin routes and messages. `packages/shared/ui` runs its component tests in jsdom with Testing Library: take its `vitest.config.mts` and `vitest.setup.ts` as the example for the next package with a React component. jsdom has no layout and applies no media query, so sizes and computed styles belong in the `play` function of a story.
+`apps/web` has no Vitest: it holds only the entry, thin routes and messages. `packages/shared/ui`, `packages/entities` and `packages/surfaces` run their component tests in jsdom with Testing Library; the next package with a React component takes the same `vitest.config.mts` and `vitest.setup.ts`. Tests of entities and surfaces show the real messages of both languages, read from `apps/web/messages/` by `test/read-messages.ts`, and get a plain object as the port. jsdom has no layout and applies no media query, so sizes and computed styles belong in the `play` function of a story.
 
 ## Running
 

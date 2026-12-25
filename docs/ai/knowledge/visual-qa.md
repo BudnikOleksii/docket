@@ -22,6 +22,12 @@ Any change of `packages/shared/ui`, of the `ui` segment of another package, of t
    - Capture with `playwright-cli`; named sessions (`playwright-cli -s=<name> …`) give independent browsers. Its directory `.playwright-cli/` is git-ignored: captures are evidence for the PR, never committed.
    - Switch transitions and animations off before a screenshot or an axe run.
 
+## Baselines
+
+The e2e suite compares the queue with the pictures in `apps/e2e/src/baselines/` (`apps/e2e/AGENTS.md`). They catch an accident; they do not replace the look, because a new baseline is only as good as the eyes that approved it.
+
+The recorded data is of 2026-12-24. To see "Today" and a small age, fix the clock of the browser to `2026-12-24T13:02:00Z` and its time zone to `Europe/Kyiv`.
+
 ## Reporting
 
 Name the captured screens and states in the PR, and each known difference. If you could not look at the UI, say so instead of implying that the gates cover it.

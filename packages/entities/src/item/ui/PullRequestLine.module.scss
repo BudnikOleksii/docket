@@ -1,0 +1,24 @@
+.line,
+.stacked {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.number {
+  color: var(--on-surface-variant);
+}
+
+.content {
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 600px) {
+  .line {
+    grid-template-columns: var(--number-column) minmax(0, 1fr);
+
+    gap: var(--space-12);
+  }
+}

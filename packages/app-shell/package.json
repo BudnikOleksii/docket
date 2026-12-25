@@ -1,0 +1,26 @@
+{
+  "name": "@docket/app-shell",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Docket composition root: the ports and the provider tree",
+  "type": "module",
+  "scripts": {
+    "type-check": "tsc --noEmit -p tsconfig.json",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix"
+  },
+  "dependencies": {
+    "@docket/adapter-backend-api": "workspace:*",
+    "@docket/config": "workspace:*",
+    "@docket/core": "workspace:*",
+    "@tanstack/react-query": "5.108.9",
+    "react": "catalog:",
+    "use-intl": "4.16.2"
+  },
+  "devDependencies": {
+    "@docket/typescript-config": "workspace:*",
+    "@types/react": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:"
+  }
+}

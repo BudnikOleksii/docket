@@ -2,14 +2,21 @@ import type { FC, PropsWithChildren, ReactNode } from 'react';
 
 import { useId, useState } from 'react';
 
+import { joinClassNames } from '../class-names/join-class-names';
 import classes from './Disclosure.module.scss';
 
 export type DisclosureProps = PropsWithChildren<{
   label: ReactNode;
   defaultOpen?: boolean;
+  toggleClassName?: string | undefined;
 }>;
 
-export const Disclosure: FC<DisclosureProps> = ({ label, defaultOpen = false, children }) => {
+export const Disclosure: FC<DisclosureProps> = ({
+  label,
+  defaultOpen = false,
+  toggleClassName,
+  children,
+}) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const contentId = useId();
 
@@ -22,7 +29,7 @@ export const Disclosure: FC<DisclosureProps> = ({ label, defaultOpen = false, ch
       <button
         aria-controls={contentId}
         aria-expanded={isOpen}
-        className={classes['toggle']}
+        className={joinClassNames(classes['toggle'], toggleClassName)}
         type="button"
         onClick={handleClick}
       >

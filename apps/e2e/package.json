@@ -14,6 +14,7 @@
     "lint:fix": "oxlint --fix"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@docket/api": "workspace:*",
     "@docket/typescript-config": "workspace:*",
     "@docket/web": "workspace:*",

@@ -1,0 +1,16 @@
+.title {
+  font: var(--type-text);
+  font-weight: var(--font-weight-strong);
+  text-decoration: none;
+  color: inherit;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.detail.detail {
+  margin-top: var(--space-2);
+
+  color: var(--on-surface-variant);
+}

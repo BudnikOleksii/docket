@@ -1,0 +1,24 @@
+{
+  "title": "Змерджено без тебе",
+  "hint": "Те, на що варто глянути. Решта в тихому рядку.",
+  "loading": "Черга завантажується",
+  "age": {
+    "updated": "Оновлено {age}",
+    "justNow": "щойно"
+  },
+  "day": {
+    "today": "Сьогодні, {date}",
+    "yesterday": "Учора, {date}",
+    "mergedCount": "{count, number} змерджено",
+    "quietCount": "{count, plural, one {# тихий мердж} few {# тихі мерджі} many {# тихих мерджів} other {# тихого мерджу}}"
+  },
+  "empty": {
+    "title": "За останні сім днів нічого не змерджено",
+    "checked": "Перевірено {age} в {repositories}."
+  },
+  "failure": {
+    "noAnswer": "API не відповідає.",
+    "olderData": "API не відповідає. Дані станом на {time}.",
+    "tryAgain": "Спробувати ще раз"
+  }
+}

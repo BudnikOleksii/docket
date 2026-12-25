@@ -1,0 +1,9 @@
+{
+  "reason": {
+    "questionNotAnswered": "{count, plural, one {# питання} few {# питання} many {# питань} other {# питання}} до тебе без відповіді",
+    "differsFromStory": "Відрізняється від story: {itemIds}",
+    "reviewNotReadable": "Рев’ю не вдалося прочитати",
+    "mergedPastReview": "Змерджено в обхід рев’ю",
+    "userCanNotice": "Користувач це помітить: <names>{specNames}</names>"
+  }
+}

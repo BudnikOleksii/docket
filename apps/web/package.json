@@ -13,7 +13,9 @@
     "lint:fix": "oxlint --fix"
   },
   "dependencies": {
+    "@docket/app-shell": "workspace:*",
     "@docket/config": "workspace:*",
+    "@docket/surfaces": "workspace:*",
     "@docket/ui": "workspace:*",
     "@tanstack/react-router": "1.172.1",
     "react": "catalog:",

@@ -23,16 +23,16 @@ The layers, segments and import rules of supertool stay. A package is created by
 
 | Package | Holds in the first version |
 |---|---|
-| `apps/web` | Vite entry, thin route files, messages, provider tree |
+| `apps/web` | Vite entry, thin route files, messages |
 | `apps/api` | modules `queue`, `item`, `decision`, `repository`; the GitHub gateway in `src/modules/github` |
 | `apps/storybook`, `apps/e2e` | as in supertool |
 | `packages/shared/core` | `AppError`, port interfaces, API contract types |
 | `packages/shared/config` | routes, locales, limits, reason codes |
-| `packages/shared/ui`, `packages/shared/lib` | design system; strict and ports context |
+| `packages/shared/ui`, `packages/shared/lib` | design system; strict context |
 | `packages/adapters/backend-api` | the generated client behind the `BackendApi` port |
 | `packages/adapters/preferences` | theme and language in `localStorage`, behind a port |
 | `packages/adapters/error-reporter` | the only user of `console` |
-| `packages/app-shell` | composition root, `PortsProvider`, query client, `IntlProvider` |
+| `packages/app-shell` | composition root, query client, `IntlProvider`; the ports reach a surface as a prop, through the context of the router |
 | `packages/entities` | `item` (reasons, proofs), `repository` |
 | `packages/features` | `item-approve`, `item-answer`, `item-mark-seen`, `issue-create`, `repository-manage` |
 | `packages/surfaces` | `queue`, `item`, `settings` |
@@ -65,7 +65,7 @@ The behaviour of the product is written down per capability in `docs/specs/<capa
 
 | Route | Does |
 |---|---|
-| `GET /api/queue?timeZone=` | waiting items, days with rows and quiet lists, the state of each repository. Today only the days with what was merged. `timeZone` is required and decides what a day is |
+| `GET /api/queue?timeZone=` | waiting items, days with rows and quiet lists, the state of each repository. Today the days with what was merged, and each checked repository with the time its data was read. `timeZone` is required and decides what a day is |
 | `GET /api/items/:owner/:repo/:number` | everything the page shows, with the head SHA |
 | `POST …/approvals` `{ headSha }` | sets `approved` |
 | `POST …/comments` `{ body, resume }` | posts the comment; `resume` also removes `needs human` |

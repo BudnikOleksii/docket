@@ -16,6 +16,9 @@
 - A component holds no text: the caller passes it, already translated.
 - `Typography` separates the look (`variant`) from the element (`as`).
 
+- `Alert`: the tone decides the role, `status` for a warning and `alert` for an error. Its button takes the text colour of the tone.
+- `Skeleton` is hidden from assistive technology: the caller puts a `role="status"` with a name around the group.
+
 ## Tests
 
 - Roles, links, the keyboard and state: `<Component>.test.tsx` next to the component, in jsdom.

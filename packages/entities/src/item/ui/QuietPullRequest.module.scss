@@ -1,0 +1,9 @@
+.title {
+  font: var(--type-text);
+  text-decoration: none;
+  color: var(--on-surface-variant);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

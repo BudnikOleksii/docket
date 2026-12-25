@@ -12,21 +12,21 @@ test('the app reaches the API on its own origin, and the API its database', asyn
     locale: 'en-US',
     language: 'en',
     title: 'Docket: attention queue',
-    description: 'Nothing is here yet.',
+    heading: 'Merged without you',
   },
   {
     locale: 'uk-UA',
     language: 'uk',
     title: 'Docket: черга уваги',
-    description: 'Тут поки нічого немає.',
+    heading: 'Змерджено без тебе',
   },
   {
     locale: 'de-DE',
     language: 'en',
     title: 'Docket: attention queue',
-    description: 'Nothing is here yet.',
+    heading: 'Merged without you',
   },
-].forEach(({ locale, language, title, description }) => {
+].forEach(({ locale, language, title, heading }) => {
   test.describe(`a browser in ${locale}`, () => {
     test.use({ locale });
 
@@ -34,8 +34,7 @@ test('the app reaches the API on its own origin, and the API its database', asyn
       await page.goto('/');
 
       await expect(page).toHaveTitle(title);
-      await expect(page.getByRole('heading', { name: 'Docket' })).toBeVisible();
-      await expect(page.getByText(description)).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('lang', language);
     });
   });

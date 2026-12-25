@@ -1,0 +1,6 @@
+{
+  "extends": "@docket/typescript-config/react-library.json",
+  "compilerOptions": { "declaration": false, "declarationMap": false, "types": [] },
+  "include": ["src"],
+  "exclude": ["node_modules"]
+}
