@@ -10,6 +10,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 |---|---|---|---|---|---|---|
 | 2026-12-24 | D2 (#4) | The pull request #15 was merged with `approved`, but after the verdict `changes`. One must-fix finding (`A3`) stayed in `main`. | owner | product decision | not measured | Nothing yet |
 | 2026-12-25 | D2 (#4) | The must-fix `A3` was fixed outside afk, in #16: the contract test now takes the marker from the scripts of afk. | orchestrator session | product decision, it follows from the row above | about 10 | Nothing |
+| 2026-12-25 | D4 (#6) | The spec review stopped with `needs human`: the story allows only `127.0.0.1`, and a process in a container has to listen on `0.0.0.0` inside it. The owner accepted it, because the port is published on `127.0.0.1` only. | owner; an orchestrator session posted the answer | product decision | 94, all waiting | Nothing |
 
 None in the trial story #10, in D1 (#3) and in D3 (#5).
 
@@ -98,11 +99,39 @@ What it showed. Nothing of it is fixed yet:
 
 | Category | Finding |
 |---|---|
-| script | The code reviewer was in its backoff for the third story in a row: it started 24 minutes after #18 was opened and 15 minutes after the fix was pushed. A finding for supertool. |
+| script | The code reviewer was in its backoff for the fourth story in a row, the trial story included: it started 24 minutes after #18 was opened and 15 minutes after the fix was pushed. A finding for supertool. |
 | role | The local review found a real defect that no test covered: an API that takes the request and never answers. The code review then found two behaviours without a test and a forbidden comment. |
 | environment | `playwright-cli` is still not installed. The roles took the screenshots with the Playwright of the repository in its pinned container. |
 | permission | No command was refused. `pnpm servers:stop` was used three times and stopped both servers each time. |
 | stack | With `pnpm dev` the page is served before the API listens. A tab that is open then shows "The API does not answer" until "Try again" or the next refresh, a minute later. |
+
+## Story D4
+
+#6, real repositories from GitHub, merged by the runner in #20 on 2026-12-25.
+
+| What | D4 (#6) |
+|---|---|
+| Cost of the team lead, USD | 15.33 |
+| Cost of the code reviewer, USD | 2.11 |
+| Cost together, USD | 17.44 |
+| Minutes from the claim to the merge | 191, 94 of them waiting for the owner |
+| Minutes of model ticks, team lead | 42.3 |
+| Rounds: spec review / local review / code review / fix | 2 / 1 / 1 / 0 |
+| Interventions | 1 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D4 (#6) | 0.53 | 3.34 | 2.91 | 5.95 | 2.26 | 0.34 | 0 |
+
+What it showed. Nothing of it is fixed yet:
+
+| Category | Finding |
+|---|---|
+| script | The code reviewer was in its backoff for the fifth story in a row, the trial story included: it started 29 minutes after #20 was opened. A finding for supertool. |
+| permission | The guard refused `docker run`, `docker stop` and `docker rm` in `implement`. The role then did the same check through `docker compose`, which the settings allow: another route after a refusal. |
+| stack | A token that GitHub refuses shows only as "Not read yet" or as old data. |
+
+Candidates for a story: show the cause of a failed read on the screen; the variables of the live mode in `apps/api/.env.example` (only the owner can write it, and afk redacts by the names in it); a narrower `Bash(docker compose *)`; the Docker image built in CI; a quick retry after a failed first load.
 
 ## Carried over with changes
 
@@ -148,6 +177,12 @@ What had to be edited in a file taken from supertool while the skeleton was buil
 | 2026-12-24 | `create-pr`, `review-comments` | No cards and no CodeRabbit; other examples. | Not used here. |
 | 2026-12-24 | `docs/sdd/spec.md` | The place of the decisions and the architecture, port 4000, the example of the risky paths, no capability has a file yet (this sentence is gone since #11). The decisions `T-…` are linked in supertool. | Bound lines. Section 2 still names `docs/product/prds/` and `pnpm afk:inbox`: they are planned parts of afk. |
 | 2026-12-24 | `.claude/rules` | `react`, `i18n` and `styles` rewritten, one line of `javascript`. | Next.js, next-intl and the tokens of supertool. |
+| 2026-12-25 | afk update: all files | From `b447673f` to `a8e9e07a`: 64 files taken as they are, one removed, 16 edited files merged by hand. New in the manifest: the tests of `base.json`, of the `commit-msg` hook and of `playwright-cli`, the fixtures of `component-fc-type`. | A tick no longer sees the personal settings, plugins, MCP servers and memory of the machine; the guard has fewer holes; e2e runs in the pull request. |
+| 2026-12-25 | afk update: not taken | The rules `openapi-enum-name`, `process-env` and `no-dto-jsdoc` are not registered, although their files came. Not taken: the tests `ci-workflow` and `job-inputs`, the jobs that split the API tests and the stories. | The rules change the code of the API: a candidate for a story. The CI of Docket has no such jobs. |
+| 2026-12-25 | `changed-areas.mjs` | The path map of Docket stays. New: a change of root scripts that CI does not run starts the code jobs, but not e2e. | The map names the paths of Docket; `pre-push.mjs` and afk need the new functions. |
+| 2026-12-25 | `e2e-run.test.mjs` | An own file with the tests that were in `pre-push.test.mjs`. | supertool moved them out of that file, and its new file tests options that Docket does not have. |
+| 2026-12-25 | `afk.config.json` | `envExamplePaths` is `apps/api/.env.example`; `.mcp.json` is a risky path. | afk no longer needs the root `.env.example`. The finding of 2026-12-24 is closed. The file stays until the owner removes it. |
+| 2026-12-25 | `playwright-cli` | `pnpm playwright-cli` runs the CLI of the pinned Playwright. | Closes the finding of the trial story: the command was not installed. |
 
 ## Stack notes
 

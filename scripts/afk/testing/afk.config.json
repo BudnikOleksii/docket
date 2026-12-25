@@ -2,7 +2,8 @@
   "humans": ["owner-human"],
   "project": {
     "branchPrefix": "TOOLS-",
-    "storyTestPattern": "apps/storybook/src/stories/**/*.stories.tsx"
+    "storyTestPattern": "apps/storybook/src/stories/**/*.stories.tsx",
+    "envExamplePaths": [".env.example"]
   },
   "labels": {
     "idea": "idea",
@@ -120,6 +121,7 @@
     "scripts/afk/**",
     "afk.config.json",
     ".claude/**",
+    ".mcp.json",
     ".github/**",
     ".husky/**",
     "scripts/ops/ci-ok.mjs",
