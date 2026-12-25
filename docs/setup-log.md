@@ -8,8 +8,10 @@ One row for each intervention: anything a person or an orchestrator session did 
 
 | Date | Story | What happened | Who acted | Category | Minutes | What changed in the setup |
 |---|---|---|---|---|---|---|
+| 2026-12-24 | D2 (#4) | The pull request #15 was merged with `approved`, but after the verdict `changes`. One must-fix finding (`A3`) stayed in `main`. | owner | open, the owner decides | not measured | Nothing yet |
+| 2026-12-25 | D2 (#4) | The must-fix `A3` was fixed outside afk, in #16: the contract test now takes the marker from the scripts of afk. | orchestrator session | follows from the row above | about 10 | Nothing |
 
-None in the trial story #10.
+None in the trial story #10 and in D1 (#3).
 
 ## Trial story
 
@@ -33,6 +35,44 @@ What it showed. Only the first finding is fixed:
 | role | The implementer did not see the new e2e tests fail before the change. |
 | script | The code reviewer was in its backoff when the pull request came: it started 13 minutes after the pull request was opened, 11 minutes after CI was green. |
 | script | The runner cannot stop after one story. The merge tick makes the next stories `ready`, and the next tick starts at once, so a watch script created `.afk/STOP` one second after the merge. |
+
+## Stories D1 and D2
+
+D1 is #3, merged by the runner in #14. D2 is #4, merged by the owner in #15. Both on 2026-12-24.
+
+| What | D1 (#3) | D2 (#4) |
+|---|---|---|
+| Cost of the team lead, USD | 12.08 | 8.67 |
+| Cost of the code reviewer, USD | 2.91 | 1.36 |
+| Cost together, USD | 14.99 | 10.04 |
+| Minutes from the claim to the merge | 77 | 35 |
+| Minutes of model ticks, team lead | 41.5 | 20.2 |
+| Rounds: spec review / local review / code review / fix | 1 / 1 / 2 / 1 | 1 / 1 / 1 / 0 |
+| Interventions | 0 | 2 |
+
+The team lead by phase, USD:
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D1 (#3) | 0.26 | 1.76 | 1.78 | 4.36 | 2.25 | 0.32 | 1.34 |
+| D2 (#4) | 0.27 | 2.16 | 1.61 | 2.76 | 1.57 | 0.30 | – |
+
+What they showed. Nothing of it is fixed yet:
+
+| Category | Finding |
+|---|---|
+| script | The tick that finishes #4 after the owner's merge crashed with `#6 does not carry "blocked"`. It had made #5 and #6 `ready`, but left the claim, the label `in progress` and the worktree. A second tick on 2026-12-25 finished the story, without a model. Probable cause, not proven: the tick runs unblock twice, and the second run got an old list from GitHub. A finding for supertool. |
+| script | The code reviewer was in its backoff again: it started 26 minutes after #14 was opened and 11 minutes after #15. |
+| permission | `guard-bash.mjs` refused one command in `fix` of D1 and one in `implement` of D2: a temporary edit of a file, taken back with `git checkout -- <path>`. In D1 it is therefore not proven that the checks of `:disabled` and `:focus-visible` fail without the styles. |
+| environment | A lost connection to GitHub broke two ticks, one of each runner. Both runners went on by themselves. Another one stopped the subagent of D1 in `implement`; it went on in the same attempt. |
+| environment | The default shell gives Node 24.19.0. After `nvm use 26.15.1` in the command that starts the runner, its child shells had 26.15.1. |
+| environment | The comments of #3 and #4 do not mention `pnpm servers:stop`, so it is not known whether a role used it. |
+
+Candidates for a story:
+
+- A Button that is a link of the router. An internal link reloads the page now; D3 may meet it.
+- The heading "Definition of Done" in the template of pull requests: its unticked boxes count as questions.
+- One sentence in `docs/specs/queue/spec.md`: for a pull request of a bot, the rule "always quiet" is stronger than "The review cannot be read".
 
 ## Carried over with changes
 
