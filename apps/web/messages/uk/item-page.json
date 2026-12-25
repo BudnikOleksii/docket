@@ -27,5 +27,26 @@
   },
   "noRiskyLine": "Жоден рядок не на ризиковому шляху.",
   "otherFiles": "{fileCount, plural, one {# інший файл} few {# інші файли} many {# інших файлів} other {# іншого файлу}}, {lineCount, plural, one {# рядок} few {# рядки} many {# рядків} other {# рядка}}",
-  "diffOnGitHub": "Diff на GitHub"
+  "diffOnGitHub": "Diff на GitHub",
+  "requirements": {
+    "deviated": "Відрізняється від story",
+    "all": "Вимоги story",
+    "review": "Усе рев’ю на GitHub",
+    "rest": "{count, plural, one {# пункт} few {# пункти} many {# пунктів} other {# пункту}} без відкритих питань",
+    "notReadable": "Не вдалося прочитати, що рев’ю каже про вимоги.",
+    "claim": "Твердження",
+    "status": {
+      "done": "Виконано",
+      "partial": "Виконано частково",
+      "missing": "Не виконано",
+      "unclear": "Незрозуміло",
+      "deviated": "Відхилення",
+      "notARequirement": "Не вимога"
+    },
+    "proof": {
+      "ci": "Показує CI",
+      "diff": "Видно в diff",
+      "report": "Зі слів автора"
+    }
+  }
 }

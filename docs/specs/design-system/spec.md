@@ -245,6 +245,13 @@ The queue page and the page of a pull request SHALL have no axe violation and no
 - THEN axe reports no violation
 - AND the document is not wider than the window
 
+#### Scenario: Recorded requirements
+
+- GIVEN the recorded #231 with the folded requirements open
+- WHEN its page is checked in each combination of theme, language and width
+- THEN axe reports no violation
+- AND the document is not wider than the window
+
 ### Requirement: Diff of a file
 
 A diff file SHALL show the path, the number of added and deleted lines, and the hunks of a unified diff, open at first and foldable. A renamed file SHALL show both paths. Each hunk SHALL start with a row that names its first line and its context. Each line SHALL have one line number, the new one for an added or unchanged line and the old one for a deleted line, then a sign column with `+`, `−` or nothing, then its text. Colour SHALL NOT be the only sign. Long lines SHALL wrap, and white space SHALL stay. The text SHALL be plain text. Without a readable diff it SHALL show the content that the caller gives for this case.
@@ -290,3 +297,20 @@ A diff file SHALL show the path, the number of added and deleted lines, and the 
 - GIVEN a file that is open
 - WHEN the user moves the focus to its head with Tab and presses Enter
 - THEN its lines are hidden, and its path and counts stay
+
+### Requirement: List of items
+
+An item list SHALL show each item with its id, its text, a badge with its status, its note if there is one, and its proofs. A proof with an address SHALL be a link. An item with a claim SHALL show the claim badge, with the dashed outline, in the place of its proofs. All words SHALL come from the caller. A text that the caller marks with a language SHALL carry it. Long texts and paths SHALL wrap.
+
+#### Scenario: Proof and claim
+
+- GIVEN an item with a linked proof and one without an address, and an item with a claim
+- WHEN they are shown in each theme
+- THEN the first has one link and one plain text, and no dashed outline
+- AND the second has the word of the claim with a dashed outline, and no proof
+
+#### Scenario: Long path in an item
+
+- GIVEN a container 380 px wide, and an item whose text and proof have 200 characters without a space
+- WHEN it is shown
+- THEN nothing in it is wider than the container

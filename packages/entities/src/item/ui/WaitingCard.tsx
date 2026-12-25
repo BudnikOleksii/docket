@@ -7,6 +7,7 @@ import { Typography } from '@docket/ui/src/typography/Typography';
 
 import type { ItemLinkProps } from './item-link-props';
 
+import { checkIsPullRequest } from '../lib/check-is-pull-request';
 import { GITHUB_LANGUAGE } from './github-language';
 import classes from './WaitingCard.module.scss';
 import { WaitingReasonText } from './WaitingReasonText';
@@ -28,6 +29,8 @@ export const WaitingCard: FC<WaitingCardProps> = ({
 }) => {
   const reportSentence =
     reason.code === WAITING_REASON_CODE.AgentStopped ? reason.reportSentence : null;
+  // Docket has no page for an issue and no answer to a question.
+  const hasPage = reason.code !== WAITING_REASON_CODE.QuestionToAnswer && checkIsPullRequest(url);
 
   return (
     <div className={isRepositoryShown ? classes['stacked'] : classes['card']}>
@@ -35,7 +38,7 @@ export const WaitingCard: FC<WaitingCardProps> = ({
         {isRepositoryShown ? `${repository.name} #${number}` : `#${number}`}
       </Typography>
       <div className={classes['content']}>
-        {reason.code === WAITING_REASON_CODE.ApprovalNeeded ? (
+        {hasPage ? (
           <ItemLink className={classes['title']} number={number} repository={repository}>
             <WaitingReasonText reason={reason} />
           </ItemLink>

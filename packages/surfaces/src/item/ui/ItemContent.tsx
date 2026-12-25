@@ -10,6 +10,7 @@ import { ItemHead } from './ItemHead';
 import { ItemNotKnown } from './ItemNotKnown';
 import { ItemSkeleton } from './ItemSkeleton';
 import { RiskyLines } from './RiskyLines';
+import { StoryReview } from './StoryReview';
 
 export interface ItemContentProps {
   answer: ItemAnswer | undefined;
@@ -37,7 +38,9 @@ export const ItemContent: FC<ItemContentProps> = ({ answer, name, number, isErro
   ) : (
     <>
       <ItemHead item={answer} now={now} />
+      <StoryReview item={answer} place="above" />
       <RiskyLines item={answer} />
+      <StoryReview item={answer} place="below" />
     </>
   );
 };

@@ -18,6 +18,7 @@
 
 - `Alert`: the tone decides the role, `status` for a warning and `alert` for an error. Its button takes the text colour of the tone.
 - `DiffFile` reads the hunks of a unified diff itself. When it cannot, it shows its children and no line, because a part of a diff would look like all of it.
+- `ItemList` shows either the proofs of an item or the badge of a claim, never both; its type says so. The heading and the fold belong to the caller.
 - `TopBar`: a page wider than the queue passes `isWide`.
 - `Skeleton` is hidden from assistive technology: the caller puts a `role="status"` with a name around the group.
 

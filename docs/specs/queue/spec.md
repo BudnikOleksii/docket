@@ -716,7 +716,7 @@ In live mode the open pull requests and issues SHALL be a part of the same readi
 
 ### Requirement: Cards of waiting items
 
-The page `/` SHALL start with the waiting items, above the merged pull requests. The main heading SHALL give their number, and "Merged without you" SHALL be a section heading below them with the days as headings under it. Each item SHALL be one card in the order of the answer, with its number, its reason as the title, its title on GitHub in the detail line, and the time it waits. The title of the card SHALL be a link: with the reason "approval needed" to the page of the pull request in Docket, with every other reason to GitHub. For "agent stopped" the sentence of the report SHALL follow in quotes. When the answer names two or more repositories, the name of the repository SHALL stand before the number. A card SHALL offer no other action.
+The page `/` SHALL start with the waiting items, above the merged pull requests. The main heading SHALL give their number, and "Merged without you" SHALL be a section heading below them with the days as headings under it. Each item SHALL be one card in the order of the answer, with its number, its reason as the title, its title on GitHub in the detail line, and the time it waits. The title of the card SHALL be a link: to the page of the pull request in Docket with the reasons "approval needed" and "deviation to accept", and with "agent stopped" when the item is a pull request; every other card leads to GitHub. For "agent stopped" the sentence of the report SHALL follow in quotes. When the answer names two or more repositories, the name of the repository SHALL stand before the number. A card SHALL offer no other action.
 
 #### Scenario: The recorded cards
 
@@ -766,9 +766,10 @@ The page `/` SHALL start with the waiting items, above the merged pull requests.
 
 #### Scenario: Where a card leads
 
-- GIVEN cards with each of the four reasons
-- WHEN they are shown
-- THEN the one with "approval needed" links to `/<owner>/<repository>/<number>` in Docket, and the other three to GitHub
+- GIVEN a pull request with each of the four reasons, and an issue with "agent stopped" and one with "question to answer"
+- WHEN their cards are shown
+- THEN the pull requests with "approval needed", "deviation to accept" and "agent stopped" link to `/<owner>/<repository>/<number>` in Docket
+- AND the pull request with "question to answer" and both issues link to GitHub
 
 ### Requirement: Nothing waits
 
