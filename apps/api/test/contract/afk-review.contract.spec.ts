@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
   parseReview,
+  parseReviewMarker,
   REVIEW_ITEM_STATUS,
   reviewDataSchema,
   reviewItemSchema,
@@ -17,6 +18,7 @@ const DATA_LINE_PATTERN = /^<!-- afk-data:(?<json>.*) -->$/mu;
 const REQUIREMENTS = {
   story: 4,
   version: 'abc123',
+  hasCriteria: true,
   itemList: [
     { id: 'B1', text: 'It works' },
     { id: 'A1', text: 'It has <b>tests</b> -->' },
@@ -40,6 +42,26 @@ const REVIEW = {
   mustFixList: [{ title: 'A finding', detail: 'What is wrong', location: 'src/index.ts:1' }],
 };
 
+const PASS_REQUIREMENTS = { ...REQUIREMENTS, deviationList: [] };
+const PASS_REVIEW = {
+  requirementVersion: 'abc123',
+  itemList: [
+    {
+      id: 'B1',
+      status: 'done',
+      evidenceList: ['src/index.ts:1'],
+      testList: ['src/index.test.ts:1'],
+    },
+    { id: 'A1', status: 'done', evidenceList: ['src/index.ts:1'] },
+    { id: 'C1', status: 'not-a-requirement' },
+  ],
+  mustFixList: [],
+};
+const REVIEW_CONTEXT = {
+  git: { readFile: () => 'one line\n' },
+  config: { project: { storyTestPattern: '**/*.stories.tsx' } },
+};
+
 const parseRawData = (comment: string) =>
   JSON.parse(DATA_LINE_PATTERN.exec(comment)?.groups?.['json'] ?? '');
 
@@ -53,32 +75,50 @@ const getSchemaKeyList = ({ shape }: { shape: object }): string[] => getKeyList(
 
 describe('a review written by the scripts of afk', () => {
   let comment = '';
+  let passComment = '';
   let statusList: unknown[] = [];
 
   beforeAll(async () => {
     const { formatMarker } = await importScript('markers.mjs');
-    const { evaluateStoryReview, renderStoryReview, ITEM_STATUS } =
-      await importScript('story-review.mjs');
-    const evaluation = evaluateStoryReview({
-      review: REVIEW,
-      requirements: REQUIREMENTS,
-      sha: SHA,
-      readFile: () => 'one line\n',
-      storyTestPathPattern: /\.stories\.tsx$/u,
-    });
-    const marker = formatMarker({
-      role: 'code-reviewer',
-      agent: 'code-reviewer-1',
-      kind: 'review',
-      sha: SHA,
-      verdict: evaluation.isPass ? 'pass' : 'changes',
-      mustfix: evaluation.mustFixCount,
-      story: REQUIREMENTS.story,
-      req: REQUIREMENTS.version,
-    });
+    const { buildStoryReview, REVIEW_KIND } = await importScript('review.mjs');
+    const { ITEM_STATUS } = await importScript('story-review.mjs');
 
-    comment = `${marker}\n${renderStoryReview({ body: 'Text', requirements: REQUIREMENTS, evaluation })}`;
+    // The keys and the values of the marker come from afk, so a rename there fails here.
+    const writeComment = (requirements: object, review: object): string => {
+      const { body, markerFieldMap } = buildStoryReview(REVIEW_CONTEXT, {
+        requirements,
+        sha: SHA,
+        body: 'Text',
+        review,
+      });
+      const marker = formatMarker({
+        role: 'code-reviewer',
+        agent: 'code-reviewer-1',
+        kind: REVIEW_KIND,
+        sha: SHA,
+        ...markerFieldMap,
+      });
+
+      return `${marker}\n${body}`;
+    };
+
+    comment = writeComment(REQUIREMENTS, REVIEW);
+    passComment = writeComment(PASS_REQUIREMENTS, PASS_REVIEW);
     statusList = Object.values(ITEM_STATUS);
+  });
+
+  it('has a marker with the verdict and the story', () => {
+    expect(parseReviewMarker(comment)).toEqual({ sha: SHA, verdict: 'changes', story: '4' });
+    expect(parseReviewMarker(passComment)).toEqual({ sha: SHA, verdict: 'pass', story: '4' });
+  });
+
+  it('is readable when it passes', () => {
+    expect(parseReview(passComment)).toEqual({
+      sha: SHA,
+      verdict: 'pass',
+      isReadable: true,
+      deviatedItemIdList: [],
+    });
   });
 
   it('gives the commit, the verdict and the deviated item', () => {
