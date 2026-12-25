@@ -7,6 +7,7 @@ import { QUEUE_API_PATTERN, RECORDED_NOW, RECORDED_TIME_ZONE } from '../constant
 const QUIET_LINE_NAME = '2 quiet merges';
 const FIRST_QUIET_TITLE = 'docs(sdd): add stories 15 to 19 to the pilot backlog';
 const SECOND_QUIET_TITLE = 'test(api): check the seed data files in the build output';
+const FALLBACK_TIME_ZONE = 'UTC';
 const NO_ANIMATION = 0;
 const REFRESH_INTERVAL_MS = 60_000;
 const AFTER_TIME_LIMIT = { timeout: 15_000 };
@@ -42,6 +43,21 @@ test('shows the recorded days', async ({ page }) => {
   await expect(
     page.getByRole('link', { name: '8 questions to you, not answered' }),
   ).toHaveAttribute('href', 'https://github.com/owner/supertool/pull/190');
+});
+
+test('asks for the queue in the time zone of the browser', async ({ page }) => {
+  const requestPromise = page.waitForRequest(QUEUE_API_PATTERN);
+  await page.goto('/');
+
+  const request = await requestPromise;
+  const { searchParams } = new URL(request.url());
+
+  const browserTimeZone = await page.evaluate(
+    () => new Intl.DateTimeFormat().resolvedOptions().timeZone,
+  );
+
+  expect(browserTimeZone).not.toBe(FALLBACK_TIME_ZONE);
+  expect(searchParams.get('timeZone')).toBe(browserTimeZone);
 });
 
 test('opens the quiet line of a day with the keyboard', async ({ page }) => {

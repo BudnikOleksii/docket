@@ -18,7 +18,6 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: IS_CI,
   retries: 0,
-  // Without the platform in the name: the pinned browser container draws the same everywhere.
   snapshotPathTemplate: '{testDir}/baselines/{arg}{ext}',
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002 } },
   reporter: IS_CI
