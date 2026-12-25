@@ -40,6 +40,10 @@ The list of open pull requests names the head, and `/pulls/{n}/files` is a later
 2. Read `/pulls/{n}` without an ETag. When its head is the one before step 1, the files belong to it.
 3. Otherwise take this newer pull request (head, labels, title) and start again, at most three times in all. After that the reading fails with `ANSWER_NOT_READABLE`.
 
+Files are asked for with their stored ETags in every try (except as in "Stored answers"). Only step 2 never has one: its answer is not stored. An open pull request whose files are not read again gets no step 2.
+
+When step 2 shows that the pull request was closed or merged meanwhile, only its head matters: this reading still treats it as open, and the next one corrects it.
+
 Label parts are read after that, for the settled head. The commit in `contents_url` of a file is no alternative: for a deleted file it is the base (seen on #21 of this repository). It costs one request for each changed open pull request.
 
 ## Stored answers

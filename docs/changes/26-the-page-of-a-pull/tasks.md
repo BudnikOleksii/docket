@@ -9,7 +9,7 @@ Gateway (`apps/api/src/modules/github/`)
 - [ ] Extend `test/helpers/local-github.ts`: files with status, old name, counts and `patch`, the single `/pulls/{n}`, and a push between two requests. The existing live specs stay green; where one counts requests, change only the count.
 - [ ] Test first: `patch`, `addedCount` and `deletedCount` in the port, for both gateways; U+0000 becomes U+FFFD. No recorded file changes.
 - [ ] Test first (with PostgreSQL): files stored without diffs are read once more without their ETag, and a failure before that keeps the queue (`design.md`, "Stored answers").
-- [ ] Test first (with PostgreSQL): files and head belong together, each scenario of "One commit" (`design.md`, "Files and head").
+- [ ] Test first (with PostgreSQL): files and head belong together, each scenario of "One commit" (`design.md`, "Files and head"). In `live-queue-changes.integration.spec.ts`, an open pull request read again within a minute of its last change: files and comments with their ETags, one check of the head as the only request without one; and one that did not change since a settled reading gets no check.
 - [ ] Test first: the method for one repository, with one shared reading and the window of the queue; the two new scenarios of "Reading GitHub on demand".
 
 Rules and answer (`apps/api/src/modules/queue/`, `apps/api/src/modules/item/`)
@@ -40,6 +40,6 @@ Browser
 
 Documents and proof
 
-- [ ] Update what is no longer true: root `AGENTS.md` ("one screen", the slices), `apps/api/AGENTS.md`, `apps/web/AGENTS.md`, `packages/entities/AGENTS.md`, `packages/surfaces/AGENTS.md`, `packages/shared/ui/AGENTS.md`, `apps/e2e/AGENTS.md`, `docs/architecture.md` (the route, `src/shared/dtos`, "Reading GitHub", how a surface gets a link), `docs/ai/knowledge/testing.md` and `docs/ai/knowledge/visual-qa.md` where they name the only baseline spec. Name them in the `Knowledge delta:` line of the PR body.
+- [ ] Update what is no longer true: root `AGENTS.md` ("one screen", the slices), `apps/api/AGENTS.md`, `apps/web/AGENTS.md`, `packages/entities/AGENTS.md`, `packages/surfaces/AGENTS.md`, `packages/shared/ui/AGENTS.md`, `apps/e2e/AGENTS.md`, `docs/architecture.md` (the route, `src/shared/dtos`, "Reading GitHub" with the two requests without an ETag, how a surface gets a link), `docs/ai/knowledge/testing.md` and `docs/ai/knowledge/visual-qa.md` where they name the only baseline spec. Name them in the `Knowledge delta:` line of the PR body.
 - [ ] Archive (`docs/sdd/spec.md` §9.3): create `docs/specs/item/spec.md` with the purpose "The page of one open pull request: what it is, whether its head commit was reviewed, and the lines on risky paths, which the owner has to look at before approving. It only reads.", apply the deltas to `queue` and `design-system`, then move this folder to `docs/changes/archive/<YYYY-MM-DD>-the-page-of-a-pull/`.
 - [ ] Gates: `pnpm turbo run test --filter=@docket/api --force` and the same for `ui`, `entities`, `surfaces` and `adapter-backend-api`; `pnpm lint:arch` with `packages/lint-config/architecture-limits.json` unchanged; `pnpm i18n:parity`; then `pnpm gates` green on the last commit; hand its last line over for the PR body.

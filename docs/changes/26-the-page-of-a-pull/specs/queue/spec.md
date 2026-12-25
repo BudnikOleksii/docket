@@ -69,6 +69,47 @@ In live mode the API SHALL ask GitHub about a repository only when the queue or 
 - WHEN the queue and an item are requested at the same time
 - THEN GitHub gets each request once
 
+### Requirement: Only what may have changed
+
+A request to GitHub SHALL repeat the ETag of the stored answer to the same request, with two exceptions: the check of the head of an open pull request after its files were read, whose answer is not stored, and the files that were stored before Docket kept diffs, until they are stored with them. An answer 304 SHALL keep the stored data and count as fresh. The files and comments of a pull request that did not change since they were read SHALL NOT be asked for again, when they were read at least a minute after its last change. Files of an open pull request that were stored without diffs are asked for all the same. A 304 for a full page SHALL NOT hide a page that was added after it.
+
+#### Scenario: Nothing changed
+
+- GIVEN stored data that is older than one minute, and a GitHub that answers 304 to every known ETag
+- WHEN the queue is requested
+- THEN every request to GitHub has the ETag of the stored answer, except the check of the head of an open pull request whose files were asked for
+- AND the rows are the same, the time of the repository is new and there is no failure
+- AND a request within the next minute sends nothing to GitHub
+
+#### Scenario: An open pull request that changed just before it was read
+
+- GIVEN stored data with an open pull request that was read 30 seconds after its last change, its files with their diffs
+- WHEN the queue is requested after a minute, nothing changed and GitHub answers 304 to every known ETag
+- THEN its files and comments are asked for with the ETags of the stored answers
+- AND its head is checked once, and this is the only request without an ETag
+- AND the pull request has the same reason, head and lines as before
+
+#### Scenario: A new comment on one pull request
+
+- GIVEN stored data with two merged pull requests, both read more than a minute after their last change
+- AND one of them got a review with the verdict `changes` since then
+- WHEN the queue is requested after a minute
+- THEN GitHub is asked for the comments of that one and not of the other one
+- AND that one has the reason "merged past the review"
+
+#### Scenario: More than one page
+
+- GIVEN a pull request with 101 comments, the last one being the review of the merged commit with the verdict `pass`
+- WHEN the queue is requested, and again when GitHub answers 304 to every page
+- THEN both times it does not have the reason "merged past the review"
+
+#### Scenario: A new page behind an unchanged one
+
+- GIVEN stored data of a pull request with exactly 100 comments, none of them a review of the merged commit, and so with the reason "merged past the review"
+- AND comment 101 since then, a review of the merged commit with the verdict `pass`
+- WHEN the queue is requested after a minute and GitHub answers 304 to the first page of the comments
+- THEN the pull request does not have the reason "merged past the review"
+
 ### Requirement: Reading of open items
 
 In live mode the open pull requests and issues SHALL be a part of the same reading as the merged ones, with the same rules for age, ETags, failures and stored data. The comments, files and label events of an open item that did not change since they were read SHALL NOT be asked for again, when they were read at least a minute after its last change. The one exception: files that were stored before Docket kept diffs SHALL be read once more, without their ETag; until then the stored items SHALL stay in the queue.
