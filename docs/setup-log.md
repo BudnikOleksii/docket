@@ -280,7 +280,7 @@ Counted separately: the session took `ready` from #28 and #30 for the time of th
 | | D7 | D7b | Together | D6 | Median D1 to D5 |
 |---|---|---|---|---|---|
 | Cost of the team lead, USD | 5.89 | 7.67 | 13.56 | 16.84 | 13.66 |
-| Cost with the review, USD | 7.99 | 10.14 | 18.13 | 19.24 | 17.44 |
+| Cost with the review, USD | 7.99 | 10.14 | 18.12 | 19.24 | 17.44 |
 | New lines, code and tests | 872 | 1,123 | 1,995 | 4,207 | 2,321 |
 
 Together the halves cost as much as one story of D1 to D5, for about as many lines. So nothing here proves that a split saves money, and nobody built the undivided story to compare with. What it did bring: both halves went from the claim to the merge in half an hour, without a question, a second round of the spec or an approval. What it costs is a second claim, spec, spec review and pull request, 3.00 USD in D7b.
