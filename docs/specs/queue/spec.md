@@ -262,7 +262,7 @@ The answer of `GET /api/queue` SHALL name every repository that Docket reads, wi
 
 ### Requirement: Reading GitHub on demand
 
-In live mode the API SHALL ask GitHub about a repository only when the queue is requested and the data of that repository is older than one minute. Requests at the same time SHALL share one reading. An answer SHALL wait for a running reading at most 8 seconds; after that it SHALL be built from the stored data while the reading goes on. The data SHALL survive a restart of the API.
+In live mode the API SHALL ask GitHub about a repository only when the queue or an item of that repository is requested and the data of that repository is older than one minute. A request for an item SHALL read and wait for the repository of that item only, and it SHALL be the same reading as the one for the queue. Requests at the same time SHALL share one reading. An answer SHALL wait for a running reading at most 8 seconds; after that it SHALL be built from the stored data while the reading goes on. The data SHALL survive a restart of the API.
 
 #### Scenario: First request
 
@@ -274,7 +274,7 @@ In live mode the API SHALL ask GitHub about a repository only when the queue is 
 #### Scenario: Nobody asks
 
 - GIVEN data that is older than one minute
-- WHEN no request for the queue comes
+- WHEN no request for the queue or an item comes
 - THEN nothing is sent to GitHub
 
 #### Scenario: Data of the last minute
@@ -314,17 +314,38 @@ In live mode the API SHALL ask GitHub about a repository only when the queue is 
 - WHEN the queue is requested
 - THEN nothing is sent to GitHub and the answer has the stored data
 
+#### Scenario: An item is requested
+
+- GIVEN two repositories with data older than one minute, the first with an open pull request and a merge of six days ago
+- WHEN the open pull request is requested, and the queue within the next minute
+- THEN the first request asks GitHub only about the first repository
+- AND the queue asks only about the second one and still has the merge of six days ago
+
+#### Scenario: Queue and item at the same time
+
+- GIVEN no stored data
+- WHEN the queue and an item are requested at the same time
+- THEN GitHub gets each request once
+
 ### Requirement: Only what may have changed
 
-A request to GitHub SHALL repeat the ETag of the last answer to the same request. An answer 304 SHALL keep the stored data and count as fresh. The files and comments of a pull request that did not change since they were read SHALL NOT be asked for again, when they were read at least a minute after its last change. A 304 for a full page SHALL NOT hide a page that was added after it.
+A request to GitHub SHALL repeat the ETag of the stored answer to the same request, with two exceptions: the check of the head of an open pull request after its files were read, whose answer is not stored, and the files that were stored before Docket kept diffs, until they are stored with them. An answer 304 SHALL keep the stored data and count as fresh. The files and comments of a pull request that did not change since they were read SHALL NOT be asked for again, when they were read at least a minute after its last change. Files of an open pull request that were stored without diffs are asked for all the same. A 304 for a full page SHALL NOT hide a page that was added after it.
 
 #### Scenario: Nothing changed
 
 - GIVEN stored data that is older than one minute, and a GitHub that answers 304 to every known ETag
 - WHEN the queue is requested
-- THEN every request to GitHub has the ETag of the last answer
+- THEN every request to GitHub has the ETag of the stored answer, except the check of the head of an open pull request whose files were asked for
 - AND the rows are the same, the time of the repository is new and there is no failure
 - AND a request within the next minute sends nothing to GitHub
+
+#### Scenario: An open pull request that changed just before it was read
+
+- GIVEN stored data with an open pull request that was read 30 seconds after its last change, its files with their diffs
+- WHEN the queue is requested after a minute, nothing changed and GitHub answers 304 to every known ETag
+- THEN its files and comments are asked for with the ETags of the stored answers
+- AND its head is checked once, and this is the only request without an ETag
+- AND the pull request has the same reason, head and lines as before
 
 #### Scenario: A new comment on one pull request
 
@@ -649,7 +670,7 @@ The names of the labels and the risky paths SHALL come from `afk.config.json` of
 
 ### Requirement: Reading of open items
 
-In live mode the open pull requests and issues SHALL be a part of the same reading as the merged ones, with the same rules for age, ETags, failures and stored data. The comments, files and label events of an open item that did not change since they were read SHALL NOT be asked for again, when they were read at least a minute after its last change.
+In live mode the open pull requests and issues SHALL be a part of the same reading as the merged ones, with the same rules for age, ETags, failures and stored data. The comments, files and label events of an open item that did not change since they were read SHALL NOT be asked for again, when they were read at least a minute after its last change. The one exception: files that were stored before Docket kept diffs SHALL be read once more, without their ETag; until then the stored items SHALL stay in the queue.
 
 #### Scenario: A live item
 
@@ -681,17 +702,29 @@ In live mode the open pull requests and issues SHALL be a part of the same readi
 - WHEN the queue is requested
 - THEN the waiting items and the time are the ones of the stored data, and the repository has the failure
 
+#### Scenario: Files stored without diffs
+
+- GIVEN stored data of the version before this one with an open pull request that waits, and a GitHub that would answer 304 to the ETag of its files
+- WHEN the queue is requested after a minute, and once more after another minute
+- THEN the first reading gets the files with their diffs, and the second does not ask for them
+
+#### Scenario: Files stored without diffs and a failure
+
+- GIVEN the same stored data and a GitHub that does not answer
+- WHEN the queue is requested
+- THEN the pull request still waits, with the old time of the repository and the failure
+
 ### Requirement: Cards of waiting items
 
-The page `/` SHALL start with the waiting items, above the merged pull requests. The main heading SHALL give their number, and "Merged without you" SHALL be a section heading below them with the days as headings under it. Each item SHALL be one card in the order of the answer, with its number, its reason as the title, its title on GitHub in the detail line, and the time it waits. The title of the card SHALL be a link to GitHub. For "agent stopped" the sentence of the report SHALL follow in quotes. When the answer names two or more repositories, the name of the repository SHALL stand before the number. A card SHALL offer no other action.
+The page `/` SHALL start with the waiting items, above the merged pull requests. The main heading SHALL give their number, and "Merged without you" SHALL be a section heading below them with the days as headings under it. Each item SHALL be one card in the order of the answer, with its number, its reason as the title, its title on GitHub in the detail line, and the time it waits. The title of the card SHALL be a link: with the reason "approval needed" to the page of the pull request in Docket, with every other reason to GitHub. For "agent stopped" the sentence of the report SHALL follow in quotes. When the answer names two or more repositories, the name of the repository SHALL stand before the number. A card SHALL offer no other action.
 
 #### Scenario: The recorded cards
 
 - GIVEN the recorded files and a browser in English whose clock shows 13:02 UTC on 2026-12-24
 - WHEN the user opens `/`
 - THEN the main heading is "2 wait for you"
-- AND the first card has #229, "Approval needed: 325 lines of agent rules and scripts", linked to its page on GitHub, and "44 min"
-- AND the second card has #230, "The agent stopped: A2 differs from the story", the title of the issue, the sentence of the report in quotes, and "20 min"
+- AND the first card has #229, "Approval needed: 325 lines of agent rules and scripts", linked to `/owner/supertool/229`, and "44 min"
+- AND the second card has #230, "The agent stopped: A2 differs from the story", linked to its page on GitHub, the title of the issue, the sentence of the report in quotes, and "20 min"
 - AND "Merged without you" with its days stands below
 
 #### Scenario: Number in the heading
@@ -730,6 +763,12 @@ The page `/` SHALL start with the waiting items, above the merged pull requests.
 - GIVEN the API has not answered yet, or the first answer failed
 - WHEN the user opens `/`
 - THEN the main heading is "Queue", and nothing says how many items wait
+
+#### Scenario: Where a card leads
+
+- GIVEN cards with each of the four reasons
+- WHEN they are shown
+- THEN the one with "approval needed" links to `/<owner>/<repository>/<number>` in Docket, and the other three to GitHub
 
 ### Requirement: Nothing waits
 
