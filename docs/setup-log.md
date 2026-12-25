@@ -12,7 +12,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-25 | D2 (#4) | The must-fix `A3` was fixed outside afk, in #16: the contract test now takes the marker from the scripts of afk. | orchestrator session | product decision, it follows from the row above | about 10 | Nothing |
 | 2026-12-25 | D4 (#6) | The spec review stopped with `needs human`: the story allows only `127.0.0.1`, and a process in a container has to listen on `0.0.0.0` inside it. The owner accepted it, because the port is published on `127.0.0.1` only. | owner; an orchestrator session posted the answer | product decision | 94, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27) and in D7b (#39).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39) and in D8 (#28).
 
 ## Trial story
 
@@ -297,6 +297,41 @@ What it showed:
 Candidates for a story: the report of a stopped pull request on its page, because the card "Agent stopped" now leads to a page that does not say why the agent stopped, and D9 covers only issues; a lint rule for the suffix `List`.
 
 The median cost of the team lead over the eight stories D1 to D7b is 12.87 USD, with the review 16.22; the median of its ticks is 39.0 minutes.
+
+## Story D8
+
+#28, the answer of the API for a merged pull request. Merged by the runner in #48 on 2026-12-25. Split before the start like D7; its page is D8b (#46).
+
+| What | D8 (#28) |
+|---|---|
+| Cost of the team lead, USD | 9.23 |
+| Cost of the code reviewer, USD | 3.17 |
+| Cost together, USD | 12.40 |
+| Minutes from the claim to the merge | 57 |
+| Minutes of model ticks, team lead | 24.4 |
+| Rounds: spec review / local review / code review / fix | 1 / 1 / 2 / 1 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D8 (#28) | 0.16 | 2.06 | 1.22 | 2.81 | 1.58 | 0.20 | 1.20 |
+
+Counted separately: the split of the story by the session before the start, as the owner asked; the owner's `approved` on a risky path, about a minute after the owner was told of the verdict `pass`.
+
+It has 45 files and 1,361 new lines of code and tests, counted as for D6. The third small story is the third below the limit of 12 USD for the team lead.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| script | The backoff of the team lead cost about 20 of the 57 minutes. While a pull request waits for a person, the runner looks at it after 5 and then after 10 minutes, also when the next step is its own: it saw the verdict `changes` after 9 minutes and the `approved` after about 10. A finding for supertool. |
+| permission | The permission mode of the session, not the guard, refused one command in `fix`, a loop with `gh api markdown`, which would have compared rare headings with GitHub. The role did not work around it and named it in its report. The rare cases follow the rules of Markdown as the role knows them. |
+| role | The implementer knew that underlined headings are not read and wrote it down as a candidate for a story, not as a deviation. The code review counted it as an open item of the story, and the fix came with tests. |
+| script | A story text that is open as a pull request takes the code reviewer first: #47 was reviewed before #48, and once more after it was changed, 1.26 USD in three ticks. It is not in the numbers above. |
+
+Candidates for a story: a scenario with an underlined heading in the living spec `queue`; `pnpm generate:client` without an environment file (named by D7 too).
+
+The median cost of the team lead over the nine stories D1 to D8 is 12.08 USD, with the review 14.99; the median of its ticks is 36.4 minutes. The three small stories cost 5.89, 7.67 and 9.23 USD.
 
 ## Carried over with changes
 
