@@ -2,7 +2,7 @@
 
 A local attention queue for repositories that a coding agent works in. pnpm + Turborepo monorepo: a React app built by Vite, a NestJS API, PostgreSQL. It runs on one machine for one user, without a sign-in. The GitHub repository is **public**: commit nothing internal, no token and no personal data.
 
-This file says what is where and which file to read for which task. Today the repository has the first components of the design system and one product endpoint, `GET /api/queue`, on recorded data, but no screen and no table.
+This file says what is where and which file to read for which task. Today it has one screen, the queue of what was merged, on recorded data, and no table.
 
 ## Map
 
@@ -13,10 +13,13 @@ apps/
   storybook/    component playground, story and a11y tests                → apps/storybook/AGENTS.md
   e2e/          Playwright suite in a pinned browser container            → apps/e2e/AGENTS.md
 packages/
-  shared/core/     @docket/core: API contract types, pure primitives; also used by the API
+  shared/core/     @docket/core: API contract types, ports, pure primitives; also used by the API
   shared/config/   @docket/config: locales and message namespaces; also used by the API
   shared/ui/       @docket/ui: tokens, fonts, global styles, components  → packages/shared/ui/AGENTS.md
-  adapters/backend-api/  @docket/adapter-backend-api: the generated API client; no port yet
+  adapters/backend-api/  @docket/adapter-backend-api: the generated API client behind the port `BackendApi`
+  entities/        @docket/entities: the slice `item`                    → packages/entities/AGENTS.md
+  surfaces/        @docket/surfaces: one slice per screen                → packages/surfaces/AGENTS.md
+  app-shell/       @docket/app-shell: ports and provider tree            → packages/app-shell/AGENTS.md
   lint-config/     oxlint configs and the architecture rules              → packages/lint-config/AGENTS.md
   stylelint-config/  typescript-config/
 docker/         the development database
@@ -25,7 +28,7 @@ scripts/        gates, CI change detection, push checks, machine lock, i18n pari
 docs/           brief, architecture, design, decisions, stories, afk contract (sdd), knowledge for agents (ai)
 ```
 
-`docs/architecture.md` names more packages (`app-shell`, `entities`, `features`, `surfaces`, `lib`, more adapters). A package is created by the first story that needs it, together with its `AGENTS.md`. The lint rules for them exist already.
+`docs/architecture.md` names more packages (`features`, `lib`, more adapters). A package is created by the first story that needs it, together with its `AGENTS.md`. The lint rules for them exist already.
 
 Dependency direction: `core` → `config` → `lib` → `ui` → `entities` → `features` → `surfaces` → `app-shell` → `apps/web`. Adapters import only `core`, and only `app-shell` imports adapters. `apps/api` imports `core` and `config` only. `apps/web` takes only `src/styles` from `ui`.
 

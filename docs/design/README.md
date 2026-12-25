@@ -85,9 +85,11 @@ Written from scratch in `@docket/ui`. supertool's `@supertool/ui` is the example
 |---|---|
 | Base UI, SCSS modules, semantic tokens (`surface`, `on-surface`, `primary-container`…), light and dark | tokens for diff lines and their gutters |
 | Typography, Button, Badge, Card, Checkbox, Field, Textarea, Select | `DiffFile`: one file with hunks, signs and wrapping lines |
-| Alert, Dialog, Skeleton, Toaster | `QueueRow`, `Disclosure` (quiet line, files) |
+| Alert, Dialog, Skeleton, Toaster | `Disclosure` (quiet line, files) |
 | | `ItemList`: numbered requirements with status and proof |
 | | `DecisionPanel`: side panel on desktop, bar on a phone |
+
+`QueueRow` knows the reasons and has texts, so it is a component of the entity `item` in `@docket/entities`, not of the design system.
 
 No charts: nothing in the first version is a trend.
 

@@ -25,6 +25,7 @@ export interface MergedPullRequest {
 
 export interface RepositoryMerges {
   repository: { owner: string; name: string };
+  readAt: string;
   humanLoginList: string[];
   pullRequestList: MergedPullRequest[];
 }

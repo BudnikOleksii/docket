@@ -1,0 +1,21 @@
+.skeleton {
+  display: block;
+
+  max-width: 100%;
+  height: var(--skeleton-height);
+
+  background: var(--surface-container-high);
+  border-radius: var(--radius-small);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    animation: pulse 1.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.45;
+  }
+}

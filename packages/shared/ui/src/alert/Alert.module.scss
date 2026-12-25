@@ -1,0 +1,40 @@
+.alert {
+  display: flex;
+
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-16);
+
+  padding: var(--space-12) var(--space-16);
+
+  border-radius: var(--radius-large);
+}
+
+.warning {
+  color: var(--on-warning-container);
+
+  background: var(--warning-container);
+}
+
+.error {
+  color: var(--on-error-container);
+
+  background: var(--error-container);
+}
+
+.button.button {
+  color: inherit;
+
+  border-color: currentcolor;
+
+  &:hover {
+    text-decoration: underline;
+
+    background: transparent;
+  }
+
+  &:focus-visible {
+    outline-color: currentcolor;
+  }
+}

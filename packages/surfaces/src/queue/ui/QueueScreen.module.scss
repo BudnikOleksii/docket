@@ -1,0 +1,16 @@
+.page {
+  max-width: var(--page-width);
+
+  margin: 0 auto;
+  padding: var(--space-24) var(--space-16) var(--space-64);
+}
+
+.failure {
+  margin: var(--space-16) 0;
+}
+
+@media (min-width: 600px) {
+  .page {
+    padding-top: var(--space-32);
+  }
+}

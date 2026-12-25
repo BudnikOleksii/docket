@@ -3,14 +3,15 @@ import '@docket/ui/src/styles/index.scss';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { IntlProvider } from 'use-intl';
 
+import { AppProviders } from '@docket/app-shell/src/AppProviders';
+import { createPorts } from '@docket/app-shell/src/composition/create-ports';
 import { getSupportedLocale } from '@docket/config/src/i18n/locales';
 
 import { MESSAGES_BY_LOCALE } from './i18n/messages';
 import { routeTree } from './routeTree.gen';
 
-const router = createRouter({ routeTree });
+const router = createRouter({ routeTree, context: createPorts() });
 
 declare module '@tanstack/react-router' {
   interface Register {
@@ -30,8 +31,8 @@ document.documentElement.lang = locale;
 
 createRoot(rootElement).render(
   <StrictMode>
-    <IntlProvider locale={locale} messages={MESSAGES_BY_LOCALE[locale]}>
+    <AppProviders locale={locale} messages={MESSAGES_BY_LOCALE[locale]}>
       <RouterProvider router={router} />
-    </IntlProvider>
+    </AppProviders>
   </StrictMode>,
 );

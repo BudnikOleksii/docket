@@ -4,16 +4,17 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useTranslations } from 'use-intl';
 
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
+import { QueueScreen } from '@docket/surfaces/src/queue/ui/QueueScreen';
 
 const HomePage: FC = () => {
   const translate = useTranslations(I18N_NAMESPACE.homePage);
+  const { backendApi } = Route.useRouteContext();
 
   return (
-    <main>
+    <>
       <title>{translate('documentTitle')}</title>
-      <h1>Docket</h1>
-      <p>{translate('description')}</p>
-    </main>
+      <QueueScreen backendApi={backendApi} />
+    </>
   );
 };
 

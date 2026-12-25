@@ -1,0 +1,9 @@
+{
+  "reason": {
+    "questionNotAnswered": "{count, plural, one {# question} other {# questions}} to you, not answered",
+    "differsFromStory": "Differs from the story: {itemIds}",
+    "reviewNotReadable": "The review cannot be read",
+    "mergedPastReview": "Merged past the review",
+    "userCanNotice": "A user can notice it: <names>{specNames}</names>"
+  }
+}

@@ -18,6 +18,9 @@ export class QueueService {
       new Date(now.getTime() - FETCH_WINDOW_MS),
     );
 
-    return { dayList: prepareQueueDayList({ repositoryList, now, timeZone }) };
+    return {
+      repositoryList: repositoryList.map(({ repository, readAt }) => ({ ...repository, readAt })),
+      dayList: prepareQueueDayList({ repositoryList, now, timeZone }),
+    };
   }
 }
