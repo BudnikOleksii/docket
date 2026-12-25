@@ -12,7 +12,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-25 | D2 (#4) | The must-fix `A3` was fixed outside afk, in #16: the contract test now takes the marker from the scripts of afk. | orchestrator session | product decision, it follows from the row above | about 10 | Nothing |
 | 2026-12-25 | D4 (#6) | The spec review stopped with `needs human`: the story allows only `127.0.0.1`, and a process in a container has to listen on `0.0.0.0` inside it. The owner accepted it, because the port is published on `127.0.0.1` only. | owner; an orchestrator session posted the answer | product decision | 94, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5) and in D5 (#7).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7) and in D6 (#26).
 
 ## Trial story
 
@@ -168,6 +168,54 @@ What it showed:
 Candidates for a story: a risky pull request without a review can show as "Agent stopped"; no card when `approved` is needed for a changed CI script or a `PRD` pull request; "Could not be read" next to "Checked … in" with the same repository; a loading skeleton in the shape of cards; the three rules of `api-boundaries` that the update left out.
 
 The median cost of the team lead over D1 to D5 is 13.66 USD. The [bootstrap plan](bootstrap-plan.md) expected at most 12. Its first conclusion is in [setup-conclusion.md](setup-conclusion.md).
+
+## Story D6
+
+#26, the page of a pull request, merged by the runner in #37 on 2026-12-25. The first story of phase 5, which was meant to be smaller.
+
+| What | D6 (#26) |
+|---|---|
+| Cost of the team lead, USD | 16.84 |
+| Cost of the code reviewer, USD | 2.40 |
+| Cost together, USD | 19.24 |
+| Minutes from the claim to the merge | 98, 35 of them between the question to the owner and the next tick |
+| Minutes of model ticks, team lead | 44.6 |
+| Rounds: spec review / local review / code review / fix | 2 / 1 / 1 / 0 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D6 (#26) | 0.32 | 3.66 | 3.34 | 6.68 | 2.59 | 0.25 | 0 |
+
+Counted separately: the owner's answer on behaviour 5 (a deleted file without a diff links to the diff of the pull request); the owner's `approved` on a risky path, about three minutes after the verdict `pass`; one restart of the code reviewer by the session, at the owner's request, about five minutes before its pause would have ended.
+
+**It was not cheaper, and it was not smaller.** New lines without documents, JSON, images and generated files, counted in the same way for each pull request:
+
+| | D1 | D2 | D3 | D4 | D5 | D6 |
+|---|---|---|---|---|---|---|
+| Files, all kinds | 44 | 50 | 128 | 74 | 104 | 167 |
+| New lines, code and tests | 1,122 | 2,012 | 2,321 | 3,144 | 3,954 | 4,207 |
+| Cost of the team lead, USD | 12.08 | 8.67 | 17.00 | 15.33 | 13.66 | 16.84 |
+
+So D6 does not answer whether a small story costs less. It held an endpoint, a change of the gateway, a new shared component and a new page. The cost does not simply follow the lines either: D3 has about half the lines of D6 and cost more.
+
+What it showed. Nothing of it is fixed yet:
+
+| Category | Finding |
+|---|---|
+| unclear story | Behaviour 5 asked for a link that cannot work for a deleted file. The first spec review noticed it before any code. The question, the second round of the spec and the second review cost 2.70 USD with the new claim, but the same round also fixed a must-fix finding. |
+| script | The team lead was in its backoff when the owner answered: it went on 14 minutes later. The backoff of the code reviewer is known; this is the same one in the other runner. |
+| script | The code reviewer was in its backoff again. After the restart it started 8 minutes after #37 was opened, 2 minutes after CI was green. Fixed in supertool #291, not pulled yet. |
+| environment | The watch of the session had a mistake in its filter and stayed silent for 30 minutes. The owner heard of the question 17 minutes late. A part of the 35 minutes above is therefore not the setup. |
+| environment | The roles call their compose project `afk-<agent-id>`, so the team leads of Docket and supertool share the name `afk-team-lead-1` on one machine. `down --volumes` of one can remove the containers of the other. No damage was seen. A finding for supertool: the name needs the project in it. |
+| environment | The CI job `storybook` took 5 minutes, not half a minute: the download of system packages for Chromium was slow. The tests took 7 seconds. |
+| role | Much of the code was written before its tests ran. The implementer then put 16 deliberate defects into a scratch worktree, and each made the intended test fail. |
+| role | The local review looked at 104 captures as contact sheets and compared the mockup by its source, not by a rendering. |
+| permission | No refused command was found in the sessions of the roles. `pnpm playwright-cli` and `pnpm servers:stop` were used in `implement` and in `review`. |
+
+Candidates for a story: hidden and bidirectional characters in a diff, and a `patch` that GitHub cut, before the owner can approve on this page (D11); the limit of 3,000 files, after which risky files are in neither the card nor the page; line numbers of five digits on a phone.
+
+The median cost of the team lead over D1 to D6 is 14.50 USD, with the review 17.77; the median of its ticks is 41.9 minutes. After D5 it was 13.66, 17.44 and 41.5.
 
 ## Carried over with changes
 
