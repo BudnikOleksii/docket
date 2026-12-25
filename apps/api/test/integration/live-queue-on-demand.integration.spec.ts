@@ -76,6 +76,7 @@ describe('the first request', () => {
 
     expect(await app.fetchQueue()).toEqual({
       repositoryList: [{ owner: 'owner', name: 'demo', readAt: null, failure: null }],
+      waitingList: [],
       dayList: [],
     });
   });

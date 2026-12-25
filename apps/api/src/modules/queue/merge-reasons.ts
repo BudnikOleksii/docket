@@ -2,10 +2,11 @@ import { REASON_CODE } from '@docket/config/src/queue/reason-code';
 
 import type { Review } from './afk-review';
 import type { ReasonDto } from './dtos/reason.dto';
-import type { MergedPullRequest, PullRequestComment } from './queue-input.types';
+import type { MergedPullRequest } from './queue-input.types';
 
-import { parseReview, REVIEW_VERDICT } from './afk-review';
+import { REVIEW_VERDICT } from './afk-review';
 import { getChangedCapabilityList } from './changed-capability-list';
+import { getLatestReview } from './latest-review';
 import { getQuestionList } from './question-list';
 
 interface GetReasonListOptions {
@@ -14,22 +15,6 @@ interface GetReasonListOptions {
 }
 
 const DEPENDENCY_BOT_LOGIN_SET = new Set(['dependabot[bot]', 'renovate[bot]']);
-
-const compareCommentOrder = (left: PullRequestComment, right: PullRequestComment): number =>
-  Date.parse(left.createdAt) - Date.parse(right.createdAt) || left.id - right.id;
-
-const checkIsHuman = (login: string | null, humanLoginList: readonly string[]): boolean =>
-  humanLoginList.some((human) => human.toLowerCase() === login?.toLowerCase());
-
-const getLatestReview = ({
-  pullRequest: { commentList, headSha },
-  humanLoginList,
-}: GetReasonListOptions): Review | undefined =>
-  commentList
-    .filter(({ authorLogin }) => checkIsHuman(authorLogin, humanLoginList))
-    .toSorted(compareCommentOrder)
-    .map(({ body }) => parseReview(body))
-    .findLast((review) => review?.sha === headSha);
 
 const getQuestionReasonList = (body: string | null): ReasonDto[] => {
   const questionList = getQuestionList(body);
@@ -73,6 +58,6 @@ export const getReasonList = ({ pullRequest, humanLoginList }: GetReasonListOpti
     ? []
     : [
         ...getQuestionReasonList(pullRequest.body),
-        ...getReviewReasonList(getLatestReview({ pullRequest, humanLoginList })),
+        ...getReviewReasonList(getLatestReview(pullRequest, humanLoginList)?.review),
         ...getCapabilityReasonList(pullRequest),
       ];

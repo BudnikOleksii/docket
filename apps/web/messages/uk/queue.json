@@ -1,5 +1,20 @@
 {
-  "title": "Змерджено без тебе",
+  "title": "Черга",
+  "waiting": {
+    "title": "{count, plural, one {# чекає на тебе} few {# чекають на тебе} many {# чекають на тебе} other {# чекають на тебе}}",
+    "nothing": "Нічого не чекає на тебе",
+    "notKnown": "Невідомо, що чекає на тебе",
+    "failed": "Не вдалося прочитати: {repositories}.",
+    "time": {
+      "justNow": "щойно",
+      "minutes": "{minutes} хв",
+      "hours": "{hours} год",
+      "hoursAndMinutes": "{hours} год {minutes} хв",
+      "days": "{days} дн",
+      "daysAndHours": "{days} дн {hours} год"
+    }
+  },
+  "merged": "Змерджено без тебе",
   "hint": "Те, на що варто глянути. Решта в тихому рядку.",
   "loading": "Черга завантажується",
   "notRead": "Ще не прочитано: {repositories}.",

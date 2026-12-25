@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
@@ -12,6 +12,7 @@ import {
   preparePullRequest,
   prepareRepository,
   prepareRow,
+  prepareWaitingItem,
   renderQueue,
 } from '../../../test/render-queue';
 import { QueueScreen } from './QueueScreen';
@@ -20,7 +21,6 @@ const NOW = new Date('2026-12-24T13:02:00Z');
 const NO_ANSWER = 'The API does not answer.';
 const ONE_LINK = 1;
 const TWO_REQUESTS = 2;
-const TWO_HEADINGS = 2;
 const TRY_AGAIN = 'Try again';
 
 const setVisibility = async (visibility: DocumentVisibilityState): Promise<void> => {
@@ -46,7 +46,14 @@ const openFailingQueue = async () => {
 };
 
 const getDayNameList = () =>
-  screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent);
+  screen.getAllByRole('heading', { level: 3 }).map(({ textContent }) => textContent);
+
+const getHeadingList = () =>
+  screen
+    .getAllByRole('heading')
+    .map(({ tagName, textContent }) => `${tagName.toLowerCase()} ${textContent}`);
+
+const getMainHeading = () => screen.getByRole('heading', { level: 1 }).textContent;
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW });
@@ -121,10 +128,12 @@ describe('the days', () => {
       quietList: [preparePullRequest({ number: 7 })],
     });
     const { repositoryList } = prepareAnswer();
-    await openQueue({
-      repositoryList: [...repositoryList, prepareRepository({ name: 'docket' })],
-      dayList: [day],
-    });
+    await openQueue(
+      prepareAnswer({
+        repositoryList: [...repositoryList, prepareRepository({ name: 'docket' })],
+        dayList: [day],
+      }),
+    );
 
     expect(screen.getByText('docket #12')).toBeVisible();
     expect(screen.getByText('supertool #7')).toBeInTheDocument();
@@ -182,10 +191,12 @@ describe('the states', () => {
   });
 
   it('name the checked repositories when nothing was merged', async () => {
-    await openQueue({
-      repositoryList: ['supertool', 'docket'].map((name) => prepareRepository({ name })),
-      dayList: [],
-    });
+    await openQueue(
+      prepareAnswer({
+        repositoryList: ['supertool', 'docket'].map((name) => prepareRepository({ name })),
+        dayList: [],
+      }),
+    );
 
     expect(
       screen.getByRole('heading', { name: 'Nothing was merged in the last seven days' }),
@@ -195,7 +206,7 @@ describe('the states', () => {
   });
 
   it('claim no check and no age without a repository', async () => {
-    await openQueue({ repositoryList: [], dayList: [] });
+    await openQueue(prepareAnswer({ repositoryList: [], dayList: [] }));
 
     expect(screen.getByText('Nothing was merged in the last seven days')).toBeVisible();
     expect(document.body.textContent).not.toMatch(/Checked|Updated/u);
@@ -260,15 +271,17 @@ describe('a repository that was never read', () => {
       checked: 'Перевірено 2 хвилини тому в supertool.',
     },
   ])('is not named as checked in the language $locale', async ({ locale, notRead, checked }) => {
-    await openQueue({ repositoryList: [prepareRepository(), NEVER_READ], dayList: [] }, locale);
+    await openQueue(
+      prepareAnswer({ repositoryList: [prepareRepository(), NEVER_READ], dayList: [] }),
+      locale,
+    );
 
     expect(screen.getByText(notRead)).toBeVisible();
     expect(screen.getByText(checked)).toBeVisible();
-    expect(screen.getAllByRole('heading')).toHaveLength(TWO_HEADINGS);
   });
 
   it('claims nothing about merges when it is the only one', async () => {
-    await openQueue({ repositoryList: [NEVER_READ], dayList: [] });
+    await openQueue(prepareAnswer({ repositoryList: [NEVER_READ], dayList: [] }));
 
     expect(screen.getByText('Not read yet: docket.')).toBeVisible();
     expect(screen.queryByText(NOTHING_MERGED)).not.toBeInTheDocument();
@@ -292,7 +305,9 @@ describe('a repository that was never read', () => {
   });
 
   it('leaves a failed refresh without a time', async () => {
-    const fetchQueue = await openQueue({ repositoryList: [NEVER_READ], dayList: [] });
+    const fetchQueue = await openQueue(
+      prepareAnswer({ repositoryList: [NEVER_READ], dayList: [] }),
+    );
     fetchQueue.mockRejectedValue(new Error('no answer'));
     await advanceTime({ minutes: 1 });
 
@@ -359,5 +374,151 @@ describe('the age and the refresh', () => {
     await setVisibility('visible');
 
     expect(fetchQueue).toHaveBeenCalledTimes(TWO_REQUESTS);
+  });
+});
+
+describe('what waits', () => {
+  it.each([
+    { count: 1, en: '1 waits for you', uk: '1 чекає на тебе' },
+    { count: 2, en: '2 wait for you', uk: '2 чекають на тебе' },
+    { count: 5, en: '5 wait for you', uk: '5 чекають на тебе' },
+  ])('has the number $count in the main heading', async ({ count, en, uk }) => {
+    const waitingList = Array.from({ length: count }, (_value, number) =>
+      prepareWaitingItem({ number }),
+    );
+    await openQueue(prepareAnswer({ waitingList }));
+
+    expect(getMainHeading()).toBe(en);
+    cleanup();
+
+    await openQueue(prepareAnswer({ waitingList }), 'uk');
+    expect(getMainHeading()).toBe(uk);
+  });
+
+  it('stands above the merged ones, in the order of the answer', async () => {
+    const waitingList = [
+      prepareWaitingItem({ number: 12, name: 'docket' }),
+      prepareWaitingItem({ number: 7, waitingSince: '2026-12-24T10:22:00Z' }),
+    ];
+    const repositoryList = [prepareRepository(), prepareRepository({ name: 'docket' })];
+    await openQueue(prepareAnswer({ waitingList, repositoryList }));
+    const [cardList] = screen.getAllByRole('list');
+
+    expect(getHeadingList()).toEqual([
+      'h1 2 wait for you',
+      'h2 Merged without you',
+      'h3 Today, December 24',
+    ]);
+    expect(
+      within(cardList as HTMLElement)
+        .getAllByRole('listitem')
+        .map(({ textContent }) => textContent),
+    ).toEqual([
+      'docket #12Question to answerfeat: waits 129 min',
+      'supertool #7Question to answerfeat: waits 72 h 40 min',
+    ]);
+    expect(cardList?.compareDocumentPosition(screen.getByText('Merged without you'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(screen.queryByText(/Checked/u)).not.toBeInTheDocument();
+  });
+
+  it('offers no action but the link', async () => {
+    await openQueue(prepareAnswer({ waitingList: [prepareWaitingItem()], dayList: [] }));
+
+    expect(screen.getAllByRole('link')).toHaveLength(ONE_LINK);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it.each<{ locale: LocaleCode; heading: string }>([
+    { locale: 'en', heading: 'h1 Queue' },
+    { locale: 'uk', heading: 'h1 Черга' },
+  ])('is not counted before the first answer in the language $locale', async (expected) => {
+    const backendApi: BackendApi = { fetchQueue: async () => new Promise(() => undefined) };
+    await renderQueue({
+      locale: expected.locale,
+      screenElement: <QueueScreen backendApi={backendApi} />,
+    });
+
+    expect(getHeadingList()).toEqual([expected.heading]);
+  });
+
+  it('is not counted when the first answer failed', async () => {
+    await openFailingQueue();
+
+    expect(getHeadingList()).toEqual(['h1 Queue']);
+  });
+});
+
+describe('nothing that waits', () => {
+  const FAILURE = {
+    code: 'GITHUB_NOT_ANSWERING',
+    since: '2026-12-24T13:00:00Z',
+    limitEndsAt: null,
+  } as const;
+  const NOT_KNOWN = 'What waits for you is not known';
+
+  it.each<{ locale: LocaleCode; heading: string; checked: string }>([
+    {
+      locale: 'en',
+      heading: 'Nothing waits for you',
+      checked: 'Checked 2 minutes ago in supertool and docket.',
+    },
+    {
+      locale: 'uk',
+      heading: 'Нічого не чекає на тебе',
+      checked: 'Перевірено 2 хвилини тому в supertool і docket.',
+    },
+  ])('is said with the check in the language $locale', async ({ locale, heading, checked }) => {
+    const repositoryList = ['supertool', 'docket'].map((name) => prepareRepository({ name }));
+    await openQueue(prepareAnswer({ repositoryList }), locale);
+    const day = screen.getByRole('heading', { level: 3 });
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(heading);
+    expect(screen.getByText(checked).compareDocumentPosition(day)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it.each<{ locale: LocaleCode; heading: string; failed: string }>([
+    { locale: 'en', heading: NOT_KNOWN, failed: 'Could not be read: docket.' },
+    {
+      locale: 'uk',
+      heading: 'Невідомо, що чекає на тебе',
+      failed: 'Не вдалося прочитати: docket.',
+    },
+  ])('is not said after a failure in $locale', async ({ locale, heading, failed }) => {
+    const repositoryList = [
+      prepareRepository(),
+      prepareRepository({ name: 'docket', failure: FAILURE }),
+    ];
+    await openQueue(prepareAnswer({ repositoryList }), locale);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(heading);
+    expect(screen.getByText(failed)).toBeVisible();
+    expect(screen.queryByText(/Checked|Перевірено/u)).not.toBeInTheDocument();
+  });
+
+  it.each([{ failure: null }, { failure: FAILURE }])(
+    'is not said when a repository was never read, with $failure',
+    async ({ failure }) => {
+      const neverRead = prepareRepository({ name: 'docket', readAt: null, failure });
+      await openQueue(prepareAnswer({ repositoryList: [prepareRepository(), neverRead] }));
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(NOT_KNOWN);
+      expect(screen.getByText('Not read yet: docket.')).toBeVisible();
+      expect(screen.queryByText(/Could not be read/u)).not.toBeInTheDocument();
+    },
+  );
+
+  it('does not matter while something waits', async () => {
+    const repositoryList = [
+      prepareRepository(),
+      prepareRepository({ name: 'docket', failure: FAILURE }),
+    ];
+    await openQueue(prepareAnswer({ repositoryList, waitingList: [prepareWaitingItem()] }));
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('1 waits for you');
+    expect(screen.queryByText(/Could not be read/u)).not.toBeInTheDocument();
   });
 });

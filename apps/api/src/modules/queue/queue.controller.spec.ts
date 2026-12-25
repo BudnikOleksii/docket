@@ -6,7 +6,7 @@ import { QueueController } from './queue.controller';
 
 describe('QueueController', () => {
   it('returns the queue for the time zone of the request', async () => {
-    const answer = { repositoryList: [], dayList: [] };
+    const answer = { repositoryList: [], waitingList: [], dayList: [] };
     const list = vi.fn(async () => answer);
     const controller = new QueueController({ list } as unknown as QueueService);
 

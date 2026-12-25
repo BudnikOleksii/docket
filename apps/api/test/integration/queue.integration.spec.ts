@@ -13,6 +13,34 @@ const CLOSED_PORT_URL = 'postgres://test:test@127.0.0.1:1/test';
 const NOTICE = 'USER_CAN_NOTICE';
 const QUESTION = 'QUESTION_NOT_ANSWERED';
 
+const RECORDED_WAITING_LIST = [
+  {
+    repository: { owner: 'owner', name: 'supertool' },
+    number: 229,
+    title: "fix(afk): carry out the owner's comments on the pull request of a story (SDD-12)",
+    url: 'https://github.com/owner/supertool/pull/229',
+    waitingSince: '2026-12-24T12:17:17Z',
+    reason: {
+      code: 'APPROVAL_NEEDED',
+      riskyLineCount: 325,
+      riskyKindList: ['AGENT_RULES'],
+      riskyDirectoryList: [],
+    },
+  },
+  {
+    repository: { owner: 'owner', name: 'supertool' },
+    number: 230,
+    title: 'The import screen reads well on a phone',
+    url: 'https://github.com/owner/supertool/issues/230',
+    waitingSince: '2026-12-24T12:41:38Z',
+    reason: {
+      code: 'AGENT_STOPPED',
+      itemIdList: ['A2'],
+      reportSentence: "This story waits for the owner's decision on `A2`.",
+    },
+  },
+];
+
 const summarize = ({ dayList }: QueueResponseDto) =>
   dayList.map(({ date, mergedCount, rowList, quietList }) => ({
     date,
@@ -106,8 +134,10 @@ describe('GET /api/queue', () => {
     });
   });
 
-  it('names the recorded repository and the time of the recording, without a failure', async () => {
-    const { repositoryList } = await fetchQueue('Europe/Kyiv');
+  it('names the recorded repository, the time of the recording and what waits, the oldest first', async () => {
+    const { repositoryList, waitingList } = await fetchQueue('Europe/Kyiv');
+
+    expect(waitingList).toEqual(RECORDED_WAITING_LIST);
 
     expect(repositoryList).toEqual([
       { owner: 'owner', name: 'supertool', readAt: '2026-12-24T13:00:00Z', failure: null },

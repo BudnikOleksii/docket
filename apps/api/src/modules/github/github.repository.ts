@@ -15,9 +15,11 @@ import { itemAnswersSchema, repositoryAnswersSchema } from './stored-answer.sche
 
 export interface StoredItem {
   number: number;
-  headSha: string;
+  /** Null for an issue. */
+  headSha: string | null;
   updatedAt: Date;
-  mergedAt: Date;
+  /** Null for an open item. */
+  mergedAt: Date | null;
   readAt: Date;
   answers: ItemAnswers;
 }

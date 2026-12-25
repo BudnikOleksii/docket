@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-import type { fileContentSchema } from './github-response.schema';
+import type { AfkConfig, fileContentSchema } from './github-response.schema';
 
 import { afkConfigSchema } from './github-response.schema';
 
@@ -14,8 +14,5 @@ const parseJson = (text: string): unknown => {
   }
 };
 
-export const decodeAfkConfig = ({
-  content,
-  encoding,
-}: FileContent): z.infer<typeof afkConfigSchema> | undefined =>
+export const decodeAfkConfig = ({ content, encoding }: FileContent): AfkConfig | undefined =>
   afkConfigSchema.safeParse(parseJson(Buffer.from(content, encoding).toString('utf8'))).data;

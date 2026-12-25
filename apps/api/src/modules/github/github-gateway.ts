@@ -8,6 +8,10 @@ interface ChangedFile {
   status: string;
 }
 
+interface ReviewedFile extends ChangedFile {
+  lineCount: number;
+}
+
 interface IssueComment {
   id: number;
   authorLogin: string | null;
@@ -27,21 +31,58 @@ export interface MergedPullRequest {
   commentList: IssueComment[];
 }
 
+interface LabelEvent {
+  labelName: string;
+  actorLogin: string | null;
+  createdAt: string;
+}
+
+export interface OpenIssue {
+  number: number;
+  title: string;
+  url: string;
+  createdAt: string;
+  labelNameList: string[];
+  labelEventList: LabelEvent[];
+  commentList: IssueComment[];
+}
+
+export interface OpenPullRequest extends OpenIssue {
+  authorLogin: string | null;
+  isDraft: boolean;
+  isFromFork: boolean;
+  branch: string;
+  headSha: string;
+  /** Null when it is not known. */
+  headPushedAt: string | null;
+  fileList: ReviewedFile[];
+}
+
+/** What `afk.config.json` of a repository says. */
+export interface RepositoryRules {
+  humanLoginList: string[];
+  labelNames: { approved: string; needsHuman: string; needsInput: string };
+  riskyPathList: string[];
+  branchPrefix: string | null;
+}
+
 interface RepositoryFailure {
   code: RepositoryFailureCode;
   since: string;
   limitEndsAt: string | null;
 }
 
-export interface RepositoryMerges {
+export interface RepositoryItems extends RepositoryRules {
   repository: { owner: string; name: string };
   readAt: string | null;
   failure: RepositoryFailure | null;
-  humanLoginList: string[];
   pullRequestList: MergedPullRequest[];
+  openPullRequestList: OpenPullRequest[];
+  openIssueList: OpenIssue[];
 }
 
 export interface GitHubGateway {
   getNow: () => Date;
-  fetchMergedList: (mergedSince: Date) => Promise<RepositoryMerges[]>;
+  /** The merges since `mergedSince` and everything that is open, from one reading. */
+  fetchRepositoryList: (mergedSince: Date) => Promise<RepositoryItems[]>;
 }

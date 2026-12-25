@@ -6,6 +6,11 @@ export interface ChangedFile {
   status: string;
 }
 
+export interface ReviewedFile extends ChangedFile {
+  /** Added and deleted lines. */
+  lineCount: number;
+}
+
 export interface PullRequestComment {
   id: number;
   authorLogin: string | null;
@@ -37,4 +42,44 @@ export interface RepositoryMerges {
   failure: RepositoryFailure | null;
   humanLoginList: string[];
   pullRequestList: MergedPullRequest[];
+}
+
+export interface LabelEvent {
+  labelName: string;
+  actorLogin: string | null;
+  createdAt: string;
+}
+
+export interface OpenIssue {
+  number: number;
+  title: string;
+  url: string;
+  createdAt: string;
+  labelNameList: string[];
+  labelEventList: LabelEvent[];
+  commentList: PullRequestComment[];
+}
+
+export interface OpenPullRequest extends OpenIssue {
+  authorLogin: string | null;
+  isDraft: boolean;
+  isFromFork: boolean;
+  branch: string;
+  headSha: string;
+  headPushedAt: string | null;
+  fileList: ReviewedFile[];
+}
+
+interface LabelNames {
+  approved: string;
+  needsHuman: string;
+  needsInput: string;
+}
+
+export interface RepositoryItems extends RepositoryMerges {
+  labelNames: LabelNames;
+  riskyPathList: string[];
+  branchPrefix: string | null;
+  openPullRequestList: OpenPullRequest[];
+  openIssueList: OpenIssue[];
 }

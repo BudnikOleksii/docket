@@ -1,0 +1,10 @@
+.list {
+  display: grid;
+
+  gap: var(--space-8);
+
+  margin: var(--space-20) 0 0;
+  padding: 0;
+
+  list-style: none;
+}

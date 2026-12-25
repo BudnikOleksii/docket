@@ -1,5 +1,20 @@
 {
-  "title": "Merged without you",
+  "title": "Queue",
+  "waiting": {
+    "title": "{count, plural, one {# waits for you} other {# wait for you}}",
+    "nothing": "Nothing waits for you",
+    "notKnown": "What waits for you is not known",
+    "failed": "Could not be read: {repositories}.",
+    "time": {
+      "justNow": "just now",
+      "minutes": "{minutes} min",
+      "hours": "{hours} h",
+      "hoursAndMinutes": "{hours} h {minutes} min",
+      "days": "{days} d",
+      "daysAndHours": "{days} d {hours} h"
+    }
+  },
+  "merged": "Merged without you",
   "hint": "What may need a look. The rest is in the quiet line.",
   "loading": "Loading the queue",
   "notRead": "Not read yet: {repositories}.",

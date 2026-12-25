@@ -21,18 +21,29 @@ interface Answer {
   isBroken?: boolean;
 }
 
-export interface LocalPull {
+export interface LocalIssue {
   number: number;
   updatedAt: string;
+  title?: string;
+  labelNameList?: string[];
+  labelEventList?: { labelName: string; createdAt: string }[];
+  commentList?: { body: string; createdAt: string }[];
+}
+
+export interface LocalPull extends LocalIssue {
+  /** Without it the pull request is closed, merged or not. */
+  isOpen?: boolean;
   mergedAt: string | null;
   headSha?: string;
-  title?: string;
+  branch?: string;
+  /** Without it GitHub knows no push of the branch. */
+  pushedAt?: string;
   fileNameList?: string[];
-  commentList?: { body: string; createdAt: string }[];
 }
 
 interface LocalRepository {
   pullList: LocalPull[];
+  issueList?: LocalIssue[];
   config?: unknown;
 }
 
@@ -44,29 +55,128 @@ const NOT_FOUND = 404;
 const DEFAULT_PAGE_SIZE = 30;
 const LOOPBACK = '127.0.0.1';
 const REPOSITORY_PATH = /^\/repos\/(?<fullName>[^/]+\/[^/]+)\/(?<rest>.+)$/u;
-const ITEM_PATH = /^(?:pulls|issues)\/(?<number>\d+)\/(?<kind>files|comments)$/u;
+const ITEM_PATH = /^(?:pulls|issues)\/(?<number>\d+)\/(?<kind>files|comments|events)$/u;
 
-const preparePull = (pull: LocalPull, fullName: string) => ({
-  number: pull.number,
-  title: pull.title ?? `feat: change ${pull.number}`,
-  html_url: `https://github.com/${fullName}/pull/${pull.number}`,
+const CREATED_AT = '2026-12-24T08:00:00Z';
+
+export const DEFAULT_CONFIG = {
+  humans: ['owner'],
+  labels: { approved: 'approved', needsHuman: 'needs human', needsInput: 'needs input' },
+  riskyPaths: ['scripts/afk/**'],
+  project: { branchPrefix: 'DOCKET-' },
+};
+
+const prepareEntry = (item: LocalIssue) => ({
+  number: item.number,
+  title: item.title ?? `feat: change ${item.number}`,
   body: null,
   user: { login: 'owner' },
-  updated_at: pull.updatedAt,
-  merged_at: pull.mergedAt,
-  head: { sha: pull.headSha ?? `sha-${pull.number}` },
-  labels: [{ name: 'a field that Docket does not read' }],
+  created_at: CREATED_AT,
+  updated_at: item.updatedAt,
+  labels: (item.labelNameList ?? []).map((name) => ({ name, color: 'ffffff' })),
 });
 
-const prepareItemPart = (pull: LocalPull | undefined, kind: string | undefined): unknown[] =>
-  kind === 'files'
-    ? (pull?.fileNameList ?? []).map((filename) => ({ filename, status: 'modified' }))
-    : (pull?.commentList ?? []).map(({ body, createdAt }, index) => ({
+const getHeadSha = ({ headSha, number }: LocalPull): string => headSha ?? `sha-${number}`;
+
+const getBranch = ({ branch, number }: LocalPull): string => branch ?? `branch-${number}`;
+
+const preparePull = (pull: LocalPull, fullName: string) => ({
+  ...prepareEntry(pull),
+  html_url: `https://github.com/${fullName}/pull/${pull.number}`,
+  draft: false,
+  merged_at: pull.mergedAt,
+  head: { sha: getHeadSha(pull), ref: getBranch(pull), repo: { full_name: fullName } },
+  base: { ref: 'main', repo: { full_name: fullName } },
+});
+
+const preparePullList = (
+  { pullList }: LocalRepository,
+  fullName: string,
+  state: string | null,
+): unknown[] =>
+  pullList
+    .filter(({ isOpen = false }) => isOpen === (state === 'open'))
+    .toSorted((left, right) => right.updatedAt.localeCompare(left.updatedAt))
+    .map((pull) => preparePull(pull, fullName));
+
+const prepareIssueEntry = (issue: LocalIssue, fullName: string) => ({
+  ...prepareEntry(issue),
+  html_url: `https://github.com/${fullName}/issues/${issue.number}`,
+});
+
+/** GitHub lists open pull requests as issues too. */
+const prepareIssueList = (
+  { pullList, issueList = [] }: LocalRepository,
+  fullName: string,
+): unknown[] => [
+  ...issueList.map((issue) => prepareIssueEntry(issue, fullName)),
+  ...pullList
+    .filter(({ isOpen }) => isOpen)
+    .map((pull) => Object.assign(prepareIssueEntry(pull, fullName), { pull_request: {} })),
+];
+
+const prepareActivityList = ({ pullList }: LocalRepository, ref: string | null): unknown[] =>
+  pullList.flatMap((pull) =>
+    pull.pushedAt !== undefined && ref === `refs/heads/${getBranch(pull)}`
+      ? [{ ref, after: getHeadSha(pull), timestamp: pull.pushedAt, activity_type: 'push' }]
+      : [],
+  );
+
+const prepareItemPart = (
+  item: Partial<LocalPull> | undefined,
+  kind: string | undefined,
+): unknown[] => {
+  if (kind === 'files') {
+    return (item?.fileNameList ?? []).map((filename) => ({
+      filename,
+      status: 'modified',
+      additions: 2,
+      deletions: 1,
+    }));
+  }
+
+  return kind === 'events'
+    ? (item?.labelEventList ?? []).map(({ labelName, createdAt }) => ({
+        event: 'labeled',
+        actor: { login: 'owner' },
+        created_at: createdAt,
+        label: { name: labelName },
+      }))
+    : (item?.commentList ?? []).map(({ body, createdAt }, index) => ({
         id: index,
         user: { login: 'owner' },
         created_at: createdAt,
         body,
       }));
+};
+
+const prepareEntryList = (
+  { pathname, searchParams }: URL,
+  repository: LocalRepository,
+): unknown[] => {
+  const { fullName = '', rest = '' } = REPOSITORY_PATH.exec(pathname)?.groups ?? {};
+  const { number, kind } = ITEM_PATH.exec(rest)?.groups ?? {};
+
+  if (number !== undefined) {
+    const itemList: Partial<LocalPull>[] = [
+      ...repository.pullList,
+      ...(repository.issueList ?? []),
+    ];
+
+    return prepareItemPart(
+      itemList.find((item) => item.number === Number(number)),
+      kind,
+    );
+  }
+
+  if (rest === 'activity') {
+    return prepareActivityList(repository, searchParams.get('ref'));
+  }
+
+  return rest === 'issues'
+    ? prepareIssueList(repository, fullName)
+    : preparePullList(repository, fullName, searchParams.get('state'));
+};
 
 const prepareConfigFile = (config: unknown) => ({
   type: 'file',
@@ -156,29 +266,14 @@ export class LocalGitHub {
     const url = new URL(path, this.baseUrl);
     const { fullName = '', rest = '' } = REPOSITORY_PATH.exec(url.pathname)?.groups ?? {};
     const repository = this.repositoryByName.get(fullName);
-    const { pullList = [], config = { humans: ['owner'] } } = repository ?? {};
 
-    if (repository === undefined || (rest.startsWith('contents/') && config === null)) {
+    if (repository === undefined || (rest.startsWith('contents/') && repository.config === null)) {
       return { status: NOT_FOUND, body: { message: 'Not Found' } };
     }
 
-    if (rest === 'contents/afk.config.json') {
-      return { body: prepareConfigFile(config) };
-    }
-
-    const { number, kind } = ITEM_PATH.exec(rest)?.groups ?? {};
-
-    return this.preparePage(
-      url,
-      number === undefined
-        ? pullList
-            .toSorted((left, right) => right.updatedAt.localeCompare(left.updatedAt))
-            .map((pull) => preparePull(pull, fullName))
-        : prepareItemPart(
-            pullList.find((pull) => pull.number === Number(number)),
-            kind,
-          ),
-    );
+    return rest === 'contents/afk.config.json'
+      ? { body: prepareConfigFile(repository.config ?? DEFAULT_CONFIG) }
+      : this.preparePage(url, prepareEntryList(url, repository));
   }
 
   private preparePage({ searchParams }: URL, entryList: unknown[]): Answer {

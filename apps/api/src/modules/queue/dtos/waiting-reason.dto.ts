@@ -1,0 +1,56 @@
+import { ApiProperty } from '@nestjs/swagger';
+
+import type { RiskyKind } from '@docket/config/src/queue/risky-kind';
+import { RISKY_KIND } from '@docket/config/src/queue/risky-kind';
+import { WAITING_REASON_CODE } from '@docket/config/src/queue/waiting-reason-code';
+
+export class ApprovalNeededReasonDto {
+  @ApiProperty({ type: String, enum: [WAITING_REASON_CODE.ApprovalNeeded] })
+  code!: typeof WAITING_REASON_CODE.ApprovalNeeded;
+
+  @ApiProperty({ type: 'integer', description: 'Added and deleted lines of the risky files' })
+  riskyLineCount!: number;
+
+  @ApiProperty({ enum: Object.values(RISKY_KIND), isArray: true })
+  riskyKindList!: RiskyKind[];
+
+  @ApiProperty({
+    type: [String],
+    description: 'Directories of the risky files without a kind; a file in the root is its name',
+  })
+  riskyDirectoryList!: string[];
+}
+
+export class DeviationToAcceptReasonDto {
+  @ApiProperty({ type: String, enum: [WAITING_REASON_CODE.DeviationToAccept] })
+  code!: typeof WAITING_REASON_CODE.DeviationToAccept;
+
+  @ApiProperty({ type: [String], description: 'Empty when the review cannot be read' })
+  itemIdList!: string[];
+}
+
+export class AgentStoppedReasonDto {
+  @ApiProperty({ type: String, enum: [WAITING_REASON_CODE.AgentStopped] })
+  code!: typeof WAITING_REASON_CODE.AgentStopped;
+
+  @ApiProperty({ type: [String], description: 'Story items with an open deviation' })
+  itemIdList!: string[];
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'The first sentence of the last report, raw Markdown',
+  })
+  reportSentence!: string | null;
+}
+
+export class QuestionToAnswerReasonDto {
+  @ApiProperty({ type: String, enum: [WAITING_REASON_CODE.QuestionToAnswer] })
+  code!: typeof WAITING_REASON_CODE.QuestionToAnswer;
+}
+
+export type WaitingReasonDto =
+  | ApprovalNeededReasonDto
+  | DeviationToAcceptReasonDto
+  | AgentStoppedReasonDto
+  | QuestionToAnswerReasonDto;

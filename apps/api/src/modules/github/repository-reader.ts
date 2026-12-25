@@ -1,21 +1,22 @@
-import type { z } from 'zod';
-
 import { REPOSITORY_FAILURE_CODE } from '@docket/config/src/repository/repository-failure-code';
 
 import type { GitHubClient } from './github-client';
-import type { Pull } from './github-response.schema';
+import type { AfkConfig, Issue, OpenPull, Pull } from './github-response.schema';
 import type { StoredItem, StoredRepository } from './github.repository';
-import type { RepositoryAnswers, StoredAnswer } from './stored-answer.schema';
+import type { RepositoryAnswers } from './stored-answer.schema';
 
+import { checkIsPullOfIssue } from './check-is-pull-of-issue';
 import { decodeAfkConfig } from './decode-afk-config';
 import { GitHubError } from './github-error';
 import {
-  commentListSchema,
   fileContentSchema,
-  fileListSchema,
+  issueListSchema,
+  openPullListSchema,
   pullListSchema,
 } from './github-response.schema';
+import { ItemReader } from './item-reader';
 import { mapWithLimit } from './map-with-limit';
+import { PageReader } from './page-reader';
 
 interface RepositoryReaderOptions {
   client: GitHubClient;
@@ -32,26 +33,19 @@ interface Reading {
   numberList: number[];
 }
 
-interface FetchPageListOptions<T> {
-  path: string;
-  schema: z.ZodType<T[]>;
-  storedPageList: readonly StoredAnswer<T[]>[] | undefined;
-  checkIsLastPage?: (page: T[], pageNumber: number) => boolean;
-}
-
 interface MergedPull {
   pull: Pull;
   mergedAt: Date;
 }
 
-const PAGE_SIZE = 100;
-const FIRST_PAGE = 1;
-// GitHub gives at most 3000 files of a pull request.
-const LAST_FILE_PAGE = 30;
-// Each pull request has one request for its files and one for its comments at a time.
-const PULLS_AT_A_TIME = 5;
-// `updated_at` has whole seconds, so a comment of the same second would be lost without a margin.
-const SETTLED_AFTER_MS = 60_000;
+interface ItemTask {
+  number: number;
+  /** Gives nothing when what is stored is still right. */
+  fetchChangedItem: () => Promise<StoredItem | undefined>;
+}
+
+// Each item has at most two requests at a time.
+const ITEMS_AT_A_TIME = 5;
 const FOUND = 200;
 const NOT_FOUND = 404;
 
@@ -77,15 +71,11 @@ const replaceConfigProblem = (failure: GitHubError): GitHubError =>
     ? new GitHubError({ code: REPOSITORY_FAILURE_CODE.ConfigNotReadable, status: failure.status })
     : failure;
 
-const checkIsUnchanged = (item: StoredItem | undefined, pull: Pull): boolean => {
-  const updatedTime = Date.parse(pull.updated_at);
-
-  return (
-    item !== undefined &&
-    item.updatedAt.getTime() === updatedTime &&
-    item.readAt.getTime() >= updatedTime + SETTLED_AFTER_MS
-  );
-};
+const getUniqueList = <T extends { number: number }>(pageList: readonly { data: T[] }[]): T[] => [
+  ...new Map(
+    pageList.flatMap(({ data }) => data.map((entry) => [entry.number, entry] as const)),
+  ).values(),
+];
 
 /** Reads one repository once. It stores nothing, so a failure in the middle changes nothing. */
 export class RepositoryReader {
@@ -93,41 +83,92 @@ export class RepositoryReader {
 
   private readonly path: string;
 
-  private readonly storedItemByNumber: ReadonlyMap<number, StoredItem>;
-
   private readonly firstFailure = new AbortController();
 
+  private readonly pageReader: PageReader;
+
   constructor(options: RepositoryReaderOptions) {
-    const { repository, stored } = options;
+    const { client, repository, signal } = options;
     this.options = options;
     this.path = `/repos/${repository.owner}/${repository.name}`;
-    this.storedItemByNumber = new Map(stored.itemList.map((item) => [item.number, item]));
+    this.pageReader = new PageReader({
+      client,
+      signal: AbortSignal.any([signal, this.firstFailure.signal]),
+    });
   }
 
+  /** What is open is read before what is closed, so a merge in between is in one of them. */
   async read(): Promise<Reading> {
+    const openPullPageList = await this.fetchOpenPullPageList();
+    const issuePageList = await this.fetchIssuePageList();
+    const { configAnswer, config } = await this.fetchConfig();
     const pullPageList = await this.fetchPullPageList();
-    const config = await this.fetchConfig();
-    const mergedPullList = this.getMergedPullList(pullPageList);
+    const answers = { pullPageList, openPullPageList, issuePageList, config: configAnswer };
+    const taskList = this.prepareTaskList(answers, config);
+    const changedItemList = await mapWithLimit({
+      inputList: taskList,
+      limit: ITEMS_AT_A_TIME,
+      convert: async (task) => this.runTask(task),
+    });
 
     return {
-      answers: { pullPageList, config },
-      changedItemList: await mapWithLimit({
-        inputList: mergedPullList.filter(
-          ({ pull }) => !checkIsUnchanged(this.storedItemByNumber.get(pull.number), pull),
-        ),
-        limit: PULLS_AT_A_TIME,
-        convert: async (mergedPull) => this.fetchItem(mergedPull),
-      }),
-      numberList: mergedPullList.map(({ pull }) => pull.number),
+      answers,
+      changedItemList: changedItemList.filter((item) => item !== undefined),
+      numberList: taskList.map(({ number }) => number),
     };
   }
 
-  private getMergedPullList(pullPageList: RepositoryAnswers['pullPageList']): MergedPull[] {
-    const pullByNumber = new Map(
-      pullPageList.flatMap(({ data }) => data.map((pull) => [pull.number, pull] as const)),
-    );
+  private async runTask({ fetchChangedItem }: ItemTask): Promise<StoredItem | undefined> {
+    try {
+      return await fetchChangedItem();
+    } catch (error) {
+      this.firstFailure.abort();
 
-    return [...pullByNumber.values()].flatMap((pull) => {
+      throw error;
+    }
+  }
+
+  private prepareTaskList(answers: RepositoryAnswers, config: AfkConfig): ItemTask[] {
+    const { stored, startedAt } = this.options;
+    const closedNumberSet = new Set(
+      answers.pullPageList.flatMap(({ data }) => data.map(({ number }) => number)),
+    );
+    const openPullList = getUniqueList(answers.openPullPageList).filter(
+      ({ number }) => !closedNumberSet.has(number),
+    );
+    const issueList = getUniqueList(answers.issuePageList).filter(
+      (issue) => issue.pull_request === undefined,
+    );
+    const itemReader = new ItemReader({
+      pageReader: this.pageReader,
+      path: this.path,
+      storedItemList: stored.itemList,
+      startedAt,
+      config,
+    });
+
+    return [
+      ...this.getMergedPullList(answers.pullPageList).map(({ pull, mergedAt }) => ({
+        number: pull.number,
+        fetchChangedItem: async () => itemReader.fetchMergedPull(pull, mergedAt),
+      })),
+      ...openPullList.map((openPull: OpenPull) => ({
+        number: openPull.number,
+        fetchChangedItem: async () => itemReader.fetchOpenPull(openPull),
+      })),
+      ...issueList.map((issue: Issue) => ({
+        number: issue.number,
+        fetchChangedItem: async () =>
+          itemReader.fetchIssue(
+            issue,
+            openPullList.some((pull) => checkIsPullOfIssue({ pull, issue, config })),
+          ),
+      })),
+    ];
+  }
+
+  private getMergedPullList(pullPageList: RepositoryAnswers['pullPageList']): MergedPull[] {
+    return getUniqueList(pullPageList).flatMap((pull) => {
       const mergedAt = pull.merged_at === null ? undefined : new Date(pull.merged_at);
 
       return mergedAt !== undefined && mergedAt >= this.options.mergedSince
@@ -136,89 +177,55 @@ export class RepositoryReader {
     });
   }
 
-  private async fetchPullPageList(): Promise<RepositoryAnswers['pullPageList']> {
-    const { stored, mergedSince } = this.options;
-
+  /** The first request: here a 404 means that the token cannot see the repository. */
+  private async fetchOpenPullPageList(): Promise<RepositoryAnswers['openPullPageList']> {
     return replaceFailure(
-      this.fetchPageList({
-        path: `${this.path}/pulls?state=closed&sort=updated&direction=desc&`,
-        schema: pullListSchema,
-        storedPageList: stored.answers?.pullPageList,
-        checkIsLastPage: (page) => page.some((pull) => new Date(pull.updated_at) < mergedSince),
+      this.pageReader.fetchPageList({
+        path: `${this.path}/pulls?state=open&sort=created&direction=asc&`,
+        schema: openPullListSchema,
+        storedPageList: this.options.stored.answers?.openPullPageList,
       }),
       replaceMissingRepository,
     );
   }
 
-  private async fetchConfig(): Promise<RepositoryAnswers['config']> {
-    const { client, stored, signal } = this.options;
-    const config = await replaceFailure(
-      client.fetchAnswer({
+  private async fetchIssuePageList(): Promise<RepositoryAnswers['issuePageList']> {
+    return this.pageReader.fetchPageList({
+      path: `${this.path}/issues?state=open&sort=created&direction=asc&`,
+      schema: issueListSchema,
+      storedPageList: this.options.stored.answers?.issuePageList,
+    });
+  }
+
+  private async fetchPullPageList(): Promise<RepositoryAnswers['pullPageList']> {
+    const { stored, mergedSince } = this.options;
+
+    return this.pageReader.fetchPageList({
+      path: `${this.path}/pulls?state=closed&sort=updated&direction=desc&`,
+      schema: pullListSchema,
+      storedPageList: stored.answers?.pullPageList,
+      checkIsLastPage: (page) => page.some((pull) => new Date(pull.updated_at) < mergedSince),
+    });
+  }
+
+  private async fetchConfig(): Promise<{
+    configAnswer: RepositoryAnswers['config'];
+    config: AfkConfig;
+  }> {
+    const configAnswer = await replaceFailure(
+      this.pageReader.fetchAnswer({
         path: `${this.path}/contents/afk.config.json`,
         schema: fileContentSchema,
-        stored: stored.answers?.config,
-        signal,
+        stored: this.options.stored.answers?.config,
       }),
       replaceConfigProblem,
     );
+    const config = decodeAfkConfig(configAnswer.data);
 
-    if (decodeAfkConfig(config.data) === undefined) {
+    if (config === undefined) {
       throw new GitHubError({ code: REPOSITORY_FAILURE_CODE.ConfigNotReadable, status: FOUND });
     }
 
-    return config;
-  }
-
-  private async fetchItem({ pull, mergedAt }: MergedPull): Promise<StoredItem> {
-    const storedAnswers = this.storedItemByNumber.get(pull.number)?.answers;
-
-    try {
-      const [filePageList, commentPageList] = await Promise.all([
-        this.fetchPageList({
-          path: `${this.path}/pulls/${pull.number}/files?`,
-          schema: fileListSchema,
-          storedPageList: storedAnswers?.filePageList,
-          checkIsLastPage: (_page, pageNumber) => pageNumber === LAST_FILE_PAGE,
-        }),
-        this.fetchPageList({
-          path: `${this.path}/issues/${pull.number}/comments?`,
-          schema: commentListSchema,
-          storedPageList: storedAnswers?.commentPageList,
-        }),
-      ]);
-
-      return {
-        number: pull.number,
-        headSha: pull.head.sha,
-        updatedAt: new Date(pull.updated_at),
-        mergedAt,
-        readAt: this.options.startedAt,
-        answers: { pull, filePageList, commentPageList },
-      };
-    } catch (error) {
-      this.firstFailure.abort();
-
-      throw error;
-    }
-  }
-
-  private async fetchPageList<T>(
-    options: FetchPageListOptions<T>,
-    pageNumber: number = FIRST_PAGE,
-  ): Promise<StoredAnswer<T[]>[]> {
-    const { path, schema, storedPageList, checkIsLastPage } = options;
-    const page = await this.options.client.fetchAnswer({
-      path: `${path}per_page=${PAGE_SIZE}&page=${pageNumber}`,
-      schema,
-      stored: storedPageList?.[pageNumber - FIRST_PAGE],
-      signal: AbortSignal.any([this.options.signal, this.firstFailure.signal]),
-    });
-    const { data, hasNextPage } = page;
-    // A full page that got a successor still answers 304, so its stored link says nothing.
-    const canHaveNextPage = data.length >= PAGE_SIZE || (hasNextPage && data.length > 0);
-
-    return canHaveNextPage && checkIsLastPage?.(data, pageNumber) !== true
-      ? [page, ...(await this.fetchPageList(options, pageNumber + 1))]
-      : [page];
+    return { configAnswer, config };
   }
 }
