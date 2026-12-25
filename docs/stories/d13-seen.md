@@ -1,6 +1,6 @@
 # What the owner has looked at leaves the queue
 
-Blocked by D8 and D10 (put the issue numbers here)
+Blocked by D8b and D10 (put the issue numbers here)
 
 ## What
 
