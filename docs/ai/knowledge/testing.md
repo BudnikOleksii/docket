@@ -21,7 +21,7 @@ Long-form companion of the root `AGENTS.md` (hard rule 5: tests ship in the same
 
 - One package: `pnpm --filter @docket/<name> test`. One file: `pnpm --filter @docket/<name> exec vitest run <file>`.
 - Turbo caches `test`. When the run is your proof: `pnpm turbo run test --filter=@docket/<name> --force`. Never `pnpm --filter @docket/<name> test --force`: `--force` then reaches vitest, which rejects it.
-- Do not run `pnpm test:e2e` as an extra step. `pnpm push` runs the suite when the commits can affect the app.
+- Do not run the whole `pnpm test:e2e` as an extra step. The job `e2e` of the pull request runs it when the change can affect the app; a push does not. Run one spec yourself when you wrote or changed it, or when the change is visible in the baselines: `apps/e2e/AGENTS.md`.
 
 ## API specs
 

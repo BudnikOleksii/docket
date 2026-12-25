@@ -1,10 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, posix } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
+  checkIsLocalManifestChange,
   formatGithubOutput,
+  getDiffDecision,
   getJobDecision,
   JOB,
   JOB_LIST,
+  listChangedScriptList,
+  listCiScriptNameList,
   mergeJobDecisionList,
   prepareFullRunDecision,
   REASON,
@@ -24,6 +32,37 @@ const ANY_CODE_JOB_LIST = [
   JOB.TEST,
   JOB.STORYBOOK,
 ];
+
+const OPS_DIR = import.meta.dirname;
+const ROOT_DIR = join(OPS_DIR, '..', '..');
+// `from './x.mjs'`, `import './x.mjs'` and `import('./x.mjs')`, from any directory of the repository.
+const LOCAL_IMPORT_PATTERN = /\b(?:from|import)\s*\(?\s*'(?<specifier>\.{1,2}\/[^']+)'/gu;
+const CI_ENTRY_SCRIPT_LIST = [
+  'scripts/ops/changed-areas.mjs',
+  'scripts/ops/ci-ok.mjs',
+  'scripts/ops/e2e-run.mjs',
+];
+
+const listImportedPathList = ({ path, source }) =>
+  [...source.matchAll(LOCAL_IMPORT_PATTERN)].map(({ groups }) =>
+    posix.join(posix.dirname(path), groups.specifier),
+  );
+
+const readRootFile = (path) => readFileSync(join(ROOT_DIR, path), 'utf8');
+
+// Reads the imports, so a new one cannot fall out of the map.
+const listScriptPathList = (entryPathList) => {
+  const pathSet = new Set(entryPathList);
+
+  // A set also visits what is added to it during the loop.
+  for (const path of pathSet) {
+    for (const importedPath of listImportedPathList({ path, source: readRootFile(path) })) {
+      pathSet.add(importedPath);
+    }
+  }
+
+  return [...pathSet];
+};
 
 describe('getJobDecision', () => {
   describe('one changed area', () => {
@@ -124,6 +163,13 @@ describe('getJobDecision', () => {
         expect(getJobDecision([path]).jobs[JOB.I18N_PARITY]).toEqual({ run: true, reason: path });
       },
     );
+
+    it.each(listScriptPathList(['scripts/check-i18n-parity.mjs']))(
+      'runs i18n-parity when %s changes, a script that the job runs',
+      (path) => {
+        expect(getJobDecision([path]).jobs[JOB.I18N_PARITY]).toEqual({ run: true, reason: path });
+      },
+    );
   });
 
   describe('run-everything paths, afk inputs and the architecture contour', () => {
@@ -143,6 +189,23 @@ describe('getJobDecision', () => {
       expect(getRunningJobList(actual)).toEqual(JOB_LIST);
       expect(actual.runEverything).toBe(true);
       expect(actual.jobs[JOB.E2E].reason).toBe(path);
+    });
+
+    it.each(listScriptPathList(CI_ENTRY_SCRIPT_LIST))(
+      'runs everything when %s changes, a script that decides or runs a CI job',
+      (path) => {
+        expect(getJobDecision([path]).runEverything).toBe(true);
+      },
+    );
+
+    it.each([
+      ["import { x } from './a.mjs';", 'scripts/ops/a.mjs'],
+      ["export { x } from './a.mjs';", 'scripts/ops/a.mjs'],
+      ["import './a.mjs';", 'scripts/ops/a.mjs'],
+      ["const { x } = await import('./a.mjs');", 'scripts/ops/a.mjs'],
+      ["import { x } from '../afk/a.mjs';", 'scripts/afk/a.mjs'],
+    ])('follows the import %s of a script', (source, expected) => {
+      expect(listImportedPathList({ path: 'scripts/ops/ci-ok.mjs', source })).toEqual([expected]);
     });
 
     it('runs the code jobs, not e2e, for the specs the afk tests take as input', () => {
@@ -196,6 +259,24 @@ describe('getJobDecision', () => {
       ]);
 
       expect(actual.jobs[JOB.ARCH_CONTOUR].run).toBe(false);
+    });
+  });
+
+  describe('a local change of the root manifest', () => {
+    it('runs the code jobs, not e2e, for a local change of the root manifest', () => {
+      const actual = getJobDecision(['package.json'], { isLocalManifestChange: true });
+
+      expect(getRunningJobList(actual)).toEqual(ANY_CODE_JOB_LIST);
+      expect(getJobDecision(['package.json']).runEverything).toBe(true);
+    });
+
+    it('does not let a local change of the root manifest hide another path', () => {
+      const options = { isLocalManifestChange: true };
+
+      expect(getJobDecision(['package.json', 'pnpm-lock.yaml'], options).runEverything).toBe(true);
+      expect(
+        getJobDecision(['package.json', 'apps/api/src/main.ts'], options).jobs[JOB.E2E].run,
+      ).toBe(true);
     });
   });
 
@@ -267,5 +348,125 @@ describe('formatGithubOutput', () => {
     expect(actual).toContain('fmt-check=true\n');
     expect(actual).toContain('e2e=false\n');
     expect(actual.trim().split('\n')).toHaveLength(JOB_LIST.length);
+  });
+});
+
+describe('listCiScriptNameList', () => {
+  it('reads the short and the long form, with arguments, and adds the pre and post scripts', () => {
+    const nameList = listCiScriptNameList('run: |\n  pnpm lint:arch --x\n  pnpm run build\n');
+
+    expect(nameList).toEqual(
+      expect.arrayContaining(['lint:arch', 'prelint:arch', 'postlint:arch', 'build', 'prebuild']),
+    );
+    expect(nameList).not.toContain('run');
+  });
+});
+
+describe('listChangedScriptList', () => {
+  const scriptNameList = ['lint', 'test'];
+
+  it.each([
+    ['{"scripts":{"lint":"a","test":"b"}}', '{"scripts":{"test":"b","lint":"a","dev":"c"}}', []],
+    ['{"scripts":{"lint":"a"}}', '{"scripts":{"lint":"a","test":"b"}}', ['test']],
+    ['{"scripts":{"lint":"a"}}', '{}', ['lint']],
+    ['{"scripts":{"lint":"a"}}', null, null],
+    ['not json', '{}', null],
+  ])('%s → %s: %j', (baseText, headText, expected) => {
+    expect(listChangedScriptList({ baseText, headText, scriptNameList })).toEqual(expected);
+  });
+});
+
+const WORKFLOW = 'run: |\n  pnpm lint\n  pnpm test --filter=a\n';
+
+const prepareManifest = ({ scripts = {}, ...rest } = {}) =>
+  JSON.stringify({
+    name: 'docket',
+    scripts: { lint: 'oxlint', test: 'turbo run test', gates: 'node gates.mjs', ...scripts },
+    devDependencies: { turbo: '2.0.0' },
+    ...rest,
+  });
+
+describe('checkIsLocalManifestChange', () => {
+  it.each([
+    ['a script that CI does not run', { scripts: { gates: 'node other.mjs', extra: 'x' } }, true],
+    ['a script that CI runs', { scripts: { lint: 'true' } }, false],
+    ['a hook of a script that CI runs', { scripts: { pretest: 'x' } }, false],
+    ['a script that the install runs', { scripts: { postinstall: 'x' } }, false],
+    ['a dependency', { devDependencies: { turbo: '2.0.1' } }, false],
+    ['a new field', { engines: { node: '26' } }, false],
+  ])('%s: %s', (_name, change, expected) => {
+    const actual = checkIsLocalManifestChange({
+      baseText: prepareManifest(),
+      headText: prepareManifest(change),
+      workflow: WORKFLOW,
+    });
+
+    expect(actual).toBe(expected);
+  });
+
+  it.each([
+    ['not json', prepareManifest()],
+    [prepareManifest(), 'not json'],
+    ['null', prepareManifest()],
+  ])('is false when a side cannot be read: %s → %s', (baseText, headText) => {
+    expect(checkIsLocalManifestChange({ baseText, headText, workflow: WORKFLOW })).toBe(false);
+  });
+});
+
+describe('the root scripts of this repository', () => {
+  it('has no script that CI runs and that calls a root script CI does not name', () => {
+    const { scripts } = JSON.parse(readRootFile('package.json'));
+    const ciNameList = listCiScriptNameList(readRootFile('.github/workflows/ci.yml'));
+    const hiddenList = ciNameList
+      .flatMap((name) => listCiScriptNameList(scripts[name] ?? ''))
+      .filter((name) => Object.hasOwn(scripts, name) && !ciNameList.includes(name));
+
+    expect(ciNameList).toContain('test:e2e');
+    expect(hiddenList).toEqual([]);
+  });
+});
+
+describe('getDiffDecision', () => {
+  let cwd = '';
+  const git = (...argumentList) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...argumentList], {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  const commitManifest = (text) => {
+    writeFileSync(join(cwd, 'package.json'), text);
+    git('add', '--all');
+    git('commit', '--quiet', '--message', 'x');
+  };
+
+  beforeEach(() => {
+    cwd = mkdtempSync(join(tmpdir(), 'changed-areas-'));
+    git('init', '--quiet');
+    commitManifest(prepareManifest());
+  });
+
+  afterEach(() => {
+    rmSync(cwd, { recursive: true, force: true });
+  });
+
+  it.each([
+    [{ scripts: { gates: 'node other.mjs' } }, false],
+    [{ scripts: { lint: 'true' } }, true],
+    [{ devDependencies: {} }, true],
+  ])('compares the root manifest of both commits: %j', (change, runEverything) => {
+    commitManifest(prepareManifest(change));
+
+    const actual = getDiffDecision({ base: 'HEAD^1', head: 'HEAD', cwd });
+
+    expect(actual.runEverything).toBe(runEverything);
+    expect(actual.jobs[JOB.E2E].run).toBe(runEverything);
+  });
+
+  it('runs everything when the root manifest is deleted', () => {
+    git('rm', '--quiet', 'package.json');
+    git('commit', '--quiet', '--message', 'x');
+
+    expect(getDiffDecision({ base: 'HEAD^1', head: 'HEAD', cwd }).runEverything).toBe(true);
   });
 });

@@ -2,7 +2,8 @@
   "humans": ["BudnikOleksii"],
   "project": {
     "branchPrefix": "DOCKET-",
-    "storyTestPattern": "apps/storybook/src/stories/**/*.stories.tsx"
+    "storyTestPattern": "apps/storybook/src/stories/**/*.stories.tsx",
+    "envExamplePaths": ["apps/api/.env.example"]
   },
   "labels": {
     "idea": "idea",
@@ -118,6 +119,7 @@
     "afk.config.json",
     "setup-manifest.json",
     ".claude/**",
+    ".mcp.json",
     ".github/**",
     ".husky/**",
     "scripts/ops/ci-ok.mjs",

@@ -1,12 +1,14 @@
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import process from 'node:process';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LockTimeoutError } from '../ops/machine-lock.mjs';
 import {
   BROKEN_TICK_LIMIT,
   buildClaudeArgList,
+  buildClaudeEnv,
   buildNotifyCommand,
   GATE_WAIT_SECONDS,
   getRuntimePaths,
@@ -42,6 +44,16 @@ const STORY_LABEL_LIST = ['story', 'ready'];
 const TEAM_LEAD_MODEL = 'claude-sonnet-5-6';
 const IMPLEMENT_MODEL = 'claude-opus-5-6';
 const REVIEW_MODEL = 'claude-opus-5-6';
+const MCP_CONFIG = '.mcp.json';
+
+const BODY_WITHOUT_CRITERIA = '## Behaviour\n\n1. The amount is never guarded.';
+
+const WAITS_ON_HUMAN = /^AFK-NEXT: human PR #\d+ waits on a human$/;
+const HOLDS_STORY =
+  /^AFK-NEXT: human #\d+ carries "needs human": it stays as it is until the label is removed$/;
+const IS_HELD_DIRECTIVE = expect.stringMatching(HOLDS_STORY);
+const WAITS = new RegExp(`^AFK-NEXT: wait ${GATE_WAIT_SECONDS}$`);
+const RAN_FIX = /^AFK-NEXT: idle$/;
 
 const rootList = [];
 
@@ -64,6 +76,71 @@ const createClaudeOutput = ({ result = 'AFK-NEXT: idle', costUsd = 1.25, fieldMa
     ...fieldMap,
   });
 
+const isWorktreeCall = ({ command, argList }, action) =>
+  command === 'git' && argList[0] === 'worktree' && argList[1] === action;
+
+const updateWorktree = (call) => {
+  if (isWorktreeCall(call, 'add')) {
+    mkdirSync(call.argList[3], { recursive: true });
+  }
+
+  if (isWorktreeCall(call, 'remove')) {
+    rmSync(call.argList[2], { recursive: true, force: true });
+  }
+};
+
+const runInstall = (call, installFailureList) => {
+  const failure = installFailureList.shift();
+
+  if (failure !== undefined) {
+    return failure;
+  }
+
+  mkdirSync(join(call.cwd, 'node_modules'), { recursive: true });
+
+  return { exitCode: 0, stdout: '', stderr: '' };
+};
+
+const runClaude = (claudeList) => {
+  const next = claudeList.shift() ?? { stdout: createClaudeOutput() };
+
+  if (next instanceof Error) {
+    throw next;
+  }
+
+  return { exitCode: 0, stderr: '', timedOut: false, ...next };
+};
+
+const createRunProcess = ({ processCallList, claudeList, installFailureList }) =>
+  vi.fn(async (call) => {
+    processCallList.push(call);
+    updateWorktree(call);
+
+    if (call.command === 'pnpm') {
+      return runInstall(call, installFailureList);
+    }
+
+    if (call.command === 'claude') {
+      return runClaude(claudeList);
+    }
+
+    return { exitCode: 0, stdout: '', stderr: '' };
+  });
+
+const createPause = ({ root, stopPath, pauseByTickList, stopAfterPauseMs }) => {
+  let pausedMs = 0;
+
+  return vi.fn(async (milliseconds) => {
+    pausedMs += milliseconds;
+    pauseByTickList[pauseByTickList.length - 1] += milliseconds;
+
+    if (pausedMs >= stopAfterPauseMs) {
+      mkdirSync(join(root, '.afk'), { recursive: true });
+      writeFileSync(stopPath, '');
+    }
+  });
+};
+
 const createHarness = ({
   role = 'team-lead',
   instance = 1,
@@ -80,64 +157,21 @@ const createHarness = ({
   const processCallList = [];
   const pauseByTickList = [];
   const lockEventList = [];
-  let pausedMs = 0;
 
   rootList.push(root);
-
-  const runProcess = vi.fn(async (call) => {
-    processCallList.push(call);
-
-    if (call.command === 'git' && call.argList[0] === 'worktree' && call.argList[1] === 'add') {
-      mkdirSync(call.argList[3], { recursive: true });
-    }
-
-    if (call.command === 'git' && call.argList[0] === 'worktree' && call.argList[1] === 'remove') {
-      rmSync(call.argList[2], { recursive: true, force: true });
-    }
-
-    if (call.command === 'pnpm') {
-      const failure = installFailureList.shift();
-
-      if (failure !== undefined) {
-        return failure;
-      }
-
-      mkdirSync(join(call.cwd, 'node_modules'), { recursive: true });
-    }
-
-    if (call.command !== 'claude') {
-      return { exitCode: 0, stdout: '', stderr: '' };
-    }
-
-    const next = claudeList.shift() ?? { stdout: createClaudeOutput() };
-
-    if (next instanceof Error) {
-      throw next;
-    }
-
-    return { exitCode: 0, stderr: '', timedOut: false, ...next };
-  });
 
   const deps = {
     ctx: dryRun ? { ...ctx, gh: ctx.gh.asDryRun() } : ctx,
     dryRun,
     paths,
-    runProcess,
+    runProcess: createRunProcess({ processCallList, claudeList, installFailureList }),
     notify: vi.fn(async () => {}),
     acquireDevServerLock: vi.fn(async ({ purpose }) => {
       lockEventList.push(`acquire ${purpose}`);
 
       return { release: () => lockEventList.push('release') };
     }),
-    pause: vi.fn(async (milliseconds) => {
-      pausedMs += milliseconds;
-      pauseByTickList[pauseByTickList.length - 1] += milliseconds;
-
-      if (pausedMs >= stopAfterPauseMs) {
-        mkdirSync(join(root, '.afk'), { recursive: true });
-        writeFileSync(paths.stopPath, '');
-      }
-    }),
+    pause: createPause({ root, stopPath: paths.stopPath, pauseByTickList, stopAfterPauseMs }),
     writeLine: vi.fn(() => pauseByTickList.push(0)),
   };
 
@@ -158,6 +192,10 @@ const createHarness = ({
   };
 };
 
+const createDepsFor = (harness) => () => harness.deps;
+
+const createBrokenTick = () => ({ stdout: createClaudeOutput({ result: 'no directive' }) });
+
 const seedStory = (ctx, fieldMap = {}) => {
   const number = ctx.gh.seedIssue({
     labelList: STORY_LABEL_LIST,
@@ -170,19 +208,18 @@ const seedStory = (ctx, fieldMap = {}) => {
   return number;
 };
 
+const seedClaim = (ctx, { number, role = 'team-lead', agent = `${role}-1` }) => {
+  ctx.gh.seedComment({
+    number,
+    body: withMarker({ role, agent, kind: 'claim', at: ctx.clock.now().toISOString() }),
+  });
+  ctx.gh.seedLabel({ number, labelName: 'in progress' });
+};
+
 const seedHeldStory = (ctx, { agent = 'team-lead-1', phase, round, statusText } = {}) => {
   const number = seedStory(ctx);
 
-  ctx.gh.seedComment({
-    number,
-    body: withMarker({
-      role: 'team-lead',
-      agent,
-      kind: 'claim',
-      at: ctx.clock.now().toISOString(),
-    }),
-  });
-  ctx.gh.seedLabel({ number, labelName: 'in progress' });
+  seedClaim(ctx, { number, agent });
   ctx.gh.seedComment({
     number,
     body: withMarker(
@@ -269,6 +306,137 @@ const listStatusMarkerList = (ctx, number) =>
     .map((comment) => parseMarker(comment.body))
     .filter((marker) => marker?.kind === 'status');
 
+const getIssueState = async (ctx, number) => {
+  const { state } = await ctx.gh.getIssue(number);
+
+  return state;
+};
+
+const createTwoInstanceConfig = () => {
+  const config = createTestConfig();
+
+  return {
+    ...config,
+    roles: { ...config.roles, 'team-lead': { ...config.roles['team-lead'], instances: 2 } },
+  };
+};
+
+const createSeededHarness = (options) => {
+  const harness = createHarness(options);
+
+  seedStory(harness.ctx);
+
+  return harness;
+};
+
+const createNoCriteriaScene = () => {
+  const harness = createHarness();
+  const story = seedStory(harness.ctx, { body: BODY_WITHOUT_CRITERIA });
+  const next = seedStory(harness.ctx);
+
+  return { harness, story, next };
+};
+
+const createPullScene = (harness, { phase, round, pull }) => {
+  const story = seedHeldStory(harness.ctx, { phase, round });
+  const pr = seedStoryPull(harness.ctx, story, pull);
+
+  return { harness, story, pr };
+};
+
+const createMergeScene = (harness) => {
+  const { story, pr } = createPullScene(harness, { phase: 'merge' });
+  const dependent = harness.ctx.gh.seedIssue({
+    labelList: ['story', 'blocked'],
+    body: `Blocked by #${story}`,
+  });
+
+  mkdirSync(harness.paths.worktreePath, { recursive: true });
+
+  return { harness, story, pr, dependent };
+};
+
+const closePullWithStory = (ctx, { story, pr }) => {
+  ctx.gh.store.pullMap.get(pr).closesList = [story];
+  ctx.gh.closePull(pr);
+};
+
+const seedConflictRound = (ctx, { story, conflict, authorLogin }) =>
+  ctx.gh.seedComment({
+    number: story,
+    authorLogin,
+    body: withMarker({
+      role: 'team-lead',
+      agent: 'team-lead-1',
+      kind: 'status',
+      phase: 'fix',
+      conflict,
+    }),
+  });
+
+const seedGateStatus = (ctx, story) =>
+  ctx.gh.seedComment({
+    number: story,
+    body: withMarker({
+      role: 'team-lead',
+      agent: 'team-lead-1',
+      kind: 'status',
+      phase: 'gate',
+    }),
+  });
+
+const touchRiskyPath = (ctx, pr) => {
+  ctx.gh.store.pullMap.get(pr).fileList = [{ filename: RISKY_FILE }];
+};
+
+const setHeadWithGreenCi = (ctx, pr, sha) => {
+  ctx.clock.advanceMinutes(5);
+  ctx.gh.setHead(pr, { sha, pushedAt: ctx.clock.isoAfterMinutes(0) });
+  ctx.gh.store.checkRunMap.set(sha, ctx.gh.store.checkRunMap.get(HEAD_SHA));
+  ctx.clock.advanceMinutes(5);
+};
+
+const createPhaseCaseList = (blockedCase) => [
+  { phase: 'gate', ...blockedCase },
+  { phase: 'merge', ...blockedCase },
+];
+
+const holdStory = (ctx, story) => ctx.gh.seedLabel({ number: story, labelName: 'needs human' });
+
+const holdStoryAfterFirstTick = async (harness, story) => {
+  await harness.run({ once: true });
+  holdStory(harness.ctx, story);
+  await harness.run();
+};
+
+const resumeStory = async (harness, story) => {
+  await harness.ctx.gh.removeLabel(story, 'needs human');
+  rmSync(harness.paths.stopPath);
+  await harness.run({ once: true });
+  await harness.run({ once: true });
+};
+
+const moveHeadBeforeMerge = (ctx, pr) => {
+  const { mergePull } = ctx.gh;
+
+  ctx.gh.mergePull = async (target) => {
+    setHeadWithGreenCi(ctx, pr, NEXT_SHA);
+
+    return mergePull(target);
+  };
+};
+
+const expectLeftForHumanMerge = async (ctx, story) => {
+  expect(listWriteCallList(ctx)).not.toContain('mergePull');
+  expect(ctx.gh.getLabelNameList(story)).toContain('in progress');
+  expect(await getIssueState(ctx, story)).toBe('open');
+};
+
+const expectNotifiedOnce = (harness, messagePattern) => {
+  expect(harness.deps.notify).toHaveBeenCalledOnce();
+  expect(harness.deps.notify.mock.calls[0][0].message).toMatch(messagePattern);
+};
+
 describe('buildClaudeArgList', () => {
   it('builds the headless command with the phase model and the per-tick budget', () => {
     expect(
@@ -277,6 +445,7 @@ describe('buildClaudeArgList', () => {
         agent: 'code-reviewer-1',
         model: REVIEW_MODEL,
         budgetUsd: 5,
+        hasMcpConfig: true,
       }),
     ).toEqual([
       '-p',
@@ -291,7 +460,55 @@ describe('buildClaudeArgList', () => {
       REVIEW_MODEL,
       '--max-budget-usd',
       '5',
+      '--effort',
+      'medium',
+      '--setting-sources',
+      'project',
+      '--strict-mcp-config',
+      '--mcp-config',
+      MCP_CONFIG,
     ]);
+  });
+
+  it('allows no MCP server at all when the project has no .mcp.json (#258)', () => {
+    const argList = buildClaudeArgList({
+      role: 'code-reviewer',
+      agent: 'code-reviewer-1',
+      model: REVIEW_MODEL,
+      budgetUsd: 5,
+      hasMcpConfig: false,
+    });
+
+    expect(argList).toContain('--strict-mcp-config');
+    expect(argList).not.toContain('--mcp-config');
+    expect(argList).not.toContain(MCP_CONFIG);
+  });
+});
+
+describe('buildClaudeEnv', () => {
+  it('keeps the environment and switches off what belongs to the owner (#258, #266)', () => {
+    expect(buildClaudeEnv({ PATH: '/bin', ENABLE_CLAUDEAI_MCP_SERVERS: 'true' })).toEqual({
+      PATH: '/bin',
+      ENABLE_CLAUDEAI_MCP_SERVERS: 'false',
+      CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1',
+    });
+  });
+
+  it('switches the auto memory off, also when the shell of the runner forces it on (#266)', () => {
+    expect(buildClaudeEnv({ CLAUDE_CODE_DISABLE_AUTO_MEMORY: '0' })).toMatchObject({
+      CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1',
+    });
+  });
+
+  it('names the item of the tick, and never one inherited from outside (T-131)', () => {
+    expect(buildClaudeEnv({ AFK_ITEM: '7' }, { item: 142 })).toMatchObject({ AFK_ITEM: '142' });
+    expect(buildClaudeEnv({ AFK_ITEM: '7' }, { item: null })).not.toHaveProperty('AFK_ITEM');
+  });
+
+  it('drops a personal effort level, which would win over --effort (#258)', () => {
+    expect(buildClaudeEnv({ CLAUDE_CODE_EFFORT_LEVEL: 'max' })).not.toHaveProperty(
+      'CLAUDE_CODE_EFFORT_LEVEL',
+    );
   });
 });
 
@@ -353,6 +570,10 @@ describe('buildNotifyCommand', () => {
 });
 
 describe('runChildProcess', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('captures stdout, stderr and the exit code', async () => {
     const result = await runChildProcess({
       command: process.execPath,
@@ -360,6 +581,22 @@ describe('runChildProcess', () => {
     });
 
     expect(result).toMatchObject({ exitCode: 3, stdout: 'out', stderr: 'err', timedOut: false });
+  });
+
+  it('gives the child the environment it is called with, and its own one by default', async () => {
+    const argList = ['-e', 'process.stdout.write(String(process.env.AFK_TEST_VALUE))'];
+
+    vi.stubEnv('AFK_TEST_VALUE', 'inherited');
+
+    const inherited = await runChildProcess({ command: process.execPath, argList });
+    const given = await runChildProcess({
+      command: process.execPath,
+      argList,
+      env: { AFK_TEST_VALUE: 'given' },
+    });
+
+    expect(inherited.stdout).toBe('inherited');
+    expect(given.stdout).toBe('given');
   });
 
   it('kills a process that outlives its timeout', async () => {
@@ -381,8 +618,6 @@ describe('runChildProcess', () => {
 });
 
 describe('main', () => {
-  const createDepsFor = (harness) => () => harness.deps;
-
   it.each(['researcher', 'bug-hunter', 'product-manager'])(
     'refuses %s, which has no tickBudgetUsd',
     async (role) => {
@@ -462,8 +697,14 @@ describe('main', () => {
             agent: 'code-reviewer-1',
             model: REVIEW_MODEL,
             budgetUsd: 5,
+            hasMcpConfig: false,
           }),
         ],
+        env: {
+          ENABLE_CLAUDEAI_MCP_SERVERS: 'false',
+          CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1',
+          AFK_ITEM: String(pr),
+        },
         devServerLock: false,
       },
       directive: null,
@@ -472,6 +713,20 @@ describe('main', () => {
     expect(harness.processCallList).toEqual([]);
     expect(existsSync(harness.paths.worktreePath)).toBe(false);
     expect(existsSync(harness.paths.logDir)).toBe(false);
+  });
+
+  it('plans with the .mcp.json of the main checkout while the worktree does not exist (#258)', async () => {
+    const harness = createHarness({ role: 'code-reviewer', dryRun: true });
+
+    harness.ctx.gh.seedPull({ headSha: HEAD_SHA });
+    writeFileSync(join(harness.root, MCP_CONFIG), '{}');
+
+    const { output } = await runMain(
+      (argList) => main(argList, createDepsFor(harness)),
+      ['code-reviewer', '--dry-run'],
+    );
+
+    expect(output.modelCommand.command.slice(-2)).toEqual(['--mcp-config', MCP_CONFIG]);
   });
 });
 
@@ -512,8 +767,10 @@ describe('runLoop: queue and model', () => {
           agent: 'team-lead-1',
           model: TEAM_LEAD_MODEL,
           budgetUsd: 15,
+          hasMcpConfig: false,
         }),
         cwd: harness.paths.worktreePath,
+        env: { ...buildClaudeEnv(process.env), AFK_ITEM: String(story) },
         timeoutMs: expect.any(Number),
       },
     ]);
@@ -528,6 +785,23 @@ describe('runLoop: queue and model', () => {
         sessionId: 'session-1',
       }),
     ]);
+  });
+
+  it('gives the tick the MCP servers of its own worktree, not of the main checkout (#258)', async () => {
+    const harness = createHarness();
+
+    seedStory(harness.ctx);
+    writeFileSync(join(harness.root, MCP_CONFIG), '{}');
+    await harness.run({ once: true });
+
+    seedStory(harness.ctx);
+    writeFileSync(join(harness.paths.worktreePath, MCP_CONFIG), '{}');
+    await harness.run({ once: true });
+
+    const [withoutConfig, withConfig] = harness.claudeCallList();
+
+    expect(withoutConfig.argList).not.toContain('--mcp-config');
+    expect(withConfig.argList.slice(-2)).toEqual(['--mcp-config', MCP_CONFIG]);
   });
 
   it('uses the phase model of a held item', async () => {
@@ -556,7 +830,9 @@ describe('runLoop: queue and model', () => {
 
     rmSync(harness.paths.stopPath);
 
-    expect((await harness.run({ once: true })).output.tickCount).toBe(1);
+    const { output } = await harness.run({ once: true });
+
+    expect(output.tickCount).toBe(1);
     expect(harness.gitCallList()).toHaveLength(2);
     expect(harness.installCallList()).toHaveLength(1);
   });
@@ -619,16 +895,10 @@ describe('runLoop: queue and model', () => {
   });
 
   it('runs two instances against separate worktrees and log files', async () => {
-    const config = createTestConfig();
-    const twoInstanceConfig = {
-      ...config,
-      roles: { ...config.roles, 'team-lead': { ...config.roles['team-lead'], instances: 2 } },
-    };
-    const first = createHarness({ config: twoInstanceConfig });
-    const second = createHarness({ config: twoInstanceConfig, instance: 2 });
+    const config = createTwoInstanceConfig();
+    const first = createSeededHarness({ config });
+    const second = createSeededHarness({ config, instance: 2 });
 
-    seedStory(first.ctx);
-    seedStory(second.ctx);
     await first.run({ once: true });
     await second.run({ once: true });
 
@@ -747,7 +1017,9 @@ describe('runLoop: AFK-NEXT', () => {
       message: 'team-lead-1 stopped: claim on a closed issue',
     });
   });
+});
 
+describe('runLoop: AFK-NEXT', () => {
   it.each([
     [
       'a missing directive',
@@ -814,6 +1086,33 @@ describe('runLoop: AFK-NEXT', () => {
     expect(harness.logList()[0]).toMatchObject({ costUsd: 0, costUnknown: true });
   });
 
+  it.each([
+    ['a signal ended it', { exitCode: null, signal: 'SIGKILL' }],
+    ['it caught the signal and exited with 128 + n', { exitCode: 143, signal: null }],
+    ['the lowest code of a signal', { exitCode: 129, signal: null }],
+    ['the runner stopped it', { exitCode: 1, signal: null, timedOut: true }],
+  ])('charges a killed run at the tick budget: %s (T-131)', async (_name, response) => {
+    const harness = createHarness({ claudeList: [{ stdout: '', ...response }] });
+    const { tickBudgetUsd } = harness.ctx.config.roles['team-lead'];
+
+    seedStory(harness.ctx);
+    await harness.run({ once: true });
+
+    expect(harness.logList()[0]).toMatchObject({ costUsd: tickBudgetUsd, costUnknown: true });
+  });
+
+  it.each([
+    ['could not start', { exitCode: null, stderr: 'spawn claude ENOENT' }],
+    ['failed by itself with the code 128', { exitCode: 128, stderr: 'fatal' }],
+  ])('does not charge a command that %s (T-131)', async (_name, response) => {
+    const harness = createHarness({ claudeList: [{ signal: null, stdout: '', ...response }] });
+
+    seedStory(harness.ctx);
+    await harness.run({ once: true });
+
+    expect(harness.logList()[0]).toMatchObject({ costUsd: 0, costUnknown: true });
+  });
+
   it('does not flag a tick whose cost the CLI reported', async () => {
     const harness = createHarness({ claudeList: [{ stdout: createClaudeOutput({ costUsd: 0 }) }] });
 
@@ -836,8 +1135,9 @@ describe('runLoop: AFK-NEXT', () => {
   });
 
   it(`stops after ${BROKEN_TICK_LIMIT} broken ticks in a row and notifies`, async () => {
-    const broken = () => ({ stdout: createClaudeOutput({ result: 'no directive' }) });
-    const harness = createHarness({ claudeList: [broken(), broken(), broken()] });
+    const harness = createHarness({
+      claudeList: [createBrokenTick(), createBrokenTick(), createBrokenTick()],
+    });
 
     seedStory(harness.ctx);
 
@@ -854,14 +1154,13 @@ describe('runLoop: AFK-NEXT', () => {
   });
 
   it('resets the broken count after a clean tick', async () => {
-    const broken = () => ({ stdout: createClaudeOutput({ result: 'no directive' }) });
     const harness = createHarness({
       claudeList: [
-        broken(),
-        broken(),
+        createBrokenTick(),
+        createBrokenTick(),
         { stdout: createClaudeOutput({ result: 'AFK-NEXT: continue' }) },
-        broken(),
-        broken(),
+        createBrokenTick(),
+        createBrokenTick(),
         { stdout: createClaudeOutput({ result: 'AFK-NEXT: stop enough' }) },
       ],
     });
@@ -948,7 +1247,9 @@ describe('runLoop: kill switch and budgets', () => {
       costUsd: 500,
     });
 
-    expect((await harness.run({ once: true })).output.reason).toBe(STOP_REASON.ONCE);
+    const { output } = await harness.run({ once: true });
+
+    expect(output.reason).toBe(STOP_REASON.ONCE);
   });
 
   it('sets needs human and releases the claim when the story cap is reached', async () => {
@@ -972,13 +1273,252 @@ describe('runLoop: kill switch and budgets', () => {
   });
 });
 
-describe('runLoop: a story without acceptance criteria', () => {
-  const BODY_WITHOUT_CRITERIA = '## Behaviour\n\n1. The amount is never guarded.';
+const stopAtCap = async ({ laterCostUsd = null } = {}) => {
+  const harness = createHarness();
+  const { storyUsd } = harness.ctx.config.budgets;
+  const story = seedHeldStory(harness.ctx, { phase: 'implement' });
+  const logCost = (agent, costUsd) => {
+    appendLogEntry(harness.paths.logDir, agent, {
+      at: harness.ctx.clock.now().toISOString(),
+      item: story,
+      costUsd,
+    });
+    harness.ctx.clock.advanceMinutes(1);
+  };
 
-  it('asks the human before the first paid tick, then takes the next story', async () => {
+  // The second log file sorts after the first one, although its entry is older.
+  logCost('team-lead-2', storyUsd);
+  await harness.run({ once: true });
+  harness.ctx.clock.advanceMinutes(1);
+
+  if (laterCostUsd !== null) {
+    logCost('team-lead-1', laterCostUsd);
+  }
+
+  return { harness, story, storyUsd };
+};
+
+describe('runLoop: a story after its cap stop (T-130)', () => {
+  it('works on after the human removed needs human, and counts from the stop', async () => {
+    const { harness, story } = await stopAtCap();
+
+    await harness.ctx.gh.removeLabel(story, 'needs human');
+    await harness.run({ once: true });
+
+    const stopList = harness.logList().filter((entry) => Object.hasOwn(entry, 'storyCapReached'));
+
+    expect(stopList).toEqual([
+      expect.objectContaining({
+        item: story,
+        storyCapReached: true,
+        directive: expect.stringMatching(/removing "needs human" allows 30 USD more$/),
+      }),
+    ]);
+    expect(harness.claudeCallList()).toHaveLength(1);
+  });
+
+  it('stops again once the ticks after the stop cost the cap once more', async () => {
+    const { storyUsd } = createTestConfig().budgets;
+    const { harness, story } = await stopAtCap({ laterCostUsd: storyUsd });
+
+    await harness.ctx.gh.removeLabel(story, 'needs human');
+    await harness.run({ once: true });
+
+    expect(harness.claudeCallList()).toEqual([]);
+    expect(harness.ctx.gh.getLabelNameList(story)).toContain('needs human');
+  });
+
+  it('counts everything while needs human is still there', async () => {
+    const { harness, story } = await stopAtCap();
+
+    // A release that failed leaves the claim, and a held item is offered with any label.
+    seedClaim(harness.ctx, { number: story });
+    await harness.run({ once: true });
+
+    expect(harness.claudeCallList()).toEqual([]);
+  });
+
+  it('does not start the count again after another stop', async () => {
     const harness = createHarness();
-    const story = seedStory(harness.ctx, { body: BODY_WITHOUT_CRITERIA });
-    const next = seedStory(harness.ctx);
+    const { storyUsd } = harness.ctx.config.budgets;
+    const story = seedStory(harness.ctx);
+
+    appendLogEntry(harness.paths.logDir, 'team-lead-1', {
+      at: harness.ctx.clock.now().toISOString(),
+      item: story,
+      costUsd: storyUsd,
+      directive: `AFK-NEXT: human #${story}: a command was denied`,
+    });
+    harness.ctx.clock.advanceMinutes(1);
+    await harness.run({ once: true });
+
+    expect(harness.claudeCallList()).toEqual([]);
+  });
+});
+
+const seedReleasedStory = (ctx, { phase, round, body = STORY_BODY }) => {
+  const story = seedStory(ctx, { body });
+
+  ctx.gh.seedComment({
+    number: story,
+    body: withMarker({
+      role: 'team-lead',
+      agent: 'team-lead-1',
+      kind: 'status',
+      phase,
+      ...(round === undefined ? {} : { round }),
+    }),
+  });
+  ctx.clock.advanceMinutes(1);
+
+  return story;
+};
+
+describe('runLoop: a story that resumes at the gates (T-131)', () => {
+  it.each(['fix', 'gate', 'merge'])(
+    'claims it and reads the gates without a model after %s',
+    async (phase) => {
+      const harness = createHarness();
+      const story = seedReleasedStory(harness.ctx, { phase, round: 2 });
+
+      seedStoryPull(harness.ctx, story, { green: null });
+      await harness.run({ once: true });
+
+      expect(harness.claudeCallList()).toEqual([]);
+      expect(harness.ctx.gh.getLabelNameList(story)).toContain('in progress');
+      expect(listStatusMarkerList(harness.ctx, story).at(-1)).toMatchObject({ phase: 'gate' });
+      expect(listStatusMarkerList(harness.ctx, story).at(-1)).not.toHaveProperty('round');
+      expect(harness.logList()[0]).toMatchObject({
+        item: story,
+        costUsd: 0,
+        directive: `AFK-NEXT: wait ${GATE_WAIT_SECONDS}`,
+      });
+    },
+  );
+
+  it('starts the fix rounds again when a gate still fails', async () => {
+    const harness = createHarness();
+    const story = seedReleasedStory(harness.ctx, { phase: 'fix', round: 3 });
+
+    seedStoryPull(harness.ctx, story, { green: false });
+    await harness.run({ once: true });
+
+    expect(harness.claudeCallList()).toEqual([]);
+    expect(listStatusMarkerList(harness.ctx, story).at(-1)).toMatchObject({
+      phase: 'fix',
+      round: '1',
+    });
+  });
+
+  it('reads the gates of a story over its cap, because that costs nothing', async () => {
+    const harness = createHarness();
+    const story = seedReleasedStory(harness.ctx, { phase: 'gate' });
+
+    appendLogEntry(harness.paths.logDir, 'team-lead-1', {
+      at: harness.ctx.clock.now().toISOString(),
+      item: story,
+      costUsd: harness.ctx.config.budgets.storyUsd,
+    });
+    seedStoryPull(harness.ctx, story, { green: null });
+    await harness.run({ once: true });
+
+    expect(harness.ctx.gh.getLabelNameList(story)).not.toContain('needs human');
+  });
+
+  it('writes nothing and starts no model when another instance claims the story first', async () => {
+    const harness = createHarness();
+    const story = seedReleasedStory(harness.ctx, { phase: 'gate' });
+    const statusCount = listStatusMarkerList(harness.ctx, story).length;
+    const earlier = new Date(harness.ctx.clock.now().getTime() - 1000).toISOString();
+
+    seedStoryPull(harness.ctx, story, { green: false });
+    harness.ctx.sleep = async () => {
+      harness.ctx.gh.seedComment({
+        number: story,
+        body: withMarker({ role: 'team-lead', agent: 'team-lead-2', kind: 'claim', at: earlier }),
+        createdAt: earlier,
+      });
+    };
+    await harness.run({ once: true });
+
+    expect(listStatusMarkerList(harness.ctx, story)).toHaveLength(statusCount);
+    expect(harness.claudeCallList()).toEqual([]);
+    expect(harness.logList()[0]).toMatchObject({ costUsd: 0, directive: 'AFK-NEXT: continue' });
+  });
+
+  it('names the phase before the gates in the status', async () => {
+    const harness = createHarness();
+    const story = seedReleasedStory(harness.ctx, { phase: 'fix' });
+
+    seedStoryPull(harness.ctx, story, { green: null });
+    await harness.run({ once: true });
+
+    expect(harness.ctx.gh.listStoredComments(story).at(-1).body).toContain(
+      'The last phase was fix.',
+    );
+  });
+
+  it('asks for the acceptance criteria before it resumes', async () => {
+    const harness = createHarness();
+    const story = seedReleasedStory(harness.ctx, { phase: 'gate', body: BODY_WITHOUT_CRITERIA });
+
+    seedStoryPull(harness.ctx, story, { green: null });
+    await harness.run({ once: true });
+
+    expect(harness.ctx.gh.getLabelNameList(story)).toContain('needs human');
+    expect(harness.ctx.gh.getLabelNameList(story)).not.toContain('in progress');
+  });
+
+  it('leaves an answer to needs input to the model', async () => {
+    const harness = createHarness();
+    const story = seedReleasedStory(harness.ctx, { phase: 'gate' });
+
+    harness.ctx.gh.seedLabel({ number: story, labelName: 'needs input' });
+    harness.ctx.clock.advanceMinutes(1);
+    harness.ctx.gh.seedComment({ number: story, body: 'Yes, keep the old amount.' });
+    await harness.run({ once: true });
+
+    expect(harness.claudeCallList()).toHaveLength(1);
+  });
+
+  it('leaves another phase and the takeover of a stale claim to the model', async () => {
+    const harness = createHarness();
+    const story = seedReleasedStory(harness.ctx, { phase: 'review' });
+
+    await harness.run({ once: true });
+
+    expect(harness.claudeCallList()).toHaveLength(1);
+
+    const staleHarness = createHarness({ config: createTwoInstanceConfig() });
+
+    seedHeldStory(staleHarness.ctx, { agent: 'team-lead-2', phase: 'gate' });
+    staleHarness.ctx.clock.advanceMinutes(staleHarness.ctx.config.claim.ttlMinutes + 1);
+    await staleHarness.run({ once: true });
+
+    expect(staleHarness.claudeCallList()).toHaveLength(1);
+    expect(harness.ctx.gh.getLabelNameList(story)).not.toContain('in progress');
+  });
+
+  it('plans the claim in a dry run and writes nothing', async () => {
+    const harness = createHarness({ dryRun: true });
+    const story = seedReleasedStory(harness.ctx, { phase: 'gate' });
+
+    seedStoryPull(harness.ctx, story, { green: null });
+
+    const { output } = await runMain(
+      (argList) => main(argList, createDepsFor(harness)),
+      ['team-lead', '--dry-run'],
+    );
+
+    expect(output).toMatchObject({ item: story, gates: { result: 'pending' } });
+    expect(output).not.toHaveProperty('modelCommand');
+    expect(listWriteCallList(harness.ctx)).toEqual([]);
+  });
+});
+
+describe('runLoop: a story without acceptance criteria', () => {
+  it('asks the human before the first paid tick, then takes the next story', async () => {
+    const { harness, story, next } = createNoCriteriaScene();
 
     await harness.run({ once: true });
 
@@ -1171,7 +1711,9 @@ describe('runLoop: gate and merge phases run without a model', () => {
       `AFK-NEXT: stop #${story}: no open PR from a TOOLS-${story}/* branch`,
     );
   });
+});
 
+describe('runLoop: gate and merge phases run without a model', () => {
   it('finds the pull request of a story by the branch prefix of the config', async () => {
     const harness = createHarness({
       config: createTestConfig({ autoMerge: true, project: OTHER_PROJECT }),
@@ -1185,7 +1727,7 @@ describe('runLoop: gate and merge phases run without a model', () => {
     await harness.run({ once: true });
 
     expect(harness.logList()[0].merge).toMatchObject({ pr, mergedBy: 'runner' });
-    expect((await harness.ctx.gh.getIssue(story)).state).toBe('closed');
+    expect(await getIssueState(harness.ctx, story)).toBe('closed');
   });
 
   it('finishes a story whose merged pull request has the branch prefix of the config', async () => {
@@ -1220,22 +1762,15 @@ describe('runLoop: gate and merge phases run without a model', () => {
   });
 
   it('merges at the gated head SHA, closes the story, unblocks, releases and removes the worktree', async () => {
-    const harness = createAutoMergeHarness();
-    const story = seedHeldStory(harness.ctx, { phase: 'merge' });
-    const pr = seedStoryPull(harness.ctx, story);
-    const dependent = harness.ctx.gh.seedIssue({
-      labelList: ['story', 'blocked'],
-      body: `Blocked by #${story}`,
-    });
+    const { harness, story, pr, dependent } = createMergeScene(createAutoMergeHarness());
 
-    mkdirSync(harness.paths.worktreePath, { recursive: true });
     await harness.run({ once: true });
 
     expect(harness.ctx.gh.store.writeList.map((write) => write.call)).toContain('mergePull');
     expect(
       harness.ctx.gh.store.writeList.find((write) => write.call === 'mergePull').argList,
     ).toEqual([pr, HEAD_SHA]);
-    expect((await harness.ctx.gh.getIssue(story)).state).toBe('closed');
+    expect(await getIssueState(harness.ctx, story)).toBe('closed');
     expect(harness.ctx.gh.getLabelNameList(dependent)).toEqual(['story', 'ready']);
     expect(harness.ctx.gh.getLabelNameList(story)).not.toContain('in progress');
     expect(harness.gitCallList().at(-1)).toEqual({
@@ -1270,30 +1805,6 @@ describe('runLoop: gate and merge phases run without a model', () => {
 });
 
 describe('runLoop: merge conflicts', () => {
-  const seedConflictRound = (ctx, story, conflict, authorLogin) =>
-    ctx.gh.seedComment({
-      number: story,
-      authorLogin,
-      body: withMarker({
-        role: 'team-lead',
-        agent: 'team-lead-1',
-        kind: 'status',
-        phase: 'fix',
-        conflict,
-      }),
-    });
-
-  const seedGateStatus = (ctx, story) =>
-    ctx.gh.seedComment({
-      number: story,
-      body: withMarker({
-        role: 'team-lead',
-        agent: 'team-lead-1',
-        kind: 'status',
-        phase: 'gate',
-      }),
-    });
-
   it.each([
     ['gate', undefined],
     ['gate', 3],
@@ -1341,7 +1852,7 @@ describe('runLoop: merge conflicts', () => {
     const story = seedHeldStory(harness.ctx, { phase: 'gate' });
 
     for (const conflict of [1, 2, 3]) {
-      seedConflictRound(harness.ctx, story, conflict);
+      seedConflictRound(harness.ctx, { story, conflict });
       seedGateStatus(harness.ctx, story);
     }
 
@@ -1360,19 +1871,10 @@ describe('runLoop: merge conflicts', () => {
     const story = seedStory(ctx);
 
     for (const conflict of [1, 2, 3]) {
-      seedConflictRound(ctx, story, conflict);
+      seedConflictRound(ctx, { story, conflict });
     }
 
-    ctx.gh.seedComment({
-      number: story,
-      body: withMarker({
-        role: 'team-lead',
-        agent: 'team-lead-1',
-        kind: 'claim',
-        at: ctx.clock.now().toISOString(),
-      }),
-    });
-    ctx.gh.seedLabel({ number: story, labelName: 'in progress' });
+    seedClaim(ctx, { number: story });
     seedGateStatus(ctx, story);
     seedStoryPull(ctx, story, { mergeableList: [false] });
     await harness.run({ once: true });
@@ -1385,7 +1887,7 @@ describe('runLoop: merge conflicts', () => {
     const story = seedHeldStory(harness.ctx, { phase: 'gate' });
 
     for (const conflict of [1, 2, 3]) {
-      seedConflictRound(harness.ctx, story, conflict, OUTSIDER_LOGIN);
+      seedConflictRound(harness.ctx, { story, conflict, authorLogin: OUTSIDER_LOGIN });
     }
 
     seedStoryPull(harness.ctx, story, { mergeableList: [false] });
@@ -1414,11 +1916,12 @@ describe('runLoop: merge conflicts', () => {
   });
 
   it('waits while GitHub computes the mergeability, then tells the human once', async () => {
-    const harness = createHarness({
-      stopAfterPauseMs: MERGEABILITY_WAIT_LIMIT * GATE_WAIT_SECONDS * 1000 + 5 * MS_PER_MINUTE,
-    });
-    const story = seedHeldStory(harness.ctx, { phase: 'gate' });
-    const pr = seedStoryPull(harness.ctx, story, { mergeableList: [null] });
+    const { harness, story, pr } = createPullScene(
+      createHarness({
+        stopAfterPauseMs: MERGEABILITY_WAIT_LIMIT * GATE_WAIT_SECONDS * 1000 + 5 * MS_PER_MINUTE,
+      }),
+      { phase: 'gate', pull: { mergeableList: [null] } },
+    );
 
     await harness.run();
 
@@ -1455,9 +1958,10 @@ describe('runLoop: merge conflicts', () => {
 
 describe('runLoop: human-merge stage (autoMerge off)', () => {
   it('stops at a passed gate: no merge call, the claim is kept, the human is notified once', async () => {
-    const harness = createHarness({ stopAfterPauseMs: 15 * MS_PER_MINUTE });
-    const story = seedHeldStory(harness.ctx, { phase: 'gate', round: 1 });
-    const pr = seedStoryPull(harness.ctx, story);
+    const { harness, story, pr } = createPullScene(
+      createHarness({ stopAfterPauseMs: 15 * MS_PER_MINUTE }),
+      { phase: 'gate', round: 1 },
+    );
 
     await harness.run();
 
@@ -1468,14 +1972,11 @@ describe('runLoop: human-merge stage (autoMerge off)', () => {
       costUsd: 0,
       gates: { pr, result: 'pass', readyForHumanMerge: true },
     });
-    expect(listWriteCallList(harness.ctx)).not.toContain('mergePull');
-    expect(harness.ctx.gh.getLabelNameList(story)).toContain('in progress');
-    expect((await harness.ctx.gh.getIssue(story)).state).toBe('open');
+    await expectLeftForHumanMerge(harness.ctx, story);
     expect(listStatusMarkerList(harness.ctx, story).slice(1)).toEqual([
       expect.objectContaining({ phase: 'merge', round: '1' }),
     ]);
-    expect(harness.deps.notify).toHaveBeenCalledOnce();
-    expect(harness.deps.notify.mock.calls[0][0].message).toMatch(/ready for a human merge/);
+    expectNotifiedOnce(harness, /ready for a human merge/);
     expect(harness.pauseByTickList[0]).toBe(5 * MS_PER_MINUTE);
     expect(harness.claudeCallList()).toEqual([]);
   });
@@ -1507,17 +2008,9 @@ describe('runLoop: human-merge stage (autoMerge off)', () => {
   });
 
   it('finishes the story after the human merged the PR and GitHub closed the story', async () => {
-    const harness = createHarness();
-    const story = seedHeldStory(harness.ctx, { phase: 'merge' });
-    const pr = seedStoryPull(harness.ctx, story);
-    const dependent = harness.ctx.gh.seedIssue({
-      labelList: ['story', 'blocked'],
-      body: `Blocked by #${story}`,
-    });
+    const { harness, story, pr, dependent } = createMergeScene(createHarness());
 
-    harness.ctx.gh.store.pullMap.get(pr).closesList = [story];
-    harness.ctx.gh.closePull(pr);
-    mkdirSync(harness.paths.worktreePath, { recursive: true });
+    closePullWithStory(harness.ctx, { story, pr });
     await harness.run({ once: true });
 
     expect(listWriteCallList(harness.ctx)).not.toContain('mergePull');
@@ -1542,7 +2035,7 @@ describe('runLoop: human-merge stage (autoMerge off)', () => {
     harness.ctx.gh.closePull(pr);
     await harness.run({ once: true });
 
-    expect((await harness.ctx.gh.getIssue(story)).state).toBe('closed');
+    expect(await getIssueState(harness.ctx, story)).toBe('closed');
     expect(harness.ctx.gh.getLabelNameList(story)).not.toContain('in progress');
     expect(harness.logList()[0]).toMatchObject({
       directive: 'AFK-NEXT: continue',
@@ -1555,8 +2048,7 @@ describe('runLoop: human-merge stage (autoMerge off)', () => {
     const story = seedHeldStory(harness.ctx, { phase: 'merge' });
     const pr = seedStoryPull(harness.ctx, story);
 
-    harness.ctx.gh.store.pullMap.get(pr).closesList = [story];
-    harness.ctx.gh.closePull(pr);
+    closePullWithStory(harness.ctx, { story, pr });
     await harness.run({ once: true });
     await harness.run({ once: true });
 
@@ -1565,7 +2057,9 @@ describe('runLoop: human-merge stage (autoMerge off)', () => {
       'AFK-NEXT: idle',
     ]);
   });
+});
 
+describe('runLoop: human-merge stage (autoMerge off)', () => {
   it('stops when the PR was closed without a merge', async () => {
     const harness = createHarness();
     const story = seedHeldStory(harness.ctx, { phase: 'gate' });
@@ -1646,25 +2140,6 @@ describe('runLoop: human-merge stage (autoMerge off)', () => {
 });
 
 describe('runLoop: auto-merge merges only what passed every gate', () => {
-  const touchRiskyPath = (ctx, pr) => {
-    ctx.gh.store.pullMap.get(pr).fileList = [{ filename: RISKY_FILE }];
-  };
-
-  const setHeadWithGreenCi = (ctx, pr, sha) => {
-    ctx.clock.advanceMinutes(5);
-    ctx.gh.setHead(pr, { sha, pushedAt: ctx.clock.isoAfterMinutes(0) });
-    ctx.gh.store.checkRunMap.set(sha, ctx.gh.store.checkRunMap.get(HEAD_SHA));
-    ctx.clock.advanceMinutes(5);
-  };
-
-  const holdStory = (ctx, story) => ctx.gh.seedLabel({ number: story, labelName: 'needs human' });
-
-  const WAITS_ON_HUMAN = /^AFK-NEXT: human PR #\d+ waits on a human$/;
-  const HOLDS_STORY =
-    /^AFK-NEXT: human #\d+ carries "needs human": it stays as it is until the label is removed$/;
-  const WAITS = new RegExp(`^AFK-NEXT: wait ${GATE_WAIT_SECONDS}$`);
-  const RAN_FIX = /^AFK-NEXT: idle$/;
-
   const BLOCKED_CASE_LIST = [
     {
       name: 'a risky path without approved',
@@ -1769,23 +2244,22 @@ describe('runLoop: auto-merge merges only what passed every gate', () => {
     },
   ];
 
-  it.each(
-    BLOCKED_CASE_LIST.flatMap((blockedCase) =>
-      ['gate', 'merge'].map((phase) => ({ phase, ...blockedCase })),
-    ),
-  )('does not merge from $phase on $name', async ({ phase, pull, arrange, ...expected }) => {
-    const harness = createAutoMergeHarness({ stopAfterPauseMs: 1 });
-    const story = seedHeldStory(harness.ctx, { phase });
-    const pr = seedStoryPull(harness.ctx, story, pull);
+  it.each(BLOCKED_CASE_LIST.flatMap(createPhaseCaseList))(
+    'does not merge from $phase on $name',
+    async ({ phase, pull, arrange, ...expected }) => {
+      const harness = createAutoMergeHarness({ stopAfterPauseMs: 1 });
+      const story = seedHeldStory(harness.ctx, { phase });
+      const pr = seedStoryPull(harness.ctx, story, pull);
 
-    arrange?.(harness.ctx, pr, story);
-    await harness.run();
+      arrange?.(harness.ctx, pr, story);
+      await harness.run();
 
-    expect(listWriteCallList(harness.ctx)).not.toContain('mergePull');
-    expect((await harness.ctx.gh.getIssue(story)).state).toBe('open');
-    expect(harness.logList().at(-1).directive).toMatch(expected.directive);
-    expect(listStatusMarkerList(harness.ctx, story).at(-1).phase).toBe(expected.nextPhase);
-  });
+      expect(listWriteCallList(harness.ctx)).not.toContain('mergePull');
+      expect(await getIssueState(harness.ctx, story)).toBe('open');
+      expect(harness.logList().at(-1).directive).toMatch(expected.directive);
+      expect(listStatusMarkerList(harness.ctx, story).at(-1).phase).toBe(expected.nextPhase);
+    },
+  );
 
   it('merges a risky path with a valid approved, without a model or a notice', async () => {
     const harness = createAutoMergeHarness({ stopAfterPauseMs: 1 });
@@ -1807,39 +2281,32 @@ describe('runLoop: auto-merge merges only what passed every gate', () => {
   });
 
   it('leaves a held story alone after one notice, and merges once the label is removed', async () => {
-    const harness = createAutoMergeHarness({ stopAfterPauseMs: 40 * MS_PER_MINUTE });
-    const { ctx } = harness;
-    const story = seedHeldStory(ctx, { phase: 'gate' });
+    const { harness, story } = createPullScene(
+      createAutoMergeHarness({ stopAfterPauseMs: 40 * MS_PER_MINUTE }),
+      { phase: 'gate' },
+    );
 
-    seedStoryPull(ctx, story);
-    await harness.run({ once: true });
-    holdStory(ctx, story);
-    await harness.run();
-
-    const isHeldDirective = expect.stringMatching(HOLDS_STORY);
+    await holdStoryAfterFirstTick(harness, story);
 
     expect(harness.logList().map(({ phase, directive }) => [phase, directive])).toEqual([
       ['gate', 'AFK-NEXT: continue'],
       ['merge', 'AFK-NEXT: continue'],
-      ['gate', isHeldDirective],
-      ['gate', isHeldDirective],
-      ['gate', isHeldDirective],
-      ['gate', isHeldDirective],
+      ['gate', IS_HELD_DIRECTIVE],
+      ['gate', IS_HELD_DIRECTIVE],
+      ['gate', IS_HELD_DIRECTIVE],
+      ['gate', IS_HELD_DIRECTIVE],
     ]);
     expect(harness.deps.notify).toHaveBeenCalledOnce();
     expect(harness.claudeCallList()).toEqual([]);
-    expect(listStatusMarkerList(ctx, story).map(({ phase }) => phase)).toEqual([
+    expect(listStatusMarkerList(harness.ctx, story).map(({ phase }) => phase)).toEqual([
       'gate',
       'merge',
       'gate',
     ]);
-    expect(ctx.gh.getLabelNameList(story)).toContain('needs human');
-    expect(listWriteCallList(ctx)).not.toContain('mergePull');
+    expect(harness.ctx.gh.getLabelNameList(story)).toContain('needs human');
+    expect(listWriteCallList(harness.ctx)).not.toContain('mergePull');
 
-    await ctx.gh.removeLabel(story, 'needs human');
-    rmSync(harness.paths.stopPath);
-    await harness.run({ once: true });
-    await harness.run({ once: true });
+    await resumeStory(harness, story);
 
     expect(harness.logList().at(-1)).toMatchObject({
       phase: 'merge',
@@ -1879,18 +2346,9 @@ describe('runLoop: auto-merge merges only what passed every gate', () => {
   });
 
   it('does not merge a head that moved after the gates passed, and reads the gates again', async () => {
-    const harness = createAutoMergeHarness();
-    const { ctx } = harness;
-    const story = seedHeldStory(ctx, { phase: 'merge' });
-    const pr = seedStoryPull(ctx, story);
-    const { mergePull } = ctx.gh;
+    const { harness, story, pr } = createPullScene(createAutoMergeHarness(), { phase: 'merge' });
 
-    ctx.gh.mergePull = async (target) => {
-      setHeadWithGreenCi(ctx, pr, NEXT_SHA);
-
-      return mergePull(target);
-    };
-
+    moveHeadBeforeMerge(harness.ctx, pr);
     await harness.run({ once: true });
     await harness.run({ once: true });
 
@@ -1901,9 +2359,9 @@ describe('runLoop: auto-merge merges only what passed every gate', () => {
       directive: 'AFK-NEXT: continue',
       gates: { headSha: NEXT_SHA, result: 'pending' },
     });
-    expect(listStatusMarkerList(ctx, story).at(-1).phase).toBe('gate');
-    expect(listWriteCallList(ctx)).not.toContain('mergePull');
-    expect((await ctx.gh.getIssue(story)).state).toBe('open');
+    expect(listStatusMarkerList(harness.ctx, story).at(-1).phase).toBe('gate');
+    expect(listWriteCallList(harness.ctx)).not.toContain('mergePull');
+    expect(await getIssueState(harness.ctx, story)).toBe('open');
   });
 });
 
@@ -1922,16 +2380,7 @@ describe('runLoop: auto-merge applies to story issues only', () => {
     });
     const bug = harness.ctx.gh.seedIssue({ labelList: ['bug'] });
 
-    harness.ctx.gh.seedComment({
-      number: bug,
-      body: withMarker({
-        role: 'bug-fixer',
-        agent: 'bug-fixer-1',
-        kind: 'claim',
-        at: harness.ctx.clock.now().toISOString(),
-      }),
-    });
-    harness.ctx.gh.seedLabel({ number: bug, labelName: 'in progress' });
+    seedClaim(harness.ctx, { number: bug, role: 'bug-fixer' });
     harness.ctx.gh.seedComment({
       number: bug,
       body: withMarker({ role: 'bug-fixer', agent: 'bug-fixer-1', kind: 'status', phase: 'merge' }),

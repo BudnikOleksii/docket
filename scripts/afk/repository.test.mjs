@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { listCiScriptNameList, readCiWorkflow } from './ci-scripts.mjs';
+import { listCiScriptNameList } from '../ops/changed-areas.mjs';
+import { readCiWorkflow } from './ci-scripts.mjs';
 import { CONFIG_PATH, loadConfig, REPO_ROOT, SCHEMA_PATH, validateConfig } from './config.mjs';
 import { listRiskyFileList } from './gates.mjs';
 import { HUMAN_ONLY_LABEL_KEY_LIST } from './labels.mjs';
@@ -10,8 +11,8 @@ import { ROLE_QUEUE_MAP } from './queue.mjs';
 import { readEnvNameList } from './redact.mjs';
 import { GATE_SCRIPT_LIST } from './testing/fixtures.mjs';
 
-// The only tests about the values of this repository. A second repository writes its own version of
-// this file and takes every other test unchanged.
+// The only tests about the values of this repository.
+// A second repository writes its own version of this file and takes every other test unchanged.
 
 const SPEC_LABEL_NAME_MAP = {
   idea: 'idea',
@@ -78,10 +79,11 @@ describe('afk.config.json', () => {
     expect(config.budgets).toEqual({ dailyUsd: 150, storyUsd: 30 });
   });
 
-  it('names the branch prefix and the story tests of this project', () => {
+  it('names the branch prefix, the story tests and the env examples of this project', () => {
     expect(loadConfig().project).toEqual({
       branchPrefix: 'DOCKET-',
       storyTestPattern: 'apps/storybook/src/stories/**/*.stories.tsx',
+      envExamplePaths: ['apps/api/.env.example'],
     });
   });
 
@@ -106,6 +108,7 @@ describe('afk.config.json', () => {
       'scripts/afk/prototype/claim-race.mjs',
       '.claude/skills/afk-preamble/SKILL.md',
       '.claude/settings.json',
+      '.mcp.json',
       '.github/workflows/ci.yml',
       ...GATE_SCRIPT_LIST,
     ];
@@ -202,7 +205,7 @@ describe('ci.yml', () => {
 });
 
 describe('.env.example', () => {
-  it('can be read, because afk:comment reads it before every post', () => {
-    expect(() => readEnvNameList()).not.toThrow();
+  it('reads the names of the files that the config names', () => {
+    expect(readEnvNameList(loadConfig())).toEqual(expect.arrayContaining(['DATABASE_URL']));
   });
 });

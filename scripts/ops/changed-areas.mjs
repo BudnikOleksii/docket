@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 import { argv, env, exit, stdout } from 'node:process';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, URL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 export const JOB = {
   LINT: 'lint',
@@ -34,13 +35,18 @@ export const REASON = {
   NO_MATCH: 'no changed path needs it',
 };
 
+export const ROOT_MANIFEST = 'package.json';
+// Stands for the root manifest in a decision when only scripts that CI does not run changed.
+const LOCAL_MANIFEST = 'package.json (local scripts only)';
+const CI_WORKFLOW_URL = new URL('../../.github/workflows/ci.yml', import.meta.url);
+
 const RUN_EVERYTHING_PATTERN_LIST = [
   '.github/**',
   'scripts/ops/**',
   'turbo.json',
   'pnpm-lock.yaml',
   'pnpm-workspace.yaml',
-  'package.json',
+  ROOT_MANIFEST,
   '.nvmrc',
   '.npmrc',
   '.gitignore',
@@ -61,6 +67,7 @@ const SPEC_PATTERN_LIST = ['docs/specs/**', 'docs/changes/**'];
 
 const KNOWN_CODE_PATTERN_LIST = [
   ...SPEC_PATTERN_LIST,
+  LOCAL_MANIFEST,
   'apps/**',
   'packages/**',
   'docker/**',
@@ -182,8 +189,12 @@ const getJobReason = (job, codePathList) => {
   return codePathList.find((path) => JOB_MATCHER_MAP[job](path));
 };
 
-export const getJobDecision = (pathList) => {
-  const changedPathList = pathList.map((path) => path.trim()).filter((path) => path !== '');
+// `isLocalManifestChange` comes from the content of the file: without it the file starts every job.
+export const getJobDecision = (pathList, { isLocalManifestChange = false } = {}) => {
+  const changedPathList = pathList
+    .map((path) => path.trim())
+    .filter((path) => path !== '')
+    .map((path) => (isLocalManifestChange && path === ROOT_MANIFEST ? LOCAL_MANIFEST : path));
   const everythingPath = changedPathList.find(
     (path) => checkRunsEverything(path) || (!checkIsDocs(path) && !checkIsKnownCode(path)),
   );
@@ -220,15 +231,100 @@ export const mergeJobDecisionList = (decisionList) => ({
 const runGit = (argumentList, cwd) =>
   execFileSync('git', argumentList, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
-export const getChangedPathList = ({ base, head, cwd }) =>
+const getChangedPathList = ({ base, head, cwd }) =>
   runGit(['diff', '--name-only', '--no-renames', base, head], cwd)
     .split('\n')
     .filter((path) => path !== '');
 
-const getPullRequestMergePathList = (cwd) => {
-  runGit(['rev-parse', '--verify', '--quiet', 'HEAD^2'], cwd);
+const PNPM_COMMAND_PATTERN = /\bpnpm (?:run )?(?<name>[a-z][\w:-]*)/gu;
 
-  return getChangedPathList({ base: 'HEAD^1', head: 'HEAD', cwd });
+// `pnpm install`, the first step of every CI job, runs these scripts of the root package.
+const INSTALL_SCRIPT_LIST = [
+  'pnpm:devPreinstall',
+  'preinstall',
+  'install',
+  'postinstall',
+  'preprepare',
+  'prepare',
+  'postprepare',
+];
+
+// The package manager runs `pre<name>` and `post<name>` around a script on its own.
+export const listCiScriptNameList = (workflow) => {
+  const commandList = [...workflow.matchAll(PNPM_COMMAND_PATTERN)].map(({ groups }) => groups.name);
+
+  return [
+    ...new Set([
+      ...commandList.flatMap((name) => [name, `pre${name}`, `post${name}`]),
+      ...INSTALL_SCRIPT_LIST,
+    ]),
+  ];
+};
+
+const parseManifest = (text) => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+};
+
+const listChangedNameList = ({ base, head, scriptNameList }) =>
+  scriptNameList.filter((name) => base.scripts?.[name] !== head.scripts?.[name]);
+
+export const listChangedScriptList = ({ baseText, headText, scriptNameList }) => {
+  const base = parseManifest(baseText);
+  const head = parseManifest(headText);
+
+  return base === null || head === null
+    ? null
+    : listChangedNameList({ base, head, scriptNameList });
+};
+
+export const checkIsLocalManifestChange = ({ baseText, headText, workflow }) => {
+  const base = parseManifest(baseText);
+  const head = parseManifest(headText);
+
+  if (base === null || head === null) {
+    return false;
+  }
+
+  const { scripts: _baseScripts, ...baseRest } = base;
+  const { scripts: _headScripts, ...headRest } = head;
+
+  return (
+    isDeepStrictEqual(baseRest, headRest) &&
+    listChangedNameList({ base, head, scriptNameList: listCiScriptNameList(workflow) }).length ===
+      EMPTY_LENGTH
+  );
+};
+
+const checkHasLocalManifestChange = ({ base, head, cwd }) => {
+  try {
+    return checkIsLocalManifestChange({
+      baseText: runGit(['show', `${base}:${ROOT_MANIFEST}`], cwd),
+      headText: runGit(['show', `${head}:${ROOT_MANIFEST}`], cwd),
+      workflow: readFileSync(CI_WORKFLOW_URL, 'utf8'),
+    });
+  } catch {
+    return false;
+  }
+};
+
+// The one decision for two commits: CI and the checks before a push both take it.
+export const getDiffDecision = ({ base, head, cwd }) => {
+  const pathList = getChangedPathList({ base, head, cwd });
+
+  return getJobDecision(pathList, {
+    isLocalManifestChange:
+      pathList.includes(ROOT_MANIFEST) && checkHasLocalManifestChange({ base, head, cwd }),
+  });
+};
+
+const getPullRequestMergeDecision = () => {
+  runGit(['rev-parse', '--verify', '--quiet', 'HEAD^2']);
+
+  return getDiffDecision({ base: 'HEAD^1', head: 'HEAD' });
 };
 
 export const formatDecision = (decision) =>
@@ -270,7 +366,7 @@ const getPathListAfterFlag = (argumentList, flag) => {
 
 const decideFromGit = (argumentList) => {
   if (argumentList.includes(FLAG.PULL_REQUEST_MERGE)) {
-    return getJobDecision(getPullRequestMergePathList());
+    return getPullRequestMergeDecision();
   }
 
   const base = getFlagValue(argumentList, FLAG.BASE);
@@ -280,7 +376,7 @@ const decideFromGit = (argumentList) => {
     return prepareFullRunDecision(REASON.DIFF_UNAVAILABLE);
   }
 
-  return getJobDecision(getChangedPathList({ base, head }));
+  return getDiffDecision({ base, head });
 };
 
 const decideFromArgumentList = (argumentList) => {

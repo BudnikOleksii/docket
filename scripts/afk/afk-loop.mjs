@@ -1,22 +1,27 @@
+import { Buffer } from 'node:buffer';
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
-import { execPath, stderr, stdout } from 'node:process';
+import { env as processEnv, execPath, stderr, stdout } from 'node:process';
+import { clearTimeout, setTimeout } from 'node:timers';
 import { setTimeout as wait } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 
+import { EMPTY_LENGTH, NEXT_INDEX_OFFSET } from '../ops/changed-areas.mjs';
 import {
   acquireLock,
   DEVSERVER_LOCK_NAME,
   getSharedLockDir,
   LockTimeoutError,
+  MS_PER_SECOND,
 } from '../ops/machine-lock.mjs';
 import { DIRECTIVE, formatDirective, parseDirective } from './afk-next.mjs';
-import { getClaimState, heartbeatClaim, releaseClaim } from './claim.mjs';
+import { claimItem, getClaimState, heartbeatClaim, releaseClaim } from './claim.mjs';
 import { AfkError, createUsageError, EXIT_CODE, parseItemNumber, runCli } from './cli.mjs';
 import { postComment } from './comment.mjs';
 import { REPO_ROOT } from './config.mjs';
-import { createContext, withDryRunReport } from './context.mjs';
+import { COUNT_STEP, FIRST_INDEX, LAST_INDEX, MS_PER_MINUTE } from './constants.mjs';
+import { createContext, PINNED_ITEM_ENV_NAME, withDryRunReport } from './context.mjs';
 import {
   evaluateGates,
   GATE_STATUS,
@@ -28,7 +33,13 @@ import { checkHasLabelKey, moveLabel, NO_LABEL } from './labels.mjs';
 import { assertAgentId, listAgentCommentList } from './markers.mjs';
 import { getQueue, ROLE_QUEUE_MAP } from './queue.mjs';
 import { getStoryBranchPrefix, readStoryRequirements } from './requirements.mjs';
-import { appendLogEntry, readLogEntryList, sumDailyCost, sumItemCost } from './run-log.mjs';
+import {
+  appendLogEntry,
+  NO_COST_USD,
+  readLogEntryList,
+  sumDailyCost,
+  sumItemCost,
+} from './run-log.mjs';
 import { unblockStories } from './unblock.mjs';
 
 export const PHASE = {
@@ -65,23 +76,30 @@ const AFK_DIR_NAME = '.afk';
 const STOP_FILE_NAME = 'STOP';
 const LOG_DIR_NAME = 'logs';
 const NODE_MODULES_DIR_NAME = 'node_modules';
+const MCP_CONFIG_FILE_NAME = '.mcp.json';
+const TICK_EFFORT = 'medium';
 const INSTALL_COMMAND = ['pnpm', 'install', '--frozen-lockfile'];
 const INSTALL_TIMEOUT_MS = 600_000;
 const STATUS_KIND = 'status';
 const REPORT_KIND = 'report';
 const STORY_ROLE = 'team-lead';
 const OPEN_STATE = 'open';
-const MS_PER_SECOND = 1000;
-const MS_PER_MINUTE = 60_000;
+const NO_ROUND = 0;
+const NO_BROKEN_TICKS = 0;
+const SINGLE_ITEM_COUNT = 1;
+const USD_FRACTION_DIGITS = 2;
+// A process that catches a signal exits with 128 + the number of the signal.
+const SIGNAL_EXIT_CODE_BASE = 128;
+const NO_PAUSE_MS = 0;
 const STDERR_TAIL_LENGTH = 2000;
 const NOTIFY_TITLE = 'afk';
 const SCRIPT_EXTENSION_PATTERN = /\.(?:mjs|cjs|js)$/;
-const FATAL_GATE_LIST = ['open', 'author'];
+const FATAL_GATE_SET = new Set(['open', 'author']);
 const AUTO_MERGE_LABEL_KEY = 'story';
 const SHORT_SHA_LENGTH = 7;
 const MERGED_BY = { RUNNER: 'runner', HUMAN: 'human' };
 const UI_FLAG = { YES: 'yes', NO: 'no' };
-const UI_LINE_PATTERN = /^\s*UI:\s*(yes|no)\b/gim;
+const UI_LINE_PATTERN = /^\s*UI:\s*(?<flag>yes|no)\b/gim;
 
 const writeError = (text) => stderr.write(text);
 
@@ -108,7 +126,12 @@ export const resolveMainRoot = (workingDir = REPO_ROOT) =>
     }).trim(),
   );
 
-export const buildClaudeArgList = ({ role, agent, model, budgetUsd }) => [
+/*
+ * A tick loads the setup of the project only (spec §12, T-128): no user settings, skills, plugins
+ * or hooks, and no MCP server outside `.mcp.json`.
+ * `--mcp-config` takes several values, so it stays last.
+ */
+export const buildClaudeArgList = ({ role, agent, model, budgetUsd, hasMcpConfig }) => [
   '-p',
   `/afk-${role} ${agent}`,
   '--output-format',
@@ -121,7 +144,32 @@ export const buildClaudeArgList = ({ role, agent, model, budgetUsd }) => [
   model,
   '--max-budget-usd',
   String(budgetUsd),
+  '--effort',
+  TICK_EFFORT,
+  '--setting-sources',
+  'project',
+  '--strict-mcp-config',
+  ...(hasMcpConfig ? ['--mcp-config', MCP_CONFIG_FILE_NAME] : []),
 ];
+
+const CLAUDE_ENV_MAP = {
+  ENABLE_CLAUDEAI_MCP_SERVERS: 'false',
+  CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1',
+};
+
+// T-131: the queue of the tick offers this item only, so the role works on the item that is logged.
+const buildTickEnvMap = (item) => ({
+  ...CLAUDE_ENV_MAP,
+  ...(item === null ? {} : { [PINNED_ITEM_ENV_NAME]: String(item) }),
+});
+
+export const buildClaudeEnv = (
+  { CLAUDE_CODE_EFFORT_LEVEL: _personalEffort, [PINNED_ITEM_ENV_NAME]: _outerItem, ...env },
+  { item = null } = {},
+) => ({
+  ...env,
+  ...buildTickEnvMap(item),
+});
 
 const parseJsonObject = (text) => {
   try {
@@ -135,7 +183,7 @@ const parseJsonObject = (text) => {
 
 export const parseClaudeResult = (output) => {
   const text = (output ?? '').trim();
-  const lastLine = text.split('\n').at(-1) ?? '';
+  const lastLine = text.split('\n').at(LAST_INDEX) ?? '';
   const json = parseJsonObject(text) ?? parseJsonObject(lastLine);
 
   if (json === null) {
@@ -157,9 +205,9 @@ export const checkNeedsDevServer = (role, phase) =>
   (DEVSERVER_PHASE_MAP[role] ?? []).includes(phase);
 
 export const parseUiFlag = (body) => {
-  const match = [...(body ?? '').matchAll(UI_LINE_PATTERN)].at(-1);
+  const match = [...(body ?? '').matchAll(UI_LINE_PATTERN)].at(LAST_INDEX);
 
-  return match === undefined ? null : match[1].toLowerCase();
+  return match === undefined ? null : match.groups.flag.toLowerCase();
 };
 
 const checkIsUiReview = async ({ gh }, item) => {
@@ -177,9 +225,9 @@ const checkIsUiReview = async ({ gh }, item) => {
 export const getPhaseModel = (roleConfig, phase) =>
   roleConfig.phaseModels?.[phase] ?? roleConfig.model;
 
-export const runChildProcess = ({ command, argList, cwd, timeoutMs }) =>
+export const runChildProcess = ({ command, argList, cwd, env, timeoutMs }) =>
   new Promise((resolve) => {
-    const child = spawn(command, argList, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(command, argList, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
     const stdoutChunkList = [];
     const stderrChunkList = [];
     let timedOut = false;
@@ -227,7 +275,7 @@ const createNotifier =
     });
     const result = await runProcess({ command, argList, cwd: mainRoot });
 
-    if (result.exitCode !== 0) {
+    if (result.exitCode !== EXIT_CODE.OK) {
       writeError(`afk-loop: notify command failed: ${result.stderr.trim()}\n`);
     }
   };
@@ -268,7 +316,7 @@ const runStep = async (deps, [command, ...argList], { cwd, timeoutMs }) => {
     ...(timeoutMs === undefined ? {} : { timeoutMs }),
   });
 
-  if (result.exitCode !== 0) {
+  if (result.exitCode !== EXIT_CODE.OK) {
     const reason = result.timedOut ? 'timed out' : `exited with ${result.exitCode}`;
 
     throw new AfkError({
@@ -280,8 +328,14 @@ const runStep = async (deps, [command, ...argList], { cwd, timeoutMs }) => {
   return result.stdout;
 };
 
+const runGitCommandList = async (deps, gitCommandList) => {
+  for (const gitCommand of gitCommandList) {
+    await runStep(deps, gitCommand, { cwd: deps.paths.mainRoot });
+  }
+};
+
 export const ensureWorktree = async (deps) => {
-  const { worktreePath, mainRoot } = deps.paths;
+  const { worktreePath } = deps.paths;
   const hasWorktree = existsSync(worktreePath);
 
   if (hasWorktree && existsSync(join(worktreePath, NODE_MODULES_DIR_NAME))) {
@@ -303,10 +357,7 @@ export const ensureWorktree = async (deps) => {
     };
   }
 
-  for (const gitCommand of gitCommandList) {
-    await runStep(deps, gitCommand, { cwd: mainRoot });
-  }
-
+  await runGitCommandList(deps, gitCommandList);
   await runStep(deps, INSTALL_COMMAND, { cwd: worktreePath, timeoutMs: INSTALL_TIMEOUT_MS });
 
   return { path: worktreePath, created: !hasWorktree, installed: true };
@@ -323,7 +374,7 @@ const removeWorktree = async (deps) => {
     cwd: deps.paths.mainRoot,
   });
 
-  return result.exitCode === 0
+  return result.exitCode === EXIT_CODE.OK
     ? { removed: true }
     : { removed: false, error: result.stderr.trim() };
 };
@@ -331,7 +382,14 @@ const removeWorktree = async (deps) => {
 const postStatus = (ctx, { number, role, agent, phase, round, conflict, body }) =>
   postComment(ctx, {
     number,
-    marker: { role, agent, kind: STATUS_KIND, phase, ...(round > 0 ? { round } : {}), conflict },
+    marker: {
+      role,
+      agent,
+      kind: STATUS_KIND,
+      phase,
+      ...(round > NO_ROUND ? { round } : {}),
+      conflict,
+    },
     body,
   });
 
@@ -374,19 +432,21 @@ const refreshHeartbeatIfDue = async ({ ctx }, { item, agent }) => {
 
 export const findStoryPull = async (ctx, number) => {
   const prefix = getStoryBranchPrefix(ctx.config, number);
-  const pullList = (await ctx.gh.listOpenPulls()).filter(
-    (pull) =>
-      pull.head.ref.startsWith(prefix) && pull.head.repo?.full_name === pull.base.repo?.full_name,
+  const openPullList = await ctx.gh.listOpenPulls();
+  const pullList = openPullList.filter(
+    ({ head, base }) =>
+      head.ref.startsWith(prefix) && head.repo?.full_name === base.repo?.full_name,
   );
+  const [pull] = pullList;
 
-  if (pullList.length === 1) {
-    return { pull: pullList[0] };
+  if (pullList.length === SINGLE_ITEM_COUNT) {
+    return { pull };
   }
 
   return {
     openCount: pullList.length,
     problem:
-      pullList.length === 0
+      pullList.length === EMPTY_LENGTH
         ? `no open PR from a ${prefix}* branch`
         : `${pullList.length} open PRs from ${prefix}* branches`,
   };
@@ -394,25 +454,26 @@ export const findStoryPull = async (ctx, number) => {
 
 export const findMergedStoryPull = async (ctx, number) => {
   const prefix = getStoryBranchPrefix(ctx.config, number);
-  const pullList = (await ctx.gh.listRecentClosedPulls()).filter(
-    (pull) =>
-      pull.head.ref.startsWith(prefix) &&
-      pull.head.repo?.full_name === pull.base.repo?.full_name &&
-      typeof pull.merged_at === 'string',
-  );
+  const closedPullList = await ctx.gh.listRecentClosedPulls();
+  const [latestPull = null] = closedPullList
+    .filter(
+      (pull) =>
+        pull.head.ref.startsWith(prefix) &&
+        pull.head.repo?.full_name === pull.base.repo?.full_name &&
+        typeof pull.merged_at === 'string',
+    )
+    .toSorted((left, right) => Date.parse(right.merged_at) - Date.parse(left.merged_at));
 
-  return (
-    pullList.toSorted(
-      (left, right) => Date.parse(right.merged_at) - Date.parse(left.merged_at),
-    )[0] ?? null
-  );
+  return latestPull;
 };
 
-export const checkMayAutoMerge = (config, item) =>
-  config.autoMerge === true &&
+const checkItemHasLabel = (config, item, labelKey) =>
   (item.labelList ?? []).some(
-    (labelName) => labelName.toLowerCase() === config.labels[AUTO_MERGE_LABEL_KEY].toLowerCase(),
+    (labelName) => labelName.toLowerCase() === config.labels[labelKey].toLowerCase(),
   );
+
+export const checkMayAutoMerge = (config, item) =>
+  config.autoMerge === true && checkItemHasLabel(config, item, AUTO_MERGE_LABEL_KEY);
 
 const finishMergedStory = async (deps, { agent, item, pull, headSha, mergedBy }) => {
   const { ctx } = deps;
@@ -475,7 +536,8 @@ const resolveStoryPull = async (deps, { agent, item }) => {
     return { pull };
   }
 
-  const finished = openCount === 0 ? await finishIfMergedByHuman(deps, { agent, item }) : null;
+  const finished =
+    openCount === EMPTY_LENGTH ? await finishIfMergedByHuman(deps, { agent, item }) : null;
 
   return {
     result: finished ?? {
@@ -490,7 +552,7 @@ const countMergeabilityWaits = (logDir, number) => {
     (entry) => entry.gates?.waitingOnList?.includes(WAITING_ON.GITHUB) !== true,
   );
 
-  return entryList.length - 1 - lastOtherIndex;
+  return entryList.length - NEXT_INDEX_OFFSET - lastOtherIndex;
 };
 
 const getPendingDirective = (deps, { item, pull, waitingOnList }) => {
@@ -500,7 +562,7 @@ const getPendingDirective = (deps, { item, pull, waitingOnList }) => {
 
   const isStuckOnGithub =
     waitingOnList.includes(WAITING_ON.GITHUB) &&
-    countMergeabilityWaits(deps.paths.logDir, item.number) + 1 >= MERGEABILITY_WAIT_LIMIT;
+    countMergeabilityWaits(deps.paths.logDir, item.number) + COUNT_STEP >= MERGEABILITY_WAIT_LIMIT;
 
   return isStuckOnGithub
     ? {
@@ -522,11 +584,13 @@ const getNextConflictRound = async ({ gh, config }, item) => {
       marker.conflict !== undefined,
   );
 
-  return conflictStatusList.length + 1;
+  return conflictStatusList.length + COUNT_STEP;
 };
 
-// A conflict comes from what others merged, so it spends no fix round of the story. It has its own
-// counter with the same limit, or a story could merge `main` for ever.
+/*
+ * A conflict comes from what others merged, so it spends no fix round of the story. It has its own
+ * counter with the same limit, or a story could merge `main` for ever.
+ */
 const startConflictRound = async (deps, { role, agent, item, pull, gates }) => {
   const { ctx } = deps;
   const limit = ctx.config.retries.fixRounds;
@@ -548,7 +612,7 @@ const startConflictRound = async (deps, { role, agent, item, pull, gates }) => {
     role,
     agent,
     phase: PHASE.FIX,
-    round: item.round ?? 0,
+    round: item.round ?? NO_ROUND,
     conflict,
     body: `#${pull.number} has a merge conflict with \`${BASE_BRANCH}\` at ${gates.headSha}. Next phase: fix, conflict round ${conflict} of ${limit}: merge \`${BASE_REF}\` into the branch. It does not count as a fix round.`,
   });
@@ -556,112 +620,22 @@ const startConflictRound = async (deps, { role, agent, item, pull, gates }) => {
   return { directive: { kind: DIRECTIVE.CONTINUE }, gates };
 };
 
-const runGatePhase = async (deps, { role, agent, item }) => {
+const startFixRound = async (deps, { role, agent, item, pull, gates }) => {
   const { ctx } = deps;
-  const heartbeat = await refreshHeartbeatIfDue(deps, { item, agent });
+  const nextRound = (item.round ?? NO_ROUND) + COUNT_STEP;
+  const limit = ctx.config.retries.fixRounds;
+  const conflictNote = gates.failedList.includes(MERGEABLE_GATE)
+    ? ` The branch has a merge conflict with \`${BASE_BRANCH}\`: merge \`${BASE_REF}\` into it first.`
+    : '';
 
-  if (!heartbeat.ok) {
-    return {
-      directive: { kind: DIRECTIVE.STOP, reason: `#${item.number}: heartbeat ${heartbeat.reason}` },
-    };
-  }
-
-  const { pull, result } = await resolveStoryPull(deps, { agent, item });
-
-  if (result !== undefined) {
-    return result;
-  }
-
-  const gates = await evaluateGates(ctx, { number: pull.number });
-  const summary = { pr: pull.number, headSha: gates.headSha, result: gates.result };
-  const round = item.round ?? 0;
-
-  if (gates.result === GATE_STATUS.PASS) {
-    const mayAutoMerge = checkMayAutoMerge(ctx.config, item);
-
-    if (item.phase !== PHASE.MERGE) {
-      await postStatus(ctx, {
-        number: item.number,
-        role,
-        agent,
-        phase: PHASE.MERGE,
-        round,
-        body: mayAutoMerge
-          ? `Gates pass on #${pull.number} at ${gates.headSha}. Next phase: merge.`
-          : `Gates pass on #${pull.number} at ${gates.headSha}. Auto-merge is off for this item: the PR waits for a human to merge it; the runner then closes the story, unblocks its dependents and releases the claim.`,
-      });
-    }
-
-    return mayAutoMerge
-      ? { directive: { kind: DIRECTIVE.CONTINUE }, gates: summary }
-      : {
-          directive: {
-            kind: DIRECTIVE.HUMAN,
-            reason: `PR #${pull.number} passed every gate at ${gates.headSha.slice(0, SHORT_SHA_LENGTH)} and is ready for a human merge`,
-          },
-          gates: { ...summary, readyForHumanMerge: true },
-        };
-  }
-
-  const failedList = gates.gateList.filter((gate) => gate.status === GATE_STATUS.FAIL);
-  const fatalGate = failedList.find((gate) => FATAL_GATE_LIST.includes(gate.gate));
-  const holdLabelList = listStoryHoldLabelList(gates);
-
-  // The human took the story out of the agent's hands, so a failed gate starts no fix either.
-  if (holdLabelList.length > 0 && fatalGate === undefined) {
-    return {
-      directive: {
-        kind: DIRECTIVE.HUMAN,
-        reason: `#${item.number} carries "${holdLabelList.join('", "')}": it stays as it is until the label is removed`,
-      },
-      gates: { ...summary, waitingOnList: gates.waitingOnList },
-    };
-  }
-
-  if (gates.result === GATE_STATUS.PENDING) {
-    const { waitingOnList } = gates;
-
-    return {
-      directive: getPendingDirective(deps, { item, pull, waitingOnList }),
-      gates: { ...summary, waitingOnList },
-    };
-  }
-
-  const failedNameList = failedList.map((gate) => gate.gate);
-
-  if (fatalGate !== undefined) {
-    return {
-      directive: {
-        kind: DIRECTIVE.STOP,
-        reason: `PR #${pull.number}: the ${fatalGate.gate} gate failed`,
-      },
-      gates: { ...summary, failedList: failedNameList },
-    };
-  }
-
-  const hasConflict = failedNameList.includes(MERGEABLE_GATE);
-
-  if (hasConflict && failedNameList.length === 1) {
-    return startConflictRound(deps, {
-      role,
-      agent,
+  if (nextRound > limit) {
+    const escalation = await escalateToHuman(deps, {
       item,
-      pull,
-      gates: { ...summary, failedList: failedNameList },
+      agent,
+      reason: `gates still fail after ${limit} fix rounds`,
     });
-  }
 
-  const nextRound = round + 1;
-
-  if (nextRound > ctx.config.retries.fixRounds) {
-    return {
-      ...(await escalateToHuman(deps, {
-        item,
-        agent,
-        reason: `gates still fail after ${ctx.config.retries.fixRounds} fix rounds`,
-      })),
-      gates: { ...summary, failedList: failedNameList },
-    };
+    return { ...escalation, gates };
   }
 
   await postStatus(ctx, {
@@ -670,13 +644,151 @@ const runGatePhase = async (deps, { role, agent, item }) => {
     agent,
     phase: PHASE.FIX,
     round: nextRound,
-    body: `Gates fail on #${pull.number} (${failedNameList.join(', ')}). Next phase: fix, round ${nextRound} of ${ctx.config.retries.fixRounds}.${hasConflict ? ` The branch has a merge conflict with \`${BASE_BRANCH}\`: merge \`${BASE_REF}\` into it first.` : ''}`,
+    body: `Gates fail on #${pull.number} (${gates.failedList.join(', ')}). Next phase: fix, round ${nextRound} of ${limit}.${conflictNote}`,
   });
 
-  return {
-    directive: { kind: DIRECTIVE.CONTINUE },
-    gates: { ...summary, failedList: failedNameList },
-  };
+  return { directive: { kind: DIRECTIVE.CONTINUE }, gates };
+};
+
+const handlePassedGates = async (deps, { role, agent, item, pull, summary }) => {
+  const mayAutoMerge = checkMayAutoMerge(deps.ctx.config, item);
+
+  if (item.phase !== PHASE.MERGE) {
+    await postStatus(deps.ctx, {
+      number: item.number,
+      role,
+      agent,
+      phase: PHASE.MERGE,
+      round: item.round ?? NO_ROUND,
+      body: mayAutoMerge
+        ? `Gates pass on #${pull.number} at ${summary.headSha}. Next phase: merge.`
+        : `Gates pass on #${pull.number} at ${summary.headSha}. Auto-merge is off for this item: the PR waits for a human to merge it; the runner then closes the story, unblocks its dependents and releases the claim.`,
+    });
+  }
+
+  return mayAutoMerge
+    ? { directive: { kind: DIRECTIVE.CONTINUE }, gates: summary }
+    : {
+        directive: {
+          kind: DIRECTIVE.HUMAN,
+          reason: `PR #${pull.number} passed every gate at ${summary.headSha.slice(FIRST_INDEX, SHORT_SHA_LENGTH)} and is ready for a human merge`,
+        },
+        gates: { ...summary, readyForHumanMerge: true },
+      };
+};
+
+const handleFailedGates = async (deps, { role, agent, item, pull, gates, fatalGate }) => {
+  if (fatalGate !== undefined) {
+    return {
+      directive: {
+        kind: DIRECTIVE.STOP,
+        reason: `PR #${pull.number}: the ${fatalGate.gate} gate failed`,
+      },
+      gates,
+    };
+  }
+
+  const isOnlyConflict =
+    gates.failedList.includes(MERGEABLE_GATE) && gates.failedList.length === SINGLE_ITEM_COUNT;
+
+  return isOnlyConflict
+    ? startConflictRound(deps, { role, agent, item, pull, gates })
+    : startFixRound(deps, { role, agent, item, pull, gates });
+};
+
+const handleUnmetGates = async (deps, { role, agent, item, pull, gates, summary }) => {
+  const { waitingOnList } = gates;
+  const failedList = gates.gateList.filter((gate) => gate.status === GATE_STATUS.FAIL);
+  const fatalGate = failedList.find((gate) => FATAL_GATE_SET.has(gate.gate));
+  const holdLabelList = listStoryHoldLabelList(gates);
+
+  // The human took the story out of the agent's hands, so a failed gate starts no fix either.
+  if (holdLabelList.length > EMPTY_LENGTH && fatalGate === undefined) {
+    return {
+      directive: {
+        kind: DIRECTIVE.HUMAN,
+        reason: `#${item.number} carries "${holdLabelList.join('", "')}": it stays as it is until the label is removed`,
+      },
+      gates: { ...summary, waitingOnList },
+    };
+  }
+
+  if (gates.result === GATE_STATUS.PENDING) {
+    return {
+      directive: getPendingDirective(deps, { item, pull, waitingOnList }),
+      gates: { ...summary, waitingOnList },
+    };
+  }
+
+  return handleFailedGates(deps, {
+    role,
+    agent,
+    item,
+    pull,
+    fatalGate,
+    gates: { ...summary, failedList: failedList.map(({ gate }) => gate) },
+  });
+};
+
+const readStoryGates = async (deps, { role, agent, item }) => {
+  const { pull, result } = await resolveStoryPull(deps, { agent, item });
+
+  if (result !== undefined) {
+    return result;
+  }
+
+  const gates = await evaluateGates(deps.ctx, { number: pull.number });
+  const summary = { pr: pull.number, headSha: gates.headSha, result: gates.result };
+
+  return gates.result === GATE_STATUS.PASS
+    ? handlePassedGates(deps, { role, agent, item, pull, summary })
+    : handleUnmetGates(deps, { role, agent, item, pull, gates, summary });
+};
+
+const runGatePhase = async (deps, { role, agent, item }) => {
+  const heartbeat = await refreshHeartbeatIfDue(deps, { item, agent });
+
+  return heartbeat.ok
+    ? readStoryGates(deps, { role, agent, item })
+    : {
+        directive: {
+          kind: DIRECTIVE.STOP,
+          reason: `#${item.number}: heartbeat ${heartbeat.reason}`,
+        },
+      };
+};
+
+/*
+ * T-131: a story that comes back from a human and resumes at the gates needs no model: the
+ * runner claims it and reads the gates in the same tick. A stale claim and an answer to
+ * `needs input` stay with the role.
+ */
+const resumeAtGate = async (deps, { role, agent, item }) => {
+  if (item.resume?.phase !== PHASE.GATE || item.takeover !== undefined || item.inputAnswered) {
+    return null;
+  }
+
+  const { ctx } = deps;
+  const claim = await claimItem(ctx, { number: item.number, agent });
+
+  if (!claim.ok) {
+    return { directive: { kind: DIRECTIVE.CONTINUE } };
+  }
+
+  await postStatus(ctx, {
+    number: item.number,
+    role,
+    agent,
+    phase: PHASE.GATE,
+    round: NO_ROUND,
+    body: `Resumed at the gates, with fresh fix rounds. The last phase was ${item.resume.lastPhase ?? PHASE.GATE}.`,
+  });
+
+  return readStoryGates(deps, {
+    role,
+    agent,
+    item: { ...item, phase: PHASE.GATE, claimCommentId: claim.claimCommentId },
+  });
 };
 
 const runMergePhase = async (deps, { role, agent, item }) => {
@@ -695,7 +807,7 @@ const runMergePhase = async (deps, { role, agent, item }) => {
       role,
       agent,
       phase: PHASE.GATE,
-      round: item.round ?? 0,
+      round: item.round ?? NO_ROUND,
       body: `Gates on #${pull.number} are ${gates.result} at ${gates.headSha}; back to the gate phase.`,
     });
 
@@ -722,66 +834,47 @@ const buildBrokenResult = (reason, fieldMap = {}) => ({
   ...fieldMap,
 });
 
-const runModelTick = async (deps, { role, agent, item, phase }) => {
-  const { ctx } = deps;
-  const roleConfig = ctx.config.roles[role];
-  const model = getPhaseModel(roleConfig, phase);
-  const argList = buildClaudeArgList({ role, agent, model, budgetUsd: roleConfig.tickBudgetUsd });
-  const needsDevServer = checkNeedsDevServer(role, phase) && (await checkIsUiReview(ctx, item));
-  const plan = {
-    model,
-    command: ['claude', ...argList],
-    cwd: deps.paths.worktreePath,
-    devServerLock: needsDevServer,
-  };
-
-  if (deps.dryRun) {
-    return { directive: null, plan };
-  }
-
-  let lock = null;
-
-  if (needsDevServer) {
-    try {
-      lock = await deps.acquireDevServerLock({ purpose: `afk ${agent} ${phase} visual QA` });
-    } catch (error) {
-      if (error instanceof LockTimeoutError) {
-        return { directive: { kind: DIRECTIVE.WAIT, seconds: LOCK_WAIT_SECONDS }, model };
-      }
-
-      throw error;
-    }
-  }
-
-  let processResult;
-
+// `null` when the tick has to wait for the lock.
+const tryAcquireDevServerLock = async (deps, purpose) => {
   try {
-    processResult = await deps.runProcess({
-      command: 'claude',
-      argList,
-      cwd: deps.paths.worktreePath,
-      timeoutMs: TICK_TIMEOUT_MS,
-    });
-  } finally {
-    lock?.release();
+    return await deps.acquireDevServerLock({ purpose });
+  } catch (error) {
+    if (error instanceof LockTimeoutError) {
+      return null;
+    }
+
+    throw error;
+  }
+};
+
+const checkIsKilled = ({ exitCode, signal, timedOut }) =>
+  timedOut || (signal ?? null) !== null || exitCode > SIGNAL_EXIT_CODE_BASE;
+
+/*
+ * T-94: a tick that ran but reported no cost (a hang, output that is not JSON, a result
+ * without total_cost_usd) is charged at its tick budget, the most it may cost, and flagged;
+ * counting it as 0 would let the story and daily caps miss it. A start-up failure (non-zero
+ * exit, no output, no timeout, no signal) did no model work: flagged, but charged 0, so an
+ * expired login cannot push a story over its cap before the broken-tick stop.
+ */
+const getTickCost = ({ parsed, processResult, tickBudgetUsd }) => {
+  if (typeof parsed?.costUsd === 'number') {
+    return { costUsd: parsed.costUsd };
   }
 
-  const parsed = parseClaudeResult(processResult.stdout);
-  // T-94: a tick that ran but reported no cost (a hang, output that is not JSON, a result
-  // without total_cost_usd) is charged at its tick budget, the most it may cost, and flagged;
-  // counting it as 0 would let the story and daily caps miss it. A start-up failure (non-zero
-  // exit, no output, no timeout) did no model work: flagged, but charged 0, so an expired
-  // login cannot push a story over its cap before the broken-tick stop.
-  const isCostUnknown = typeof parsed?.costUsd !== 'number';
   const isStartupFailure =
-    processResult.exitCode !== 0 &&
-    !processResult.timedOut &&
+    processResult.exitCode !== EXIT_CODE.OK &&
+    !checkIsKilled(processResult) &&
     (processResult.stdout ?? '').trim() === '';
-  const unknownCostUsd = isStartupFailure ? 0 : roleConfig.tickBudgetUsd;
+
+  return { costUsd: isStartupFailure ? NO_COST_USD : tickBudgetUsd, costUnknown: true };
+};
+
+const readModelTickResult = ({ processResult, model, tickBudgetUsd }) => {
+  const parsed = parseClaudeResult(processResult.stdout);
   const fieldMap = {
     model,
-    costUsd: isCostUnknown ? unknownCostUsd : parsed.costUsd,
-    ...(isCostUnknown ? { costUnknown: true } : {}),
+    ...getTickCost({ parsed, processResult, tickBudgetUsd }),
     durationMs: parsed?.durationMs ?? null,
     exitCode: processResult.exitCode,
     subtype: parsed?.subtype ?? null,
@@ -810,10 +903,71 @@ const runModelTick = async (deps, { role, agent, item, phase }) => {
     : { directive, ...fieldMap };
 };
 
+const runModel = async (deps, { argList, item, lock }) => {
+  try {
+    return await deps.runProcess({
+      command: 'claude',
+      argList,
+      cwd: deps.paths.worktreePath,
+      env: buildClaudeEnv(processEnv, { item }),
+      timeoutMs: TICK_TIMEOUT_MS,
+    });
+  } finally {
+    lock?.release();
+  }
+};
+
+// Only a dry run comes here without a worktree: it plans with the file of the main checkout.
+const checkHasMcpConfig = ({ worktreePath, mainRoot }) =>
+  existsSync(join(existsSync(worktreePath) ? worktreePath : mainRoot, MCP_CONFIG_FILE_NAME));
+
+const runModelTick = async (deps, { role, agent, item, phase }) => {
+  const { tickBudgetUsd, ...roleConfig } = deps.ctx.config.roles[role];
+  const model = getPhaseModel(roleConfig, phase);
+  const argList = buildClaudeArgList({
+    role,
+    agent,
+    model,
+    budgetUsd: tickBudgetUsd,
+    hasMcpConfig: checkHasMcpConfig(deps.paths),
+  });
+  const itemNumber = item?.number ?? null;
+  const devServerLock = checkNeedsDevServer(role, phase) && (await checkIsUiReview(deps.ctx, item));
+
+  if (deps.dryRun) {
+    const command = ['claude', ...argList];
+
+    return {
+      directive: null,
+      plan: {
+        model,
+        command,
+        env: buildTickEnvMap(itemNumber),
+        cwd: deps.paths.worktreePath,
+        devServerLock,
+      },
+    };
+  }
+
+  const lock = devServerLock
+    ? await tryAcquireDevServerLock(deps, `afk ${agent} ${phase} visual QA`)
+    : undefined;
+
+  return lock === null
+    ? { directive: { kind: DIRECTIVE.WAIT, seconds: LOCK_WAIT_SECONDS }, model }
+    : readModelTickResult({
+        processResult: await runModel(deps, { argList, item: itemNumber, lock }),
+        model,
+        tickBudgetUsd,
+      });
+};
+
 const NO_CRITERIA_REASON = 'the story has no list under "## Acceptance criteria"';
 
-// Checked before the first paid tick: the code reviewer gives no verdict on a story without
-// criteria, so its work could never merge.
+/*
+ * Checked before the first paid tick: the code reviewer gives no verdict on a story without
+ * criteria, so its work could never merge.
+ */
 const rejectStoryWithoutCriteria = async (deps, { role, agent, item }) => {
   if (role !== STORY_ROLE || item.held || item.takeover !== undefined) {
     return null;
@@ -834,10 +988,60 @@ const rejectStoryWithoutCriteria = async (deps, { role, agent, item }) => {
   return escalateToHuman(deps, { item, agent, reason: NO_CRITERIA_REASON });
 };
 
+/*
+ * T-130: the owner who removes `needs human` after a cap stop gives the story the cap once more,
+ * so the sum starts at the last cap stop. While the label is there nobody has decided that.
+ */
+const rejectStoryOverBudget = async (deps, { agent, item }) => {
+  const { config } = deps.ctx;
+  const { storyUsd } = config.budgets;
+  const itemCost = sumItemCost(readLogEntryList(deps.paths.logDir), item.number, {
+    startsAtCapStop: !checkItemHasLabel(config, item, 'needsHuman'),
+  });
+
+  if (itemCost < storyUsd) {
+    return null;
+  }
+
+  const escalation = await escalateToHuman(deps, {
+    item,
+    agent,
+    reason: `logged cost ${itemCost.toFixed(USD_FRACTION_DIGITS)} USD reached budgets.storyUsd ${storyUsd}; removing "${config.labels.needsHuman}" allows ${storyUsd} USD more`,
+  });
+
+  return { ...escalation, storyCapReached: true };
+};
+
+// The phases of a held item that need no model; `null` for every other item.
+const runHeldItem = async (deps, { role, agent, item, phase }) => {
+  if (!item?.held) {
+    return null;
+  }
+
+  if (item.closed) {
+    return runClosedItem(deps, { agent, item });
+  }
+
+  if (phase === PHASE.MERGE && checkMayAutoMerge(deps.ctx.config, item)) {
+    return runMergePhase(deps, { role, agent, item });
+  }
+
+  return phase === PHASE.GATE || phase === PHASE.MERGE
+    ? runGatePhase(deps, { role, agent, item })
+    : null;
+};
+
+// The gates cost nothing, so a story over its cap may still resume at them.
+const runItemChecks = async (deps, { role, agent, item }) =>
+  item === null
+    ? null
+    : ((await rejectStoryWithoutCriteria(deps, { role, agent, item })) ??
+      (await resumeAtGate(deps, { role, agent, item })) ??
+      (await rejectStoryOverBudget(deps, { agent, item })));
+
 export const runTick = async (deps, { role, agent }) => {
-  const { ctx } = deps;
   const worktree = await ensureWorktree(deps);
-  const queue = await getQueue(ctx, { role, agent });
+  const queue = await getQueue(deps.ctx, { role, agent });
   const { item } = queue;
   const base = { worktree, queue };
 
@@ -846,42 +1050,12 @@ export const runTick = async (deps, { role, agent }) => {
   }
 
   const phase = item?.phase ?? null;
-  const fieldMap = { ...base, item: item?.number ?? null, phase };
+  const tick =
+    (await runHeldItem(deps, { role, agent, item, phase })) ??
+    (await runItemChecks(deps, { role, agent, item })) ??
+    (await runModelTick(deps, { role, agent, item, phase }));
 
-  if (item?.held && item.closed) {
-    return { ...fieldMap, ...(await runClosedItem(deps, { agent, item })) };
-  }
-
-  if (item?.held && phase === PHASE.MERGE && checkMayAutoMerge(ctx.config, item)) {
-    return { ...fieldMap, ...(await runMergePhase(deps, { role, agent, item })) };
-  }
-
-  if (item?.held && (phase === PHASE.GATE || phase === PHASE.MERGE)) {
-    return { ...fieldMap, ...(await runGatePhase(deps, { role, agent, item })) };
-  }
-
-  if (item !== null) {
-    const rejection = await rejectStoryWithoutCriteria(deps, { role, agent, item });
-
-    if (rejection !== null) {
-      return { ...fieldMap, ...rejection };
-    }
-
-    const itemCost = sumItemCost(readLogEntryList(deps.paths.logDir), item.number);
-
-    if (itemCost >= ctx.config.budgets.storyUsd) {
-      return {
-        ...fieldMap,
-        ...(await escalateToHuman(deps, {
-          item,
-          agent,
-          reason: `logged cost ${itemCost.toFixed(2)} USD reached budgets.storyUsd ${ctx.config.budgets.storyUsd}`,
-        })),
-      };
-    }
-  }
-
-  return { ...fieldMap, ...(await runModelTick(deps, { role, agent, item, phase })) };
+  return { ...base, item: item?.number ?? null, phase, ...tick };
 };
 
 const notifySafely = async (deps, message) => {
@@ -894,13 +1068,13 @@ const notifySafely = async (deps, message) => {
 
 const checkWaitsOnlyOnGithub = ({ directive, gates }) =>
   directive?.kind === DIRECTIVE.WAIT &&
-  gates?.waitingOnList?.length === 1 &&
-  gates.waitingOnList[0] === WAITING_ON.GITHUB;
+  gates?.waitingOnList?.length === SINGLE_ITEM_COUNT &&
+  gates.waitingOnList.includes(WAITING_ON.GITHUB);
 
 const pauseUnlessStopped = async (deps, milliseconds) => {
   let remainingMs = milliseconds;
 
-  while (remainingMs > 0 && !existsSync(deps.paths.stopPath)) {
+  while (remainingMs > NO_PAUSE_MS && !existsSync(deps.paths.stopPath)) {
     const stepMs = Math.min(remainingMs, STOP_POLL_MS);
 
     await deps.pause(stepMs);
@@ -916,10 +1090,11 @@ const toLogEntry = ({ at, role, instance, agent, tick, durationMs }) => ({
   item: tick.item ?? null,
   phase: tick.phase ?? null,
   model: tick.model ?? null,
-  costUsd: tick.costUsd ?? 0,
+  costUsd: tick.costUsd ?? NO_COST_USD,
   ...(tick.costUnknown === true ? { costUnknown: true } : {}),
   durationMs: tick.durationMs ?? durationMs,
   directive: tick.directive === null ? null : formatDirective(tick.directive),
+  ...(tick.storyCapReached === true ? { storyCapReached: true } : {}),
   ...(tick.broken === undefined ? {} : { broken: tick.broken }),
   ...(tick.exitCode === undefined ? {} : { exitCode: tick.exitCode }),
   ...(tick.subtype === undefined || tick.subtype === null ? {} : { subtype: tick.subtype }),
@@ -929,117 +1104,188 @@ const toLogEntry = ({ at, role, instance, agent, tick, durationMs }) => ({
   ...(tick.merge === undefined ? {} : { merge: tick.merge }),
 });
 
-export const runLoop = async (deps, { role, instance, once = false }) => {
-  const { ctx, paths } = deps;
-  const agent = `${role}-${instance}`;
-  const backoffList = ctx.config.backoffMinutes;
-  const finish = (reason, exitCode, fieldMap = {}) => ({
-    output: { ok: exitCode === EXIT_CODE.OK, role, agent, reason, tickCount, ...fieldMap },
-    exitCode,
+const createLoopRun = ({ role, instance, once }) => ({
+  role,
+  instance,
+  once,
+  agent: `${role}-${instance}`,
+  state: { tickCount: 0, brokenCount: NO_BROKEN_TICKS, backoffStep: FIRST_INDEX, lastNotice: null },
+});
+
+const finishLoop = ({ role, agent, state }, { reason, exitCode, ...fieldMap }) => ({
+  output: {
+    ok: exitCode === EXIT_CODE.OK,
+    role,
+    agent,
+    reason,
+    tickCount: state.tickCount,
+    ...fieldMap,
+  },
+  exitCode,
+});
+
+const logTick = (deps, { role, instance, agent }, { at, tick, durationMs }) => {
+  const entry = toLogEntry({ at, role, instance, agent, tick, durationMs });
+
+  appendLogEntry(deps.paths.logDir, agent, entry);
+  deps.writeLine(entry);
+
+  return entry;
+};
+
+const stopAtDailyCap = async (deps, run, { dailyCost, dailyUsd }) => {
+  const reason = `today's cost ${dailyCost.toFixed(USD_FRACTION_DIGITS)} USD reached budgets.dailyUsd ${dailyUsd}`;
+
+  logTick(deps, run, {
+    at: deps.ctx.now(),
+    tick: { directive: { kind: DIRECTIVE.STOP, reason } },
+    durationMs: 0,
   });
-  let tickCount = 0;
-  let brokenCount = 0;
-  let backoffStep = 0;
-  let lastNotice = null;
+  await notifySafely(deps, `${run.agent} stopped: ${reason}`);
+
+  return finishLoop(run, {
+    reason: STOP_REASON.DAILY_CAP,
+    exitCode: EXIT_CODE.REFUSED,
+    dailyCostUsd: dailyCost,
+  });
+};
+
+const stopBeforeTick = async (deps, run) => {
+  const { ctx, paths } = deps;
+
+  if (existsSync(paths.stopPath)) {
+    return finishLoop(run, { reason: STOP_REASON.KILL_SWITCH, exitCode: EXIT_CODE.OK });
+  }
+
+  const { dailyUsd } = ctx.config.budgets;
+  const dailyCost = sumDailyCost(readLogEntryList(paths.logDir), ctx.now());
+
+  return dailyCost >= dailyUsd ? stopAtDailyCap(deps, run, { dailyCost, dailyUsd }) : null;
+};
+
+const runTickSafely = async (deps, { role, agent }) => {
+  try {
+    return await runTick(deps, { role, agent });
+  } catch (error) {
+    return buildBrokenResult(`crash: ${error.message}`);
+  }
+};
+
+const runLoggedTick = async (deps, run) => {
+  const { now } = deps.ctx;
+  const startedAt = now();
+  const tick = await runTickSafely(deps, run);
+  const durationMs = now().getTime() - startedAt.getTime();
+
+  run.state.tickCount += COUNT_STEP;
+
+  return { tick, entry: logTick(deps, run, { at: startedAt, tick, durationMs }) };
+};
+
+const stopAfterBrokenTicks = async (deps, run, { tick, entry }) => {
+  const { agent, state } = run;
+
+  state.brokenCount = tick.broken === undefined ? NO_BROKEN_TICKS : state.brokenCount + COUNT_STEP;
+
+  if (state.brokenCount < BROKEN_TICK_LIMIT) {
+    return null;
+  }
+
+  await notifySafely(
+    deps,
+    `${agent} stopped: ${BROKEN_TICK_LIMIT} broken ticks in a row (${tick.broken})`,
+  );
+
+  return finishLoop(run, {
+    reason: STOP_REASON.BROKEN_TICKS,
+    exitCode: EXIT_CODE.FAILURE,
+    lastTick: entry,
+  });
+};
+
+const stopOnDirective = async (deps, run, { directive, entry }) => {
+  if (directive.kind !== DIRECTIVE.STOP) {
+    return null;
+  }
+
+  await notifySafely(deps, `${run.agent} stopped: ${directive.reason}`);
+
+  return finishLoop(run, {
+    reason: STOP_REASON.STOP_DIRECTIVE,
+    exitCode: EXIT_CODE.REFUSED,
+    lastTick: entry,
+  });
+};
+
+const notifyHumanOnce = async (deps, { agent, state }, { tick, directive }) => {
+  if (directive.kind === DIRECTIVE.HUMAN) {
+    if (directive.reason !== state.lastNotice) {
+      await notifySafely(deps, `${agent} needs a human: ${directive.reason}`);
+    }
+
+    state.lastNotice = directive.reason;
+  } else if (!checkWaitsOnlyOnGithub(tick)) {
+    state.lastNotice = null;
+  }
+};
+
+const stopAfterTick = async (deps, run, { tick, entry, directive }) => {
+  const stopped =
+    (await stopAfterBrokenTicks(deps, run, { tick, entry })) ??
+    (await stopOnDirective(deps, run, { directive, entry }));
+
+  if (stopped !== null) {
+    return stopped;
+  }
+
+  await notifyHumanOnce(deps, run, { tick, directive });
+
+  return run.once
+    ? finishLoop(run, {
+        reason: STOP_REASON.ONCE,
+        exitCode: tick.broken === undefined ? EXIT_CODE.OK : EXIT_CODE.FAILURE,
+        lastTick: entry,
+      })
+    : null;
+};
+
+const pauseAfterTick = async (deps, { state }, directive) => {
+  const backoffList = deps.ctx.config.backoffMinutes;
+
+  if (directive.kind === DIRECTIVE.CONTINUE) {
+    state.backoffStep = FIRST_INDEX;
+  } else if (directive.kind === DIRECTIVE.WAIT) {
+    state.backoffStep = FIRST_INDEX;
+    await pauseUnlessStopped(deps, directive.seconds * MS_PER_SECOND);
+  } else {
+    await pauseUnlessStopped(deps, backoffList[state.backoffStep] * MS_PER_MINUTE);
+    state.backoffStep = Math.min(
+      state.backoffStep + NEXT_INDEX_OFFSET,
+      backoffList.length - NEXT_INDEX_OFFSET,
+    );
+  }
+};
+
+const runLoopTick = async (deps, run) => {
+  const { tick, entry } = await runLoggedTick(deps, run);
+  const directive = tick.directive ?? { kind: DIRECTIVE.IDLE };
+  const stopped = await stopAfterTick(deps, run, { tick, entry, directive });
+
+  if (stopped === null) {
+    await pauseAfterTick(deps, run, directive);
+  }
+
+  return stopped;
+};
+
+export const runLoop = async (deps, { role, instance, once = false }) => {
+  const run = createLoopRun({ role, instance, once });
 
   for (;;) {
-    if (existsSync(paths.stopPath)) {
-      return finish(STOP_REASON.KILL_SWITCH, EXIT_CODE.OK);
-    }
+    const finished = (await stopBeforeTick(deps, run)) ?? (await runLoopTick(deps, run));
 
-    const dailyCost = sumDailyCost(readLogEntryList(paths.logDir), ctx.now());
-
-    if (dailyCost >= ctx.config.budgets.dailyUsd) {
-      const reason = `today's cost ${dailyCost.toFixed(2)} USD reached budgets.dailyUsd ${ctx.config.budgets.dailyUsd}`;
-      const entry = toLogEntry({
-        at: ctx.now(),
-        role,
-        instance,
-        agent,
-        tick: { directive: { kind: DIRECTIVE.STOP, reason } },
-        durationMs: 0,
-      });
-
-      appendLogEntry(paths.logDir, agent, entry);
-      deps.writeLine(entry);
-      await notifySafely(deps, `${agent} stopped: ${reason}`);
-
-      return finish(STOP_REASON.DAILY_CAP, EXIT_CODE.REFUSED, { dailyCostUsd: dailyCost });
-    }
-
-    const startedAt = ctx.now();
-    let tick;
-
-    try {
-      tick = await runTick(deps, { role, agent });
-    } catch (error) {
-      tick = buildBrokenResult(`crash: ${error.message}`);
-    }
-
-    const entry = toLogEntry({
-      at: startedAt,
-      role,
-      instance,
-      agent,
-      tick,
-      durationMs: ctx.now().getTime() - startedAt.getTime(),
-    });
-
-    tickCount += 1;
-    appendLogEntry(paths.logDir, agent, entry);
-    deps.writeLine(entry);
-
-    if (tick.broken === undefined) {
-      brokenCount = 0;
-    } else {
-      brokenCount += 1;
-
-      if (brokenCount >= BROKEN_TICK_LIMIT) {
-        await notifySafely(
-          deps,
-          `${agent} stopped: ${BROKEN_TICK_LIMIT} broken ticks in a row (${tick.broken})`,
-        );
-
-        return finish(STOP_REASON.BROKEN_TICKS, EXIT_CODE.FAILURE, { lastTick: entry });
-      }
-    }
-
-    const directive = tick.directive ?? { kind: DIRECTIVE.IDLE };
-
-    if (directive.kind === DIRECTIVE.STOP) {
-      await notifySafely(deps, `${agent} stopped: ${directive.reason}`);
-
-      return finish(STOP_REASON.STOP_DIRECTIVE, EXIT_CODE.REFUSED, { lastTick: entry });
-    }
-
-    if (directive.kind === DIRECTIVE.HUMAN) {
-      const notice = directive.reason;
-
-      if (notice !== lastNotice) {
-        await notifySafely(deps, `${agent} needs a human: ${notice}`);
-      }
-
-      lastNotice = notice;
-    } else if (!checkWaitsOnlyOnGithub(tick)) {
-      lastNotice = null;
-    }
-
-    if (once) {
-      return finish(
-        STOP_REASON.ONCE,
-        tick.broken === undefined ? EXIT_CODE.OK : EXIT_CODE.FAILURE,
-        { lastTick: entry },
-      );
-    }
-
-    if (directive.kind === DIRECTIVE.CONTINUE) {
-      backoffStep = 0;
-    } else if (directive.kind === DIRECTIVE.WAIT) {
-      backoffStep = 0;
-      await pauseUnlessStopped(deps, directive.seconds * MS_PER_SECOND);
-    } else {
-      await pauseUnlessStopped(deps, backoffList[backoffStep] * MS_PER_MINUTE);
-      backoffStep = Math.min(backoffStep + 1, backoffList.length - 1);
+    if (finished !== null) {
+      return finished;
     }
   }
 };
@@ -1065,7 +1311,7 @@ export const planTick = async (deps, { role, instance }) => {
 
 const USAGE = 'usage: afk-loop.mjs <role> [--instance <n>] [--once] [--dry-run]';
 
-export const main = async (argList, createDeps = createRunnerDeps) => {
+const parseCommand = (argList) => {
   const { values, positionals } = parseArgs({
     args: argList,
     allowPositionals: true,
@@ -1081,11 +1327,15 @@ export const main = async (argList, createDeps = createRunnerDeps) => {
     throw createUsageError(USAGE);
   }
 
-  const instance = parseItemNumber(values.instance, 'instance');
-  const agent = `${role}-${instance}`;
-  const deps = createDeps({ agent, dryRun: values['dry-run'] });
-  const { config } = deps.ctx;
+  return {
+    role,
+    instance: parseItemNumber(values.instance, 'instance'),
+    once: values.once,
+    dryRun: values['dry-run'],
+  };
+};
 
+const assertRunnableRole = ({ role, agent, config }) => {
   if (ROLE_QUEUE_MAP[role] === undefined || config.roles[role] === undefined) {
     throw createUsageError(`"${role}" is not a runnable role; ${USAGE}`);
   }
@@ -1099,12 +1349,18 @@ export const main = async (argList, createDeps = createRunnerDeps) => {
       exitCode: EXIT_CODE.USAGE,
     });
   }
+};
 
-  if (values['dry-run']) {
-    return { output: await planTick(deps, { role, instance }) };
-  }
+export const main = async (argList, createDeps = createRunnerDeps) => {
+  const { role, instance, once, dryRun } = parseCommand(argList);
+  const agent = `${role}-${instance}`;
+  const deps = createDeps({ agent, dryRun });
 
-  return runLoop(deps, { role, instance, once: values.once });
+  assertRunnableRole({ role, agent, config: deps.ctx.config });
+
+  return dryRun
+    ? { output: await planTick(deps, { role, instance }) }
+    : runLoop(deps, { role, instance, once });
 };
 
 if (import.meta.main) {

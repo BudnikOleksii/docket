@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/BudnikOleksii/supertool",
-  "commit": "b447673feaf977fd662d616c99bfa51970f7bf62",
+  "commit": "a8e9e07afdc23cd780fa881741a33925fcd6d98c",
   "renameList": [
     {
       "from": "@supertool/",
@@ -26,12 +26,12 @@
     ".claude/agents/afk-implementer.md": {
       "mode": "edited",
       "reason": "names the project profile and the documents of Docket; becomes the same after story S2 of supertool",
-      "sourceHash": "0dea5eac9f9c74c7042f363960f63d06e6181a6cf36a36462a96ddf1b7cd4759"
+      "sourceHash": "290a73c33efc784956fcb4fea316afc66b4b00d76c616547296912641d75a190"
     },
     ".claude/agents/afk-reviewer.md": {
       "mode": "edited",
       "reason": "names the project profile and the documents of Docket; becomes the same after story S2 of supertool",
-      "sourceHash": "fcb5c704c396e8b301cacf7d4fd888c916fc785d818d3d4faad3fb668c3cf589"
+      "sourceHash": "1a712d5c23d3e3074225fd85168a54603738c3e215f1c2586a306287f06f9f0d"
     },
     ".claude/agents/afk-spec-reviewer.md": {
       "mode": "edited",
@@ -78,30 +78,30 @@
     ".claude/settings.json": {
       "mode": "edited",
       "reason": "no Notion, no compose, curl only to the ports of Docket",
-      "sourceHash": "c4ddfae6eeca5ee22141f6f95893fbee4b4c790387eafa4b1a9e9f07d685e0c7"
+      "sourceHash": "7a13ff56e015622903daa70a03e2d8c6374128015875adfb7acb84bdd4a60ed6"
     },
     ".claude/skills/afk-code-reviewer/SKILL.md": {
       "mode": "edited",
       "reason": "names the project profile and the documents of Docket; becomes the same after story S2 of supertool",
-      "sourceHash": "b2f0ac86bbdd5adc2212eade8ad2b3184c934c8164480fa1efa039c005fdcdeb"
+      "sourceHash": "d37541cb5280af3e0ecbaee7ab849093e1067d7b8ad48273f9bfa0ded0ade0aa"
     },
     ".claude/skills/afk-preamble/SKILL.md": {
       "mode": "same",
-      "hash": "d158d6c5c9e13a1cfb205b529c5a6b91eddb9e4a9a29d6a9b3a13fb05498e4dc"
+      "hash": "230291d562be1a36cdb5300aca1cd8f215e72a4d151f17abd834128ca0cc2a36"
     },
     ".claude/skills/afk-team-lead/SKILL.md": {
       "mode": "renamed",
-      "hash": "ba1cd7f7e11a7d164a49c24cd4d3aad055f13653dff51e8d7c4506a7ac5b8fcb"
+      "hash": "1b5d4ae2b1d731dfc3879af769161d895c7ba59a459ba8f9d1289e5778d9841a"
     },
     ".claude/skills/afk-team-lead/phase-rules.md": {
       "mode": "edited",
       "reason": "names the project profile and the documents of Docket; becomes the same after story S2 of supertool",
-      "sourceHash": "7686d321ee830bb790c5133a1077f661f3c92558de1e9d06806895fcc9441c64"
+      "sourceHash": "3def286acc808734ed1f504485a18497ce3e5bfab62b5cf5396caffdea66839a"
     },
     ".claude/skills/create-pr/SKILL.md": {
       "mode": "edited",
       "reason": "no cards, no CodeRabbit",
-      "sourceHash": "d335c6e48aa5e1aed8cfdf1038d07c9667e25c0b54ca84ec324f961a5c4e2d75"
+      "sourceHash": "3fd1886c9645c8b77ed6a40f6f7ac7aef758befb199711de834939f3ee9bed5c"
     },
     ".claude/skills/grilling/SKILL.md": {
       "mode": "same",
@@ -126,7 +126,7 @@
     },
     ".husky/commit-msg": {
       "mode": "same",
-      "hash": "158956fa3e6ada35d8b85da58a997f6249299cec1d44fe81b621eab13b2dca0b"
+      "hash": "a5fc126768f0e92971d19ff54d7cee6f4a6f8b34a3dcd60ef6253a446b466ac0"
     },
     ".husky/pre-commit": {
       "mode": "same",
@@ -143,7 +143,7 @@
     "docs/sdd/spec.md": {
       "mode": "edited",
       "reason": "names the project profile and the documents of Docket; becomes the same after story S2 of supertool",
-      "sourceHash": "80ae11ec7c62b56fd11e5be0d91f4959ffeab91738eb8bb157a286a181ac534a"
+      "sourceHash": "04a1be3da062c7f36275a94acc3fb0985bfa8c8335456b4d9023bdd39bf0341d"
     },
     "packages/lint-config/AGENTS.md": {
       "mode": "edited",
@@ -162,12 +162,12 @@
     "packages/lint-config/configs/architecture.json": {
       "mode": "edited",
       "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
-      "sourceHash": "43b355061c1b39143c9fc626a39d1a72cdf9cb1ec10ef7c574c98e26e1cc53a3"
+      "sourceHash": "8ba0659058ca5a59888263851ebba8a9127ad1589155128618ffe409af512b5b"
     },
     "packages/lint-config/configs/base.json": {
       "mode": "edited",
       "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
-      "sourceHash": "912d4bb6cba4a46ba708e49ba20ae2a81994fddd5d68b2c3d5e4c7c0a1f58f33"
+      "sourceHash": "1b3c42c09b714b75b1c7b6a5a72899ec7a5603dd77e10d5438f0a811744c1c8a"
     },
     "packages/lint-config/configs/library.json": {
       "mode": "same",
@@ -2053,7 +2053,7 @@
     },
     "packages/lint-config/rules/adapter-boundaries/process-env.mjs": {
       "mode": "renamed",
-      "hash": "0a6303241ce677c10436a64a2df7da9cf79ea0e73380a1f90ec878c9d5903ead"
+      "hash": "4226e1cb9b66b0465e93af07989e284c24d5c824e6c779d2afac6f1e768a29d6"
     },
     "packages/lint-config/rules/adapter-boundaries/process-env.test.mjs": {
       "mode": "same",
@@ -2125,11 +2125,11 @@
     },
     "packages/lint-config/rules/code-conventions/code-conventions.test.mjs": {
       "mode": "same",
-      "hash": "c0d3a104558150a9970941bf2d03f236b044ec1f214ada5457e9315d9b9beb7d"
+      "hash": "6df3ede144b195c2ead12e8f7da6502900295e6a49b5b37ca08b37e06993918c"
     },
     "packages/lint-config/rules/code-conventions/component-fc-type.mjs": {
       "mode": "same",
-      "hash": "ad3d9a239af1a129871839a188851796e1dbc226b4f592ddf23bca0ad35aa304"
+      "hash": "9b41d49e1174ea981d84ac16c150c45a81649caac5e719d8db706c2edbee94c4"
     },
     "packages/lint-config/rules/code-conventions/directory-case.mjs": {
       "mode": "same",
@@ -2229,7 +2229,7 @@
     "packages/lint-config/rules/registry.mjs": {
       "mode": "edited",
       "reason": "no Next.js, TanStack Router and Query, use-intl; no exceptions",
-      "sourceHash": "b0cd4b6fa025ef7ad43fb3f35a192a7faf9d8c97a71310e5aec270dd22779f0d"
+      "sourceHash": "c1d09b8a1a5ae60aeb88a6bf4c5088f8da6ca7e5e247aa89524ca5549b43b017"
     },
     "packages/lint-config/rules/registry.test.mjs": {
       "mode": "same",
@@ -2401,15 +2401,15 @@
     },
     "scripts/afk/afk-loop.mjs": {
       "mode": "same",
-      "hash": "fa13e7fb0bedd3ba8e63e6b71e38beed13580b4e7c87d55bd802716a9846286b"
+      "hash": "7b937f709bdab5e8c6eda7e0600483761cdb1d293ea356d2623c5144a9f00f94"
     },
     "scripts/afk/afk-loop.test.mjs": {
       "mode": "same",
-      "hash": "d13cf68eb8aa4fd20bb114a73b05b7e2b51e7d0d9b2a5a53df083aa7adaeb087"
+      "hash": "77a4fa6e2e6fa60276e0dd85a56088c6871e01cfc9822999bdfcd5acc962efc7"
     },
     "scripts/afk/afk-next.mjs": {
       "mode": "same",
-      "hash": "8c6c2ffa7c79b28ec37b50cac1f769d99cf5a2efa045763194ea4c9f50401f67"
+      "hash": "c1299c899cd887c2075c6408c0c12799ff1a2701c797c764046c25963fac91fd"
     },
     "scripts/afk/afk-next.test.mjs": {
       "mode": "same",
@@ -2417,11 +2417,11 @@
     },
     "scripts/afk/afk.config.schema.json": {
       "mode": "same",
-      "hash": "8a4c21d6a5b2ffd2f9a602ddd4c0cce4b594913d8fe378035329e3b30aea9186"
+      "hash": "bf39b0763a8bbcb7052589d1be7eaf1da450c7a92f88d4aee0b0e8a1ba658aba"
     },
     "scripts/afk/bootstrap-labels.mjs": {
       "mode": "same",
-      "hash": "44c453a93baf8d8250ff383c94bc66088e9e986ba8139633c90dc0bd6d2e9530"
+      "hash": "604266b635858be27ed883d286eba5ae2fbe422a3393f46711a66e1fc3b39a32"
     },
     "scripts/afk/bootstrap-labels.test.mjs": {
       "mode": "same",
@@ -2429,75 +2429,71 @@
     },
     "scripts/afk/ci-scripts.mjs": {
       "mode": "same",
-      "hash": "8d3ffa475e0adf1e96aec4820a22665980bd0fe7c147696ee21cc038bc6f546b"
-    },
-    "scripts/afk/ci-scripts.test.mjs": {
-      "mode": "same",
-      "hash": "507dd2e25e012fa3d974a6739ea340fa47f15e77da3793733566bb09c2952cb5"
+      "hash": "84972d083236594f33f6bf6b5062efa424c2248673ecd7bb953b3d81cfee1f80"
     },
     "scripts/afk/claim.mjs": {
       "mode": "same",
-      "hash": "fdf6bf5b3a5cd0f8929763076545e13cc3c6647996d3734443131f3c711882fc"
+      "hash": "e5cd9710221b46b98300937cfb05bfef8f7b1acc7f8bc2c4100408d5dfb5755d"
     },
     "scripts/afk/claim.test.mjs": {
       "mode": "same",
-      "hash": "3fa3c6502ac49ee04a5d0fcf40fd1c91118ef286a500da628857000381d2a256"
+      "hash": "ddd757263e186b4e3a350e780ebcf4132fb0ecaefa46af75a345157f072b4320"
     },
     "scripts/afk/cli.mjs": {
       "mode": "same",
-      "hash": "5d95ed5bb97897bdac77e2c904d6f157e48365b30c54dcd3834699959a3bf63f"
+      "hash": "8a38e85ee8ef8c63b8f04b51d26f449c7da800512d68a07a82b3d8979edbc74f"
     },
     "scripts/afk/cli.test.mjs": {
       "mode": "same",
-      "hash": "4cbd9b87d81c0bf3e57a8f0b8a3635432cf17004a6868768af6388385165419a"
+      "hash": "00e97e952b33e9bf07ec4532914aa0937daf899d4fac64b7d15ed07e2619f132"
     },
     "scripts/afk/comment.mjs": {
       "mode": "same",
-      "hash": "951c00d5a32b20d83e329cd53b5b8c902f7d3df6e55e636afb39668ef70c5e2d"
+      "hash": "acfbe867ad4f717bbe21b647ff12e8b3584edc9db338710e9087dd7c2fb935f9"
     },
     "scripts/afk/comment.test.mjs": {
       "mode": "same",
-      "hash": "96f171fc45bb7d0f155d8e64e4b2a3cfe4897bbb969f97a53a52b2fa9122e2cb"
+      "hash": "763944c223d5593c7a2d555feda51ffbf4b0095a24ff4574f7b8a9d0f74b2487"
     },
     "scripts/afk/config.mjs": {
       "mode": "same",
-      "hash": "45ddfffcf888c4e22a0c241d463c4ffa3e8af19e46f26b966049684763e97a7b"
+      "hash": "323f6b285cdf9cb2e1fc23b3aff03e2151c1b8ff5a0db75297538454747496c7"
     },
     "scripts/afk/config.test.mjs": {
       "mode": "same",
-      "hash": "2f4bbf0bb459303465f4891c630a57006ff2f22c1615fb805cdc63d60a820922"
+      "hash": "aaac4670c64b9f64040d969eeb4da7ea2f462c25623d4ef1449458da5ed76bf4"
     },
     "scripts/afk/context.mjs": {
       "mode": "same",
-      "hash": "36112663907c382a5426bb6d191e1c54e39042bd79e40897d86c6aa431c3ec7f"
+      "hash": "ac7d3bcb6255f15ab79f19170b1ec3c2ab18aa4825cdb0cc7aa26d7c14b4f136"
     },
     "scripts/afk/criteria.mjs": {
       "mode": "same",
-      "hash": "f36d986e1440e4d56584b785aa15fe8ba70ba7e8dbd07535c19228ae20f4b34e"
+      "hash": "d2ad62e4e5306d79536ab8997379c6a14726fbfb3f3a47349c8ebb0360adc188"
     },
     "scripts/afk/criteria.test.mjs": {
       "mode": "same",
-      "hash": "fbd1260123f3c4eac58b9c7fb3887b86aca826c8c49303b73892564e8bc94372"
+      "hash": "2409f0f40fb452e8c9805cd19ec70a9f43c26d787a3808d429ec8d23c9e66bee"
     },
     "scripts/afk/gates.mjs": {
       "mode": "same",
-      "hash": "a254f8d6aff1e924bb9ba664e252a09a9dac6b2afe40442dd68308a939b977d1"
+      "hash": "1d051103c507f86688f2d488828e68d9647bcb16d6d1290f2adf90c123beb88c"
     },
     "scripts/afk/gates.test.mjs": {
       "mode": "same",
-      "hash": "e647ebd0816c0fef3c0c7668c2c9806c51538319d14062c4d7bf982fad09a27e"
+      "hash": "e081c15ec0a6576105eb322cec54924911a0865280ab1c7842805b525de8b8a4"
     },
     "scripts/afk/gh.mjs": {
       "mode": "same",
-      "hash": "67e809fb32aca2b5ae2eb587567ca8d80c0314a4fa24c1580d6d53a607d3e1c6"
+      "hash": "1d798b66722df46c26205293558f8761fa22e953fe7f871864db837ccddd08ce"
     },
     "scripts/afk/gh.test.mjs": {
       "mode": "same",
-      "hash": "b42d490bd929ba89f059fd2b2571273f3548a09b0b1436a02f0115b3bd1ada29"
+      "hash": "419a72b69c2c1bb95a2527a772a31bf84487d5c9a6ae98acf2788863ed10b56d"
     },
     "scripts/afk/git.mjs": {
       "mode": "same",
-      "hash": "d068858b1fc83b0d4f98954f0c91caf41bb9de6e4b238a14c33158efd0d7ace3"
+      "hash": "991e33bdd846d0c7f66b31a1bc7b6742b011ebd6beebd2dcff55710a2aad4818"
     },
     "scripts/afk/git.test.mjs": {
       "mode": "same",
@@ -2505,23 +2501,23 @@
     },
     "scripts/afk/labels.mjs": {
       "mode": "same",
-      "hash": "4a0eaa48dde4880b597a6843f0e687779fd3a891a587b3cd98f3ffaf52df46bf"
+      "hash": "53465e0cc262f2b3722757907b134d281c11abb52bea53da074834b585524c61"
     },
     "scripts/afk/labels.test.mjs": {
       "mode": "same",
-      "hash": "e9c094e9e173fd9d39afa87b3ca8dbcbe973b864b93451a3026b1d1c6e2113d9"
+      "hash": "581f7a417acb85204920ba72a361cb938f937f25dfc36bad6ea2e428ae962e90"
     },
     "scripts/afk/markers.mjs": {
       "mode": "same",
-      "hash": "fe2daf687d51b4eca202959c9ec1d6d9ee8ad0dcc660df47ad3e0a7ca0faf92e"
+      "hash": "0d9fa4920c979719dccb6f5fa2ad2bc520454f447a34fd39a09e084831d8c85e"
     },
     "scripts/afk/markers.test.mjs": {
       "mode": "same",
-      "hash": "83a70b34494f17c67e8b11c2910c0c8c54c155239242fc11cf25ddbeac8d9e77"
+      "hash": "3ae2bb383a4b306a8cd97608c1f96179d26c1a168f7923b01509566aeca5698b"
     },
     "scripts/afk/mergeability.mjs": {
       "mode": "same",
-      "hash": "345af328f9aa281da9eace8d38062c1be6ac488dabea2a3779e9b7a1cc3dfe11"
+      "hash": "ad5c0d5d5ac7de47a5a6ec7c9232c674512d0fb20624b217f4af86fab7af43fc"
     },
     "scripts/afk/mergeability.test.mjs": {
       "mode": "same",
@@ -2529,11 +2525,11 @@
     },
     "scripts/afk/notify-macos.mjs": {
       "mode": "same",
-      "hash": "f644afbd7802a820289432dd56973fd9879d56ccf663ceb6a4dd590f4c07c0a2"
+      "hash": "bcf51e9899fa9ed62f440eaeb2ef99f8028e89479fb595f6ca710f1f2900e1cf"
     },
     "scripts/afk/notify-macos.test.mjs": {
       "mode": "same",
-      "hash": "712dc66b0e9817b7f86810b7538246b2e78e8045e5ba36168db05d782b92dfb2"
+      "hash": "16d638ee8210e3c00f6b734f9f7fd9d13a2ba21434ffdd75d09370d8a3cd8004"
     },
     "scripts/afk/package.json": {
       "mode": "same",
@@ -2541,15 +2537,15 @@
     },
     "scripts/afk/pr-body.mjs": {
       "mode": "same",
-      "hash": "024b7f3b638594f28a5ccc219778226d572bdeeb36c8d09da6d42d6396e2af83"
+      "hash": "1d78a874b4fe9f034ccde819a48f17693e73a617cdbc2d81d24ff3c1ab5da339"
     },
     "scripts/afk/pr-body.test.mjs": {
       "mode": "same",
-      "hash": "c768b697c142eebf45a3be3e04bb9f206ad9152fc6ddee9b8a7026e17ef167b8"
+      "hash": "733fe3b6a0b0d230a0b0e058831104302995fb5f2824590645f2053c62f9cef7"
     },
     "scripts/afk/prototype/claim-race.mjs": {
       "mode": "same",
-      "hash": "5b15fb3ba9943456d403ff5fc79190f7c2e2c4bf8ddb906dfc6fb703f6a9d079"
+      "hash": "710257f8b092217f7e5a6ec1706907240c42ed597071cc017d325bf3693595c4"
     },
     "scripts/afk/prototype/claim-race.test.mjs": {
       "mode": "same",
@@ -2557,15 +2553,15 @@
     },
     "scripts/afk/queue.mjs": {
       "mode": "same",
-      "hash": "d61c826bad360da6c0b24cabde83a59ad2a7573ae96951e785c045b8838b2260"
+      "hash": "66acf9acfd501cc7771e1bb142fdb8c899c74327ac8aec42e08008fe8050178e"
     },
     "scripts/afk/queue.test.mjs": {
       "mode": "same",
-      "hash": "50409fccc8ac59c3602b3a323c7b9181c300188662d07fd5f99ef53e06de8902"
+      "hash": "130f3b1b30c9bfae88b7ec5a8dadeda1033a244742ea0daf7d063f135b6cf1b7"
     },
     "scripts/afk/redact.mjs": {
       "mode": "same",
-      "hash": "0f19a45c3e71f72c144ecceb93b829cb228f766df427957d0101f740b6295908"
+      "hash": "b06ac315285e63e5600964b1ef2bbc0521f4464968df639efc3fed1f7e4aa26e"
     },
     "scripts/afk/repository.test.mjs": {
       "mode": "own",
@@ -2573,67 +2569,67 @@
     },
     "scripts/afk/requirements.mjs": {
       "mode": "same",
-      "hash": "833556c053d9159326bbd7bc6540314ddd87c3e47a9a4bfe4f9493138725c525"
+      "hash": "c74b360e6f5c9462be31bec75faf510e68c01afb2a22bb26bba20cfab89631c2"
     },
     "scripts/afk/requirements.test.mjs": {
       "mode": "same",
-      "hash": "326b488400c7a06f2f3188db9b44fa14fc83e6ead45c8966d263c19a2aa0663f"
+      "hash": "9aa8cbe63f9a0918229ee641c02ed224dc9a46f7dd0195f0cfc58c4a66bf4a3a"
     },
     "scripts/afk/review.mjs": {
       "mode": "same",
-      "hash": "be8ba21bddfab5b46f44d3a4e049c7edfc1bb717bf869dd29444f2270af7462e"
+      "hash": "567a3aa2a0d681b1547527d68a13b66df979000f75202eeac9259f0fd454bc8e"
     },
     "scripts/afk/review.test.mjs": {
       "mode": "same",
-      "hash": "fd0745765b90ff2757880ae53493cf268ae387cbdee4d3c4e8774e9f6ab945c8"
+      "hash": "9bf62481671a60baf91b9e7a892568498529c26ea2694f1303aaa267f5d1e6c5"
     },
     "scripts/afk/run-log.mjs": {
       "mode": "same",
-      "hash": "fc8b8c7896895b219a158617f4a3b79d6e15af737ec2f374ccef9c2cc24c5e28"
+      "hash": "455d9b03b6b30e43ba6ae902492fdb20eced0ae7d5b79a6d2ba5df064f4fc164"
     },
     "scripts/afk/run-log.test.mjs": {
       "mode": "same",
-      "hash": "2c1f21b8ea67becbaf75d8496cc7cade2b210e7f4d28736f082942f567aa3034"
+      "hash": "86ad5da48108411111f573a36928175d31b8565d4450f435e62607e9ac151089"
     },
     "scripts/afk/specs.mjs": {
       "mode": "same",
-      "hash": "75d5c8e35ed9fa6f9afd60507b2e7c2d95fbac69fa7c346f166ac4a06394800f"
+      "hash": "e1a6033b73af592807c75e902a36c8742bf3f2df480d62b6c5515fb93ab055c4"
     },
     "scripts/afk/specs.test.mjs": {
       "mode": "same",
-      "hash": "4ed01adc2b0a6f5283c2abbd908dae23b3027c630f22068554d84b34040b596a"
+      "hash": "f1f7cb42eeb5ed4c523ce3294d4b596451387b17ac8263d0a5f33998f61d1731"
     },
     "scripts/afk/story-review.mjs": {
       "mode": "same",
-      "hash": "9a1f30a5022252888218c33447a3197d98aa4d69ec0870773688377266864e8a"
+      "hash": "6298ab21ccf9797fe361492b10102e6c7379d2dfdcfb7bad0f5a688c966f4d9e"
     },
     "scripts/afk/story-review.test.mjs": {
       "mode": "same",
-      "hash": "8590b6946e4dd3fbb75b7f78004e39575eb79a2fc950ec903f6c3a8bb5d92448"
+      "hash": "65ef351490a3d44a34000d22a9414df3c0bbecb64ab3cb5765c7483efe325314"
     },
     "scripts/afk/testing/afk.config.json": {
       "mode": "same",
-      "hash": "d19c05d530e88e3cb54b50308e2f0bf4949ec09d2fc533aa9f019b3d8413e537"
+      "hash": "7864b92b04ebbde839ae25012e1d89faf48166afb1c8836ffca1d1bba18e7d2b"
     },
     "scripts/afk/testing/fake-gh.mjs": {
       "mode": "same",
-      "hash": "a357d54babcefdb0dd2564d476aa0bf3023115e730b4653242e6577b79b97c0d"
+      "hash": "30af276fb2159f984720c437b794823ddfcc593e8686001efd9eedb24d432119"
     },
     "scripts/afk/testing/fixtures.mjs": {
       "mode": "same",
-      "hash": "b54366964991d3ca209facd9f778574d7e7bca2cf715d0055ebfe10c4e1059ab"
+      "hash": "2e97beac1784ef026a38dd2f1f5bb2a9e7745c8bcab828e2d0db3df0878c80db"
     },
     "scripts/afk/turbo.json": {
       "mode": "same",
-      "hash": "c9d8374f98d9410da5188faf79cb9889d10a758ab4bafbe61c7d9d063809bd9d"
+      "hash": "98612abd235c305daa2ac0e134a98fa6389a2d1313bd389e8f57526a12bd5a8f"
     },
     "scripts/afk/unblock.mjs": {
       "mode": "same",
-      "hash": "bbb9548711f42bd67aab8ab2e78d151bfa120a07c91450a69d69d9c1b0f18164"
+      "hash": "d6ed4ec1c101ed6f276757cf2dc736f96356e21cd1a73eeaa098b9e71d8fc05c"
     },
     "scripts/afk/unblock.test.mjs": {
       "mode": "same",
-      "hash": "4721c992c12eb2c860dc253227f3370e5ca004bf6d6f5a55d2fa5ec56e13cca5"
+      "hash": "79e5739d64eaa19829677d3a2e24995f9dfdad52ee28cb8ee470b4973a214397"
     },
     "scripts/afk/vitest.config.mjs": {
       "mode": "same",
@@ -2674,12 +2670,12 @@
     "scripts/ops/changed-areas.mjs": {
       "mode": "edited",
       "reason": "the path map; story S2",
-      "sourceHash": "d8d1f3f1dd09aede140ed6927aeb03c2a464b7d7dfa431bf2ff8d8aa9bc8a169"
+      "sourceHash": "87d11f1aa63dd51214fc1fc108adbe7d97132ea4fdc8a6e9bf5a07fadfc334ab"
     },
     "scripts/ops/changed-areas.test.mjs": {
       "mode": "edited",
       "reason": "the path map; story S2",
-      "sourceHash": "3fb40ff0786d0945b962bcad33c3d32da74db10c4f9c5957204a998239918e29"
+      "sourceHash": "eea83c15d5b437df069d1d8537cdc199deea02c64f5f51b7cd311409d28f1337"
     },
     "scripts/ops/check-pinned-versions.mjs": {
       "mode": "edited",
@@ -2727,12 +2723,12 @@
     },
     "scripts/ops/guard-bash.mjs": {
       "mode": "same",
-      "hash": "fd0491effc5d8e785b8c053daee530dd95a6c545690ccf18d1c893cdbbe32fe5"
+      "hash": "26bfd23203fc66d324547927327fb21bd3655b65e51b7e7f071259a2002109c2"
     },
     "scripts/ops/guard-bash.test.mjs": {
       "mode": "edited",
       "reason": "paths, ports or variables of Docket in the test; story S2",
-      "sourceHash": "fed02e0027835cdaf783af0cf5e497d10de3c876768867590b7e30114123ca7c"
+      "sourceHash": "d92b42634c65729ab9b2ada432e7b84461dcb680475f269aef22a1107f8260e3"
     },
     "scripts/ops/machine-lock.mjs": {
       "mode": "renamed",
@@ -2744,16 +2740,16 @@
     },
     "scripts/ops/package.json": {
       "mode": "renamed",
-      "hash": "a059e3817f86a3f51aeb47e7922560d53bcf70fb85f727e2e41017e683022450"
+      "hash": "3709afdce0bdf8cbae1075522fb7e0ebe813d5ab99f646c5f4c4fc7958936a9e"
     },
     "scripts/ops/pre-push.mjs": {
       "mode": "same",
-      "hash": "1e0e8522820619d0178a8ef1903e965d2cba8cbaeacf7ccdacf1b82a40413acc"
+      "hash": "db8a1b6ca71710806bf24b01f28259e78e04d98d290ea4a485ea0b0a3f481818"
     },
     "scripts/ops/pre-push.test.mjs": {
       "mode": "edited",
       "reason": "paths, ports or variables of Docket in the test; story S2",
-      "sourceHash": "2478c442717d481ba3398622ba27750ac1dd48beaa28016d56a6c441079232ce"
+      "sourceHash": "4c5cf2034538f3683c63ae62abf305e3613569cd08c27f104a3f2bbec4dc0b89"
     },
     "scripts/ops/push-stamp.mjs": {
       "mode": "renamed",
@@ -2765,12 +2761,12 @@
     },
     "scripts/ops/push.mjs": {
       "mode": "same",
-      "hash": "e942751261a43853d436bc520aa902c0c90c28a210ab24712ea118e3dc3c2a66"
+      "hash": "5b1618147f820bac03dfc7b1d06e6b6afd00121ea7aff49924b2af05685d6571"
     },
     "scripts/ops/push.test.mjs": {
       "mode": "edited",
       "reason": "paths, ports or variables of Docket in the test; story S2",
-      "sourceHash": "b0acef1c8c91198255cc6afa4e048ffcbc852736fb2ab2335ed15ca336c542c9"
+      "sourceHash": "301a48aa7a62c3ebc5f09a9c27f5b897213416864fcb51555f13ba1acf7dfe85"
     },
     "scripts/ops/run-gates.mjs": {
       "mode": "edited",
@@ -2785,12 +2781,73 @@
     "scripts/ops/turbo.json": {
       "mode": "edited",
       "reason": "runs the tests of scripts/setup",
-      "sourceHash": "1ff46e6ce81be2cd9befb44a590f255a1d6203598d4dd244a5e979b0c7fd2657"
+      "sourceHash": "215c32d7d73c50b2d274816092c5db47827e28c4cc4109d880737b544f23fb09"
     },
     "scripts/ops/vitest.config.mjs": {
       "mode": "edited",
       "reason": "runs the tests of scripts/setup",
       "sourceHash": "578a7a069fb801523b4e47586eb65b695385f38d5b8156565d63698f1154e08d"
+    },
+    "packages/lint-config/contour/base-config.test.mjs": {
+      "mode": "same",
+      "hash": "c5cfb35eb69b6369c33c464f0d32ef4c78e7c2855b005f5d7af8ab792033e4d8"
+    },
+    "packages/lint-config/fixtures/code-conventions/component-fc-type/bad/forward-ref-typed-props.tsx": {
+      "mode": "same",
+      "hash": "5535a93d0d55bb1fd93f5a170a7e9098b2f272b54e336d313311ed4f033e6c6f"
+    },
+    "packages/lint-config/fixtures/code-conventions/component-fc-type/bad/memo-around-forward-ref.tsx": {
+      "mode": "same",
+      "hash": "5c04194c17e2271248e74cf5b13b86be1bd3a2fadd0f837bdb16681c756bcd38"
+    },
+    "packages/lint-config/fixtures/code-conventions/component-fc-type/bad/memo-typed-props.tsx": {
+      "mode": "same",
+      "hash": "d775e2a754985fd7bb667b20aee84eda85a60f9129c41f538af0990e2a12eacd"
+    },
+    "packages/lint-config/fixtures/code-conventions/component-fc-type/good/forward-ref-type-arguments.tsx": {
+      "mode": "same",
+      "hash": "27a5711ef4a767948c32253759c19416d5a1281d2f2416f50c96f7f536630e39"
+    },
+    "packages/lint-config/fixtures/code-conventions/component-fc-type/good/memo-fc-typed.tsx": {
+      "mode": "same",
+      "hash": "632d10450889999c021d0d6279632bfd9550126543e415c2372728ac666a26f3"
+    },
+    "packages/lint-config/fixtures/code-conventions/component-fc-type/good/other-wrapper-call.tsx": {
+      "mode": "same",
+      "hash": "a7ad631582439080686e14f9d1368d1f7c557ee20770f932590f9658faa3dedc"
+    },
+    "packages/lint-config/rules/support/env-read.mjs": {
+      "mode": "same",
+      "hash": "045f0fc2fa26ec5f91e4f047419c645b8ace9eeb834dc2d4c032f9741938f18f"
+    },
+    "scripts/ops/commit-msg-hook.test.mjs": {
+      "mode": "edited",
+      "reason": "the longer branch prefix makes the formatter wrap one line",
+      "sourceHash": "c05ff6aabbce01684dba40de98e11cee7b5002166223f3fa8020935ef8e0587a"
+    },
+    "scripts/afk/constants.mjs": {
+      "mode": "same",
+      "hash": "d34db9b56cae73a0088e3103129a9b784b3318a0f8a0328af732b546bcb164e8"
+    },
+    "scripts/afk/context.test.mjs": {
+      "mode": "same",
+      "hash": "1b6d8f28d576f31243c60198e19ff16caa6e8e65f68f74b097166a8140eb55d5"
+    },
+    "scripts/afk/redact.test.mjs": {
+      "mode": "same",
+      "hash": "f94bb577f35e5c5059bb40ff3d54aa450e6c9dae8f510d136cfa61b62559e4fd"
+    },
+    "scripts/ops/playwright-cli.test.mjs": {
+      "mode": "same",
+      "hash": "ff024bf875a1077a900e32605e71245959582b5e908305f02eee456115b8e5d4"
+    },
+    "apps/e2e/.playwright/cli.config.json": {
+      "mode": "same",
+      "hash": "58ff6e0c8c823e88e71b9dda3009f58d5047a4010489b4134427cf41dfc4e945"
+    },
+    "scripts/ops/e2e-run.test.mjs": {
+      "mode": "own",
+      "reason": "the tests of the ports and the build environment of Docket; the file of supertool tests other options"
     }
   }
 }

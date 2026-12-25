@@ -30,6 +30,38 @@ const seedStory = (ctx, fieldMap = {}) => {
 
 const getTeamLeadQueue = (ctx, agent = AGENT_ONE) => getQueue(ctx, { role: 'team-lead', agent });
 
+const getTeamLeadItem = async (ctx) => {
+  const { item } = await getTeamLeadQueue(ctx);
+
+  return item;
+};
+
+const getReviewQueue = (ctx, role = 'code-reviewer') => getQueue(ctx, { role, agent: `${role}-1` });
+
+const getReviewItem = async (ctx, role) => {
+  const { item } = await getReviewQueue(ctx, role);
+
+  return item;
+};
+
+const createReviewMarker = (fieldMap = {}) => ({
+  role: 'code-reviewer',
+  agent: 'code-reviewer-1',
+  kind: 'review',
+  sha: HEAD_SHA,
+  verdict: 'pass',
+  mustfix: 0,
+  ...fieldMap,
+});
+
+const getPmQueue = (ctx) => getQueue(ctx, { role: 'product-manager', agent: 'product-manager-1' });
+
+const getBackpressure = async (ctx, role) => {
+  const { backpressure } = await getQueue(ctx, { role, agent: `${role}-1` });
+
+  return backpressure;
+};
+
 describe('team-lead queue', () => {
   it('returns the oldest eligible story', async () => {
     const ctx = createQueueContext();
@@ -54,7 +86,7 @@ describe('team-lead queue', () => {
     ctx.gh.seedIssue({ labelList: ['story', 'blocked'], body: 'Blocked by #999' });
     ctx.gh.seedIssue({ labelList: ['bug'] });
 
-    expect((await getTeamLeadQueue(ctx)).item).toBeNull();
+    expect(await getTeamLeadItem(ctx)).toBeNull();
   });
 
   it('returns the item this agent already holds, with its phase, before any newer work', async () => {
@@ -76,7 +108,7 @@ describe('team-lead queue', () => {
       }),
     });
 
-    expect((await getTeamLeadQueue(ctx)).item).toMatchObject({
+    expect(await getTeamLeadItem(ctx)).toMatchObject({
       number: held,
       held: true,
       claimCommentId,
@@ -100,7 +132,7 @@ describe('team-lead queue', () => {
     });
     await ctx.gh.closeIssue(closed);
 
-    expect((await getTeamLeadQueue(ctx)).item).toMatchObject({
+    expect(await getTeamLeadItem(ctx)).toMatchObject({
       number: closed,
       held: true,
       closed: true,
@@ -114,7 +146,7 @@ describe('team-lead queue', () => {
 
     await claimItem(ctx, { number, agent: AGENT_ONE });
 
-    expect((await getTeamLeadQueue(ctx)).item).not.toHaveProperty('closed');
+    expect(await getTeamLeadItem(ctx)).not.toHaveProperty('closed');
   });
 
   it('ignores a closed story once its claim is released', async () => {
@@ -125,7 +157,7 @@ describe('team-lead queue', () => {
     await ctx.gh.closeIssue(number);
     await releaseClaim(ctx, { number, agent: AGENT_ONE });
 
-    expect((await getTeamLeadQueue(ctx)).item).toBeNull();
+    expect(await getTeamLeadItem(ctx)).toBeNull();
   });
 
   it('reports the attempt and the status comment of a held item', async () => {
@@ -146,14 +178,16 @@ describe('team-lead queue', () => {
       }),
     });
 
-    expect((await getTeamLeadQueue(ctx)).item).toMatchObject({
+    expect(await getTeamLeadItem(ctx)).toMatchObject({
       phase: 'implement',
       round: 2,
       attempt: 2,
       statusCommentId: status.id,
     });
   });
+});
 
+describe('team-lead queue', () => {
   it('offers a released story with the phase to resume from', async () => {
     const ctx = createQueueContext();
     const number = seedStory(ctx);
@@ -203,19 +237,52 @@ describe('team-lead queue', () => {
 
       await releaseClaim(ctx, { number, agent: AGENT_ONE });
 
-      expect((await getTeamLeadQueue(ctx)).item.resume).toEqual({
+      const { resume } = await getTeamLeadItem(ctx);
+
+      expect(resume).toEqual({
         ...expected,
         statusCommentId: status.id,
       });
     },
   );
 
+  it('hands on the UI and knowledge-delta lines of the last status (T-131)', async () => {
+    const ctx = createQueueContext();
+    const number = seedStory(ctx);
+
+    ctx.gh.seedComment({
+      number,
+      body: withMarker(
+        { role: 'team-lead', agent: AGENT_ONE, kind: 'status', phase: 'review', round: 1 },
+        'All gates green, see UI: below.\n\n  ui: no \nKNOWLEDGE-DELTA: docs/sdd/spec.md\nBUILD: ok',
+      ),
+    });
+
+    const { resume } = await getTeamLeadItem(ctx);
+
+    expect(resume.carriedLineList).toEqual(['ui: no', 'KNOWLEDGE-DELTA: docs/sdd/spec.md']);
+  });
+
+  it('names no carried lines when the last status has none', async () => {
+    const ctx = createQueueContext();
+    const number = seedStory(ctx);
+
+    ctx.gh.seedComment({
+      number,
+      body: withMarker({ role: 'team-lead', agent: AGENT_ONE, kind: 'status', phase: 'spec' }),
+    });
+
+    const { resume } = await getTeamLeadItem(ctx);
+
+    expect(resume).not.toHaveProperty('carriedLineList');
+  });
+
   it('offers a fresh story without a resume phase', async () => {
     const ctx = createQueueContext();
 
     seedStory(ctx);
 
-    expect((await getTeamLeadQueue(ctx)).item).not.toHaveProperty('resume');
+    expect(await getTeamLeadItem(ctx)).not.toHaveProperty('resume');
   });
 
   it('ignores a status marker forged by an outsider when it reports the resume phase', async () => {
@@ -228,7 +295,7 @@ describe('team-lead queue', () => {
       body: withMarker({ role: 'team-lead', agent: AGENT_ONE, kind: 'status', phase: 'gate' }),
     });
 
-    expect((await getTeamLeadQueue(ctx)).item).not.toHaveProperty('resume');
+    expect(await getTeamLeadItem(ctx)).not.toHaveProperty('resume');
   });
 
   it('flags a held item that has no status marker as a dangling claim', async () => {
@@ -237,7 +304,7 @@ describe('team-lead queue', () => {
 
     await claimItem(ctx, { number, agent: AGENT_ONE });
 
-    expect((await getTeamLeadQueue(ctx)).item).toMatchObject({
+    expect(await getTeamLeadItem(ctx)).toMatchObject({
       held: true,
       phase: null,
       danglingClaim: true,
@@ -264,13 +331,15 @@ describe('team-lead queue', () => {
 
     ctx.clock.advanceMinutes(91);
 
-    expect((await getTeamLeadQueue(ctx)).item).toMatchObject({
+    expect(await getTeamLeadItem(ctx)).toMatchObject({
       number,
       held: false,
       takeover: { staleClaimCommentId: claimCommentId, staleAgent: AGENT_TWO },
     });
   });
+});
 
+describe('team-lead queue', () => {
   it('keeps returning its own item when the heartbeat is overdue', async () => {
     const ctx = createQueueContext();
     const number = seedStory(ctx);
@@ -278,7 +347,7 @@ describe('team-lead queue', () => {
     await claimItem(ctx, { number, agent: AGENT_ONE });
     ctx.clock.advanceMinutes(91);
 
-    expect((await getTeamLeadQueue(ctx)).item).toMatchObject({
+    expect(await getTeamLeadItem(ctx)).toMatchObject({
       number,
       held: true,
       heartbeatOverdue: true,
@@ -305,7 +374,7 @@ describe('team-lead queue', () => {
 
     ctx.gh.seedComment({ number, body: 'ok' });
 
-    expect((await getTeamLeadQueue(ctx)).item).toMatchObject({ number, inputAnswered: true });
+    expect(await getTeamLeadItem(ctx)).toMatchObject({ number, inputAnswered: true });
   });
 
   it('does not let an outsider answer a needs input item', async () => {
@@ -352,8 +421,11 @@ describe('team-lead queue', () => {
       }),
     });
 
-    expect((await getTeamLeadQueue(ctx)).item).toMatchObject({ number, held: false });
-    expect((await getTeamLeadQueue(ctx)).item.takeover).toBeUndefined();
+    expect(await getTeamLeadItem(ctx)).toMatchObject({ number, held: false });
+
+    const { takeover } = await getTeamLeadItem(ctx);
+
+    expect(takeover).toBeUndefined();
   });
 
   it('skips an in progress label that has no claim behind it', async () => {
@@ -372,7 +444,7 @@ describe('team-lead queue', () => {
     await claimItem(ctx, { number, agent: AGENT_TWO });
     await releaseClaim(ctx, { number, agent: AGENT_TWO });
 
-    expect((await getTeamLeadQueue(ctx)).item).toMatchObject({ number, held: false });
+    expect(await getTeamLeadItem(ctx)).toMatchObject({ number, held: false });
   });
 
   it('runs unblock first, so a story whose blocker closed is picked in the same detect', async () => {
@@ -390,19 +462,6 @@ describe('team-lead queue', () => {
 });
 
 describe('reviewer queues', () => {
-  const getReviewQueue = (ctx, role = 'code-reviewer') =>
-    getQueue(ctx, { role, agent: `${role}-1` });
-
-  const createReviewMarker = (fieldMap = {}) => ({
-    role: 'code-reviewer',
-    agent: 'code-reviewer-1',
-    kind: 'review',
-    sha: HEAD_SHA,
-    verdict: 'pass',
-    mustfix: 0,
-    ...fieldMap,
-  });
-
   it('returns an open non-PRD pull request whose head SHA has no verdict', async () => {
     const ctx = createQueueContext();
 
@@ -411,7 +470,7 @@ describe('reviewer queues', () => {
 
     const number = ctx.gh.seedPull({ title: 'code', headSha: HEAD_SHA });
 
-    expect((await getReviewQueue(ctx)).item).toMatchObject({
+    expect(await getReviewItem(ctx)).toMatchObject({
       number,
       type: 'pull',
       headSha: HEAD_SHA,
@@ -431,7 +490,7 @@ describe('reviewer queues', () => {
 
     ctx.gh.setHead(number, { sha: OTHER_SHA, pushedAt: ctx.clock.isoAfterMinutes(0) });
 
-    expect((await getReviewQueue(ctx)).item).toMatchObject({ number, headSha: OTHER_SHA });
+    expect(await getReviewItem(ctx)).toMatchObject({ number, headSha: OTHER_SHA });
   });
 
   it('still queues the pull request when the only verdict was forged by an outsider', async () => {
@@ -444,7 +503,9 @@ describe('reviewer queues', () => {
       body: withMarker(createReviewMarker()),
     });
 
-    expect((await getReviewQueue(ctx)).item.number).toBe(number);
+    const item = await getReviewItem(ctx);
+
+    expect(item.number).toBe(number);
   });
 
   it('skips pull requests by outsiders and drafts', async () => {
@@ -492,15 +553,18 @@ describe('reviewer queues', () => {
     const ctx = createQueueContext();
     const number = ctx.gh.seedPull({ mergeableList: [false, true] });
 
-    expect((await getReviewQueue(ctx)).item).toBeNull();
-    expect((await getReviewQueue(ctx)).item.number).toBe(number);
+    expect(await getReviewItem(ctx)).toBeNull();
+
+    const item = await getReviewItem(ctx);
+
+    expect(item.number).toBe(number);
   });
 
   it('offers a pull request whose mergeability stays unknown, and says so', async () => {
     const ctx = createQueueContext();
     const number = ctx.gh.seedPull({ mergeableList: [null] });
 
-    expect((await getReviewQueue(ctx)).item).toMatchObject({ number, mergeability: 'unknown' });
+    expect(await getReviewItem(ctx)).toMatchObject({ number, mergeability: 'unknown' });
   });
 
   it('gives PRD pull requests to the PRD reviewer only', async () => {
@@ -512,19 +576,80 @@ describe('reviewer queues', () => {
 
     ctx.gh.seedComment({ number: prd, body: withMarker(createReviewMarker()) });
 
-    expect((await getReviewQueue(ctx, 'prd-reviewer')).item).toMatchObject({ number: prd });
+    expect(await getReviewItem(ctx, 'prd-reviewer')).toMatchObject({ number: prd });
+  });
+});
+
+const runQueue = (ctx, pinnedItem, argList = ['code-reviewer']) =>
+  runMain((list) => main(list, () => ({ ...ctx, pinnedItem })), argList);
+
+describe('the item of a tick (T-131)', () => {
+  it('offers only the pull request the runner started the tick for', async () => {
+    const ctx = createQueueContext();
+
+    ctx.gh.seedPull({ headSha: HEAD_SHA });
+    ctx.clock.advanceMinutes(1);
+
+    const second = ctx.gh.seedPull({ headSha: OTHER_SHA });
+    const { output } = await runQueue(ctx, String(second));
+
+    expect(output).toMatchObject({ pinnedItem: second, item: { number: second } });
+  });
+
+  it('offers no other one when that pull request left the queue', async () => {
+    const ctx = createQueueContext();
+    const reviewed = ctx.gh.seedPull({ headSha: HEAD_SHA });
+
+    ctx.gh.seedComment({ number: reviewed, body: withMarker(createReviewMarker()) });
+    ctx.gh.seedPull({ headSha: OTHER_SHA });
+
+    const { output } = await runQueue(ctx, String(reviewed));
+
+    expect(output).toMatchObject({
+      pinnedItem: reviewed,
+      item: null,
+      skippedList: [{ number: reviewed, reason: SKIP_REASON.REVIEWED }],
+    });
+  });
+
+  it('still returns the story the agent holds', async () => {
+    const ctx = createQueueContext();
+    const held = seedStory(ctx);
+    const other = seedStory(ctx);
+
+    await claimItem(ctx, { number: held, agent: AGENT_ONE });
+
+    const { output } = await runQueue(ctx, String(other), ['team-lead']);
+
+    expect(output.item).toMatchObject({ number: held, held: true });
+  });
+
+  it('offers the oldest item when no runner started it, and refuses a broken number', async () => {
+    const ctx = createQueueContext();
+    const oldest = ctx.gh.seedPull({ headSha: HEAD_SHA });
+
+    ctx.clock.advanceMinutes(1);
+    ctx.gh.seedPull({ headSha: OTHER_SHA });
+
+    const { output } = await runQueue(ctx, undefined);
+
+    expect(output.item.number).toBe(oldest);
+    expect(output).not.toHaveProperty('pinnedItem');
+
+    const { exitCode } = await runQueue(ctx, 'abc');
+
+    expect(exitCode).toBe(EXIT_CODE.USAGE);
   });
 });
 
 describe('product-manager queue', () => {
-  const getPmQueue = (ctx) =>
-    getQueue(ctx, { role: 'product-manager', agent: 'product-manager-1' });
-
   it('takes a concept that the human approved', async () => {
     const ctx = createQueueContext();
     const number = ctx.gh.seedIssue({ labelList: ['idea', 'approved concept'] });
 
-    expect((await getPmQueue(ctx)).item.number).toBe(number);
+    const { item } = await getPmQueue(ctx);
+
+    expect(item.number).toBe(number);
   });
 
   it('skips a concept whose approved concept label was not applied by a human', async () => {
@@ -557,9 +682,11 @@ describe('backpressure roles', () => {
 
     ctx.gh.seedIssue({ labelList: ['idea', 'initial concept'] });
 
-    expect(
-      (await getQueue(ctx, { role: 'researcher', agent: 'researcher-1' })).backpressure,
-    ).toEqual({ openCount: 5, limit: 5, mustWait: true });
+    expect(await getBackpressure(ctx, 'researcher')).toEqual({
+      openCount: 5,
+      limit: 5,
+      mustWait: true,
+    });
   });
 
   it('counts open bugs for the bug hunter', async () => {
@@ -568,9 +695,11 @@ describe('backpressure roles', () => {
     ctx.gh.seedIssue({ labelList: ['bug'] });
     ctx.gh.seedIssue({ labelList: ['bug'], state: 'closed' });
 
-    expect(
-      (await getQueue(ctx, { role: 'bug-hunter', agent: 'bug-hunter-1' })).backpressure,
-    ).toEqual({ openCount: 1, limit: 10, mustWait: false });
+    expect(await getBackpressure(ctx, 'bug-hunter')).toEqual({
+      openCount: 1,
+      limit: 10,
+      mustWait: false,
+    });
   });
 });
 
@@ -614,10 +743,14 @@ describe('queue.mjs command line', () => {
 
   it('exits with the usage code for an unknown role or a foreign agent id', async () => {
     const ctx = createQueueContext();
-    const run = (argList) => runMain((list) => main(list, () => ctx), argList);
+    const getExitCode = async (argList) => {
+      const { exitCode } = await runMain((list) => main(list, () => ctx), argList);
 
-    expect((await run([])).exitCode).toBe(EXIT_CODE.USAGE);
-    expect((await run(['janitor'])).exitCode).toBe(EXIT_CODE.USAGE);
-    expect((await run(['team-lead', '--agent', 'bug-fixer-1'])).exitCode).toBe(EXIT_CODE.USAGE);
+      return exitCode;
+    };
+
+    expect(await getExitCode([])).toBe(EXIT_CODE.USAGE);
+    expect(await getExitCode(['janitor'])).toBe(EXIT_CODE.USAGE);
+    expect(await getExitCode(['team-lead', '--agent', 'bug-fixer-1'])).toBe(EXIT_CODE.USAGE);
   });
 });

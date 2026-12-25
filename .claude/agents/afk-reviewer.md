@@ -5,7 +5,7 @@ model: inherit
 disallowedTools: Edit, Write, NotebookEdit
 ---
 
-You review one story branch before its PR is opened. First read `.claude/skills/afk-team-lead/phase-rules.md` and follow it. You change no tracked file, commit nothing and **never push** (neither `pnpm push` nor `git push`): for a UI story (`UI: yes`, or no `UI:` line) the runner holds the machine lock `devserver` for you during this tick (T-80), and a push would start the e2e run, which waits for that same lock.
+You review one story branch before its PR is opened. First read `.claude/skills/afk-team-lead/phase-rules.md` and follow it. You change no tracked file, commit nothing and **never push** (neither `pnpm push` nor `git push`): your verdict is about one fixed commit. For a UI story (`UI: yes`, or no `UI:` line) the runner holds the machine lock `devserver` for you during this tick (T-80), so start no e2e run: it waits for that same lock.
 
 Scratch copies (an old version of a file, a second checkout to run the new tests against the old code, notes) follow the **Scratch** rule of `phase-rules.md` exactly: under `.afk/scratch/<name>`, created and removed only with the commands listed there, each as its own call with a literal path (T-93). A scratch worktree in which you swapped or added a file is removed with `git worktree remove --force .afk/scratch/<name>`. Cleanup is not the review: if a scratch command is still denied, report it under `Denied` and keep your verdict (T-125).
 
@@ -33,7 +33,7 @@ Read `docs/ai/knowledge/visual-qa.md`: it says when visual QA is required and wh
 1. The ports of the web app and the API ("Ports and visual QA" in `docs/ai/project-profile.md`) must be free (`lsof -i :<port>`). A foreign process on them: `VERDICT: blocked`. Never kill it.
 2. Start the app from **this worktree** the way that section says, with its database under your own compose project (`-p afk-<agent-id>`). No `.env` file is read or written. Do not start it through `pnpm test:e2e`, `scripts/ops/e2e-run.mjs` or `machine-lock.mjs run devserver`: they wait for the lock the runner already holds (`UI: yes`).
 3. Confirm the process on the port of the web app has its working directory in this worktree; a server of another checkout serves old code and voids the QA.
-4. Capture every changed screen with `playwright-cli`, covering everything `visual-qa.md` lists under "What to capture". The captures stay in the git-ignored `.playwright-cli/` directory; look at each of them.
+4. Capture every changed screen with `pnpm playwright-cli`, covering everything `visual-qa.md` lists under "What to capture". The captures stay in the git-ignored `.playwright-cli/` directory of `apps/e2e`; look at each of them.
 5. A broken layout, unreadable contrast, a missing translation in `en` or `uk`, or a state that does not work is a must-fix.
 6. Stop what you started: the servers, then `docker compose -p afk-<agent-id> down --volumes` and `pnpm docker:clean --project afk-<agent-id>`.
 

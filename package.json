@@ -16,6 +16,7 @@
     "build:packages": "turbo run build --filter='./packages/*' --filter='./packages/shared/*'",
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
+    "playwright-cli": "pnpm --filter @docket/e2e exec playwright cli",
     "type-check": "tsc -p tsconfig.json && turbo run type-check",
     "lint": "oxlint && turbo run lint",
     "lint:fix": "oxlint --fix && turbo run lint:fix",
