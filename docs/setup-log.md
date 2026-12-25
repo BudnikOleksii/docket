@@ -2,16 +2,16 @@
 
 One row for each intervention: anything a person or an orchestrator session did because the setup could not go on alone or did something wrong. The form and the categories are in [bootstrap-plan.md](bootstrap-plan.md#what-to-record).
 
-**Dates:** first commit of the skeleton 2026-12-24; first story merged: 2026-12-24 (#10, the trial story, in #11); first screen the owner has seen: not yet.
+**Dates:** first commit of the skeleton 2026-12-24; first story merged: 2026-12-24 (#10, the trial story, in #11); first screen the owner has seen: 2026-12-25 (#5, the queue on recorded data).
 
 ## Interventions
 
 | Date | Story | What happened | Who acted | Category | Minutes | What changed in the setup |
 |---|---|---|---|---|---|---|
-| 2026-12-24 | D2 (#4) | The pull request #15 was merged with `approved`, but after the verdict `changes`. One must-fix finding (`A3`) stayed in `main`. | owner | open, the owner decides | not measured | Nothing yet |
-| 2026-12-25 | D2 (#4) | The must-fix `A3` was fixed outside afk, in #16: the contract test now takes the marker from the scripts of afk. | orchestrator session | follows from the row above | about 10 | Nothing |
+| 2026-12-24 | D2 (#4) | The pull request #15 was merged with `approved`, but after the verdict `changes`. One must-fix finding (`A3`) stayed in `main`. | owner | product decision | not measured | Nothing yet |
+| 2026-12-25 | D2 (#4) | The must-fix `A3` was fixed outside afk, in #16: the contract test now takes the marker from the scripts of afk. | orchestrator session | product decision, it follows from the row above | about 10 | Nothing |
 
-None in the trial story #10 and in D1 (#3).
+None in the trial story #10, in D1 (#3) and in D3 (#5).
 
 ## Trial story
 
@@ -73,6 +73,36 @@ Candidates for a story:
 - A Button that is a link of the router. An internal link reloads the page now; D3 may meet it.
 - The heading "Definition of Done" in the template of pull requests: its unticked boxes count as questions.
 - One sentence in `docs/specs/queue/spec.md`: for a pull request of a bot, the rule "always quiet" is stronger than "The review cannot be read".
+
+## Story D3
+
+#5, the first screen, merged by the runner in #18 on 2026-12-25.
+
+| What | D3 (#5) |
+|---|---|
+| Cost of the team lead, USD | 17.00 |
+| Cost of the code reviewer, USD | 3.83 |
+| Cost together, USD | 20.83 |
+| Minutes from the claim to the merge | 118 |
+| Minutes of model ticks, team lead | 51.0 |
+| Rounds: spec review / local review / code review / fix | 1 / 2 / 2 / 1 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D3 (#5) | 0.27 | 2.74 | 1.80 | 5.88 | 4.34 | 0.38 | 1.60 |
+
+Counted separately: the owner's `approved` on a risky path; behaviour 8, which the session added to #5 before the start, after the owner's answer; one restart of the runner by the session, to merge right after `approved`.
+
+What it showed. Nothing of it is fixed yet:
+
+| Category | Finding |
+|---|---|
+| script | The code reviewer was in its backoff for the third story in a row: it started 24 minutes after #18 was opened and 15 minutes after the fix was pushed. A finding for supertool. |
+| role | The local review found a real defect that no test covered: an API that takes the request and never answers. The code review then found two behaviours without a test and a forbidden comment. |
+| environment | `playwright-cli` is still not installed. The roles took the screenshots with the Playwright of the repository in its pinned container. |
+| permission | No command was refused. `pnpm servers:stop` was used three times and stopped both servers each time. |
+| stack | With `pnpm dev` the page is served before the API listens. A tab that is open then shows "The API does not answer" until "Try again" or the next refresh, a minute later. |
 
 ## Carried over with changes
 
