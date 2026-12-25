@@ -245,6 +245,59 @@ When the review of the head commit says something about the requirements of a st
 - WHEN the page is shown
 - THEN the item is visible and there is no line with a number of items
 
+### Requirement: Place of the list
+
+On the page of an open pull request with the reason "deviation to accept" all deviated items SHALL stand above the risky lines, under a heading of their own and with the link to the review, and the other items below the risky lines. With any other reason or none the whole list SHALL stand below the risky lines. A part without items SHALL have no heading.
+
+#### Scenario: Deviation to accept
+
+- GIVEN an open pull request with the reason "deviation to accept" for `B2`, a risky file, and a review with `B2` and `A1` deviated, `B1` unclear and `B3` done
+- WHEN its page is shown in English, and in Ukrainian
+- THEN the headings, from top to bottom, are "Differs from the story" with `B2` and `A1`, the group of the risky file, and "Requirements of the story" with `B1` and the folded `B3`
+- AND in Ukrainian the first and the last are "Відрізняється від story" and "Вимоги story"
+
+#### Scenario: Another reason
+
+- GIVEN an open pull request with the reason "approval needed" and a review with a deviated acceptance criterion
+- WHEN its page is shown
+- THEN the whole list stands below the risky lines, the deviated item first
+
+#### Scenario: Only deviated items
+
+- GIVEN an open pull request with the reason "deviation to accept" and a review in which every item is deviated
+- WHEN the page is shown
+- THEN there is no list and no heading "Requirements of the story" below the risky lines
+
+### Requirement: Page without a list
+
+On the page of an open pull request a review without a story, a review without any item, and a head commit without a review SHALL give no list and no heading for one. When the review cannot be read, the page SHALL say so in one sentence with a link to the review on GitHub, in the place where the first part of the list would stand, and SHALL show no list.
+
+#### Scenario: No story
+
+- GIVEN the recorded files
+- WHEN the user opens `/owner/supertool/229`
+- THEN the page has only the headings of the page and of the risky files, no item and no link to a review
+
+#### Scenario: Head without a review
+
+- GIVEN an open pull request whose head has no review
+- WHEN its page is shown in English
+- THEN it says "This commit is not reviewed yet" and has no list, no heading for one and no link to a review
+
+#### Scenario: Story review that cannot be read
+
+- GIVEN an open pull request with a passed review of a story whose data is broken
+- WHEN the page is shown in English, and in Ukrainian
+- THEN below the risky lines it says "What the review says about the requirements cannot be read.", and "Не вдалося прочитати, що рев’ю каже про вимоги."
+- AND next to it is the link "Whole review on GitHub", and "Усе рев’ю на GitHub", to the comment
+- AND there is no list and no heading for one
+
+#### Scenario: Deviation in a review that cannot be read
+
+- GIVEN an open pull request with the reason "deviation to accept" without ids, and a review that cannot be read
+- WHEN the page is shown
+- THEN the sentence and the link stand above the risky lines
+
 ### Requirement: Way to the page and back
 
 The page SHALL have a link back to the queue. With this link and with the back button of the browser the queue SHALL be at the place where the user left it, and a quiet line that was open SHALL still be open. Opened by its address, the page SHALL lead back to the queue as well. A page opened from the queue SHALL start at its top.

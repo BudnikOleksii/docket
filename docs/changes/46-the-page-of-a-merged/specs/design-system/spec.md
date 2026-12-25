@@ -32,6 +32,12 @@ A line of Markdown SHALL show bold, italic and code as such, also inside each ot
 - THEN the first is a link "a shot", the second a link with its address as the text, the third is text as it is written, and the fourth is one link "d" to `https://d.example`
 - AND there is no image
 
+#### Scenario: Link without a text
+
+- GIVEN `[](https://a.example/x)` and `[![](https://a.example/b.png)](https://d.example/y)`
+- WHEN they are shown
+- THEN the first is a link to `https://a.example/x` with this address as its text, and the second one link to `https://d.example/y` with that address as its text
+
 #### Scenario: Long address in a line
 
 - GIVEN a container 380 px wide and a line with a link whose text has 200 characters without a space

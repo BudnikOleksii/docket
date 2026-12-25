@@ -30,8 +30,8 @@ Browser (`apps/e2e`)
 
 - [ ] `queue.spec.ts`: #190, #222 and #224 link to their pages in Docket.
 - [ ] `item.spec.ts`: from the row of #196 to its page with 10 questions, `categories` and `settings`; #219 with its sentence; from the open quiet line to #219 and back, with the link and with the back button. Run both specs by themselves.
-- [ ] `item-look.spec.ts`: #196 as `merged-*` in both themes, both languages, 1440 and 412 px, with axe and the sideways scroll; it has nothing folded to open. Look at each of the eight new files. Run `queue-look.spec.ts` too: a baseline of the queue may change only by the bold text of #195.
-- [ ] Visual QA as `docs/ai/knowledge/visual-qa.md` says, in both themes, both languages and at 1440 and 412 px, next to `merged.html`: #196, #131, #219, the row of #195, keyboard focus on the links, and with mocked answers a deviated item, a review that cannot be read, and a question with bold, italic, code and a link. Hand the differences over for the PR body (`design.md`, last section).
+- [ ] `item-look.spec.ts`: #196 as `merged-*` in both themes, both languages, 1440 and 412 px, with axe and the sideways scroll; it has nothing folded to open. Look at each of the eight new files. Run `queue-look.spec.ts` too: a baseline of the queue may change only in the row of #195 (bold) and the row of #203 (two code spans), with the line wraps that follow from them. The card of #230 keeps its backticks: its text is no question.
+- [ ] Visual QA as `docs/ai/knowledge/visual-qa.md` says, in both themes, both languages and at 1440 and 412 px, next to `merged.html`: #196, #131, #219, the rows of #195 and #203 in the queue, keyboard focus on the links, and with mocked answers a deviated item, a review that cannot be read, and a question with bold, italic, code and a link. Hand the differences over for the PR body (`design.md`, last section).
 
 Documents and proof
 

@@ -19,6 +19,7 @@ The API stays as it is: `MergedItemResponseDto` has everything the page needs.
 
 - **The address:** `new URL(href)` without a base, and the protocol is `http:` or `https:`. Without a base a relative address and `//host` throw and are refused. The `href` of the element is the `href` of the parsed URL, not the text: `http:x.example` would otherwise be a relative address on a page served over `http`.
 - **No link in a link:** an image inside a link shows only its `text`.
+- **A name for every link:** when the text that would be shown is empty or only white space, the link shows its address. Check the text, not the number of tokens: `[](https://a.example)` has no tokens, but `[![](https://a.example/b.png)](https://d.example)` has an image token with an empty text.
 - Bare addresses arrive as `link` (`www.` with `http://`), a mail address with `mailto:`, which is refused and so stays text.
 
 ## Page
@@ -33,7 +34,7 @@ The API stays as it is: `MergedItemResponseDto` has everything the page needs.
 
 ## Quiet line that stays open
 
-`docs/specs/item/spec.md` promises that the queue is where the user left it. A quiet title now opens a page of the app, the queue unmounts, and `Disclosure` would forget that it was open; the list would be shorter and the place wrong. So the days whose quiet line is open are kept outside the screen: the route of the queue owns them for the life of the tab and passes them to `QueueScreen` as a prop, as it does with ports and links. `Disclosure` gets a callback for a toggle next to `defaultOpen`. They must be known at the first render, because the scroll position is restored right after it. Nothing is stored: a reload starts closed.
+`docs/specs/item/spec.md` promises that the queue is where the user left it. A quiet title now opens a page of the app, the queue unmounts, and `Disclosure` would forget that it was open; the list would be shorter and the place wrong. So the days whose quiet line is open are kept outside the screen: the module of the route `/` in `apps/web` owns them for the life of the tab, not a `useState` in `HomePage`, which unmounts together with the queue, and passes them to `QueueScreen` as a prop, as it does with ports and links. `Disclosure` gets a callback for a toggle next to `defaultOpen`. They must be known at the first render, because the scroll position is restored right after it. Nothing is stored: a reload starts closed.
 
 ## Link to GitHub
 
