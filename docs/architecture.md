@@ -65,7 +65,7 @@ The behaviour of the product is written down per capability in `docs/specs/<capa
 
 | Route | Does |
 |---|---|
-| `GET /api/queue?timeZone=` | waiting items, days with rows and quiet lists, the state of each repository. Today the days with what was merged, and each checked repository with the time its data was read. `timeZone` is required and decides what a day is |
+| `GET /api/queue?timeZone=` | waiting items, days with rows and quiet lists, the state of each repository. Today the days with what was merged, and each checked repository with the time its data was read and what is wrong with it (`readAt` and `failure`, both may be `null`). `timeZone` is required and decides what a day is |
 | `GET /api/items/:owner/:repo/:number` | everything the page shows, with the head SHA |
 | `POST …/approvals` `{ headSha }` | sets `approved` |
 | `POST …/comments` `{ body, resume }` | posts the comment; `resume` also removes `needs human` |
@@ -79,8 +79,8 @@ The API returns a reason as a code with values, `{ code: 'APPROVAL_NEEDED', risk
 
 | Table | Holds | Lost with the database |
 |---|---|---|
-| `repository` | owner, name, when it was added | typed again in a minute |
-| `item_snapshot` | the last answer of GitHub (`jsonb`), head SHA, ETags, time | nothing, it is a cache |
+| `repository` | owner, name, when it was added; the answers for the list of pull requests and the config (`jsonb` with ETags), the time of the last complete reading, the failure | typed again in a minute |
+| `item_snapshot` | the answers for one merged pull request (`jsonb` with ETags), head SHA, times | nothing, it is a cache |
 | `seen_mark` | item, question key, time, issue number | what was looked at |
 | `decision` | kind, SHA, time, result | only the usefulness numbers of the brief |
 
@@ -92,7 +92,11 @@ A question key is a hash of its text, so editing the PR body does not move ticks
 - **afk data is parsed strictly.** The marker line and the `afk-data` JSON go through a zod schema with the version in it. An unknown version becomes a visible row. As in afk, a marker counts only when its author is in `humans`.
 - **A contract test keeps both sides together:** Docket's repository holds the same `scripts/afk`, so a test formats a marker and a story review with those scripts and feeds them to Docket's parser. A change of the format in afk then fails in Docket's CI.
 - **The worst mistake is an extra row or a missing one.** The gates of afk stay the judge of what may be merged.
-- **Refresh on demand:** the web app asks once a minute while the tab is visible; the API asks GitHub only when its data is older than that. Requests carry ETags, and a 304 does not count against the limit of 5,000 an hour. The first read of 109 PRs is about 450 requests (estimate: four per PR).
+- **Refresh on demand:** the web app asks once a minute while the tab is visible; the API asks GitHub only when its data is older than that. Requests carry ETags, and a 304 does not count against the limit of 5,000 an hour. The first read asks for the files and the comments of each pull request merged in the window, then only for the ones that changed.
+- **A reading is complete or it changes nothing.** It is saved in one transaction, and a failure only adds its code and time, so the stored rows stay on the screen. One repository that fails does not touch the others.
+- **A request waits at most 8 seconds** for a reading, then it answers with the stored data; the browser gives up after 10.
+- **A limit stops the requests** until the end that GitHub names, or for one minute. octokit's own retry and throttling are off.
+- Today the repositories come from `DOCKET_REPOSITORIES`; the settings screen replaces it.
 
 ## Writing to GitHub
 
@@ -113,9 +117,9 @@ Without a sign-in the danger is not another person but **another program on this
 
 | Danger | Answer |
 |---|---|
-| Token leaks to the browser or the logs | only the API reads it, from a git-ignored `.env`; never in an answer; redacted in logs |
-| Token can do too much | fine-grained, only these repositories: Contents read, Issues and Pull requests write |
-| A web page calls the API | listens on `127.0.0.1`; checks `Host` and `Origin`; writes need JSON and a header a foreign page cannot send |
+| Token leaks to the browser or the logs | only the API reads it, from a git-ignored `.env`; never in an answer; no text of a GitHub error is logged |
+| Token can do too much | fine-grained, only these repositories: Contents, Issues and Pull requests read. Write access to Issues and Pull requests waits for the story that writes; until then the client refuses every method but `GET` |
+| A web page calls the API | listens on `127.0.0.1`; live mode checks `Host`. With the first write: checks `Origin`, and writes need JSON and a header a foreign page cannot send |
 | **An agent sets `approved` through Docket** | below |
 
 `approved` is for the human only, and `.claude/settings.json` lets agents run `curl -s http://localhost:*` without a question. So:
@@ -135,7 +139,7 @@ This stops accidents and shortcuts, not an agent that tries hard: it runs as the
 | e2e | `pnpm test:e2e` | web 4000, API 4001, browser 4200, database 5443 | fixture |
 | Live | `pnpm compose:up` | 4100, the API serves the built web app | live |
 
-The development database is on 5442, the live one has no open port. Docker names start with `docket-`. These ports were free on 2026-12-24 and do not meet supertool's 3000, 3001, 6006, 3200 and 5433.
+The development database is on 5442, the live one has no open port. The live API runs in a container and listens there on `0.0.0.0`, because Docker forwards a published port to the network interface of the container; on the machine only `127.0.0.1:4100` is open. Docker names start with `docket-`. These ports were free on 2026-12-24 and do not meet supertool's 3000, 3001, 6006, 3200 and 5433.
 
 ## Libraries
 

@@ -13,6 +13,7 @@ import {
   fileListSchema,
   pullSchema,
 } from './github-response.schema';
+import { prepareMergedPullRequest } from './prepare-merged-pull-request';
 
 const REPOSITORY = { owner: 'owner', name: 'supertool' };
 const RECORDED_AT = '2026-12-24T13:00:00Z';
@@ -39,28 +40,7 @@ const readMergedPullRequest = async (
     readJson(join(directory, 'comments.json'), commentListSchema),
   ]);
 
-  return [
-    {
-      number: pull.number,
-      title: pull.title,
-      url: pull.html_url,
-      body: pull.body,
-      authorLogin: pull.user?.login ?? null,
-      mergedAt: pull.merged_at,
-      headSha: pull.head.sha,
-      fileList: fileList.map((file) => ({
-        path: file.filename,
-        previousPath: file.previous_filename,
-        status: file.status,
-      })),
-      commentList: commentList.map((comment) => ({
-        id: comment.id,
-        authorLogin: comment.user?.login ?? null,
-        createdAt: comment.created_at,
-        body: comment.body,
-      })),
-    },
-  ];
+  return [prepareMergedPullRequest({ pull, mergedAt: pull.merged_at, fileList, commentList })];
 };
 
 @Injectable()
@@ -83,6 +63,7 @@ export class FixtureGitHubGateway implements GitHubGateway {
       {
         repository: REPOSITORY,
         readAt: RECORDED_AT,
+        failure: null,
         humanLoginList: humans,
         pullRequestList: pullRequestList.flat(),
       },

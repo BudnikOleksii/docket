@@ -5,8 +5,8 @@ import { Test } from '@nestjs/testing';
 import { resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { API_PREFIX } from '../../src/app/api-prefix';
 import { AppModule } from '../../src/app/app.module';
+import { configureApplication } from '../../src/app/configure-application';
 import { ENV } from '../../src/app/env.schema';
 import { runMigrations } from '../../src/database/run-migrations';
 import {
@@ -21,10 +21,10 @@ const CLOSED_PORT_URL = 'postgres://test:test@127.0.0.1:1/test';
 const startApp = async (databaseUrl: string): Promise<INestApplication> => {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(ENV)
-    .useValue({ PORT: 0, DATABASE_URL: databaseUrl })
+    .useValue({ DOCKET_GITHUB: 'fixture', PORT: 0, DATABASE_URL: databaseUrl })
     .compile();
   const app = moduleRef.createNestApplication();
-  app.setGlobalPrefix(API_PREFIX);
+  configureApplication(app);
   await app.listen(0, '127.0.0.1');
 
   return app;

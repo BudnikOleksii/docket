@@ -4,12 +4,19 @@ import type { GitHubService } from '../github/github.service';
 
 import { QueueService } from './queue.service';
 
+const FAILURE = {
+  code: 'GITHUB_NOT_ANSWERING',
+  since: '2026-12-24T12:57:00Z',
+  limitEndsAt: null,
+};
+
 describe('QueueService', () => {
   it('asks for the merges of the last eight days and returns the days', async () => {
     const fetchMergedList = vi.fn(async () => [
       {
         repository: { owner: 'owner', name: 'demo' },
         readAt: '2026-12-24T13:00:00Z',
+        failure: null,
         humanLoginList: ['owner'],
         pullRequestList: [
           {
@@ -41,13 +48,14 @@ describe('QueueService', () => {
     });
   });
 
-  it('names every repository it checked, also one without merges, with the time of its data', async () => {
+  it('names every repository it checked, also one without merges, with the time of its data and its failure', async () => {
     const gitHubService = {
       getNow: () => new Date('2026-12-24T13:00:00Z'),
       fetchMergedList: async () => [
         {
           repository: { owner: 'owner', name: 'busy' },
           readAt: '2026-12-24T12:58:00Z',
+          failure: null,
           humanLoginList: ['owner'],
           pullRequestList: [
             {
@@ -66,6 +74,7 @@ describe('QueueService', () => {
         {
           repository: { owner: 'owner', name: 'silent' },
           readAt: '2026-12-24T12:55:00Z',
+          failure: FAILURE,
           humanLoginList: ['owner'],
           pullRequestList: [],
         },
@@ -75,8 +84,8 @@ describe('QueueService', () => {
     const { repositoryList, dayList } = await new QueueService(gitHubService).list('Europe/Kyiv');
 
     expect(repositoryList).toEqual([
-      { owner: 'owner', name: 'busy', readAt: '2026-12-24T12:58:00Z' },
-      { owner: 'owner', name: 'silent', readAt: '2026-12-24T12:55:00Z' },
+      { owner: 'owner', name: 'busy', readAt: '2026-12-24T12:58:00Z', failure: null },
+      { owner: 'owner', name: 'silent', readAt: '2026-12-24T12:55:00Z', failure: FAILURE },
     ]);
     expect(dayList).toHaveLength(1);
     expect(dayList[0]?.rowList.map(({ repository }) => repository.name)).toEqual(['busy']);

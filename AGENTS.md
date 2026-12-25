@@ -2,7 +2,7 @@
 
 A local attention queue for repositories that a coding agent works in. pnpm + Turborepo monorepo: a React app built by Vite, a NestJS API, PostgreSQL. It runs on one machine for one user, without a sign-in. The GitHub repository is **public**: commit nothing internal, no token and no personal data.
 
-This file says what is where and which file to read for which task. Today it has one screen, the queue of what was merged, on recorded data, and no table.
+This file says what is where and which file to read for which task. Today it has one screen, the queue of what was merged, and reads GitHub, or recorded files, which is the default.
 
 ## Map
 
@@ -22,7 +22,7 @@ packages/
   app-shell/       @docket/app-shell: ports and provider tree            → packages/app-shell/AGENTS.md
   lint-config/     oxlint configs and the architecture rules              → packages/lint-config/AGENTS.md
   stylelint-config/  typescript-config/
-docker/         the development database
+docker/         the development database, the live instance
 scripts/afk/    the runner and the state scripts of afk, the same files as in supertool
 scripts/        gates, CI change detection, push checks, machine lock, i18n parity, checks of the setup
 docs/           brief, architecture, design, decisions, stories, afk contract (sdd), knowledge for agents (ai)
@@ -39,6 +39,7 @@ Node 26.15.1 (`.nvmrc`); pnpm switches itself to the pinned version.
 ```bash
 pnpm install
 pnpm --filter @docket/api db:up   # the development database on :5442 (db:down removes the container, not the data)
+pnpm compose:up         # the live mode on :4100, started by the owner only; compose:down stops it
 pnpm dev                # web :4000 (proxies /api), API :4001, Storybook :4006; needs apps/api/.env, see .env.example there
 pnpm gates              # every gate below with the environment of CI, in two parallel streams
 pnpm build | type-check | test | lint | lint:arch | lint:arch:fixtures | stylelint | fmt:check

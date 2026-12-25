@@ -23,28 +23,35 @@ export const QueueContent: FC<QueueContentProps> = ({ queue, age, now, timeZone 
   const translate = useTranslations(I18N_NAMESPACE.queue);
   const format = useFormatter();
   const { repositoryList, dayList } = queue;
-
-  if (dayList.length === EMPTY_LENGTH) {
-    return (
-      <section className={classes['empty']}>
-        <Typography variant="section">{translate('empty.title')}</Typography>
-        {age !== undefined && (
-          <Typography className={classes['note']} variant="text">
-            {translate('empty.checked', {
-              age,
-              repositories: format.list(repositoryList.map(({ name }) => name)),
-            })}
-          </Typography>
-        )}
-      </section>
-    );
-  }
+  const notReadList = repositoryList.filter(({ readAt }) => readAt === null);
+  const readList = repositoryList.filter(({ readAt }) => readAt !== null);
+  const isNothingRead = notReadList.length > EMPTY_LENGTH && readList.length === EMPTY_LENGTH;
 
   return (
     <>
-      <Typography className={classes['note']} variant="text">
-        {translate('hint')}
-      </Typography>
+      {notReadList.length > EMPTY_LENGTH && (
+        <Typography className={classes['note']} variant="text">
+          {translate('notRead', { repositories: format.list(notReadList.map(({ name }) => name)) })}
+        </Typography>
+      )}
+      {dayList.length === EMPTY_LENGTH && !isNothingRead && (
+        <section className={classes['empty']}>
+          <Typography variant="section">{translate('empty.title')}</Typography>
+          {age !== undefined && (
+            <Typography className={classes['note']} variant="text">
+              {translate('empty.checked', {
+                age,
+                repositories: format.list(readList.map(({ name }) => name)),
+              })}
+            </Typography>
+          )}
+        </section>
+      )}
+      {dayList.length > EMPTY_LENGTH && (
+        <Typography className={classes['note']} variant="text">
+          {translate('hint')}
+        </Typography>
+      )}
       {dayList.map((day) => (
         <QueueDay
           key={day.date}

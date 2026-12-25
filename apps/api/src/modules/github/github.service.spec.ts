@@ -12,6 +12,7 @@ describe('GitHubService', () => {
       {
         repository: { owner: 'owner', name: 'demo' },
         readAt: '2026-12-24T13:00:00Z',
+        failure: null,
         humanLoginList: ['owner'],
         pullRequestList: [],
       },

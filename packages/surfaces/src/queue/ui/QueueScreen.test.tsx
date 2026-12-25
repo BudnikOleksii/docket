@@ -10,6 +10,7 @@ import {
   prepareAnswer,
   prepareDay,
   preparePullRequest,
+  prepareRepository,
   prepareRow,
   renderQueue,
 } from '../../../test/render-queue';
@@ -19,6 +20,7 @@ const NOW = new Date('2026-12-24T13:02:00Z');
 const NO_ANSWER = 'The API does not answer.';
 const ONE_LINK = 1;
 const TWO_REQUESTS = 2;
+const TWO_HEADINGS = 2;
 const TRY_AGAIN = 'Try again';
 
 const setVisibility = async (visibility: DocumentVisibilityState): Promise<void> => {
@@ -120,10 +122,7 @@ describe('the days', () => {
     });
     const { repositoryList } = prepareAnswer();
     await openQueue({
-      repositoryList: [
-        ...repositoryList,
-        { owner: 'owner', name: 'docket', readAt: '2026-12-24T13:00:00Z' },
-      ],
+      repositoryList: [...repositoryList, prepareRepository({ name: 'docket' })],
       dayList: [day],
     });
 
@@ -184,11 +183,7 @@ describe('the states', () => {
 
   it('name the checked repositories when nothing was merged', async () => {
     await openQueue({
-      repositoryList: ['supertool', 'docket'].map((name) => ({
-        owner: 'owner',
-        name,
-        readAt: '2026-12-24T13:00:00Z',
-      })),
+      repositoryList: ['supertool', 'docket'].map((name) => prepareRepository({ name })),
       dayList: [],
     });
 
@@ -249,13 +244,70 @@ describe('the states', () => {
   });
 });
 
+describe('a repository that was never read', () => {
+  const NEVER_READ = prepareRepository({ name: 'docket', readAt: null });
+  const NOTHING_MERGED = 'Nothing was merged in the last seven days';
+
+  it.each<{ locale: LocaleCode; notRead: string; checked: string }>([
+    {
+      locale: 'en',
+      notRead: 'Not read yet: docket.',
+      checked: 'Checked 2 minutes ago in supertool.',
+    },
+    {
+      locale: 'uk',
+      notRead: 'Ще не прочитано: docket.',
+      checked: 'Перевірено 2 хвилини тому в supertool.',
+    },
+  ])('is not named as checked in the language $locale', async ({ locale, notRead, checked }) => {
+    await openQueue({ repositoryList: [prepareRepository(), NEVER_READ], dayList: [] }, locale);
+
+    expect(screen.getByText(notRead)).toBeVisible();
+    expect(screen.getByText(checked)).toBeVisible();
+    expect(screen.getAllByRole('heading')).toHaveLength(TWO_HEADINGS);
+  });
+
+  it('claims nothing about merges when it is the only one', async () => {
+    await openQueue({ repositoryList: [NEVER_READ], dayList: [] });
+
+    expect(screen.getByText('Not read yet: docket.')).toBeVisible();
+    expect(screen.queryByText(NOTHING_MERGED)).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/Checked|Updated/u);
+  });
+
+  it('stands above the rows and does not count for the age', async () => {
+    const repositoryList = [prepareRepository({ readAt: '2026-12-24T12:57:00Z' }), NEVER_READ];
+    await openQueue(prepareAnswer({ repositoryList }));
+    const line = screen.getByText('Not read yet: docket.');
+    const day = screen.getByRole('heading', { name: 'Today, December 24' });
+
+    expect(line.compareDocumentPosition(day)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getByText('Updated 5 minutes ago')).toBeVisible();
+  });
+
+  it('is absent when every repository was read', async () => {
+    await openQueue();
+
+    expect(screen.queryByText(/Not read yet/u)).not.toBeInTheDocument();
+  });
+
+  it('leaves a failed refresh without a time', async () => {
+    const fetchQueue = await openQueue({ repositoryList: [NEVER_READ], dayList: [] });
+    fetchQueue.mockRejectedValue(new Error('no answer'));
+    await advanceTime({ minutes: 1 });
+
+    expect(screen.getByText('Not read yet: docket.')).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent(`${NO_ANSWER}${TRY_AGAIN}`);
+  });
+});
+
 describe('the age and the refresh', () => {
   it.each<{ locale: LocaleCode; expected: string }>([
     { locale: 'en', expected: 'Updated 5 minutes ago' },
     { locale: 'uk', expected: 'Оновлено 5 хвилин тому' },
   ])('show the oldest data in the language $locale', async ({ locale, expected }) => {
-    const repositoryList = ['2026-12-24T13:00:00Z', '2026-12-24T12:57:00Z'].map(
-      (readAt, index) => ({ owner: 'owner', name: `repository-${index}`, readAt }),
+    const repositoryList = ['2026-12-24T13:00:00Z', '2026-12-24T12:57:00Z'].map((readAt, index) =>
+      prepareRepository({ name: `repository-${index}`, readAt }),
     );
     await openQueue(prepareAnswer({ repositoryList }), locale);
 
@@ -265,7 +317,7 @@ describe('the age and the refresh', () => {
   it('call data of less than a minute "just now"', async () => {
     await openQueue(
       prepareAnswer({
-        repositoryList: [{ owner: 'owner', name: 'supertool', readAt: '2026-12-24T13:01:30Z' }],
+        repositoryList: [prepareRepository({ readAt: '2026-12-24T13:01:30Z' })],
       }),
     );
 
