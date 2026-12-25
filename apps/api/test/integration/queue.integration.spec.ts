@@ -106,6 +106,14 @@ describe('GET /api/queue', () => {
     });
   });
 
+  it('names the recorded repository and the time of the recording', async () => {
+    const { repositoryList } = await fetchQueue('Europe/Kyiv');
+
+    expect(repositoryList).toEqual([
+      { owner: 'owner', name: 'supertool', readAt: '2026-12-24T13:00:00Z' },
+    ]);
+  });
+
   it('puts a merge on the day of the time zone of the request', async () => {
     const dayList = summarize(await fetchQueue('America/New_York'));
     const day = dayList.find(({ date }) => date === '2026-12-22');

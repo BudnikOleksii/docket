@@ -8,6 +8,7 @@ const HEAD_SHA = '98b3f4cbbbeb24f8336597e57186ec8e37f265f7';
 const OLD_SHA = '9af65c453c1fc78398359d525e5137d1abd23091';
 const REPOSITORY = { owner: 'owner', name: 'demo' };
 const NOW = new Date('2026-12-24T13:00:00Z');
+const READ_AT = '2026-12-24T13:00:00Z';
 const USER_CAN_NOTICE_FILE_LIST = [
   { path: 'docs/specs/auth/spec.md', status: 'modified' },
   { path: 'src/index.ts', status: 'modified' },
@@ -72,7 +73,9 @@ const preparePullRequest = (overrides: Partial<MergedPullRequest> = {}): MergedP
 
 const prepareDayList = (pullRequestList: MergedPullRequest[], timeZone = 'Europe/Kyiv') =>
   prepareQueueDayList({
-    repositoryList: [{ repository: REPOSITORY, humanLoginList: ['Owner'], pullRequestList }],
+    repositoryList: [
+      { repository: REPOSITORY, readAt: READ_AT, humanLoginList: ['Owner'], pullRequestList },
+    ],
     now: NOW,
     timeZone,
   });
@@ -253,6 +256,7 @@ describe('days', () => {
       repositoryList: [
         {
           repository: REPOSITORY,
+          readAt: READ_AT,
           humanLoginList: ['owner'],
           pullRequestList: [
             preparePullRequest({ number: 1, mergedAt: '2026-10-21T21:00:30Z' }),
@@ -271,6 +275,7 @@ describe('days', () => {
     const dayList = prepareQueueDayList({
       repositoryList: ['one', 'two'].map((name) => ({
         repository: { owner: 'owner', name },
+        readAt: READ_AT,
         humanLoginList: ['owner'],
         pullRequestList: [preparePullRequest()],
       })),

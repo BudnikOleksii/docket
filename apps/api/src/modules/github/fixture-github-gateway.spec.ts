@@ -26,6 +26,12 @@ describe('FixtureGitHubGateway', () => {
     expect(new FixtureGitHubGateway().getNow()).toEqual(new Date('2026-12-24T13:00:00Z'));
   });
 
+  it('says that the data was read when it was recorded', async () => {
+    const { readAt } = await fetchRepository(LONG_AGO);
+
+    expect(readAt).toBe('2026-12-24T13:00:00Z');
+  });
+
   it('returns the merged pull requests and leaves out the open ones and the issue', async () => {
     const { repository, pullRequestList } = await fetchRepository(LONG_AGO);
 

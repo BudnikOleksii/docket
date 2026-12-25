@@ -82,6 +82,7 @@ export class FixtureGitHubGateway implements GitHubGateway {
     return [
       {
         repository: REPOSITORY,
+        readAt: RECORDED_AT,
         humanLoginList: humans,
         pullRequestList: pullRequestList.flat(),
       },

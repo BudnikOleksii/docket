@@ -9,6 +9,15 @@ export type HealthResponseDto = {
     database: 'up' | 'down';
 };
 
+export type CheckedRepositoryDto = {
+    owner: string;
+    name: string;
+    /**
+     * When its data was read from GitHub
+     */
+    readAt: string;
+};
+
 export type QuestionNotAnsweredReasonDto = {
     code: 'QUESTION_NOT_ANSWERED';
     questionCount: number;
@@ -72,6 +81,7 @@ export type QueueDayDto = {
 };
 
 export type QueueResponseDto = {
+    repositoryList: Array<CheckedRepositoryDto>;
     dayList: Array<QueueDayDto>;
 };
 
