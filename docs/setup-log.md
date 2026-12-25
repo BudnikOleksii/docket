@@ -26,7 +26,7 @@ None in the trial story #10, in D1 (#3), in D3 (#5) and in D5 (#7).
 | Review rounds | one each: spec review, local review, code review. No must-fix finding, no fix round |
 | Interventions | 0. Counted separately: an orchestrator session started and stopped the loop with the owner's permission |
 
-What it showed. Only the first finding is fixed:
+What it showed. The first finding is fixed, and since #21 the one on `playwright-cli`:
 
 | Category | Finding |
 |---|---|
@@ -167,7 +167,7 @@ What it showed:
 
 Candidates for a story: a risky pull request without a review can show as "Agent stopped"; no card when `approved` is needed for a changed CI script or a `PRD` pull request; "Could not be read" next to "Checked … in" with the same repository; a loading skeleton in the shape of cards; the three rules of `api-boundaries` that the update left out.
 
-The median cost of the team lead over D1 to D5 is 13.66 USD. The [bootstrap plan](bootstrap-plan.md) expected at most 12. Its first conclusion is due now and is not written yet.
+The median cost of the team lead over D1 to D5 is 13.66 USD. The [bootstrap plan](bootstrap-plan.md) expected at most 12. Its first conclusion is in [setup-conclusion.md](setup-conclusion.md).
 
 ## Carried over with changes
 

@@ -58,7 +58,7 @@ Not in the skeleton: a component, a product endpoint, a table. Where a gate need
 - **From the machine, not by hand:** cost, minutes, ticks and stops from `.afk/logs`; review rounds and findings from GitHub; the difference to supertool from `pnpm setup:pull`.
 - **Three dates by hand:** first commit of the skeleton, first story merged, first screen the owner has seen.
 
-A first conclusion follows after D5, on one page: the six rows with numbers, what was fixed in supertool, and whether the plugin (T-17) or another way of sharing is worth it now.
+A first conclusion follows after D5, on one page: the six rows with numbers, what was fixed in supertool, and whether the plugin (T-17) or another way of sharing is worth it now. It is in [setup-conclusion.md](setup-conclusion.md).
 
 **Stop and think** when two stories in a row need an intervention of the same category, when a story reaches 30 USD, or when the skeleton does not build with the chosen versions.
 
