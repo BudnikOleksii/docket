@@ -4,8 +4,8 @@ export const QUEUE_API_PATTERN = '**/api/queue?*';
 
 const THEME_LIST = ['light', 'dark'] as const;
 const LANGUAGE_LIST = [
-  { code: 'en', locale: 'en-US', title: 'Merged without you', quietLine: '2 quiet merges' },
-  { code: 'uk', locale: 'uk-UA', title: 'Змерджено без тебе', quietLine: '2 тихі мерджі' },
+  { code: 'en', locale: 'en-US', title: '2 wait for you', quietLine: '2 quiet merges' },
+  { code: 'uk', locale: 'uk-UA', title: '2 чекають на тебе', quietLine: '2 тихі мерджі' },
 ] as const;
 const VIEWPORT_LIST = [
   { width: 1440, height: 900 },

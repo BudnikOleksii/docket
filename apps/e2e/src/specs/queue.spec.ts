@@ -7,12 +7,16 @@ import { QUEUE_API_PATTERN, RECORDED_NOW, RECORDED_TIME_ZONE } from '../constant
 const QUIET_LINE_NAME = '2 quiet merges';
 const FIRST_QUIET_TITLE = 'docs(sdd): add stories 15 to 19 to the pilot backlog';
 const SECOND_QUIET_TITLE = 'test(api): check the seed data files in the build output';
+const STOPPED_DETAIL =
+  "The import screen reads well on a phone · “This story waits for the owner's decision on `A2`.”";
 const FALLBACK_TIME_ZONE = 'UTC';
 const NO_ANIMATION = 0;
 const REFRESH_INTERVAL_MS = 60_000;
 const AFTER_TIME_LIMIT = { timeout: 15_000 };
 
 const tabToQuietLine = async (page: Page): Promise<void> => {
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
@@ -31,10 +35,27 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(RECORDED_NOW);
 });
 
+test('shows the recorded items that wait, above the merged ones', async ({ page }) => {
+  await page.goto('/');
+
+  const cardList = page.getByRole('main').getByRole('list').first().getByRole('listitem');
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('2 wait for you');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Merged without you');
+  await expect(cardList).toHaveText([/^#229.*44 min$/u, /^#230.*20 min$/u]);
+  await expect(cardList.last()).toContainText(STOPPED_DETAIL);
+  await expect(
+    cardList.getByRole('link', { name: 'Approval needed: 325 lines of agent rules and scripts' }),
+  ).toHaveAttribute('href', 'https://github.com/owner/supertool/pull/229');
+  await expect(
+    cardList.getByRole('link', { name: 'The agent stopped: A2 differs from the story' }),
+  ).toHaveAttribute('href', 'https://github.com/owner/supertool/issues/230');
+});
+
 test('shows the recorded days', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText([
     'Today, December 24',
     'Yesterday, December 23',
     'December 22',
