@@ -53,6 +53,7 @@ describe('getStoryReview', () => {
 
   it.each([
     ['no story', 'NO_STORY', prepareComment(`sha=${HEAD_SHA} verdict=changes`)],
+    ['good data and no story', 'NO_STORY', prepareComment(`sha=${HEAD_SHA} verdict=pass`, DATA)],
     ['broken data', 'NOT_READABLE', prepareComment(STORY_REVIEW, { version: 2 })],
     ['no data', 'NOT_READABLE', prepareComment(STORY_REVIEW)],
     [
