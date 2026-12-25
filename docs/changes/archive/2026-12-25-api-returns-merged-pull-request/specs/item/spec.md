@@ -62,7 +62,7 @@ The answer for a merged pull request SHALL have all reasons that the queue gives
 
 ### Requirement: Questions of a merged pull request
 
-The answer for a merged pull request SHALL have every question that the reason "question not answered" counts, in the order of the body. Each SHALL have its text and the nearest heading above it, whatever its level is, or none. A line in a code block, in an HTML comment or in a quote SHALL NOT count as a heading. When the nearest heading has no text, the question SHALL have none. Texts and headings SHALL be raw Markdown, a heading without its `#` marks.
+The answer for a merged pull request SHALL have every question that the reason "question not answered" counts, in the order of the body. Each SHALL have its text and the nearest heading above it, whatever its level is, or none. A heading is a line with `#` marks, or a paragraph underlined with `===` or `---`, as GitHub shows it. A line in a code block, in an HTML comment or in a quote SHALL NOT count as a heading. When the nearest heading has no text, the question SHALL have none. Texts and headings SHALL be raw Markdown, a heading without its `#` marks or its underline.
 
 #### Scenario: The recorded questions
 
@@ -86,6 +86,18 @@ The answer for a merged pull request SHALL have every question that the reason "
 #### Scenario: Something that only looks like a heading
 
 - GIVEN an unticked box under `## Open`, and between the two a code block, an HTML comment and a quote that each have the line `## Other`
+- WHEN the pull request is requested
+- THEN the heading of the question is "Open"
+
+#### Scenario: An underlined heading
+
+- GIVEN a merged pull request whose body has `## Open`, then the line `Settings` with `---` right below it, then an unticked box
+- WHEN it is requested
+- THEN the heading of the question is "Settings"
+
+#### Scenario: A dividing line
+
+- GIVEN an unticked box under `## Open`, and between the two a paragraph, a blank line and `---`
 - WHEN the pull request is requested
 - THEN the heading of the question is "Open"
 
