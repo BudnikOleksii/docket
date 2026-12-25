@@ -2,6 +2,7 @@ import { Pool } from 'pg';
 import { describe, expect, it } from 'vitest';
 
 import type { LiveApp } from '../helpers/live-app';
+import type { LocalPull } from '../helpers/local-github';
 
 import {
   fetchSummary,
@@ -20,6 +21,11 @@ type LocalRepository = Parameters<typeof github.repositoryByName.set>[1];
 const CHANGED_LATER = '2026-12-24T13:00:30Z';
 const BOTH_WAIT = '5 APPROVAL_NEEDED, 6 AGENT_STOPPED';
 const PART_PATTERN = /\/(?:\d+\/(?:comments|files|events)|activity)\?/u;
+
+const DEVIATION = {
+  body: '<!-- afk:role=team-lead agent=team-lead-1 kind=deviation item=A1 of=abc -->\nText',
+  createdAt: '2026-12-24T10:30:00Z',
+};
 
 const { github, start, getDatabaseUrl } = useLiveQueue();
 
@@ -121,10 +127,6 @@ describe('open items of a live repository', () => {
   });
 
   it('read the story of a pull request, also without a label on it', async () => {
-    const deviation = {
-      body: '<!-- afk:role=team-lead agent=team-lead-1 kind=deviation item=A1 of=abc -->\nText',
-      createdAt: '2026-12-24T10:30:00Z',
-    };
     setRepository({
       pullList: [
         prepareRiskyPull({
@@ -134,7 +136,7 @@ describe('open items of a live repository', () => {
         }),
       ],
       issueList: [
-        prepareStoppedIssue({ labelNameList: [], labelEventList: [], commentList: [deviation] }),
+        prepareStoppedIssue({ labelNameList: [], labelEventList: [], commentList: [DEVIATION] }),
       ],
     });
     const app = await start();
@@ -142,6 +144,38 @@ describe('open items of a live repository', () => {
     expect(await app.fetchQueue()).toMatchObject({
       waitingList: [{ number: 5, reason: { code: 'AGENT_STOPPED', itemIdList: ['A1'] } }],
     });
+  });
+});
+
+describe('an open pull request that is not for the owner to approve', () => {
+  it.each<[string, Partial<LocalPull>]>([
+    ['a draft', { isDraft: true }],
+    ['from a fork', { headRepository: 'owner/fork' }],
+    ['from a deleted fork', { headRepository: null }],
+  ])('does not wait when it is %s', async (_name, pull) => {
+    setRepository({ pullList: [prepareRiskyPull(), prepareRiskyPull({ number: 8, ...pull })] });
+
+    expect(await fetchSummary(await start())).toMatchObject({ waiting: BOTH_WAIT });
+  });
+
+  it.each([
+    ['fork', 'owner/fork'],
+    ['deleted fork', null],
+  ])('is not the one of a story by the branch of a %s', async (_name, headRepository) => {
+    setRepository({
+      pullList: [
+        prepareRiskyPull({ branch: 'DOCKET-6/x', headRepository, labelNameList: ['needs human'] }),
+      ],
+      issueList: [
+        prepareStoppedIssue({ labelNameList: [], labelEventList: [], commentList: [DEVIATION] }),
+      ],
+    });
+    const app = await start();
+
+    expect(await app.fetchQueue()).toMatchObject({
+      waitingList: [{ number: 5, reason: { code: 'AGENT_STOPPED', itemIdList: [] } }],
+    });
+    expect(getPartPathList()).not.toContain('issues/6/comments');
   });
 });
 

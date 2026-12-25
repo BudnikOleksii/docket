@@ -33,6 +33,9 @@ export interface LocalIssue {
 export interface LocalPull extends LocalIssue {
   /** Without it the pull request is closed, merged or not. */
   isOpen?: boolean;
+  isDraft?: boolean;
+  /** The repository of the branch: another one is a fork, null a deleted fork. */
+  headRepository?: string | null;
   mergedAt: string | null;
   headSha?: string;
   branch?: string;
@@ -80,12 +83,19 @@ const getHeadSha = ({ headSha, number }: LocalPull): string => headSha ?? `sha-$
 
 const getBranch = ({ branch, number }: LocalPull): string => branch ?? `branch-${number}`;
 
+const prepareHeadRepository = ({ headRepository }: LocalPull, fullName: string) =>
+  headRepository === null ? null : { full_name: headRepository ?? fullName };
+
 const preparePull = (pull: LocalPull, fullName: string) => ({
   ...prepareEntry(pull),
   html_url: `https://github.com/${fullName}/pull/${pull.number}`,
-  draft: false,
+  draft: pull.isDraft ?? false,
   merged_at: pull.mergedAt,
-  head: { sha: getHeadSha(pull), ref: getBranch(pull), repo: { full_name: fullName } },
+  head: {
+    sha: getHeadSha(pull),
+    ref: getBranch(pull),
+    repo: prepareHeadRepository(pull, fullName),
+  },
   base: { ref: 'main', repo: { full_name: fullName } },
 });
 
