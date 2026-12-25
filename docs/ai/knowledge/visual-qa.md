@@ -22,10 +22,10 @@ Any change of `packages/shared/ui`, of the `ui` segment of another package, of t
    - Capture with `pnpm playwright-cli <command>` from the root of your checkout. It is the CLI of the Playwright that `apps/e2e` pins, with the Chromium that `apps/e2e/.playwright/cli.config.json` names and that the story tests need too. `--help` lists the commands. The usual ones:
      - `pnpm playwright-cli -s=<name> open <url>` opens a browser. Named sessions are independent.
      - `… resize 1440 900`, `… goto <url>`, `… click "getByRole('button', { name: 'Try again' })"`, `… snapshot`.
-     - `… eval "<expression>"` runs JavaScript in the page. Switch transitions and animations off with it before a screenshot or an axe run, after each navigation:
+     - `… eval "<expression>"` runs JavaScript in the page. Switch transitions and animations off with it before a screenshot or an axe run, after each navigation. Without `data-theme` on `html` the page follows the system; set the attribute the same way.
 
        ```bash
-       pnpm playwright-cli -s=<name> eval "async () => { const style = document.createElement('style'); style.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}'; document.head.append(style); await document.fonts.ready; return document.documentElement.getAttribute('data-theme'); }"
+       pnpm playwright-cli -s=<name> eval "async () => { const style = document.createElement('style'); style.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}'; document.head.append(style); await document.fonts.ready; }"
        ```
 
      - `… screenshot --filename=.playwright-cli/<file>.png`, with `--full-page` for the whole page. Look at the file.
