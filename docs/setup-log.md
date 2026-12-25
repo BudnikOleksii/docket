@@ -12,7 +12,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-25 | D2 (#4) | The must-fix `A3` was fixed outside afk, in #16: the contract test now takes the marker from the scripts of afk. | orchestrator session | product decision, it follows from the row above | about 10 | Nothing |
 | 2026-12-25 | D4 (#6) | The spec review stopped with `needs human`: the story allows only `127.0.0.1`, and a process in a container has to listen on `0.0.0.0` inside it. The owner accepted it, because the port is published on `127.0.0.1` only. | owner; an orchestrator session posted the answer | product decision | 94, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26) and in D7 (#27).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27) and in D7b (#39).
 
 ## Trial story
 
@@ -254,6 +254,49 @@ What it showed:
 Candidates for a story: `amendedBy` in the answer, so that the page can show that a comment of the owner changed an item; `pnpm generate:client` without an environment file, or its two commands in `docs/ai/project-profile.md`.
 
 The median cost of the team lead over D1 to D7 is 13.66 USD, with the review 17.44; the median of its ticks is 41.5 minutes.
+
+## Story D7b
+
+#39, the same requirements on the page of a pull request. Merged by the runner in #44 on 2026-12-25. The second half of the split story.
+
+| What | D7b (#39) |
+|---|---|
+| Cost of the team lead, USD | 7.67 |
+| Cost of the code reviewer, USD | 2.46 |
+| Cost together, USD | 10.14 |
+| Minutes from the claim to the merge | 29 |
+| Minutes of model ticks, team lead | 21.0 |
+| Rounds: spec review / local review / code review / fix | 1 / 1 / 2 / 1 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D7b (#39) | 0.16 | 1.50 | 1.13 | 2.60 | 1.44 | 0.22 | 0.63 |
+
+Counted separately: the session took `ready` from #28 and #30 for the time of this story, so that the runner took #39, and gave it back after the merge. No risky path.
+
+**Is a split cheaper?** Each half is far below the limit of 12 USD, and this is the cheapest story with a screen. The sum is not cheaper:
+
+| | D7 | D7b | Together | D6 | Median D1 to D5 |
+|---|---|---|---|---|---|
+| Cost of the team lead, USD | 5.89 | 7.67 | 13.56 | 16.84 | 13.66 |
+| Cost with the review, USD | 7.99 | 10.14 | 18.13 | 19.24 | 17.44 |
+| New lines, code and tests | 872 | 1,123 | 1,995 | 4,207 | 2,321 |
+
+Together the halves cost as much as one story of D1 to D5, for about as many lines. So nothing here proves that a split saves money, and nobody built the undivided story to compare with. What it did bring: both halves went from the claim to the merge in half an hour, without a question, a second round of the spec or an approval. What it costs is a second claim, spec, spec review and pull request, 3.00 USD in D7b.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| role | The one must-fix finding was the name of an array in a test, `proofs` and not `proofList`. The fix and the second review cost 1.72 USD. A lint rule for this name would find it before the pull request. |
+| role | The review measured all 48 captures, but did not look at each of them. The PR body says which. |
+| script | The code reviewer began while the pull request was new, started by the script of this machine as in D7. |
+| permission | No refused command was found in the sessions of the roles. |
+
+Candidates for a story: the report of a stopped pull request on its page, because the card "Agent stopped" now leads to a page that does not say why the agent stopped, and D9 covers only issues; a lint rule for the suffix `List`.
+
+The median cost of the team lead over the eight stories D1 to D7b is 12.87 USD, with the review 16.22; the median of its ticks is 39.0 minutes.
 
 ## Carried over with changes
 
