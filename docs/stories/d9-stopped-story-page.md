@@ -1,6 +1,6 @@
 # The page of a stopped story shows what the agent asks
 
-Blocked by D7 and D8 (put the issue numbers here)
+Blocked by D7b and D8 (put the issue numbers here)
 
 ## What
 
