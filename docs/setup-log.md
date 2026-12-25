@@ -12,7 +12,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-25 | D2 (#4) | The must-fix `A3` was fixed outside afk, in #16: the contract test now takes the marker from the scripts of afk. | orchestrator session | product decision, it follows from the row above | about 10 | Nothing |
 | 2026-12-25 | D4 (#6) | The spec review stopped with `needs human`: the story allows only `127.0.0.1`, and a process in a container has to listen on `0.0.0.0` inside it. The owner accepted it, because the port is published on `127.0.0.1` only. | owner; an orchestrator session posted the answer | product decision | 94, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7) and in D6 (#26).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26) and in D7 (#27).
 
 ## Trial story
 
@@ -216,6 +216,44 @@ What it showed. Nothing of it is fixed yet:
 Candidates for a story: hidden and bidirectional characters in a diff, and a `patch` that GitHub cut, before the owner can approve on this page (D11); the limit of 3,000 files, after which risky files are in neither the card nor the page; line numbers of five digits on a phone.
 
 The median cost of the team lead over D1 to D6 is 14.50 USD, with the review 17.77; the median of its ticks is 41.9 minutes. After D5 it was 13.66, 17.44 and 41.5.
+
+## Story D7
+
+#27, the requirements that a review checked, in the answer of the API. Merged by the runner in #42 on 2026-12-25. The first story that was really small: before the start it was split, and its page became D7b (#39).
+
+| What | D7 (#27) |
+|---|---|
+| Cost of the team lead, USD | 5.89 |
+| Cost of the code reviewer, USD | 2.10 |
+| Cost together, USD | 7.99 |
+| Minutes from the claim to the merge | 29 |
+| Minutes of model ticks, team lead | 16.9 |
+| Rounds: spec review / local review / code review / fix | 1 / 1 / 2 / 1 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D7 (#27) | 0.17 | 1.31 | 0.89 | 1.68 | 0.96 | 0.21 | 0.66 |
+
+Counted separately: the split of the story by the session before the start, with the owner's agreement. No risky path, so nobody had to approve.
+
+**It was the cheapest story so far**, with 35 files and 872 new lines of code and tests, counted as for D6. Against D6 the text before the code (claim, spec and its review) fell from 7.32 to 2.37 USD, and `implement` from 6.68 to 1.68. That speaks against the guess in the [conclusion](setup-conclusion.md#what-the-cost-says) that a smaller story does not make the text much cheaper. Two limits of this result:
+
+- It is one story, and one without a screen. D2, the other one without a screen, was the second cheapest.
+- D7 is a half. Whether the split saved anything shows only the sum of D7 and D7b. The comparison is the stories with a screen: 13.66 to 17.00 USD for D3, D5 and D6.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| script | A script on this machine started the code reviewer when the pull request was open, so that it was not in its backoff. Its first review of #42 began about two minutes after the pull request was opened, although it reviewed #41 before. The cause is still only fixed in supertool #291. |
+| role | The code review found a guard that no test covered. The local review had passed the same code. |
+| stack | `pnpm generate:client` fails in a worktree without an environment file. The role used the two commands behind it. |
+| permission | No refused command was found in the sessions of the roles. |
+
+Candidates for a story: `amendedBy` in the answer, so that the page can show that a comment of the owner changed an item; `pnpm generate:client` without an environment file, or its two commands in `docs/ai/project-profile.md`.
+
+The median cost of the team lead over D1 to D7 is 13.66 USD, with the review 17.44; the median of its ticks is 41.5 minutes.
 
 ## Carried over with changes
 
