@@ -325,7 +325,7 @@ What it showed:
 | Category | Finding |
 |---|---|
 | script | The backoff of the team lead cost about 20 of the 57 minutes. While a pull request waits for a person, the runner looks at it after 5 and then after 10 minutes, also when the next step is its own: it saw the verdict `changes` after 9 minutes and the `approved` after about 10. A finding for supertool. |
-| permission | The guard of the session refused one command in `fix`, a loop with `gh api markdown`, which would have compared rare headings with GitHub. The role did not work around it and named it in its report. The rare cases follow the rules of Markdown as the role knows them. |
+| permission | The permission mode of the session, not the guard, refused one command in `fix`, a loop with `gh api markdown`, which would have compared rare headings with GitHub. The role did not work around it and named it in its report. The rare cases follow the rules of Markdown as the role knows them. |
 | role | The implementer knew that underlined headings are not read and wrote it down as a candidate for a story, not as a deviation. The code review counted it as an open item of the story, and the fix came with tests. |
 | script | A story text that is open as a pull request takes the code reviewer first: #47 was reviewed before #48, and once more after it was changed, 1.26 USD in three ticks. It is not in the numbers above. |
 
