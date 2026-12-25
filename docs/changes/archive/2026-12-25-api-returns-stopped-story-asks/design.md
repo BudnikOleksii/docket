@@ -47,6 +47,10 @@ For a pull request the label is always its own. Its comments are looked at first
 - Without more, a quiet repository would answer 304 for the list of issues, and the texts would stay unknown for as long as nothing changes there. So a stored page with an entry without the key `body` is asked for without its ETag, once. It is the same request, only its answer is complete. `fetchIssue` then stores the item again, because it differs from the stored one, and keeps its comments and events.
 - No migration: the answers are `jsonb`.
 
+## The branch prefix of the recorded files
+
+The recorded `afk.config.json` is older than `project.branchPrefix`, so no recorded pull request belonged to an issue, and #230 would have no #231. The recording stays as it is: the fixture gateway adds `TOOLS-`, which the scripts of afk held in their code that day. The live gateway still reads only the config.
+
 ## Browser
 
 No screen changes. `ItemContent` shows `ItemNotKnown` for an open issue until #53; without this condition it would read `riskyFileList` of an answer that has none.

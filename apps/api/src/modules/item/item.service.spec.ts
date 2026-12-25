@@ -31,20 +31,25 @@ const PULL_REQUEST = {
 };
 const COUNTED = { path: 'src/a.ts', lineCount: 3 };
 const NOT_COUNTED = { path: 'src/b.ts', lineCount: null };
+const AGENT_COMMENT = {
+  text: 'It stopped.',
+  createdAt: '2026-12-24T10:00:00Z',
+  url: 'https://github.com/owner/demo/issues/4#issuecomment-8',
+};
 const KEY = { owner: 'owner', repo: 'demo', number: '5' };
 
 const prepareService = (answer: unknown) => {
-  const fetchPullRequest = vi.fn(async () => answer);
+  const fetchItem = vi.fn(async () => answer);
 
   return {
-    fetchPullRequest,
-    service: new ItemService({ fetchPullRequest } as unknown as QueueService),
+    fetchItem,
+    service: new ItemService({ fetchItem } as unknown as QueueService),
   };
 };
 
 describe('ItemService', () => {
   it('returns the pull request, the counts of all files and the risky ones', async () => {
-    const { fetchPullRequest, service } = prepareService({
+    const { fetchItem, service } = prepareService({
       repository: REPOSITORY,
       state: {
         kind: 'OPEN',
@@ -53,6 +58,7 @@ describe('ItemService', () => {
         headReview: HEAD_REVIEW,
         storyReview: NO_REVIEW,
         riskyFileList: [RISKY_FILE],
+        agentComment: AGENT_COMMENT,
       },
     });
 
@@ -79,8 +85,9 @@ describe('ItemService', () => {
           url: 'https://github.com/owner/demo/blob/abc/scripts/afk/a.mjs',
         },
       ],
+      agentComment: AGENT_COMMENT,
     });
-    expect(fetchPullRequest).toHaveBeenCalledWith({ owner: 'owner', name: 'demo', number: '5' });
+    expect(fetchItem).toHaveBeenCalledWith({ owner: 'owner', name: 'demo', number: '5' });
   });
 
   it('returns the items of the review with their groups and proofs', async () => {
@@ -108,9 +115,8 @@ describe('ItemService', () => {
         riskyFileList: [],
       },
     });
-    const { storyReview } = await service.find(KEY);
 
-    expect(storyReview).toEqual({
+    expect(await service.find(KEY)).toHaveProperty('storyReview', {
       state: 'LISTED',
       url: REVIEW_URL,
       itemList: [
@@ -135,6 +141,42 @@ describe('ItemService', () => {
           ],
         },
       ],
+    });
+  });
+
+  it.each([
+    {
+      name: 'that waits',
+      parts: {
+        reason: { code: 'AGENT_STOPPED', itemIdList: ['A1'], reportSentence: 'It stopped.' },
+        waitingSince: '2026-12-24T10:01:00Z',
+        pullRequest: { number: 5, title: 'title' },
+        deviationList: [{ id: 'A1', text: null, reason: 'Why.' }],
+        agentComment: AGENT_COMMENT,
+      },
+    },
+    {
+      name: 'that does not wait',
+      parts: {
+        reason: null,
+        waitingSince: null,
+        pullRequest: null,
+        deviationList: [],
+        agentComment: null,
+      },
+    },
+  ])('returns an open issue $name, without its whole text', async ({ parts }) => {
+    const issue = { number: 4, title: 'story', url: 'https://github.com/owner/demo/issues/4' };
+    const { service } = prepareService({
+      repository: REPOSITORY,
+      state: { kind: 'OPEN_ISSUE', issue: { ...issue, body: 'text', commentList: [] }, ...parts },
+    });
+
+    expect(await service.find({ ...KEY, number: '4' })).toEqual({
+      state: 'OPEN_ISSUE',
+      repository: REPOSITORY,
+      ...issue,
+      ...parts,
     });
   });
 

@@ -40,6 +40,8 @@ export const issueSchema = z.object({
   number: z.number(),
   title: z.string(),
   html_url: z.string(),
+  /** Missing in what was stored before Docket kept the text of an issue. */
+  body: z.string().nullable().optional(),
   created_at: z.iso.datetime(),
   updated_at: z.iso.datetime(),
   labels: labelListSchema,

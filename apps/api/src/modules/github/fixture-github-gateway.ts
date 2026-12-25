@@ -26,6 +26,8 @@ type RecordedItems = Pick<
 >;
 
 const REPOSITORY = { owner: 'owner', name: 'supertool' };
+// That day the scripts of afk held it; the key `project.branchPrefix` came later.
+const BRANCH_PREFIX = 'TOOLS-';
 const RECORDED_AT = '2026-12-24T13:00:00Z';
 const REPOSITORY_DIRECTORY = join(__dirname, '../../../fixtures/github', REPOSITORY.name);
 const ITEMS_DIRECTORY = join(REPOSITORY_DIRECTORY, 'items');
@@ -118,6 +120,7 @@ export class FixtureGitHubGateway implements GitHubGateway {
       readAt: RECORDED_AT,
       failure: null,
       ...prepareRepositoryRules(config),
+      branchPrefix: BRANCH_PREFIX,
       pullRequestList: itemsList.flatMap(({ pullRequestList }) => pullRequestList),
       openPullRequestList: itemsList.flatMap(({ openPullRequestList }) => openPullRequestList),
       openIssueList: itemsList.flatMap(({ openIssueList }) => openIssueList),

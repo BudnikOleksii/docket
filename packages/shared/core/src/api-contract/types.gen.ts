@@ -248,6 +248,18 @@ export type RiskyFileDto = {
     url: string;
 };
 
+export type AgentCommentDto = {
+    /**
+     * Raw Markdown without the marker line
+     */
+    text: string;
+    createdAt: string;
+    /**
+     * The comment on GitHub
+     */
+    url: string;
+};
+
 export type ItemResponseDto = {
     repository: CheckedRepositoryDto;
     number: number;
@@ -285,6 +297,10 @@ export type ItemResponseDto = {
      * The files that "approval needed" counts
      */
     riskyFileList: Array<RiskyFileDto>;
+    /**
+     * With "agent stopped" the last report on it or on its story, with "question to answer" the last comment before the label; null when there is none, and with every other reason
+     */
+    agentComment: AgentCommentDto | null;
 };
 
 export type QuestionDto = {
@@ -353,6 +369,57 @@ export type MergedItemResponseDto = {
     changedSpecList: Array<ChangedSpecDto>;
 };
 
+export type IssuePullRequestDto = {
+    number: number;
+    title: string;
+};
+
+export type DeviationDto = {
+    /**
+     * The one of the requirement when it was written
+     */
+    id: string;
+    /**
+     * The requirement it was written for, raw Markdown; null when this text is not known, because it was reworded or not stored
+     */
+    text: string | null;
+    /**
+     * What the agent gave as the reason, raw Markdown without the marker line
+     */
+    reason: string;
+};
+
+export type OpenIssueResponseDto = {
+    state: 'OPEN_ISSUE';
+    repository: CheckedRepositoryDto;
+    number: number;
+    title: string;
+    /**
+     * The address on GitHub
+     */
+    url: string;
+    /**
+     * The one of the queue; null when it does not wait
+     */
+    reason: ApprovalNeededReasonDto | DeviationToAcceptReasonDto | AgentStoppedReasonDto | QuestionToAnswerReasonDto | null;
+    /**
+     * Null when it does not wait
+     */
+    waitingSince: string | null;
+    /**
+     * The open one, the newest when there are several; null without one
+     */
+    pullRequest: IssuePullRequestDto | null;
+    /**
+     * The open ones; with "agent stopped" the ones that the reason names, in its order
+     */
+    deviationList: Array<DeviationDto>;
+    /**
+     * With "agent stopped" the last report, with "question to answer" the last comment before the label; null when there is none, and without a reason
+     */
+    agentComment: AgentCommentDto | null;
+};
+
 export type ItemNotKnownDto = {
     code: 'ITEM_NOT_KNOWN';
     /**
@@ -418,7 +485,7 @@ export type ItemFindData = {
 
 export type ItemFindErrors = {
     /**
-     * Neither an open nor a merged pull request in the data of a repository that Docket reads
+     * Neither an open issue nor an open or a merged pull request in the data of a repository that Docket reads
      */
     404: ItemNotKnownDto;
 };
@@ -430,7 +497,9 @@ export type ItemFindResponses = {
         state: 'OPEN';
     } & ItemResponseDto) | ({
         state: 'MERGED';
-    } & MergedItemResponseDto);
+    } & MergedItemResponseDto) | ({
+        state: 'OPEN_ISSUE';
+    } & OpenIssueResponseDto);
 };
 
 export type ItemFindResponse = ItemFindResponses[keyof ItemFindResponses];

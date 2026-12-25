@@ -4,11 +4,12 @@ import { ITEM_ERROR_CODE } from '@docket/config/src/item/item-error-code';
 import { ITEM_STATE } from '@docket/config/src/item/item-state';
 
 import type { CheckedRepositoryDto } from '../../shared/dtos/checked-repository.dto';
-import type { PullRequestState } from '../queue/queue.service';
+import type { ItemState, PullRequestState } from '../queue/queue.service';
 import type { ItemAnswerDto } from './dtos/item-answer.dto';
 import type { ItemNotKnownDto } from './dtos/item-not-known.dto';
 import type { ItemResponseDto } from './dtos/item-response.dto';
 import type { MergedItemResponseDto } from './dtos/merged-item-response.dto';
+import type { OpenIssueResponseDto } from './dtos/open-issue-response.dto';
 import type { PullRequestItemDto } from './dtos/pull-request-item.dto';
 
 import { QueueService } from '../queue/queue.service';
@@ -23,7 +24,7 @@ interface FindItemOptions {
   number: string;
 }
 
-type StateOf<Kind extends PullRequestState['kind']> = Extract<PullRequestState, { kind: Kind }>;
+type StateOf<Kind extends ItemState['kind']> = Extract<ItemState, { kind: Kind }>;
 
 const prepareNotKnown = (repository: CheckedRepositoryDto | null): NotFoundException => {
   const answer: ItemNotKnownDto = { code: ITEM_ERROR_CODE.ItemNotKnown, repository };
@@ -56,7 +57,7 @@ const prepareOpenItem = (
   repository: CheckedRepositoryDto,
   state: StateOf<typeof ITEM_STATE.Open>,
 ): ItemResponseDto => {
-  const { kind, pullRequest, reason, riskyFileList } = state;
+  const { kind, pullRequest, reason, riskyFileList, agentComment } = state;
 
   return {
     ...preparePullRequestItem(repository, state),
@@ -72,6 +73,7 @@ const prepareOpenItem = (
       patch: file.patch,
       url: getFileUrl({ repository, pullRequest, file }),
     })),
+    agentComment,
   };
 };
 
@@ -102,21 +104,38 @@ const prepareMergedItem = (
   };
 };
 
+const prepareIssueItem = (
+  repository: CheckedRepositoryDto,
+  { kind, issue: { number, title, url }, ...details }: StateOf<typeof ITEM_STATE.OpenIssue>,
+): OpenIssueResponseDto => ({ ...details, state: kind, repository, number, title, url });
+
+const prepareAnswer = (repository: CheckedRepositoryDto, state: ItemState): ItemAnswerDto => {
+  switch (state.kind) {
+    case ITEM_STATE.Open: {
+      return prepareOpenItem(repository, state);
+    }
+
+    case ITEM_STATE.Merged: {
+      return prepareMergedItem(repository, state);
+    }
+
+    case ITEM_STATE.OpenIssue: {
+      return prepareIssueItem(repository, state);
+    }
+  }
+};
+
 @Injectable()
 export class ItemService {
   constructor(@Inject(QueueService) private readonly queueService: QueueService) {}
 
   async find({ owner, repo, number }: FindItemOptions): Promise<ItemAnswerDto> {
-    const answer = await this.queueService.fetchPullRequest({ owner, name: repo, number });
+    const answer = await this.queueService.fetchItem({ owner, name: repo, number });
 
     if (answer?.state === undefined) {
       throw prepareNotKnown(answer?.repository ?? null);
     }
 
-    const { repository, state } = answer;
-
-    return state.kind === ITEM_STATE.Open
-      ? prepareOpenItem(repository, state)
-      : prepareMergedItem(repository, state);
+    return prepareAnswer(answer.repository, answer.state);
   }
 }

@@ -25,6 +25,7 @@ export interface LocalIssue {
   number: number;
   updatedAt: string;
   title?: string;
+  body?: string;
   labelNameList?: string[];
   labelEventList?: { labelName: string; createdAt: string }[];
   commentList?: { body: string; createdAt: string }[];
@@ -37,7 +38,6 @@ export interface LocalPull extends LocalIssue {
   /** The repository of the branch: another one is a fork, null a deleted fork. */
   headRepository?: string | null;
   mergedAt: string | null;
-  body?: string;
   headSha?: string;
   branch?: string;
   /** Without it GitHub knows no push of the branch. */
@@ -87,7 +87,7 @@ export const DEFAULT_CONFIG = {
 const prepareEntry = (item: LocalIssue) => ({
   number: item.number,
   title: item.title ?? `feat: change ${item.number}`,
-  body: null,
+  body: item.body ?? null,
   user: { login: 'owner' },
   created_at: CREATED_AT,
   updated_at: item.updatedAt,
@@ -104,7 +104,6 @@ const prepareHeadRepository = ({ headRepository }: LocalPull, fullName: string) 
 const preparePull = (pull: LocalPull, fullName: string) => ({
   ...prepareEntry(pull),
   html_url: `https://github.com/${fullName}/pull/${pull.number}`,
-  body: pull.body ?? null,
   draft: pull.isDraft ?? false,
   merged_at: pull.mergedAt,
   head: {

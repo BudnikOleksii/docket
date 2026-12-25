@@ -10,6 +10,7 @@ import {
   preparePull,
   prepareReview,
   prepareRiskyPull,
+  prepareStoppedIssue,
   setTime,
   useLiveQueue,
 } from '../helpers/live-queue';
@@ -529,5 +530,95 @@ describe('the reading for an item', () => {
       item: { code: 'ITEM_NOT_KNOWN', repository: null },
     });
     expect(github.pathList).toEqual([]);
+  });
+});
+
+describe('an open issue', () => {
+  const ISSUE_PATH = 'owner/demo/6';
+  const ISSUE_LIST_PATH =
+    '/repos/owner/demo/issues?state=open&sort=created&direction=asc&per_page=100&page=1';
+  // The start of the SHA-256 of "abc".
+  const STOPPED_ISSUE = prepareStoppedIssue({
+    body: '## Behaviour\n\n1. abc\n',
+    commentList: [
+      {
+        body: '<!-- afk:role=team-lead agent=team-lead-1 kind=deviation item=B1 of=ba7816bf8f01 -->\nWhy.',
+        createdAt: '2026-12-24T10:00:00Z',
+      },
+    ],
+  });
+  const setIssueList = (...issueList: (typeof STOPPED_ISSUE)[]): void => {
+    github.repositoryByName.set('owner/demo', { pullList: [], issueList });
+  };
+
+  /** Has read the issue twice, but as the version before its text stored it; it is 13:04. */
+  const startWithoutTexts = async () => {
+    setIssueList(STOPPED_ISSUE);
+    const app = await start();
+    await app.fetchQueue();
+    readAgainAt('13:02:00');
+    await app.fetchQueue();
+    const usualPathList = github.pathList;
+    await updateDatabase(`update item_snapshot set answers = answers #- '{issue,body}'`);
+    await updateDatabase(
+      `update repository set answers = answers #- '{issuePageList,0,data,0,body}'`,
+    );
+    readAgainAt('13:04:00');
+
+    return { app, usualPathList };
+  };
+
+  const getListEtagList = () =>
+    github.requestList
+      .filter(({ path }) => path === ISSUE_LIST_PATH)
+      .map(({ headers }) => headers['if-none-match']);
+
+  it('is unknown after it was closed', async () => {
+    setIssueList(STOPPED_ISSUE);
+    const app = await start();
+
+    expect(await app.fetchIssue(ISSUE_PATH)).toMatchObject({
+      status: OK,
+      item: { state: 'OPEN_ISSUE', deviationList: [{ id: 'B1', text: 'abc', reason: 'Why.' }] },
+    });
+
+    setIssueList();
+    setTime('13:02:00');
+
+    expect(await app.fetchIssue(ISSUE_PATH)).toMatchObject({
+      status: 404,
+      item: { code: 'ITEM_NOT_KNOWN', repository: { readAt: formatTime('13:02:00') } },
+    });
+  });
+
+  it('that was stored without its text stays readable while GitHub does not answer', async () => {
+    const { app } = await startWithoutTexts();
+    github.intercept = () => ({ status: 502 });
+
+    expect(await app.fetchIssue(ISSUE_PATH)).toMatchObject({
+      status: OK,
+      item: {
+        repository: {
+          readAt: formatTime('13:02:00'),
+          failure: { code: 'GITHUB_NOT_ANSWERING' },
+        },
+        deviationList: [{ id: 'B1', text: null, reason: 'Why.' }],
+      },
+    });
+  });
+
+  it('gets its text from one list without an ETag, with no request more than usual', async () => {
+    const { app, usualPathList } = await startWithoutTexts();
+
+    expect(await app.fetchIssue(ISSUE_PATH)).toMatchObject({
+      item: { deviationList: [{ id: 'B1', text: 'abc', reason: 'Why.' }] },
+    });
+    expect(github.pathList).toEqual(usualPathList);
+    expect(getListEtagList()).toEqual([undefined]);
+
+    readAgainAt('13:06:00');
+    await app.fetchQueue();
+
+    expect(getListEtagList()).toEqual([expect.any(String)]);
   });
 });

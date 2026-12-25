@@ -45,7 +45,7 @@ describe('FixtureGitHubGateway', () => {
     expect(formatNumbers(pullRequestList)).toBe('224 226 228');
   });
 
-  it('returns the rules of the recorded afk.config.json, which has no branch prefix', async () => {
+  it('returns the rules of the recorded afk.config.json, and the branch prefix of that day', async () => {
     const { humanLoginList, labelNames, riskyPathList, branchPrefix } =
       await fetchRepository(LONG_AGO);
 
@@ -56,7 +56,7 @@ describe('FixtureGitHubGateway', () => {
       needsInput: 'needs input',
     });
     expect(riskyPathList).toContain('scripts/afk/**');
-    expect(branchPrefix).toBeNull();
+    expect(branchPrefix).toBe('TOOLS-');
   });
 
   it('returns what is open, whenever it was changed', async () => {
@@ -92,6 +92,7 @@ describe('FixtureGitHubGateway', () => {
       {
         number: 230,
         url: 'https://github.com/owner/supertool/issues/230',
+        body: expect.stringContaining('3. A size and its unit stay on one line'),
         labelNameList: ['story', 'ready', 'needs human'],
         labelEventList: { length: 4 },
         commentList: { length: 9 },

@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { ItemResponseDto } from '../../src/modules/item/dtos/item-response.dto';
 import type { MergedItemResponseDto } from '../../src/modules/item/dtos/merged-item-response.dto';
+import type { OpenIssueResponseDto } from '../../src/modules/item/dtos/open-issue-response.dto';
 import type { QueueResponseDto } from '../../src/modules/queue/dtos/queue-response.dto';
 
 import { AppModule } from '../../src/app/app.module';
@@ -14,6 +15,7 @@ import { ENV } from '../../src/app/env.schema';
 const CLOSED_PORT_URL = 'postgres://test:test@127.0.0.1:1/test';
 const HEAD_SHA = '0bf46d3116ff4eeddbb121e3c4e491e8f0200156';
 const RECORDED_MERGE_COUNT = 13;
+const ISSUE_NUMBER = 230;
 const REPOSITORY = {
   owner: 'owner',
   name: 'supertool',
@@ -107,6 +109,12 @@ describe('GET /api/items/:owner/:repo/:number', () => {
     });
   });
 
+  it.each(['229', '231'])('has no comment of an agent for #%s', async (number) => {
+    const { item } = await fetchItem(`owner/supertool/${number}`);
+
+    expect(item.agentComment).toBeNull();
+  });
+
   it('does not look at the case of the address', async () => {
     expect(await fetchItem('Owner/SuperTool/229')).toEqual(await fetchItem('owner/supertool/229'));
   });
@@ -178,7 +186,7 @@ describe('GET /api/items/:owner/:repo/:number', () => {
   });
 
   describe('an unknown item', () => {
-    it.each(['999', '230', 'abc', '229.0', '-229', '0'])(
+    it.each(['999', 'abc', '229.0', '-229', '0'])(
       'answers 404 with the state of the repository for %s',
       async (number) => {
         expect(await fetchItem(`owner/supertool/${number}`)).toEqual({
@@ -193,6 +201,70 @@ describe('GET /api/items/:owner/:repo/:number', () => {
         status: 404,
         item: { code: 'ITEM_NOT_KNOWN', repository: null },
       });
+    });
+  });
+});
+
+const fetchIssue = async () => {
+  const response = await fetch(`${url}/owner/supertool/${ISSUE_NUMBER}`);
+
+  return (await response.json()) as OpenIssueResponseDto;
+};
+
+describe('an open issue', () => {
+  const ISSUE_URL = 'https://github.com/owner/supertool/issues/230';
+  it('returns the recorded #230 with its reason and its pull request', async () => {
+    expect(await fetchIssue()).toMatchObject({
+      state: 'OPEN_ISSUE',
+      repository: REPOSITORY,
+      number: 230,
+      title: 'The import screen reads well on a phone',
+      url: ISSUE_URL,
+      reason: { code: 'AGENT_STOPPED', itemIdList: ['A2'] },
+      waitingSince: '2026-12-24T12:41:38Z',
+      pullRequest: {
+        number: 231,
+        title: 'fix(features): make the import screen read well on a phone',
+      },
+    });
+  });
+
+  it('has the reason, the time and the ids of its card', async () => {
+    const response = await fetch(`${apiUrl}/queue?timeZone=UTC`);
+    const { waitingList } = (await response.json()) as QueueResponseDto;
+    const { reason, waitingSince, deviationList } = await fetchIssue();
+
+    const card = waitingList.find(({ number }) => number === ISSUE_NUMBER);
+
+    expect(card).toMatchObject({ reason, waitingSince });
+    expect(card).toMatchObject({
+      reason: { itemIdList: deviationList.map(({ id }) => id) },
+    });
+  });
+
+  it('has the text of A2 and the reason of its deviation', async () => {
+    const { deviationList } = await fetchIssue();
+
+    expect(deviationList).toEqual([
+      {
+        id: 'A2',
+        text: expect.stringMatching(
+          /^Visual QA through `docs\/ai\/knowledge\/visual-qa\.md` in both themes/u,
+        ),
+        reason: expect.stringMatching(/^A2 is met with two differences\./u),
+      },
+    ]);
+  });
+
+  it('has the whole report of 12:41', async () => {
+    const { agentComment } = await fetchIssue();
+
+    expect(agentComment).toEqual({
+      text: expect.stringMatching(
+        /^This story waits for the owner's decision on `A2`\.[^]*\*\*State of #231[^]*covers everything\.\n$/u,
+      ),
+      createdAt: '2026-12-24T12:41:20Z',
+      url: `${ISSUE_URL}#issuecomment-8033233308`,
     });
   });
 });

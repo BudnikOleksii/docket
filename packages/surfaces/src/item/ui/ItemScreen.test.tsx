@@ -14,6 +14,7 @@ import {
   prepareItem,
   prepareMergedItem,
   prepareNotKnown,
+  prepareOpenIssue,
 } from '../../../test/prepare-item';
 import { prepareRepository } from '../../../test/prepare-queue';
 import { advanceTime, renderScreen, setVisibility } from '../../../test/render-screen';
@@ -333,6 +334,13 @@ describe('an item that Docket does not know', () => {
     expect(getMainHeading()).toBe(heading);
     expect(screen.getByRole('link', { name: link })).toHaveAttribute('href', '/');
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('is also an open issue, which has no page yet', async () => {
+    await openItem({ answer: prepareOpenIssue(), number: '230' });
+
+    expect(getMainHeading()).toBe('Docket does not know supertool #230');
+    expect(screen.getByRole('link', { name: 'Back to the queue' })).toBeVisible();
   });
 
   it('says what is wrong with a repository that was never read', async () => {

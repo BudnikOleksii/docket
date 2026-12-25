@@ -3,6 +3,7 @@ import type {
   ItemNotKnownDto,
   ItemResponseDto,
   MergedItemResponseDto,
+  OpenIssueResponseDto,
   ProofDto,
   ReviewItemDto,
   RiskyFileDto,
@@ -78,6 +79,7 @@ export const prepareItem = (item: Partial<ItemResponseDto> = {}): ItemResponseDt
   fileCount: 3,
   lineCount: 24,
   riskyFileList: [prepareFile()],
+  agentComment: null,
   ...item,
 });
 
@@ -100,6 +102,19 @@ export const prepareMergedItem = (
   headReview: { state: 'PASSED', createdAt: '2026-12-24T12:17:17Z' },
   storyReview: { state: 'NO_STORY', url: REVIEW_URL, itemList: [] },
   ...item,
+});
+
+export const prepareOpenIssue = (): OpenIssueResponseDto => ({
+  state: 'OPEN_ISSUE',
+  repository: prepareRepository(),
+  number: 230,
+  title: 'The import screen reads well on a phone',
+  url: 'https://github.com/owner/supertool/issues/230',
+  reason: null,
+  waitingSince: null,
+  pullRequest: null,
+  deviationList: [],
+  agentComment: null,
 });
 
 export const prepareNotKnown = (repository: CheckedRepositoryDto | null): ItemNotKnownDto => ({

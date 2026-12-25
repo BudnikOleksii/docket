@@ -27,7 +27,7 @@ export class ItemController {
   @ApiNotFoundResponse({
     type: ItemNotKnownDto,
     description:
-      'Neither an open nor a merged pull request in the data of a repository that Docket reads',
+      'Neither an open issue nor an open or a merged pull request in the data of a repository that Docket reads',
   })
   async find(
     @Param('owner') owner: string,

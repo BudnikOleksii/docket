@@ -33,6 +33,8 @@ interface Reading {
   numberList: number[];
 }
 
+type IssuePage = RepositoryAnswers['issuePageList'][number];
+
 interface MergedPull {
   pull: Pull;
   mergedAt: Date;
@@ -76,6 +78,10 @@ const getUniqueList = <T extends { number: number }>(pageList: readonly { data: 
     pageList.flatMap(({ data }) => data.map((entry) => [entry.number, entry] as const)),
   ).values(),
 ];
+
+/** An ETag of a page without the texts of its issues would answer 304, and they would stay unknown. */
+const removeEtagWithoutTexts = (page: IssuePage): IssuePage =>
+  page.data.every(({ body }) => body !== undefined) ? page : { ...page, etag: null };
 
 /** Reads one repository once. It stores nothing, so a failure in the middle changes nothing. */
 export class RepositoryReader {
@@ -193,7 +199,9 @@ export class RepositoryReader {
     return this.pageReader.fetchPageList({
       path: `${this.path}/issues?state=open&sort=created&direction=asc&`,
       schema: issueListSchema,
-      storedPageList: this.options.stored.answers?.issuePageList,
+      storedPageList: this.options.stored.answers?.issuePageList.map((page) =>
+        removeEtagWithoutTexts(page),
+      ),
     });
   }
 

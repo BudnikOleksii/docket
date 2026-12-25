@@ -73,3 +73,10 @@ export const WAITING_REASON_SCHEMA = {
   oneOf: Object.values(REASON_SCHEMA_PATH_BY_CODE).map(($ref) => ({ $ref })),
   discriminator: { propertyName: 'code', mapping: REASON_SCHEMA_PATH_BY_CODE },
 };
+
+export const OPTIONAL_WAITING_REASON_SCHEMA = {
+  // With a discriminator the generated type would lose the null.
+  oneOf: WAITING_REASON_SCHEMA.oneOf,
+  nullable: true,
+  description: 'The one of the queue; null when it does not wait',
+};
