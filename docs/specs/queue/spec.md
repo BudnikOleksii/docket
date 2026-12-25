@@ -840,13 +840,13 @@ The page `/` SHALL show the days of `GET /api/queue`, requested with the time zo
 
 ### Requirement: Row of a merged pull request
 
-A row SHALL show the number of the pull request, its first reason as the title and a detail line. The title SHALL be a link to the pull request on GitHub. The detail line SHALL start with the first question in quotes when the first reason is "question not answered", and with the title of the pull request otherwise; the other reasons SHALL follow in their order. The whole detail SHALL be readable without an action. When the answer names two or more repositories, the name of the repository SHALL stand before each number, also in a quiet line.
+A row SHALL show the number of the pull request, its first reason as the title and a detail line. The title SHALL be a link to the page of the pull request in Docket. The detail line SHALL start with the first question in quotes when the first reason is "question not answered", and with the title of the pull request otherwise; the other reasons SHALL follow in their order. The whole detail SHALL be readable without an action. When the answer names two or more repositories, the name of the repository SHALL stand before each number, also in a quiet line.
 
 #### Scenario: A row with questions
 
 - GIVEN #190 with 8 questions and then "a user can notice it" with `dashboard`
 - WHEN the row is shown in English
-- THEN its title is "8 questions to you, not answered" and links to #190 on GitHub
+- THEN its title is "8 questions to you, not answered" and links to `/owner/supertool/190`
 - AND its detail line has the first question in quotes, then "A user can notice it: dashboard"
 - AND it does not show the title of the pull request
 
@@ -877,13 +877,13 @@ A row SHALL show the number of the pull request, its first reason as the title a
 
 ### Requirement: Quiet line
 
-A day with quiet pull requests SHALL end with one closed line that shows their number. It SHALL open and close with the mouse and with the keyboard. Its content SHALL be a list with the number and the title of each quiet pull request, and the title SHALL be a link to GitHub. A day without quiet pull requests SHALL have no such line. The number SHALL use the plural rules of the language.
+A day with quiet pull requests SHALL end with one line that shows their number and is closed at first. It SHALL open and close with the mouse and with the keyboard. Its content SHALL be a list with the number and the title of each quiet pull request, and the title SHALL be a link to its page in Docket. A day without quiet pull requests SHALL have no such line. The number SHALL use the plural rules of the language.
 
 #### Scenario: Open with the keyboard
 
 - GIVEN the recorded data with the quiet pull requests #222 and #224 on 2026-12-24
 - WHEN the user moves the focus to the quiet line of that day with Tab and presses Enter
-- THEN the list with #222 and #224 becomes visible, each title a link to its pull request on GitHub
+- THEN the list with #222 and #224 becomes visible, and the titles are links to `/owner/supertool/222` and `/owner/supertool/224`
 
 #### Scenario: Ukrainian plural
 
@@ -1009,7 +1009,7 @@ The top bar SHALL show how old the data is, counted from the time when it was re
 
 ### Requirement: Texts from GitHub on the screen
 
-Titles, questions and names of specs SHALL be shown in their own language, as plain text and marked with `lang="en"`, whatever the language of the screen. Nothing in the page SHALL interpret the HTML or Markdown in them.
+Titles, questions and names of specs SHALL be shown in their own language and marked with `lang="en"`, whatever the language of the screen. A question SHALL be a line of Markdown, as the design system describes it. Everything else SHALL be plain text, in which nothing interprets HTML or Markdown.
 
 #### Scenario: Ukrainian screen
 
@@ -1018,8 +1018,20 @@ Titles, questions and names of specs SHALL be shown in their own language, as pl
 - THEN the question, the titles of the pull requests and the names of the specs are inside elements with `lang="en"`
 - AND the Ukrainian words around them are not
 
+#### Scenario: Markdown in a question on the screen
+
+- GIVEN the recorded #195, whose first question starts with `**View by category:**`
+- WHEN its row is shown
+- THEN "View by category:" is bold and the detail line has no asterisk
+
 #### Scenario: HTML in a question on the screen
 
 - GIVEN a row whose first question is `<img src=x onerror=alert(1)> **bold**`
 - WHEN it is shown
-- THEN the detail line contains exactly this text and the page has no such image
+- THEN the detail line contains `<img src=x onerror=alert(1)>` as text and "bold" in bold, and the page has no such image
+
+#### Scenario: Markdown in a title
+
+- GIVEN a row without a question whose pull request has the title `fix: **bold** <b>x</b>`
+- WHEN it is shown
+- THEN the detail line contains exactly this text

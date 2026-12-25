@@ -15,6 +15,7 @@
     "@docket/core": "workspace:*",
     "@fontsource/ibm-plex-mono": "5.3.2",
     "@fontsource/ibm-plex-sans": "5.3.1",
+    "marked": "18.4.4",
     "react": "catalog:"
   },
   "devDependencies": {

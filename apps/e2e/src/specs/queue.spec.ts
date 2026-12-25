@@ -63,7 +63,16 @@ test('shows the recorded days', async ({ page }) => {
   await expect(page.getByRole('banner')).toContainText('Updated 2 minutes ago');
   await expect(
     page.getByRole('link', { name: '8 questions to you, not answered' }),
-  ).toHaveAttribute('href', 'https://github.com/owner/supertool/pull/190');
+  ).toHaveAttribute('href', '/owner/supertool/190');
+});
+
+test('shows the Markdown in the first question of #195', async ({ page }) => {
+  await page.goto('/');
+
+  const row = page.getByRole('listitem').filter({ hasText: '#195' });
+
+  await expect(row.locator('strong')).toHaveText('View by category:');
+  await expect(row).not.toContainText('*');
 });
 
 test('asks for the queue in the time zone of the browser', async ({ page }) => {
@@ -93,10 +102,10 @@ test('opens the quiet line of a day with the keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
 
   await expect(page.getByText('#222')).toBeVisible();
-  await expect(firstLink).toHaveAttribute('href', 'https://github.com/owner/supertool/pull/222');
+  await expect(firstLink).toHaveAttribute('href', '/owner/supertool/222');
   await expect(page.getByRole('link', { name: SECOND_QUIET_TITLE })).toHaveAttribute(
     'href',
-    'https://github.com/owner/supertool/pull/224',
+    '/owner/supertool/224',
   );
 });
 

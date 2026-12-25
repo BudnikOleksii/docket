@@ -17,9 +17,11 @@
 - `Typography` separates the look (`variant`) from the element (`as`).
 
 - `Alert`: the tone decides the role, `status` for a warning and `alert` for an error. Its button takes the text colour of the tone.
+- `Disclosure` forgets its state when it goes away. A page that needs it again takes it from `onToggle` and gives it back as `defaultOpen`.
 - `DiffFile` reads the hunks of a unified diff itself. When it cannot, it shows its children and no line, because a part of a diff would look like all of it.
 - `ItemList` shows either the proofs of an item or the badge of a claim, never both; its type says so. The heading and the fold belong to the caller.
 - `TopBar`: a page wider than the queue passes `isWide`.
+- `MarkdownLine` shows one line of Markdown from GitHub. It makes React elements from the tokens of `marked`, never HTML, and links only an `http` or `https` address. The element around it and its `lang` belong to the caller.
 - `Skeleton` is hidden from assistive technology: the caller puts a `role="status"` with a name around the group.
 
 ## Tests

@@ -2,7 +2,7 @@
 
 A local attention queue for repositories that a coding agent works in. pnpm + Turborepo monorepo: a React app built by Vite, a NestJS API, PostgreSQL. It runs on one machine for one user, without a sign-in. The GitHub repository is **public**: commit nothing internal, no token and no personal data.
 
-This file says what is where and which file to read for which task. Today it has two screens: the queue (what waits for the owner and what was merged) and the page of an open pull request with what the review says about the story and the lines on risky paths. It reads GitHub, or recorded files, which is the default.
+This file says what is where and which file to read for which task. Today it has two screens: the queue (what waits for the owner and what was merged) and the page of a pull request. An open one shows what the review says about the story and the lines on risky paths, a merged one the questions that nobody answered and the changed specs. It reads GitHub, or recorded files, which is the default.
 
 ## Map
 

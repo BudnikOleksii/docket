@@ -82,7 +82,9 @@ export const prepareItem = (item: Partial<ItemResponseDto> = {}): ItemResponseDt
 });
 
 /** A quiet one: it has no reason. */
-export const prepareMergedItem = (): MergedItemResponseDto => ({
+export const prepareMergedItem = (
+  item: Partial<MergedItemResponseDto> = {},
+): MergedItemResponseDto => ({
   state: 'MERGED',
   repository: prepareRepository(),
   number: 229,
@@ -97,6 +99,7 @@ export const prepareMergedItem = (): MergedItemResponseDto => ({
   changedSpecList: [],
   headReview: { state: 'PASSED', createdAt: '2026-12-24T12:17:17Z' },
   storyReview: { state: 'NO_STORY', url: REVIEW_URL, itemList: [] },
+  ...item,
 });
 
 export const prepareNotKnown = (repository: CheckedRepositoryDto | null): ItemNotKnownDto => ({

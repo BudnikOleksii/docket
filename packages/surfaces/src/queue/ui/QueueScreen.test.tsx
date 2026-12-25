@@ -8,6 +8,8 @@ import type { QueueResponseDto } from '@docket/core/src/api-contract/types.gen';
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
 import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
 
+import type { OpenDays } from '../lib/open-days';
+
 import {
   prepareAnswer,
   prepareDay,
@@ -17,10 +19,12 @@ import {
   prepareWaitingItem,
 } from '../../../test/prepare-queue';
 import { advanceTime, renderScreen, setVisibility } from '../../../test/render-screen';
+import { prepareOpenDays } from '../lib/open-days';
 import { QueueScreen } from './QueueScreen';
 
 const NOW = new Date('2026-12-24T13:02:00Z');
 const NO_ANSWER = 'The API does not answer.';
+const LAST = -1;
 const ONE_LINK = 1;
 const TWO_REQUESTS = 2;
 const TRY_AGAIN = 'Try again';
@@ -29,11 +33,17 @@ const ItemLink: FC<ItemLinkProps> = ({ repository: { owner, name }, number, chil
   <a href={`/${owner}/${name}/${number}`}>{children}</a>
 );
 
-const openQueue = async (answer: QueueResponseDto = prepareAnswer(), locale: LocaleCode = 'en') => {
+const openQueue = async (
+  answer: QueueResponseDto = prepareAnswer(),
+  locale: LocaleCode = 'en',
+  openDays: OpenDays = prepareOpenDays(),
+) => {
   const fetchQueue = vi.fn<BackendApi['fetchQueue']>(async () => answer);
   await renderScreen({
     locale,
-    screenElement: <QueueScreen ItemLink={ItemLink} backendApi={{ fetchQueue }} />,
+    screenElement: (
+      <QueueScreen ItemLink={ItemLink} backendApi={{ fetchQueue }} openDays={openDays} />
+    ),
   });
 
   return fetchQueue;
@@ -44,7 +54,9 @@ const openFailingQueue = async () => {
     throw new Error('no answer');
   });
   await renderScreen({
-    screenElement: <QueueScreen ItemLink={ItemLink} backendApi={{ fetchQueue }} />,
+    screenElement: (
+      <QueueScreen ItemLink={ItemLink} backendApi={{ fetchQueue }} openDays={prepareOpenDays()} />
+    ),
   });
 
   return fetchQueue;
@@ -175,8 +187,31 @@ describe('the quiet line', () => {
       'feat: change 222',
       'feat: change 224',
     ]);
-    expect(firstLink).toHaveAttribute('href', 'https://github.com/owner/supertool/pull/222');
-    expect(firstLink).toHaveAttribute('lang', 'en');
+    expect(firstLink).toHaveAttribute('href', '/owner/supertool/222');
+    expect(screen.getByText('feat: change 222')).toHaveAttribute('lang', 'en');
+  });
+
+  it('is as the user left it when the queue is shown again', async () => {
+    const answer = prepareAnswer({
+      dayList: ['2026-12-24', '2026-12-23'].map((date) =>
+        prepareDay({ date, quietList: [preparePullRequest()] }),
+      ),
+    });
+    const openDays = prepareOpenDays();
+    const reopenQueue = async () => {
+      cleanup();
+      await openQueue(answer, 'en', openDays);
+
+      return screen.getAllByRole('button').map((button) => button.getAttribute('aria-expanded'));
+    };
+
+    expect(await reopenQueue()).toEqual(['false', 'false']);
+
+    fireEvent.click(screen.getAllByRole('button').at(LAST) as HTMLElement);
+    expect(await reopenQueue()).toEqual(['false', 'true']);
+
+    fireEvent.click(screen.getAllByRole('button').at(LAST) as HTMLElement);
+    expect(await reopenQueue()).toEqual(['false', 'false']);
   });
 
   it('is missing on a day without quiet merges', async () => {
@@ -192,7 +227,9 @@ describe('the states', () => {
       fetchQueue: async () => new Promise(() => undefined),
     };
     await renderScreen({
-      screenElement: <QueueScreen ItemLink={ItemLink} backendApi={backendApi} />,
+      screenElement: (
+        <QueueScreen ItemLink={ItemLink} backendApi={backendApi} openDays={prepareOpenDays()} />
+      ),
     });
 
     expect(screen.getByRole('status', { name: 'Loading the queue' })).toBeVisible();
@@ -448,7 +485,9 @@ describe('what waits', () => {
     };
     await renderScreen({
       locale: expected.locale,
-      screenElement: <QueueScreen ItemLink={ItemLink} backendApi={backendApi} />,
+      screenElement: (
+        <QueueScreen ItemLink={ItemLink} backendApi={backendApi} openDays={prepareOpenDays()} />
+      ),
     });
 
     expect(getHeadingList()).toEqual([expected.heading]);

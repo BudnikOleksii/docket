@@ -48,5 +48,23 @@
       "diff": "Видно в diff",
       "report": "Зі слів автора"
     }
+  },
+  "merged": {
+    "mergedAt": "Змерджено {time}",
+    "fileCount": "{count, plural, one {# файл} few {# файли} many {# файлів} other {# файлу}}",
+    "noReason": "Для рядка в черзі не було причини.",
+    "noHeading": "Питання без заголовка",
+    "changedSpecs": "Змінені специфікації",
+    "review": {
+      "passed": "Рев’ю пройдено",
+      "changesRequested": "Рев’ю попросило змін",
+      "notReadable": "Рев’ю не вдалося прочитати",
+      "none": "Без рев’ю"
+    },
+    "problem": {
+      "notReviewed": "Змерджений коміт не проходив рев’ю.",
+      "changesRequested": "Рев’ю змердженого коміту попросило змін.",
+      "verdictNotReadable": "Висновок рев’ю не вдалося прочитати."
+    }
   }
 }

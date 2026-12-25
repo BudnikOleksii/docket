@@ -4,7 +4,10 @@ import { useTranslations } from 'use-intl';
 
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import type { QueueDayDto } from '@docket/core/src/api-contract/types.gen';
+import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
 import { Typography } from '@docket/ui/src/typography/Typography';
+
+import type { OpenDays } from '../lib/open-days';
 
 import classes from './QueueContent.module.scss';
 import { QueueDay } from './QueueDay';
@@ -16,6 +19,8 @@ export interface MergedSectionProps {
   now: Date;
   timeZone: string;
   isRepositoryShown: boolean;
+  ItemLink: FC<ItemLinkProps>;
+  openDays: OpenDays;
 }
 
 const EMPTY_LENGTH = 0;
@@ -26,6 +31,8 @@ export const MergedSection: FC<MergedSectionProps> = ({
   now,
   timeZone,
   isRepositoryShown,
+  ItemLink,
+  openDays,
 }) => {
   const translate = useTranslations(I18N_NAMESPACE.queue);
 
@@ -51,9 +58,11 @@ export const MergedSection: FC<MergedSectionProps> = ({
       {dayList.map((day) => (
         <QueueDay
           key={day.date}
+          ItemLink={ItemLink}
           day={day}
           isRepositoryShown={isRepositoryShown}
           now={now}
+          openDays={openDays}
           timeZone={timeZone}
         />
       ))}

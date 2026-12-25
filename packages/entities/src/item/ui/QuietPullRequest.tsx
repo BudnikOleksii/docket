@@ -2,6 +2,8 @@ import type { FC } from 'react';
 
 import type { QueuePullRequestDto } from '@docket/core/src/api-contract/types.gen';
 
+import type { ItemLinkProps } from './item-link-props';
+
 import { GITHUB_LANGUAGE } from './github-language';
 import { PullRequestLine } from './PullRequestLine';
 import classes from './QuietPullRequest.module.scss';
@@ -9,12 +11,21 @@ import classes from './QuietPullRequest.module.scss';
 export interface QuietPullRequestProps {
   pullRequest: QueuePullRequestDto;
   isRepositoryShown: boolean;
+  ItemLink: FC<ItemLinkProps>;
 }
 
-export const QuietPullRequest: FC<QuietPullRequestProps> = ({ pullRequest, isRepositoryShown }) => (
+export const QuietPullRequest: FC<QuietPullRequestProps> = ({
+  pullRequest,
+  isRepositoryShown,
+  ItemLink,
+}) => (
   <PullRequestLine isRepositoryShown={isRepositoryShown} pullRequest={pullRequest}>
-    <a className={classes['title']} href={pullRequest.url} lang={GITHUB_LANGUAGE}>
-      {pullRequest.title}
-    </a>
+    <ItemLink
+      className={classes['title']}
+      number={pullRequest.number}
+      repository={pullRequest.repository}
+    >
+      <span lang={GITHUB_LANGUAGE}>{pullRequest.title}</span>
+    </ItemLink>
   </PullRequestLine>
 );

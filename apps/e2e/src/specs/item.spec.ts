@@ -1,8 +1,14 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { expect, test } from '@playwright/test';
 
-import { ITEM_PATH, REQUIREMENTS_PATH, REQUIREMENTS_TITLE } from '../constants/item-page';
+import {
+  ITEM_PATH,
+  MERGED_PATH,
+  QUIET_PATH,
+  REQUIREMENTS_PATH,
+  REQUIREMENTS_TITLE,
+} from '../constants/item-page';
 import { RECORDED_NOW, RECORDED_TIME_ZONE } from '../constants/queue-page';
 
 const CARD_NAME = 'Approval needed: 325 lines of agent rules and scripts';
@@ -11,6 +17,10 @@ const LOW_WINDOW = { width: 1440, height: 400 };
 const QUEUE_SCROLL = 60;
 const TOP = 0;
 const NOTHING = 0;
+const QUESTION_COUNT = 10;
+const MERGED_NAME = '10 questions to you, not answered';
+const QUIET_TITLE = 'feat(ops): run the gates through one script (SDD-12)';
+const QUIET_DAY = 'Yesterday, December 23';
 const ID_PATTERN = /^[ABC]\d+$/u;
 const OPEN_ID_LIST = ['A2', 'B1', 'B2', 'B4', 'A3', 'A5'];
 const REST_ID_LIST = ['B3', 'A1', 'A4', 'A6', 'A7', 'A8'];
@@ -53,6 +63,45 @@ const expectQueueAsBefore = async (page: Page): Promise<void> => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('2 wait for you');
   await expect.poll(async () => getScroll(page)).toBe(QUEUE_SCROLL);
   await expect(page.locator('html')).toHaveAttribute('data-skeletons', '0');
+};
+
+const getQuietLine = (page: Page): Locator =>
+  page
+    .getByRole('main')
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { level: 3, name: QUIET_DAY }) })
+    .last()
+    .getByRole('button');
+
+const getQuietLink = (page: Page): Locator => page.getByRole('link', { name: QUIET_TITLE });
+
+/** Gives the place of the queue in the window. */
+const openScrolledQuietLine = async (page: Page): Promise<number> => {
+  await page.setViewportSize(LOW_WINDOW);
+  await page.goto('/');
+  await getQuietLine(page).click();
+  await getQuietLink(page).scrollIntoViewIfNeeded();
+  const scroll = await getScroll(page);
+
+  expect(scroll).toBeGreaterThan(TOP);
+
+  return scroll;
+};
+
+const openQuiet = async (page: Page): Promise<void> => {
+  await getQuietLink(page).click();
+  await expect(page).toHaveURL(QUIET_PATH);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(QUIET_TITLE);
+  await expect(page.getByText('There was no reason for a row in the queue.')).toBeVisible();
+  await expect(page.getByRole('main')).toContainText('11 files, 459 lines');
+  await expect(page).toHaveTitle('Docket: supertool #219');
+  await expect.poll(async () => getScroll(page)).toBe(TOP);
+};
+
+const expectOpenQuietLine = async (page: Page, scroll: number): Promise<void> => {
+  await expect(getQuietLine(page)).toHaveAttribute('aria-expanded', 'true');
+  await expect(getQuietLink(page)).toBeVisible();
+  await expect.poll(async () => getScroll(page)).toBe(scroll);
 };
 
 test.use({ locale: 'en-US', timezoneId: RECORDED_TIME_ZONE });
@@ -123,6 +172,41 @@ test('shows no requirements on #229, whose review has no story', async ({ page }
   await expect(page.getByRole('heading', { level: 1, name: CARD_NAME })).toBeVisible();
   await expect(page.getByText(ID_PATTERN)).toHaveCount(NOTHING);
   await expect(page.getByRole('link', { name: 'Whole review on GitHub' })).toHaveCount(NOTHING);
+});
+
+test('opens the merged #196 from its row, with its questions and its changed specs', async ({
+  page,
+}) => {
+  const listList = page.getByRole('main').getByRole('list');
+
+  await page.goto('/');
+  await page.getByRole('link', { name: MERGED_NAME }).click();
+
+  await expect(page).toHaveURL(MERGED_PATH);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(MERGED_NAME);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    'What a user can notice',
+    'Specs that changed',
+  ]);
+
+  await expect(listList.first().getByRole('listitem')).toHaveCount(QUESTION_COUNT);
+  await expect(listList.last().getByRole('link')).toHaveText(['categories', 'settings']);
+  await expect(page.getByRole('link', { name: 'categories', exact: true })).toHaveAttribute(
+    'href',
+    'https://github.com/owner/supertool/pull/196/files#diff-665b38eee73f738032db5f0674f551ab5927b5c97583c4ebec60e27cca8bb527',
+  );
+});
+
+test('opens the quiet #219 and goes back to the open quiet line', async ({ page }) => {
+  const scroll = await openScrolledQuietLine(page);
+
+  await openQuiet(page);
+  await page.getByRole('link', { name: BACK }).click();
+  await expectOpenQuietLine(page, scroll);
+
+  await openQuiet(page);
+  await page.goBack();
+  await expectOpenQuietLine(page, scroll);
 });
 
 test('says that an item is not known', async ({ page }) => {

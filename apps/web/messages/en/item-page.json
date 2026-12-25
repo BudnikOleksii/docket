@@ -48,5 +48,23 @@
       "diff": "In the diff",
       "report": "Reported by the author"
     }
+  },
+  "merged": {
+    "mergedAt": "Merged {time}",
+    "fileCount": "{count, plural, one {# file} other {# files}}",
+    "noReason": "There was no reason for a row in the queue.",
+    "noHeading": "Questions without a heading",
+    "changedSpecs": "Specs that changed",
+    "review": {
+      "passed": "Review passed",
+      "changesRequested": "Review asked for changes",
+      "notReadable": "The review cannot be read",
+      "none": "Not reviewed"
+    },
+    "problem": {
+      "notReviewed": "The merged commit was not reviewed.",
+      "changesRequested": "The review of the merged commit asked for changes.",
+      "verdictNotReadable": "The verdict of the review cannot be read."
+    }
   }
 }

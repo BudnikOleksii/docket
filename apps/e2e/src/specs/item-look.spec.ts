@@ -17,7 +17,9 @@ ITEM_LOOK_LIST.forEach(({ theme, language, viewport, name }) => {
       await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
       await expect(page).toHaveScreenshot(`${name}.png`);
 
-      await page.getByRole('button', { name: folded }).click();
+      if (folded !== null) {
+        await page.getByRole('button', { name: folded }).click();
+      }
 
       const { violations } = await new AxeBuilder({ page }).analyze();
 

@@ -8,5 +8,5 @@ Playwright suite. The browser runs in a pinned container (`docker-compose.yml`),
 - One spec file per flow in `src/specs/`. Select by role and label. No retries: a flaky test is a failing test.
 - **The clock:** the recorded data is of 2026-12-24, so a spec sets `page.clock.setFixedTime` and `timezoneId` (`src/constants/queue-page.ts`).
 - **Visual baselines** are in `src/baselines/`, one per page, theme, language and width. They come from the pinned container, so all machines share them. A missing one is written by the run, which then fails: look at the file and commit it, before the push. For a wanted change delete the old file first.
-- `queue-look.spec.ts` and `item-look.spec.ts` also check axe and the sideways scroll. An item page has two pictures, `item-*` of #229 with risky lines and `requirements-*` of #231 with a story; each is only the window at the top.
+- `queue-look.spec.ts` and `item-look.spec.ts` also check axe and the sideways scroll. An item page has three pictures, `item-*` of #229 with risky lines, `requirements-*` of #231 with a story and `merged-*` of the merged #196; each is only the window at the top.
 - The Playwright version is pinned in `pnpm-workspace.yaml` and twice in `docker-compose.yml`; `pnpm check:pinned-versions` compares them.

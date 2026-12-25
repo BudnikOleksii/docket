@@ -1,0 +1,95 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import { MarkdownLine } from './MarkdownLine';
+
+const renderLine = (text: string): HTMLElement => {
+  const { container } = render(<MarkdownLine text={text} />);
+
+  return container;
+};
+
+const getLinkList = () =>
+  screen
+    .queryAllByRole('link')
+    .map((link) => ({ text: link.textContent, href: link.getAttribute('href') }));
+
+describe('MarkdownLine', () => {
+  it('shows bold, italic and code, and leaves out the backslash before a mark', () => {
+    const container = renderLine('**Form:** press *Save* or `Ctrl+S` \\*now\\*, ~~later~~');
+
+    expect(screen.getByText('Form:').tagName).toBe('STRONG');
+    expect(screen.getByText('Save').tagName).toBe('EM');
+    expect(screen.getByText('Ctrl+S').tagName).toBe('CODE');
+    expect(container.textContent).toBe('Form: press Save or Ctrl+S *now*, ~~later~~');
+  });
+
+  it('shows marks inside each other and inside the text of a link', () => {
+    const container = renderLine('**a *b* `c`** [**d** `e`](https://a.example/x)');
+
+    expect(container.querySelector('strong > em')).toHaveTextContent('b');
+    expect(container.querySelector('strong > code')).toHaveTextContent('c');
+    expect(container.querySelector('a > strong')).toHaveTextContent('d');
+    expect(container.querySelector('a > code')).toHaveTextContent('e');
+  });
+
+  it('shows HTML and character references as they are written', () => {
+    const line = '<script>alert(1)</script> <a href="https://a.example">x</a> &amp;';
+    const container = renderLine(line);
+
+    expect(container.textContent).toBe(line);
+    expect(container.querySelector('script, a')).toBeNull();
+  });
+
+  it.each([
+    { line: '[a](https://a.example/x)', text: 'a', href: 'https://a.example/x' },
+    { line: '[b](http://b.example)', text: 'b', href: 'http://b.example/' },
+    { line: 'https://g.example', text: 'https://g.example', href: 'https://g.example/' },
+    { line: '[h](http:x.example)', text: 'h', href: 'http://x.example/' },
+    { line: '![a shot](https://a.example/a.png)', text: 'a shot', href: 'https://a.example/a.png' },
+    {
+      line: '![](https://a.example/b.png)',
+      text: 'https://a.example/b.png',
+      href: 'https://a.example/b.png',
+    },
+    {
+      line: '![a [b](https://b.example)](https://a.example/a.png)',
+      text: 'a [b](https://b.example)',
+      href: 'https://a.example/a.png',
+    },
+    {
+      line: '[![d](https://a.example/d.png)](https://d.example)',
+      text: 'd',
+      href: 'https://d.example/',
+    },
+    { line: '[](https://a.example/x)', text: 'https://a.example/x', href: 'https://a.example/x' },
+    {
+      line: '[![](https://a.example/b.png)](https://d.example/y)',
+      text: 'https://d.example/y',
+      href: 'https://d.example/y',
+    },
+  ])('shows $line as one link and loads no image', ({ line, text, href }) => {
+    const container = renderLine(line);
+
+    expect(getLinkList()).toEqual([{ text, href }]);
+    expect(container.textContent).toBe(text);
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it.each([
+    '[c](javascript:alert(1))',
+    '[c](JavaScript:alert(1))',
+    '[d](data:text/html,x)',
+    '[e](//e.example)',
+    '[f](docs/f.md)',
+    'h@h.example',
+    '![c](data:image/png,x)',
+    '[**b** \\* `c`](javascript:x)',
+  ])('shows %s as text, exactly as it is written', (line) => {
+    const container = renderLine(line);
+
+    expect(container.textContent).toBe(line);
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(container.querySelector('img')).toBeNull();
+  });
+});

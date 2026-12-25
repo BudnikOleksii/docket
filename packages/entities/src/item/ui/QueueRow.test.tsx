@@ -8,6 +8,7 @@ import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { QueueRowDto } from '@docket/core/src/api-contract/types.gen';
 
+import { ItemLink } from '../../../test/ItemLink';
 import { readMessages } from '../../../test/read-messages';
 import { QueueRow } from './QueueRow';
 
@@ -46,17 +47,17 @@ const renderRow = ({ locale = 'en', ...props }: RenderRowOptions = {}) =>
       messages={readMessages(locale, I18N_NAMESPACE.item)}
       timeZone="Europe/Kyiv"
     >
-      <QueueRow isRepositoryShown={false} row={prepareRow()} {...props} />
+      <QueueRow ItemLink={ItemLink} isRepositoryShown={false} row={prepareRow()} {...props} />
     </IntlProvider>,
   );
 
 describe('QueueRow', () => {
-  it('shows the first reason as a link to GitHub, then the question and the other reasons', () => {
+  it('shows the first reason as a link to its page, then the question and the other reasons', () => {
     const { container } = renderRow();
 
     expect(screen.getByRole('link', { name: '8 questions to you, not answered' })).toHaveAttribute(
       'href',
-      'https://github.com/owner/supertool/pull/190',
+      '/owner/supertool/190',
     );
     expect(screen.getByText('#190')).toBeVisible();
     expect(screen.getByRole('paragraph')).toHaveTextContent(
@@ -135,7 +136,7 @@ describe('QueueRow', () => {
   it('marks what comes from GitHub as English, and only that', () => {
     renderRow({ locale: 'uk' });
 
-    expect(screen.getByText(`“${FIRST_QUESTION}”`)).toHaveAttribute('lang', 'en');
+    expect(screen.getByText(FIRST_QUESTION).closest('[lang]')).toHaveAttribute('lang', 'en');
     expect(screen.getByText('dashboard')).toHaveAttribute('lang', 'en');
     expect(screen.getByText(/Користувач це помітить/u).closest('[lang]')).toBeNull();
     expect(screen.getByRole('link').closest('[lang]')).toBeNull();
@@ -147,12 +148,21 @@ describe('QueueRow', () => {
     expect(screen.getByText(TITLE)).toHaveAttribute('lang', 'en');
   });
 
-  it('shows HTML and Markdown of a question as text', () => {
+  it('shows Markdown of a question in the quotes, and its HTML as text', () => {
     const { container } = renderRow({
       row: prepareRow({ reasonList: [prepareQuestionReason({ firstQuestion: HTML_QUESTION })] }),
     });
 
-    expect(screen.getByRole('paragraph').textContent).toBe(`“${HTML_QUESTION}”`);
+    expect(screen.getByRole('paragraph').textContent).toBe('“<img src=x onerror=alert(1)> bold”');
+    expect(screen.getByText('bold').tagName).toBe('STRONG');
     expect(container.querySelector('img')).toBeNull();
+  });
+
+  it('shows Markdown and HTML of a title as text', () => {
+    const title = 'fix: **bold** <b>x</b>';
+    renderRow({ row: prepareRow({ title, reasonList: [NOTICE] }) });
+
+    expect(screen.getByRole('paragraph').textContent).toBe(title);
+    expect(screen.getByText(title)).toHaveAttribute('lang', 'en');
   });
 });
