@@ -79,7 +79,15 @@ describe('FixtureGitHubGateway', () => {
       openPullRequestList
         .find(({ url }) => url.endsWith('/229'))
         ?.fileList.find(({ path }) => path === 'scripts/afk/gh.mjs'),
-    ).toMatchObject({ lineCount: 2 });
+    ).toEqual({
+      path: 'scripts/afk/gh.mjs',
+      previousPath: undefined,
+      status: 'modified',
+      lineCount: 2,
+      addedCount: 2,
+      deletedCount: 0,
+      patch: expect.stringMatching(/^@@ -\d+/u),
+    });
     expect(openIssueList).toMatchObject([
       {
         number: 230,
@@ -94,6 +102,18 @@ describe('FixtureGitHubGateway', () => {
       actorLogin: 'owner',
       createdAt: '2026-12-24T12:41:38Z',
     });
+  });
+
+  it('returns one repository by its name, whatever the case is, and no other one', async () => {
+    const gateway = new FixtureGitHubGateway();
+    const mergedSince = new Date('2026-12-24T07:50:03Z');
+
+    expect(
+      await gateway.fetchRepository({ owner: 'Owner', name: 'SuperTool', mergedSince }),
+    ).toEqual(await fetchRepository(mergedSince));
+    expect(
+      await gateway.fetchRepository({ owner: 'owner', name: 'other', mergedSince }),
+    ).toBeUndefined();
   });
 
   it('returns what the rules read of a pull request', async () => {

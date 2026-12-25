@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-import { QueueRepositoryDto } from './queue-pull-request.dto';
+import { QueueRepositoryDto } from './queue-repository.dto';
 import { RepositoryFailureDto } from './repository-failure.dto';
 
 export class CheckedRepositoryDto extends QueueRepositoryDto {

@@ -1,0 +1,31 @@
+{
+  "documentTitle": "Docket: {repository} #{number}",
+  "name": "{repository} #{number}",
+  "back": "Back to the queue",
+  "loading": "Loading #{number}",
+  "notRead": "Not read yet: {repository}.",
+  "notKnown": "Docket does not know {repository} #{number}",
+  "commit": "Commit <code>{sha}</code>",
+  "counts": "{fileCount, plural, one {# file} other {# files}}, {lineCount, plural, one {# line} other {# lines}}",
+  "review": {
+    "passed": "Review passed {age}",
+    "changesRequested": "Review asked for changes {age}",
+    "notReadable": "The review cannot be read, {age}",
+    "none": "This commit is not reviewed yet",
+    "ago": "{time} ago"
+  },
+  "group": {
+    "rules": "Rules",
+    "code": "Code",
+    "tests": "Tests"
+  },
+  "file": {
+    "line": "Line {line}",
+    "lineWithContext": "Line {line}: <context>{text}</context>",
+    "noDiff": "There is no diff of this file here.",
+    "open": "Open on GitHub"
+  },
+  "noRiskyLine": "No line is on a risky path.",
+  "otherFiles": "{fileCount, plural, one {# other file} other {# other files}}, {lineCount, plural, one {# line} other {# lines}}",
+  "diffOnGitHub": "Diff on GitHub"
+}

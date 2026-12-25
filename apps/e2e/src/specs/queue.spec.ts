@@ -46,7 +46,7 @@ test('shows the recorded items that wait, above the merged ones', async ({ page 
   await expect(cardList.last()).toContainText(STOPPED_DETAIL);
   await expect(
     cardList.getByRole('link', { name: 'Approval needed: 325 lines of agent rules and scripts' }),
-  ).toHaveAttribute('href', 'https://github.com/owner/supertool/pull/229');
+  ).toHaveAttribute('href', '/owner/supertool/229');
   await expect(
     cardList.getByRole('link', { name: 'The agent stopped: A2 differs from the story' }),
   ).toHaveAttribute('href', 'https://github.com/owner/supertool/issues/230');

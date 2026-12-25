@@ -1,20 +1,22 @@
+import type { FC } from 'react';
+
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { QueueResponseDto } from '@docket/core/src/api-contract/types.gen';
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
+import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
 
 import {
-  advanceTime,
   prepareAnswer,
   prepareDay,
   preparePullRequest,
   prepareRepository,
   prepareRow,
   prepareWaitingItem,
-  renderQueue,
-} from '../../../test/render-queue';
+} from '../../../test/prepare-queue';
+import { advanceTime, renderScreen, setVisibility } from '../../../test/render-screen';
 import { QueueScreen } from './QueueScreen';
 
 const NOW = new Date('2026-12-24T13:02:00Z');
@@ -23,15 +25,16 @@ const ONE_LINK = 1;
 const TWO_REQUESTS = 2;
 const TRY_AGAIN = 'Try again';
 
-const setVisibility = async (visibility: DocumentVisibilityState): Promise<void> => {
-  vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(visibility);
-  document.dispatchEvent(new Event('visibilitychange', { bubbles: true }));
-  await advanceTime();
-};
+const ItemLink: FC<ItemLinkProps> = ({ repository: { owner, name }, number, children }) => (
+  <a href={`/${owner}/${name}/${number}`}>{children}</a>
+);
 
 const openQueue = async (answer: QueueResponseDto = prepareAnswer(), locale: LocaleCode = 'en') => {
   const fetchQueue = vi.fn<BackendApi['fetchQueue']>(async () => answer);
-  await renderQueue({ locale, screenElement: <QueueScreen backendApi={{ fetchQueue }} /> });
+  await renderScreen({
+    locale,
+    screenElement: <QueueScreen ItemLink={ItemLink} backendApi={{ fetchQueue }} />,
+  });
 
   return fetchQueue;
 };
@@ -40,7 +43,9 @@ const openFailingQueue = async () => {
   const fetchQueue = vi.fn<BackendApi['fetchQueue']>(async () => {
     throw new Error('no answer');
   });
-  await renderQueue({ screenElement: <QueueScreen backendApi={{ fetchQueue }} /> });
+  await renderScreen({
+    screenElement: <QueueScreen ItemLink={ItemLink} backendApi={{ fetchQueue }} />,
+  });
 
   return fetchQueue;
 };
@@ -183,8 +188,12 @@ describe('the quiet line', () => {
 
 describe('the states', () => {
   it('are a skeleton without an age until the first answer', async () => {
-    const backendApi: BackendApi = { fetchQueue: async () => new Promise(() => undefined) };
-    await renderQueue({ screenElement: <QueueScreen backendApi={backendApi} /> });
+    const backendApi: Pick<BackendApi, 'fetchQueue'> = {
+      fetchQueue: async () => new Promise(() => undefined),
+    };
+    await renderScreen({
+      screenElement: <QueueScreen ItemLink={ItemLink} backendApi={backendApi} />,
+    });
 
     expect(screen.getByRole('status', { name: 'Loading the queue' })).toBeVisible();
     expect(screen.queryByText(/Updated/u)).not.toBeInTheDocument();
@@ -434,10 +443,12 @@ describe('what waits', () => {
     { locale: 'en', heading: 'h1 Queue' },
     { locale: 'uk', heading: 'h1 Черга' },
   ])('is not counted before the first answer in the language $locale', async (expected) => {
-    const backendApi: BackendApi = { fetchQueue: async () => new Promise(() => undefined) };
-    await renderQueue({
+    const backendApi: Pick<BackendApi, 'fetchQueue'> = {
+      fetchQueue: async () => new Promise(() => undefined),
+    };
+    await renderScreen({
       locale: expected.locale,
-      screenElement: <QueueScreen backendApi={backendApi} />,
+      screenElement: <QueueScreen ItemLink={ItemLink} backendApi={backendApi} />,
     });
 
     expect(getHeadingList()).toEqual([expected.heading]);

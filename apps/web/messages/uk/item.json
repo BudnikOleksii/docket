@@ -15,5 +15,32 @@
       "agentRules": "правил і скриптів агентів",
       "databaseMigration": "міграції бази даних"
     }
+  },
+  "time": {
+    "justNow": "щойно",
+    "minutes": "{minutes} хв",
+    "hours": "{hours} год",
+    "hoursAndMinutes": "{hours} год {minutes} хв",
+    "days": "{days} дн",
+    "daysAndHours": "{days} дн {hours} год"
+  },
+  "age": {
+    "updated": "Оновлено {age}",
+    "justNow": "щойно"
+  },
+  "failure": {
+    "noAnswer": "API не відповідає.",
+    "olderData": "API не відповідає. Дані станом на {time}.",
+    "tryAgain": "Спробувати ще раз"
+  },
+  "repositoryFailure": {
+    "gitHubNotAnswering": "GitHub не відповідає.",
+    "tokenRefused": "GitHub відхиляє токен.",
+    "limitReached": "Ліміт запитів до GitHub вичерпано.",
+    "limitReachedUntil": "Ліміт запитів до GitHub вичерпано до {time}.",
+    "accessDenied": "Токен не має доступу до {repository}.",
+    "configNotReadable": "Файл afk.config.json у {repository} відсутній або неправильний.",
+    "answerNotReadable": "Відповідь GitHub не вдалося прочитати.",
+    "dataOf": "Дані станом на {time}."
   }
 }

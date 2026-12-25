@@ -8,6 +8,7 @@ import type { Env } from './env.schema';
 import { DatabaseModule } from '../database/database.module';
 import { GitHubModule } from '../modules/github/github.module';
 import { HealthModule } from '../modules/health/health.module';
+import { ItemModule } from '../modules/item/item.module';
 import { QueueModule } from '../modules/queue/queue.module';
 import { EnvModule } from './env.module';
 import { ENV, GITHUB_SOURCE } from './env.schema';
@@ -31,6 +32,7 @@ const prepareWebAppOptions = (env: Env): ServeStaticModuleOptions[] =>
     HealthModule,
     GitHubModule,
     QueueModule,
+    ItemModule,
   ],
 })
 export class AppModule {}

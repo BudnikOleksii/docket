@@ -1,0 +1,43 @@
+import type { FC } from 'react';
+
+import { useTranslations } from 'use-intl';
+
+import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
+import type { ItemAnswer } from '@docket/core/src/ports/backend-api';
+import { Typography } from '@docket/ui/src/typography/Typography';
+
+import { ItemHead } from './ItemHead';
+import { ItemNotKnown } from './ItemNotKnown';
+import { ItemSkeleton } from './ItemSkeleton';
+import { RiskyLines } from './RiskyLines';
+
+export interface ItemContentProps {
+  answer: ItemAnswer | undefined;
+  /** The name and the number of the address, for as long as there is no answer. */
+  name: string;
+  number: string;
+  isError: boolean;
+  now: Date;
+}
+
+export const ItemContent: FC<ItemContentProps> = ({ answer, name, number, isError, now }) => {
+  const translate = useTranslations(I18N_NAMESPACE.itemPage);
+
+  if (answer === undefined) {
+    return (
+      <>
+        <Typography variant="title">{translate('name', { repository: name, number })}</Typography>
+        {!isError && <ItemSkeleton number={number} />}
+      </>
+    );
+  }
+
+  return 'code' in answer ? (
+    <ItemNotKnown name={name} number={number} repository={answer.repository} />
+  ) : (
+    <>
+      <ItemHead item={answer} now={now} />
+      <RiskyLines item={answer} />
+    </>
+  );
+};

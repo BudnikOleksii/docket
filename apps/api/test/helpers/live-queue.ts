@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, vi } from 'vitest';
 
-import type { CheckedRepositoryDto } from '../../src/modules/queue/dtos/checked-repository.dto';
 import type { QueueResponseDto } from '../../src/modules/queue/dtos/queue-response.dto';
+import type { CheckedRepositoryDto } from '../../src/shared/dtos/checked-repository.dto';
 import type { LiveApp } from './live-app';
 import type { LocalGitHub, LocalIssue, LocalPull } from './local-github';
 
@@ -11,6 +11,7 @@ import { useLocalGitHub } from './local-github';
 interface ReviewOptions {
   verdict: 'changes' | 'pass';
   createdAt?: string;
+  sha?: string;
 }
 
 interface StartOptions {
@@ -42,8 +43,12 @@ export const setTime = (time: string): void => {
 
 export const formatTime = (time: string): string => `2026-12-24T${time}.000Z`;
 
-export const prepareReview = ({ verdict, createdAt = COMMENTED_AT }: ReviewOptions) => ({
-  body: `<!-- afk:role=code-reviewer agent=code-reviewer-1 kind=review sha=${HEAD} verdict=${verdict} mustfix=0 -->`,
+export const prepareReview = ({
+  verdict,
+  createdAt = COMMENTED_AT,
+  sha = HEAD,
+}: ReviewOptions) => ({
+  body: `<!-- afk:role=code-reviewer agent=code-reviewer-1 kind=review sha=${sha} verdict=${verdict} mustfix=0 -->`,
   createdAt,
 });
 

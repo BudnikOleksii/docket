@@ -7,8 +7,11 @@ import type { LocaleCode } from '@docket/config/src/i18n/locales';
 
 const MESSAGES_DIRECTORY = join(import.meta.dirname, '../../../apps/web/messages');
 
-export const readMessages = (locale: LocaleCode, namespace: string): AbstractIntlMessages => ({
-  [namespace]: JSON.parse(
-    readFileSync(join(MESSAGES_DIRECTORY, locale, `${namespace}.json`), 'utf8'),
-  ),
-});
+const convertToKebabCase = (name: string): string =>
+  name.replaceAll(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
+
+export const readMessages = (locale: LocaleCode, namespace: string): AbstractIntlMessages => {
+  const path = join(MESSAGES_DIRECTORY, locale, `${convertToKebabCase(namespace)}.json`);
+
+  return { [namespace]: JSON.parse(readFileSync(path, 'utf8')) };
+};

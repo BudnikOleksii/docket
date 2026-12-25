@@ -9,6 +9,8 @@ import { createBackendApi } from './create-backend-api';
 const ANSWER = { repositoryList: [], waitingList: [], dayList: [] };
 const TIME_ZONE = 'Europe/Kyiv';
 const SHORT_LIMIT_MS = 50;
+const OK = 200;
+const NOT_FOUND = 404;
 
 let server: Server | undefined = undefined;
 
@@ -102,5 +104,52 @@ describe('createBackendApi', () => {
         signal: AbortSignal.abort(),
       }),
     ).rejects.toMatchObject({ name: 'AbortError' });
+  });
+});
+
+describe('fetchItem', () => {
+  const ITEM = { owner: 'owner', repo: 'demo', number: '5' };
+  const NOT_KNOWN = { code: 'ITEM_NOT_KNOWN', repository: null };
+
+  const fetchFrom = async (statusCode: number, body: unknown) => {
+    const urlList: (string | undefined)[] = [];
+    const baseUrl = await startServer((request, response) => {
+      urlList.push(request.url);
+      response.writeHead(statusCode, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify(body));
+    });
+
+    return { urlList, promise: createBackendApi({ baseUrl }).fetchItem(ITEM) };
+  };
+
+  it('asks for the item of the address and returns the answer', async () => {
+    const { urlList, promise } = await fetchFrom(OK, { number: 5 });
+
+    expect(await promise).toEqual({ number: 5 });
+    expect(urlList).toEqual(['/api/items/owner/demo/5']);
+  });
+
+  it('returns the answer that the item is not known', async () => {
+    const { promise } = await fetchFrom(NOT_FOUND, NOT_KNOWN);
+
+    expect(await promise).toEqual(NOT_KNOWN);
+  });
+
+  it.each([
+    { statusCode: 404, body: { statusCode: 404, message: 'Cannot GET' } },
+    { statusCode: 404, body: null },
+    { statusCode: 500, body: { statusCode: 500 } },
+  ])('rejects when the API answers $statusCode with $body', async ({ statusCode, body }) => {
+    const { promise } = await fetchFrom(statusCode, body);
+
+    await expect(promise).rejects.not.toHaveProperty('code');
+  });
+
+  it('rejects after the time limit', async () => {
+    const baseUrl = await startServer(() => undefined);
+
+    await expect(
+      createBackendApi({ baseUrl, timeLimitMs: SHORT_LIMIT_MS }).fetchItem(ITEM),
+    ).rejects.toMatchObject({ name: 'TimeoutError' });
   });
 });

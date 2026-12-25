@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, FC } from 'react';
 
 import { cleanup, render, screen } from '@testing-library/react';
 import { IntlProvider } from 'use-intl';
@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { WaitingItemDto } from '@docket/core/src/api-contract/types.gen';
+
+import type { ItemLinkProps } from './item-link-props';
 
 import { readMessages } from '../../../test/read-messages';
 import { WaitingCard } from './WaitingCard';
@@ -43,6 +45,10 @@ const prepareItem = (overrides: Partial<WaitingItemDto> = {}): WaitingItemDto =>
   ...overrides,
 });
 
+const ItemLink: FC<ItemLinkProps> = ({ repository: { owner, name }, number, children }) => (
+  <a href={`/${owner}/${name}/${number}`}>{children}</a>
+);
+
 interface RenderCardOptions extends Partial<ComponentProps<typeof WaitingCard>> {
   locale?: LocaleCode;
 }
@@ -55,6 +61,7 @@ const renderCard = ({ locale = 'en', ...props }: RenderCardOptions = {}) =>
       timeZone="Europe/Kyiv"
     >
       <WaitingCard
+        ItemLink={ItemLink}
         isRepositoryShown={false}
         item={prepareItem()}
         waitingTime={WAITING_TIME}
@@ -132,6 +139,23 @@ describe('WaitingCard', () => {
 
     renderCard({ item, locale: 'uk' });
     expect(screen.getByRole('link').textContent).toBe(uk);
+  });
+
+  it.each<{ reason: Reason; href: string }>([
+    { reason: prepareApproval(), href: '/owner/supertool/230' },
+    {
+      reason: { code: 'DEVIATION_TO_ACCEPT', itemIdList: [] },
+      href: 'https://github.com/owner/supertool/issues/230',
+    },
+    { reason: prepareStopped([]), href: 'https://github.com/owner/supertool/issues/230' },
+    {
+      reason: { code: 'QUESTION_TO_ANSWER' },
+      href: 'https://github.com/owner/supertool/issues/230',
+    },
+  ])('leads to $href with the reason $reason.code', ({ reason, href }) => {
+    renderCard({ item: prepareItem({ reason }) });
+
+    expect(screen.getByRole('link')).toHaveAttribute('href', href);
   });
 
   it('puts the name of the repository before the number when it is asked to', () => {

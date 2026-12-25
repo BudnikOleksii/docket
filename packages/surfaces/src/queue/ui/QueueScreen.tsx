@@ -1,41 +1,39 @@
 import type { FC } from 'react';
 
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
+import { AgeBar } from '@docket/entities/src/item/ui/AgeBar';
+import { ApiFailure } from '@docket/entities/src/item/ui/ApiFailure';
+import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
+import { useAgeText } from '@docket/entities/src/item/ui/use-age-text';
 
 import { QueueContent } from './QueueContent';
-import { QueueFailure } from './QueueFailure';
 import classes from './QueueScreen.module.scss';
 import { QueueSkeleton } from './QueueSkeleton';
-import { TopBar } from './TopBar';
-import { useAgeText } from './use-age-text';
 import { useQueue } from './use-queue';
 import { WaitingHeading } from './WaitingHeading';
 
 export interface QueueScreenProps {
-  backendApi: BackendApi;
+  backendApi: Pick<BackendApi, 'fetchQueue'>;
+  ItemLink: FC<ItemLinkProps>;
 }
 
-export const QueueScreen: FC<QueueScreenProps> = ({ backendApi }) => {
+export const QueueScreen: FC<QueueScreenProps> = ({ backendApi, ItemLink }) => {
   const { queue, readAt, isError, now, timeZone, tryAgain } = useQueue(backendApi);
   const age = useAgeText({ readAt, now });
 
   return (
     <>
-      <TopBar age={age} />
+      <AgeBar age={age} />
       <main className={classes['page']}>
         <WaitingHeading queue={queue} />
         {isError && (
           <div className={classes['failure']}>
-            <QueueFailure
-              hasOlderData={queue !== undefined}
-              readAt={readAt}
-              onTryAgain={tryAgain}
-            />
+            <ApiFailure hasOlderData={queue !== undefined} readAt={readAt} onTryAgain={tryAgain} />
           </div>
         )}
         {queue === undefined && !isError && <QueueSkeleton />}
         {queue !== undefined && (
-          <QueueContent age={age} now={now} queue={queue} timeZone={timeZone} />
+          <QueueContent ItemLink={ItemLink} age={age} now={now} queue={queue} timeZone={timeZone} />
         )}
       </main>
     </>

@@ -1,0 +1,26 @@
+.page {
+  max-width: var(--page-width-wide);
+
+  margin: 0 auto;
+  padding: var(--space-16) var(--space-16) var(--space-64);
+}
+
+.back {
+  display: inline-flex;
+
+  align-items: center;
+
+  min-height: var(--control-height);
+
+  color: var(--on-surface-variant);
+}
+
+.notes {
+  display: grid;
+
+  gap: var(--space-8);
+
+  &:not(:empty) {
+    margin: var(--space-8) 0 var(--space-16);
+  }
+}

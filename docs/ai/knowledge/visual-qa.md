@@ -35,7 +35,7 @@ Any change of `packages/shared/ui`, of the `ui` segment of another package, of t
 
 ## Baselines
 
-The job `e2e` of the pull request compares the queue with the pictures in `apps/e2e/src/baselines/` (`apps/e2e/AGENTS.md`); a push does not, so run `queue-look.spec.ts` before you push a visible change. They catch an accident; they do not replace the look, because a new baseline is only as good as the eyes that approved it.
+The job `e2e` of the pull request compares the queue and the page of a pull request with the pictures in `apps/e2e/src/baselines/` (`apps/e2e/AGENTS.md`); a push does not, so run `queue-look.spec.ts` or `item-look.spec.ts` before you push a visible change. They catch an accident; they do not replace the look, because a new baseline is only as good as the eyes that approved it.
 
 The recorded data is of 2026-12-24. To see "Today" and a small age, fix the clock of the browser to `2026-12-24T13:02:00Z` and its time zone to `Europe/Kyiv`.
 

@@ -25,11 +25,17 @@ describe('GitHubService', () => {
     const gateway: GitHubGateway = {
       getNow: () => NOW,
       fetchRepositoryList: vi.fn(async () => repositoryList),
+      fetchRepository: vi.fn(async () => repositoryList[0]),
     };
     const service = new GitHubService(gateway);
 
     expect(service.getNow()).toBe(NOW);
     expect(await service.fetchRepositoryList(NOW)).toBe(repositoryList);
     expect(gateway.fetchRepositoryList).toHaveBeenCalledWith(NOW);
+
+    const options = { owner: 'owner', name: 'demo', mergedSince: NOW };
+
+    expect(await service.fetchRepository(options)).toBe(repositoryList[0]);
+    expect(gateway.fetchRepository).toHaveBeenCalledWith(options);
   });
 });

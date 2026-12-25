@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { HealthCheckData, HealthCheckErrors, HealthCheckResponses, QueueListData, QueueListErrors, QueueListResponses } from '@docket/core/src/api-contract/types.gen';
+import type { HealthCheckData, HealthCheckErrors, HealthCheckResponses, ItemFindData, ItemFindErrors, ItemFindResponses, QueueListData, QueueListErrors, QueueListResponses } from '@docket/core/src/api-contract/types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -27,5 +27,11 @@ export class HealthApiService {
 export class QueueApiService {
     public static queueList<ThrowOnError extends boolean = false>(options: Options<QueueListData, ThrowOnError>): RequestResult<QueueListResponses, QueueListErrors, ThrowOnError> {
         return (options.client ?? client).get<QueueListResponses, QueueListErrors, ThrowOnError>({ url: '/api/queue', ...options });
+    }
+}
+
+export class ItemApiService {
+    public static itemFind<ThrowOnError extends boolean = false>(options: Options<ItemFindData, ThrowOnError>): RequestResult<ItemFindResponses, ItemFindErrors, ThrowOnError> {
+        return (options.client ?? client).get<ItemFindResponses, ItemFindErrors, ThrowOnError>({ url: '/api/items/{owner}/{repo}/{number}', ...options });
     }
 }

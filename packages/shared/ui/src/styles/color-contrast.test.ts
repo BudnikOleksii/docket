@@ -20,6 +20,8 @@ const FILL_LIST = [
   'success-container',
   'warning-container',
 ];
+const DIFF_BACKGROUND_LIST = ['diff-add', 'diff-add-gutter', 'diff-del', 'diff-del-gutter'];
+const DIFF_TEXT_LIST = ['on-surface', 'on-surface-variant'];
 const CONTROL_BACKGROUND_LIST = ['background', 'surface', 'surface-container'];
 const TOKEN_WITHOUT_LIMIT_LIST = ['outline-variant'];
 
@@ -32,6 +34,9 @@ const PAIR_LIST = [
     background,
     minimum: TEXT_CONTRAST,
   })),
+  ...DIFF_TEXT_LIST.flatMap((foreground) =>
+    DIFF_BACKGROUND_LIST.map((background) => ({ foreground, background, minimum: TEXT_CONTRAST })),
+  ),
   ...CONTROL_BACKGROUND_LIST.map((background) => ({
     foreground: 'outline',
     background,

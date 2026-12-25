@@ -2,18 +2,22 @@ import type { z } from 'zod';
 
 import { isDeepStrictEqual } from 'node:util';
 
+import { REPOSITORY_FAILURE_CODE } from '@docket/config/src/repository/repository-failure-code';
+
 import type { AfkConfig, Issue, OpenPull, Pull } from './github-response.schema';
 import type { StoredItem } from './github.repository';
 import type { PageReader } from './page-reader';
 import type { IssueAnswers, OpenPullAnswers, StoredAnswer } from './stored-answer.schema';
 
 import { checkIsFromFork } from './check-is-from-fork';
+import { GitHubError } from './github-error';
 import {
   activityListSchema,
   commentListSchema,
   eventListSchema,
   fileListSchema,
   openFileListSchema,
+  openPullSchema,
 } from './github-response.schema';
 
 interface ItemReaderOptions {
@@ -36,11 +40,17 @@ interface FetchFileListOptions<T> {
   storedPageList: readonly StoredAnswer<T[]>[] | undefined;
 }
 
-interface FetchLabelPartsOptions {
+interface OpenPullParts {
   openPull: OpenPull;
   stored: OpenPullAnswers | undefined;
   /** What is stored, when it is still right. */
   kept: OpenPullAnswers | undefined;
+}
+
+interface OpenPullReading extends OpenPullParts {
+  filePageList: OpenPullAnswers['filePageList'];
+  commentPageList: OpenPullAnswers['commentPageList'];
+  areFilesKept: boolean;
 }
 
 type LabelKey = keyof AfkConfig['labels'];
@@ -53,6 +63,13 @@ const LAST_FILE_PAGE = 30;
 const ACTIVITY_PAGE_SIZE = 100;
 // `updated_at` has whole seconds, so a comment of the same second would be lost without a margin.
 const SETTLED_AFTER_MS = 60_000;
+const MAX_HEAD_COUNT = 3;
+
+const getOpenPullState = ({ number, updated_at: updatedAt, head }: OpenPull): ItemState => ({
+  number,
+  updatedAt: new Date(updatedAt),
+  headSha: head.sha,
+});
 
 /** Reads the parts of one item that may have changed or that are missing. */
 export class ItemReader {
@@ -93,26 +110,21 @@ export class ItemReader {
     };
   }
 
-  async fetchOpenPull(openPull: OpenPull): Promise<StoredItem | undefined> {
-    const { number, head } = openPull;
-    const state = { number, updatedAt: new Date(openPull.updated_at), headSha: head.sha };
-    const storedAnswers = this.storedItemByNumber.get(number)?.answers;
-    const stored =
-      storedAnswers !== undefined && 'openPull' in storedAnswers ? storedAnswers : undefined;
-    const kept = this.checkIsUnchanged(state) ? stored : undefined;
-    const [filePageList, commentPageList] = await Promise.all([
-      kept?.filePageList ??
-        this.fetchFilePageList({
-          number,
-          schema: openFileListSchema,
-          storedPageList: stored?.filePageList,
-        }),
-      kept?.commentPageList ?? this.fetchCommentPageList(number, stored?.commentPageList),
-    ]);
-    const labelParts = await this.fetchLabelParts({ openPull, stored, kept });
-    const answers = { openPull, filePageList, commentPageList, ...labelParts };
+  async fetchOpenPull(listedPull: OpenPull): Promise<StoredItem | undefined> {
+    const settled = await this.fetchSettledPull(listedPull);
+    const { openPull, kept, filePageList, commentPageList } = settled;
+    const labelParts = await this.fetchLabelParts(settled);
+    const answers = {
+      openPull,
+      filePageList,
+      commentPageList,
+      ...labelParts,
+      hasDiffs: true as const,
+    };
 
-    return isDeepStrictEqual(answers, kept) ? undefined : this.prepareOpenItem(state, answers);
+    return isDeepStrictEqual(answers, kept)
+      ? undefined
+      : this.prepareOpenItem(getOpenPullState(openPull), answers);
   }
 
   /** The comments of a story are needed for its pull request too, whatever its labels are. */
@@ -137,11 +149,68 @@ export class ItemReader {
     return isDeepStrictEqual(answers, kept) ? undefined : this.prepareOpenItem(state, answers);
   }
 
+  /**
+   * GitHub gives the files of the current head, whatever head the list named. So the head is
+   * checked after them, and everything is read again for a newer one.
+   */
+  private async fetchSettledPull(openPull: OpenPull, headCount = 1): Promise<OpenPullReading> {
+    const reading = await this.readOpenPull(openPull);
+    const currentPull = reading.areFilesKept ? openPull : await this.fetchCurrentPull(openPull);
+
+    if (currentPull.head.sha === openPull.head.sha) {
+      return reading;
+    }
+
+    if (headCount === MAX_HEAD_COUNT) {
+      throw new GitHubError({ code: REPOSITORY_FAILURE_CODE.AnswerNotReadable });
+    }
+
+    return this.fetchSettledPull(currentPull, headCount + 1);
+  }
+
+  private async readOpenPull(openPull: OpenPull): Promise<OpenPullReading> {
+    const { number } = openPull;
+    const stored = this.getStoredOpenPull(number);
+    const storedWithDiffs = stored?.hasDiffs === true ? stored : undefined;
+    const isUnchanged = this.checkIsUnchanged(getOpenPullState(openPull));
+    const kept = isUnchanged ? stored : undefined;
+    const keptFilePageList = isUnchanged ? storedWithDiffs?.filePageList : undefined;
+    const [filePageList, commentPageList] = await Promise.all([
+      keptFilePageList ??
+        this.fetchFilePageList({
+          number,
+          schema: openFileListSchema,
+          storedPageList: storedWithDiffs?.filePageList,
+        }),
+      kept?.commentPageList ?? this.fetchCommentPageList(number, stored?.commentPageList),
+    ]);
+    const areFilesKept = keptFilePageList !== undefined;
+
+    return { openPull, stored, kept, filePageList, commentPageList, areFilesKept };
+  }
+
+  /** Without an ETag, because its answer is not stored. */
+  private async fetchCurrentPull({ number }: OpenPull): Promise<OpenPull> {
+    const { data } = await this.options.pageReader.fetchAnswer({
+      path: `${this.options.path}/pulls/${number}`,
+      schema: openPullSchema,
+      stored: undefined,
+    });
+
+    return data;
+  }
+
+  private getStoredOpenPull(number: number): OpenPullAnswers | undefined {
+    const answers = this.storedItemByNumber.get(number)?.answers;
+
+    return answers !== undefined && 'openPull' in answers ? answers : undefined;
+  }
+
   private async fetchLabelParts({
     openPull,
     stored,
     kept,
-  }: FetchLabelPartsOptions): Promise<Pick<OpenPullAnswers, 'activity' | 'eventPageList'>> {
+  }: OpenPullParts): Promise<Pick<OpenPullAnswers, 'activity' | 'eventPageList'>> {
     const { number, labels, head } = openPull;
     const hasApproved = this.checkHasLabel(labels, ['approved']);
     const hasLabel = hasApproved || this.checkHasLabel(labels, ['needsHuman', 'needsInput']);

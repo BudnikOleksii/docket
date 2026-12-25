@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, getSchemaPath } from '@nestjs/swagger';
 
 import type { RiskyKind } from '@docket/config/src/queue/risky-kind';
 import { RISKY_KIND } from '@docket/config/src/queue/risky-kind';
@@ -54,3 +54,22 @@ export type WaitingReasonDto =
   | DeviationToAcceptReasonDto
   | AgentStoppedReasonDto
   | QuestionToAnswerReasonDto;
+
+const REASON_SCHEMA_PATH_BY_CODE = {
+  [WAITING_REASON_CODE.ApprovalNeeded]: getSchemaPath(ApprovalNeededReasonDto),
+  [WAITING_REASON_CODE.DeviationToAccept]: getSchemaPath(DeviationToAcceptReasonDto),
+  [WAITING_REASON_CODE.AgentStopped]: getSchemaPath(AgentStoppedReasonDto),
+  [WAITING_REASON_CODE.QuestionToAnswer]: getSchemaPath(QuestionToAnswerReasonDto),
+};
+
+export const WAITING_REASON_DTO_LIST = [
+  ApprovalNeededReasonDto,
+  DeviationToAcceptReasonDto,
+  AgentStoppedReasonDto,
+  QuestionToAnswerReasonDto,
+];
+
+export const WAITING_REASON_SCHEMA = {
+  oneOf: Object.values(REASON_SCHEMA_PATH_BY_CODE).map(($ref) => ({ $ref })),
+  discriminator: { propertyName: 'code', mapping: REASON_SCHEMA_PATH_BY_CODE },
+};

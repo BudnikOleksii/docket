@@ -42,6 +42,18 @@ export interface LocalPull extends LocalIssue {
   /** Without it GitHub knows no push of the branch. */
   pushedAt?: string;
   fileNameList?: string[];
+  /** For a test that needs more of a file than its name; it wins over `fileNameList`. */
+  fileList?: LocalFile[];
+}
+
+interface LocalFile {
+  filename: string;
+  previousFilename?: string;
+  status?: string;
+  additions?: number;
+  deletions?: number;
+  /** Without it GitHub sends no diff. */
+  patch?: string;
 }
 
 interface LocalRepository {
@@ -56,8 +68,10 @@ const OK = 200;
 const NOT_MODIFIED = 304;
 const NOT_FOUND = 404;
 const DEFAULT_PAGE_SIZE = 30;
+const DEFAULT_ADDED_COUNT = 2;
 const LOOPBACK = '127.0.0.1';
 const REPOSITORY_PATH = /^\/repos\/(?<fullName>[^/]+\/[^/]+)\/(?<rest>.+)$/u;
+const PULL_PATH = /^pulls\/(?<number>\d+)$/u;
 const ITEM_PATH = /^(?:pulls|issues)\/(?<number>\d+)\/(?<kind>files|comments|events)$/u;
 
 const CREATED_AT = '2026-12-24T08:00:00Z';
@@ -109,6 +123,18 @@ const preparePullList = (
     .toSorted((left, right) => right.updatedAt.localeCompare(left.updatedAt))
     .map((pull) => preparePull(pull, fullName));
 
+const prepareSinglePull = (
+  { pullList }: LocalRepository,
+  fullName: string,
+  number: number,
+): Answer => {
+  const pull = pullList.find((entry) => entry.number === number);
+
+  return pull === undefined
+    ? { status: NOT_FOUND, body: { message: 'Not Found' } }
+    : { body: preparePull(pull, fullName) };
+};
+
 const prepareIssueEntry = (issue: LocalIssue, fullName: string) => ({
   ...prepareEntry(issue),
   html_url: `https://github.com/${fullName}/issues/${issue.number}`,
@@ -132,17 +158,30 @@ const prepareActivityList = ({ pullList }: LocalRepository, ref: string | null):
       : [],
   );
 
+const prepareFile = ({
+  filename,
+  previousFilename,
+  status = 'modified',
+  additions = DEFAULT_ADDED_COUNT,
+  deletions = 1,
+  patch,
+}: LocalFile) => ({
+  filename,
+  previous_filename: previousFilename,
+  status,
+  additions,
+  deletions,
+  patch,
+});
+
 const prepareItemPart = (
   item: Partial<LocalPull> | undefined,
   kind: string | undefined,
 ): unknown[] => {
   if (kind === 'files') {
-    return (item?.fileNameList ?? []).map((filename) => ({
-      filename,
-      status: 'modified',
-      additions: 2,
-      deletions: 1,
-    }));
+    const fileList = item?.fileList ?? (item?.fileNameList ?? []).map((filename) => ({ filename }));
+
+    return fileList.map((file) => prepareFile(file));
   }
 
   return kind === 'events'
@@ -258,6 +297,18 @@ export class LocalGitHub {
     this.intercept = () => undefined;
   }
 
+  /** Changes GitHub once, right after it prepared the answer to a request with this part. */
+  changeAfter(pathPart: string, change: () => void): void {
+    this.intercept = ({ path }) => {
+      if (path.includes(pathPart)) {
+        this.intercept = () => undefined;
+        change();
+      }
+
+      return undefined;
+    };
+  }
+
   private async handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const { method = '', url: path = '', headers } = request;
     const recorded = { method, path, headers };
@@ -279,6 +330,12 @@ export class LocalGitHub {
 
     if (repository === undefined || (rest.startsWith('contents/') && repository.config === null)) {
       return { status: NOT_FOUND, body: { message: 'Not Found' } };
+    }
+
+    const pullNumber = PULL_PATH.exec(rest)?.groups?.['number'];
+
+    if (pullNumber !== undefined) {
+      return prepareSinglePull(repository, fullName, Number(pullNumber));
     }
 
     return rest === 'contents/afk.config.json'

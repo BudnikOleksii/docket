@@ -4,8 +4,9 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 
-import type { GitHubGateway, RepositoryItems } from './github-gateway';
+import type { FetchRepositoryOptions, GitHubGateway, RepositoryItems } from './github-gateway';
 
+import { checkIsSameRepository } from './check-is-same-repository';
 import {
   activityListSchema,
   afkConfigSchema,
@@ -95,22 +96,31 @@ export class FixtureGitHubGateway implements GitHubGateway {
   }
 
   async fetchRepositoryList(mergedSince: Date): Promise<RepositoryItems[]> {
+    return [await this.readRepository(mergedSince)];
+  }
+
+  async fetchRepository({
+    mergedSince,
+    ...key
+  }: FetchRepositoryOptions): Promise<RepositoryItems | undefined> {
+    return checkIsSameRepository(key, REPOSITORY) ? this.readRepository(mergedSince) : undefined;
+  }
+
+  private async readRepository(mergedSince: Date): Promise<RepositoryItems> {
     const itemNameList = await readdir(ITEMS_DIRECTORY);
     const [config, itemsList] = await Promise.all([
       readJson(join(REPOSITORY_DIRECTORY, 'afk.config.json'), afkConfigSchema),
       Promise.all(itemNameList.map(async (name) => readItem(name, mergedSince))),
     ]);
 
-    return [
-      {
-        repository: REPOSITORY,
-        readAt: RECORDED_AT,
-        failure: null,
-        ...prepareRepositoryRules(config),
-        pullRequestList: itemsList.flatMap(({ pullRequestList }) => pullRequestList),
-        openPullRequestList: itemsList.flatMap(({ openPullRequestList }) => openPullRequestList),
-        openIssueList: itemsList.flatMap(({ openIssueList }) => openIssueList),
-      },
-    ];
+    return {
+      repository: REPOSITORY,
+      readAt: RECORDED_AT,
+      failure: null,
+      ...prepareRepositoryRules(config),
+      pullRequestList: itemsList.flatMap(({ pullRequestList }) => pullRequestList),
+      openPullRequestList: itemsList.flatMap(({ openPullRequestList }) => openPullRequestList),
+      openIssueList: itemsList.flatMap(({ openIssueList }) => openIssueList),
+    };
   }
 }

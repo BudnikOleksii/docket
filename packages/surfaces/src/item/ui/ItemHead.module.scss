@@ -1,0 +1,18 @@
+.head {
+  display: grid;
+
+  gap: var(--space-8);
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: flex;
+
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-16);
+
+  color: var(--on-surface-variant);
+}

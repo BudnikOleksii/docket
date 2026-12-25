@@ -165,6 +165,72 @@ export type QueueResponseDto = {
     dayList: Array<QueueDayDto>;
 };
 
+export type HeadReviewDto = {
+    state: 'PASSED' | 'CHANGES_REQUESTED' | 'NOT_READABLE';
+    createdAt: string;
+};
+
+export type RiskyFileDto = {
+    path: string;
+    /**
+     * The old path of a renamed file
+     */
+    previousPath: string | null;
+    group: 'RULES' | 'CODE' | 'TESTS';
+    addedCount: number;
+    deletedCount: number;
+    /**
+     * The unified diff from the first hunk on; null when GitHub sends none
+     */
+    patch: string | null;
+    /**
+     * The file at the head commit on GitHub; for a deleted file the diff there
+     */
+    url: string;
+};
+
+export type ItemResponseDto = {
+    repository: CheckedRepositoryDto;
+    number: number;
+    title: string;
+    /**
+     * The address on GitHub
+     */
+    url: string;
+    /**
+     * The commit that everything here belongs to
+     */
+    headSha: string;
+    /**
+     * The one of the queue; null when it does not wait
+     */
+    reason: ApprovalNeededReasonDto | DeviationToAcceptReasonDto | AgentStoppedReasonDto | QuestionToAnswerReasonDto | null;
+    /**
+     * The latest review of the head commit; null when it has none
+     */
+    headReview: HeadReviewDto | null;
+    /**
+     * All changed files
+     */
+    fileCount: number;
+    /**
+     * Added and deleted lines of all files
+     */
+    lineCount: number;
+    /**
+     * The files that "approval needed" counts
+     */
+    riskyFileList: Array<RiskyFileDto>;
+};
+
+export type ItemNotKnownDto = {
+    code: 'ITEM_NOT_KNOWN';
+    /**
+     * Null when Docket does not read the repository
+     */
+    repository: CheckedRepositoryDto | null;
+};
+
 export type HealthCheckData = {
     body?: never;
     path?: never;
@@ -208,3 +274,29 @@ export type QueueListResponses = {
 };
 
 export type QueueListResponse = QueueListResponses[keyof QueueListResponses];
+
+export type ItemFindData = {
+    body?: never;
+    path: {
+        owner: string;
+        repo: string;
+        number: string;
+    };
+    query?: never;
+    url: '/api/items/{owner}/{repo}/{number}';
+};
+
+export type ItemFindErrors = {
+    /**
+     * No open pull request in the data of a repository that Docket reads
+     */
+    404: ItemNotKnownDto;
+};
+
+export type ItemFindError = ItemFindErrors[keyof ItemFindErrors];
+
+export type ItemFindResponses = {
+    200: ItemResponseDto;
+};
+
+export type ItemFindResponse = ItemFindResponses[keyof ItemFindResponses];

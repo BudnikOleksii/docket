@@ -4,24 +4,12 @@
     "title": "{count, plural, one {# чекає на тебе} few {# чекають на тебе} many {# чекають на тебе} other {# чекають на тебе}}",
     "nothing": "Нічого не чекає на тебе",
     "notKnown": "Невідомо, що чекає на тебе",
-    "failed": "Не вдалося прочитати: {repositories}.",
-    "time": {
-      "justNow": "щойно",
-      "minutes": "{minutes} хв",
-      "hours": "{hours} год",
-      "hoursAndMinutes": "{hours} год {minutes} хв",
-      "days": "{days} дн",
-      "daysAndHours": "{days} дн {hours} год"
-    }
+    "failed": "Не вдалося прочитати: {repositories}."
   },
   "merged": "Змерджено без тебе",
   "hint": "Те, на що варто глянути. Решта в тихому рядку.",
   "loading": "Черга завантажується",
   "notRead": "Ще не прочитано: {repositories}.",
-  "age": {
-    "updated": "Оновлено {age}",
-    "justNow": "щойно"
-  },
   "day": {
     "today": "Сьогодні, {date}",
     "yesterday": "Учора, {date}",
@@ -31,10 +19,5 @@
   "empty": {
     "title": "За останні сім днів нічого не змерджено",
     "checked": "Перевірено {age} в {repositories}."
-  },
-  "failure": {
-    "noAnswer": "API не відповідає.",
-    "olderData": "API не відповідає. Дані станом на {time}.",
-    "tryAgain": "Спробувати ще раз"
   }
 }

@@ -21,7 +21,11 @@
   padding: 0 var(--space-16);
 }
 
-.age {
+.wide {
+  max-width: var(--page-width-wide);
+}
+
+.note {
   text-align: end;
   color: var(--on-surface-variant);
 }

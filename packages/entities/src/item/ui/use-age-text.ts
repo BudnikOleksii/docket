@@ -10,7 +10,7 @@ interface UseAgeTextOptions {
 }
 
 export const useAgeText = ({ readAt, now }: UseAgeTextOptions): string | undefined => {
-  const translate = useTranslations(`${I18N_NAMESPACE.queue}.age`);
+  const translate = useTranslations(`${I18N_NAMESPACE.item}.age`);
   const format = useFormatter();
 
   if (readAt === undefined) {

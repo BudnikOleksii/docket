@@ -1,7 +1,8 @@
+import type { ItemNotKnownDto } from '@docket/core/src/api-contract/types.gen';
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
 
 import { createClient, createConfig } from './generated/client';
-import { QueueApiService } from './generated/sdk.gen';
+import { ItemApiService, QueueApiService } from './generated/sdk.gen';
 
 interface CreateBackendApiOptions {
   baseUrl?: string;
@@ -9,6 +10,7 @@ interface CreateBackendApiOptions {
 }
 
 const DEFAULT_TIME_LIMIT_MS = 10_000;
+const ITEM_NOT_KNOWN: ItemNotKnownDto['code'] = 'ITEM_NOT_KNOWN';
 
 const prepareLimitedSignal = (timeLimitMs: number, callerSignal?: AbortSignal): AbortSignal => {
   const timeLimitSignal = AbortSignal.timeout(timeLimitMs);
@@ -17,6 +19,9 @@ const prepareLimitedSignal = (timeLimitMs: number, callerSignal?: AbortSignal): 
     ? timeLimitSignal
     : AbortSignal.any([callerSignal, timeLimitSignal]);
 };
+
+const checkIsItemNotKnown = (error: unknown): error is ItemNotKnownDto =>
+  typeof error === 'object' && error !== null && 'code' in error && error.code === ITEM_NOT_KNOWN;
 
 export const createBackendApi = ({
   baseUrl = '',
@@ -34,6 +39,24 @@ export const createBackendApi = ({
       });
 
       return data;
+    },
+    fetchItem: async ({ signal, ...path }) => {
+      try {
+        const { data } = await ItemApiService.itemFind({
+          client,
+          path,
+          signal: prepareLimitedSignal(timeLimitMs, signal),
+          throwOnError: true,
+        });
+
+        return data;
+      } catch (error) {
+        if (checkIsItemNotKnown(error)) {
+          return error;
+        }
+
+        throw error;
+      }
     },
   };
 };

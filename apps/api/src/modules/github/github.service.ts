@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import type { GitHubGateway, RepositoryItems } from './github-gateway';
+import type { FetchRepositoryOptions, GitHubGateway, RepositoryItems } from './github-gateway';
 
 import { GITHUB_GATEWAY } from './github-gateway';
 
@@ -14,5 +14,9 @@ export class GitHubService {
 
   async fetchRepositoryList(mergedSince: Date): Promise<RepositoryItems[]> {
     return this.gateway.fetchRepositoryList(mergedSince);
+  }
+
+  async fetchRepository(options: FetchRepositoryOptions): Promise<RepositoryItems | undefined> {
+    return this.gateway.fetchRepository(options);
   }
 }

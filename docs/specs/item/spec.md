@@ -1,0 +1,243 @@
+# Item
+
+## Purpose
+
+The page of one open pull request: what it is, whether its head commit was reviewed, and the lines on risky paths, which the owner has to look at before approving. It only reads.
+
+## Requirements
+
+### Requirement: Answer for one open pull request
+
+`GET /api/items/:owner/:repo/:number` SHALL return an open pull request of a repository that Docket reads: the state of its repository (`readAt` and what is wrong with it, as in the queue), number, title, address on GitHub, the full SHA of its head commit, the reason it has by the rules of the queue or none, the latest review of the head commit or none, the number of all files and changed lines, and each file on a risky path with its diff. Owner and name SHALL be compared without regard to case.
+
+#### Scenario: The recorded pull request
+
+- GIVEN the recorded files
+- WHEN `/api/items/owner/supertool/229` is requested
+- THEN the answer has the head `0bf46d3116ff4eeddbb121e3c4e491e8f0200156`, 15 files with 348 lines, a passed review of 2026-12-24T12:17:17Z and the reason "approval needed" with 325 lines
+- AND it has 12 files on risky paths with 325 lines, and the diff of each
+
+#### Scenario: A pull request without a reason
+
+- GIVEN the recorded #231, whose head commit has a review with the verdict `changes` and which touches no risky path
+- WHEN it is requested
+- THEN the answer has no reason, the review with requested changes, 12 files with 202 lines and no file on a risky path
+
+#### Scenario: Another case of the address
+
+- GIVEN the recorded files
+- WHEN `/api/items/Owner/SuperTool/229` is requested
+- THEN the answer is the one of #229
+
+### Requirement: Item that Docket does not know
+
+The API SHALL answer 404 for everything that is not an open pull request in the data of a repository it reads: another repository, an unknown number, a merged pull request, an issue, or a number that is not a whole positive one. When Docket reads the repository, this answer SHALL carry the state of the repository. The page SHALL then say that Docket does not know the item, SHALL link back to the queue, and SHALL say what is wrong with the repository, or that it was not read yet, if that is so.
+
+#### Scenario: Unknown items
+
+- GIVEN the recorded files, where #230 is an issue and #190 is merged
+- WHEN the items 999, 230, 190 and `abc` of `owner/supertool`, and 229 of `owner/other`, are requested
+- THEN every answer is 404
+- AND the ones of `owner/supertool` carry its state
+
+#### Scenario: Page of an unknown item
+
+- GIVEN an API that does not know #999 of `supertool`
+- WHEN the user opens `/owner/supertool/999` in English, and in Ukrainian
+- THEN the main heading is "Docket does not know supertool #999", and "Docket не знає supertool #999"
+- AND the page has the link "Back to the queue", and "Назад до черги"
+
+#### Scenario: Repository without any data
+
+- GIVEN `docket`, which was never read and has the failure `TOKEN_REFUSED`, and `other`, which was never read and has no failure
+- WHEN the user opens an item of each in English
+- THEN the first page also says "GitHub refuses the token.", and the second "Not read yet: other."
+
+### Requirement: One commit
+
+Everything in one answer SHALL belong to the head commit that it names. When the head moves while GitHub is read, the files of the old and of the new head SHALL NOT be stored together or under the wrong SHA. When no stable head can be read, the reading SHALL fail and the stored data SHALL stay.
+
+#### Scenario: A push after the last answer
+
+- GIVEN an answer with the head A and its lines, and a push of the head B since then
+- WHEN the item is requested after a minute
+- THEN the answer has the head B and only the lines of B
+
+#### Scenario: A push during the reading
+
+- GIVEN a GitHub that lists a pull request with the head A, and a push of B before its files are read
+- WHEN the item is requested
+- THEN the answer has the head B and the lines of B
+
+#### Scenario: A push between two pages of files
+
+- GIVEN a pull request with 101 files, and a push of B after the first page of the files of A
+- WHEN the item is requested
+- THEN the answer has the head B and all its files are those of B
+
+#### Scenario: A head that does not stop moving
+
+- GIVEN stored data with the head A, and a GitHub that names another head each time it is asked
+- WHEN the item is requested
+- THEN the answer has the head A with its lines and its time, and the repository has the failure `ANSWER_NOT_READABLE`
+
+### Requirement: Same numbers as the card
+
+The files on risky paths in the answer SHALL be exactly the ones that the reason "approval needed" counts, by the same rule and from the same data: a renamed file counts with both names, and its lines count once.
+
+#### Scenario: Page and card
+
+- GIVEN a passed pull request with a file on a risky path, a file moved out of one, a file without a diff on one, and other files
+- WHEN the queue and the item are requested
+- THEN the sum of the lines of the files in the item is the number of lines in both reasons
+- AND the moved file and the file without a diff are among them
+
+### Requirement: Head of the page
+
+The page `/:owner/:repo/:number` SHALL show as its main heading the reason with the words of the card, or the title of the pull request when it has no reason. It SHALL also show the title, the repository with the number, the first seven characters of the head commit, the state of the latest review of that commit with its age, and the number of files and changed lines. The states are: passed, asked for changes, cannot be read (its verdict is not known), and not reviewed yet, which has no age. The title of the browser tab SHALL be "Docket: <repository> #<number>".
+
+#### Scenario: The recorded head
+
+- GIVEN the recorded files and a clock at 2026-12-24T13:02:00Z
+- WHEN the user opens `/owner/supertool/229` in English, and in Ukrainian
+- THEN the main heading is "Approval needed: 325 lines of agent rules and scripts", and "Потрібне схвалення: 325 рядків правил і скриптів агентів"
+- AND the page shows the title of the pull request, "supertool #229", "Commit 0bf46d3", "Review passed 44 min ago" and "15 files, 348 lines", and in Ukrainian "Коміт 0bf46d3", "Рев’ю пройдено 44 хв тому" and "15 файлів, 348 рядків"
+- AND the title of the tab is "Docket: supertool #229"
+
+#### Scenario: States of the review
+
+- GIVEN pull requests whose head has a review with `changes` of 2 hours ago, one with the verdict `maybe` of 30 seconds ago, and only a review of an older commit
+- WHEN their pages are shown in English, and in Ukrainian
+- THEN they say "Review asked for changes 2 h ago", "The review cannot be read, just now" and "This commit is not reviewed yet", and "Рев’ю попросило змін 2 год тому", "Рев’ю не вдалося прочитати, щойно" and "Цей коміт ще не пройшов рев’ю"
+
+#### Scenario: No reason
+
+- GIVEN an open pull request without a reason
+- WHEN its page is shown
+- THEN the main heading is its title, shown once
+
+### Requirement: Risky lines first
+
+Below the head the page SHALL show the files on risky paths in three groups, in this order, each with its number of files and lines: rules, code, tests. A Markdown file (`.md`, `.mdx`) is a rule. Another file is a test when its name contains `.test.` or `.spec.`, or one of its directories is named `test`, `tests`, `testing` or `__tests__`; a renamed file is a test only when both names are. Everything else is code. Rules and code SHALL be open, tests SHALL be folded. A group without files SHALL NOT be shown. The remaining files SHALL be one line with their number of files and lines and a link to the diff on GitHub, and no line when there are none.
+
+#### Scenario: The recorded groups
+
+- GIVEN the recorded files
+- WHEN the user opens `/owner/supertool/229` in English
+- THEN the page has "Rules" with "3 files, 22 lines", "Code" with "4 files, 82 lines" and "Tests" with "5 files, 221 lines", in this order
+- AND the diffs of rules and code are visible, and those of the tests only after their group was opened
+- AND after the groups stands "3 other files, 23 lines" with a link to `https://github.com/owner/supertool/pull/229/files`
+
+#### Scenario: Group of a file
+
+- GIVEN risky files `.claude/testing/a.md`, `scripts/afk/a.mjs`, `scripts/afk/a.test.mjs`, `scripts/afk/testing/fake.mjs`, and `scripts/afk/testing/b.mjs` that was `scripts/afk/b.mjs`
+- WHEN they are grouped
+- THEN the first is a rule, the second and the last are code, and the third and the fourth are tests
+
+#### Scenario: No risky file
+
+- GIVEN an open pull request with 12 files and 202 lines, none on a risky path
+- WHEN its page is shown in English, and in Ukrainian
+- THEN it has no group, says "No line is on a risky path.", and "Жоден рядок не на ризиковому шляху.", and links to the diff on GitHub
+
+#### Scenario: No other file
+
+- GIVEN a pull request whose files are all on risky paths
+- WHEN its page is shown
+- THEN it has no line about other files
+
+### Requirement: File without a diff
+
+A file for which Docket has no diff SHALL show its path, its counts, one sentence that says so, and a link to the file at the head commit on GitHub. For a deleted file, which that commit does not have, the link SHALL lead to the diff of the pull request on GitHub.
+
+#### Scenario: GitHub sends no diff
+
+- GIVEN a risky file `scripts/afk/big file.json` with 9000 added lines, for which GitHub sends no `patch`
+- WHEN the page is shown in English, and in Ukrainian
+- THEN it shows the path, the counts and "There is no diff of this file here.", and "Тут немає diff цього файлу."
+- AND the link leads to the file at the full head SHA, with the space in the path encoded
+
+#### Scenario: A deleted file without a diff
+
+- GIVEN a deleted risky file for which GitHub sends no `patch`
+- WHEN the page is shown
+- THEN its link leads to the diff of the pull request
+
+### Requirement: Old data on the page
+
+When the repository cannot be read now, the page SHALL keep the last known pull request and say above it what is wrong and from when the data is. When the API does not answer, the page SHALL behave as the queue does: it says so, offers "Try again" and keeps what was loaded, with its time. The top bar SHALL show the age of the data of this repository. The page SHALL refresh as the queue does: once a minute while the tab is visible, never while it is hidden.
+
+#### Scenario: GitHub does not answer
+
+- GIVEN stored data of 14:50 on December 24, in the time zone of the browser, and a repository with the failure `GITHUB_NOT_ANSWERING`
+- WHEN the user opens the page of its pull request in English
+- THEN the pull request and its lines are shown
+- AND above them stand "GitHub does not answer." and the date and time of the data
+
+#### Scenario: What is wrong
+
+- GIVEN `supertool` with each failure code, the limit ending at 15:40
+- WHEN the page is shown in English, and in Ukrainian
+- THEN the English texts are "GitHub does not answer.", "GitHub refuses the token.", "The limit of requests to GitHub is reached until 3:40 PM.", "The token has no access to supertool.", "The afk.config.json of supertool is missing or not valid." and "An answer of GitHub cannot be read."
+- AND the Ukrainian ones are "GitHub не відповідає.", "GitHub відхиляє токен.", "Ліміт запитів до GitHub вичерпано до 15:40.", "Токен не має доступу до supertool.", "Файл afk.config.json у supertool відсутній або неправильний." and "Відповідь GitHub не вдалося прочитати."
+
+#### Scenario: First load
+
+- GIVEN the API has not answered yet
+- WHEN the user opens the page of #229
+- THEN it shows a skeleton with the status "Loading #229" and the link back
+
+#### Scenario: The API does not answer
+
+- GIVEN an API that answers with an error
+- WHEN the user opens the page, and when a refresh of a loaded page fails
+- THEN both times the page says that the API does not answer and offers "Try again", and the loaded lines stay in the second case
+
+#### Scenario: Refresh
+
+- GIVEN a loaded page in a visible tab
+- WHEN one minute passes
+- THEN the API was asked one more time and the page shows the new answer
+
+### Requirement: Way to the page and back
+
+The page SHALL have a link back to the queue. With this link and with the back button of the browser the queue SHALL be at the place where the user left it. Opened by its address, the page SHALL lead back to the queue as well. A page opened from the queue SHALL start at its top.
+
+#### Scenario: From the queue and back
+
+- GIVEN the recorded queue in a low window, scrolled down so that the card of #229 is still visible
+- WHEN the user opens the card, and goes back once with the link and once with the back button of the browser
+- THEN the page of #229 starts at its top
+- AND both times the queue is at the same scroll position as before, without a skeleton
+
+#### Scenario: Opened by its address
+
+- GIVEN a new tab with `/owner/supertool/229`
+- WHEN the user clicks "Back to the queue"
+- THEN the queue is shown
+
+### Requirement: Width of the page
+
+From 1024 px the page SHALL be up to 1200 px wide, as in the mockup. Below that it SHALL be one column over the whole window.
+
+#### Scenario: Two widths
+
+- GIVEN the recorded #229
+- WHEN its page is shown in windows of 1440 and 412 px
+- THEN its content area is 1200 px wide, and 412 px wide, each with its padding
+
+### Requirement: Texts of GitHub on the page
+
+The API SHALL return titles, paths and lines of a diff as they are, with one exception: the character U+0000, which the database cannot store, becomes U+FFFD. The page SHALL show them as plain text and mark them with `lang="en"`. Nothing SHALL interpret the HTML or Markdown in them.
+
+#### Scenario: HTML in a changed line
+
+- GIVEN a pull request in whose diff the line `<img src=x onerror=alert(1)> **bold** &amp;` was added
+- WHEN its page is shown in Ukrainian
+- THEN the line is shown exactly like this inside an element with `lang="en"`, and the page has no such image
+
+#### Scenario: A character that cannot be stored
+
+- GIVEN a live repository with a diff that has U+0000 in a line
+- WHEN the item is requested
+- THEN the repository has no failure, and the line has U+FFFD in its place

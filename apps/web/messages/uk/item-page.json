@@ -1,0 +1,31 @@
+{
+  "documentTitle": "Docket: {repository} #{number}",
+  "name": "{repository} #{number}",
+  "back": "Назад до черги",
+  "loading": "#{number} завантажується",
+  "notRead": "Ще не прочитано: {repository}.",
+  "notKnown": "Docket не знає {repository} #{number}",
+  "commit": "Коміт <code>{sha}</code>",
+  "counts": "{fileCount, plural, one {# файл} few {# файли} many {# файлів} other {# файлу}}, {lineCount, plural, one {# рядок} few {# рядки} many {# рядків} other {# рядка}}",
+  "review": {
+    "passed": "Рев’ю пройдено {age}",
+    "changesRequested": "Рев’ю попросило змін {age}",
+    "notReadable": "Рев’ю не вдалося прочитати, {age}",
+    "none": "Цей коміт ще не пройшов рев’ю",
+    "ago": "{time} тому"
+  },
+  "group": {
+    "rules": "Правила",
+    "code": "Код",
+    "tests": "Тести"
+  },
+  "file": {
+    "line": "Рядок {line}",
+    "lineWithContext": "Рядок {line}: <context>{text}</context>",
+    "noDiff": "Тут немає diff цього файлу.",
+    "open": "Відкрити на GitHub"
+  },
+  "noRiskyLine": "Жоден рядок не на ризиковому шляху.",
+  "otherFiles": "{fileCount, plural, one {# інший файл} few {# інші файли} many {# інших файлів} other {# іншого файлу}}, {lineCount, plural, one {# рядок} few {# рядки} many {# рядків} other {# рядка}}",
+  "diffOnGitHub": "Diff на GitHub"
+}

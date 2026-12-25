@@ -11,6 +11,13 @@ export interface ReviewedFile extends ChangedFile {
   lineCount: number;
 }
 
+/** With what a page needs to show it. */
+export interface DiffFile extends ReviewedFile {
+  addedCount: number;
+  deletedCount: number;
+  patch: string | null;
+}
+
 export interface PullRequestComment {
   id: number;
   authorLogin: string | null;
@@ -67,7 +74,7 @@ export interface OpenPullRequest extends OpenIssue {
   branch: string;
   headSha: string;
   headPushedAt: string | null;
-  fileList: ReviewedFile[];
+  fileList: DiffFile[];
 }
 
 interface LabelNames {

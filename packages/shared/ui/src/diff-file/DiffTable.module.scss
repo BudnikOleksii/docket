@@ -1,0 +1,67 @@
+.table {
+  width: 100%;
+
+  font: var(--type-diff);
+
+  table-layout: fixed;
+  border-collapse: collapse;
+
+  td {
+    padding: 0;
+
+    vertical-align: top;
+  }
+}
+
+.numberColumn {
+  width: var(--diff-number-column);
+}
+
+.signColumn {
+  width: var(--diff-sign-column);
+}
+
+.table .hunk {
+  padding: var(--space-4) var(--space-12);
+
+  color: var(--on-surface-variant);
+  overflow-wrap: anywhere;
+
+  background: var(--surface-container);
+}
+
+.gutter {
+  text-align: center;
+
+  user-select: none;
+}
+
+.table .number {
+  padding: 0 var(--space-4);
+
+  text-align: end;
+  color: var(--on-surface-variant);
+}
+
+.table .text {
+  padding-right: var(--space-12);
+
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.added {
+  background: var(--diff-add);
+
+  .gutter {
+    background: var(--diff-add-gutter);
+  }
+}
+
+.deleted {
+  background: var(--diff-del);
+
+  .gutter {
+    background: var(--diff-del-gutter);
+  }
+}

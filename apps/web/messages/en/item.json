@@ -15,5 +15,32 @@
       "agentRules": "agent rules and scripts",
       "databaseMigration": "database migration"
     }
+  },
+  "time": {
+    "justNow": "just now",
+    "minutes": "{minutes} min",
+    "hours": "{hours} h",
+    "hoursAndMinutes": "{hours} h {minutes} min",
+    "days": "{days} d",
+    "daysAndHours": "{days} d {hours} h"
+  },
+  "age": {
+    "updated": "Updated {age}",
+    "justNow": "just now"
+  },
+  "failure": {
+    "noAnswer": "The API does not answer.",
+    "olderData": "The API does not answer. This is the data of {time}.",
+    "tryAgain": "Try again"
+  },
+  "repositoryFailure": {
+    "gitHubNotAnswering": "GitHub does not answer.",
+    "tokenRefused": "GitHub refuses the token.",
+    "limitReached": "The limit of requests to GitHub is reached.",
+    "limitReachedUntil": "The limit of requests to GitHub is reached until {time}.",
+    "accessDenied": "The token has no access to {repository}.",
+    "configNotReadable": "The afk.config.json of {repository} is missing or not valid.",
+    "answerNotReadable": "An answer of GitHub cannot be read.",
+    "dataOf": "This is the data of {time}."
   }
 }

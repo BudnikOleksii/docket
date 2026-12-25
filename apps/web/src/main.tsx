@@ -9,9 +9,15 @@ import { createPorts } from '@docket/app-shell/src/composition/create-ports';
 import { getSupportedLocale } from '@docket/config/src/i18n/locales';
 
 import { MESSAGES_BY_LOCALE } from './i18n/messages';
+import { getScrollKey } from './navigation/get-scroll-key';
 import { routeTree } from './routeTree.gen';
 
-const router = createRouter({ routeTree, context: createPorts() });
+const router = createRouter({
+  routeTree,
+  context: createPorts(),
+  scrollRestoration: true,
+  getScrollRestorationKey: getScrollKey,
+});
 
 declare module '@tanstack/react-router' {
   interface Register {

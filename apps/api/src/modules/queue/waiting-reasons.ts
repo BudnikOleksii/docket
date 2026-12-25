@@ -1,6 +1,6 @@
 import { WAITING_REASON_CODE } from '@docket/config/src/queue/waiting-reason-code';
 
-import type { WaitingReasonDto } from './dtos/waiting-reason.dto';
+import type { WaitingReasonDto } from '../../shared/dtos/waiting-reason.dto';
 import type {
   OpenIssue,
   OpenPullRequest,
