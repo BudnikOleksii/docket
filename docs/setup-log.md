@@ -12,7 +12,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-25 | D2 (#4) | The must-fix `A3` was fixed outside afk, in #16: the contract test now takes the marker from the scripts of afk. | orchestrator session | product decision, it follows from the row above | about 10 | Nothing |
 | 2026-12-25 | D4 (#6) | The spec review stopped with `needs human`: the story allows only `127.0.0.1`, and a process in a container has to listen on `0.0.0.0` inside it. The owner accepted it, because the port is published on `127.0.0.1` only. | owner; an orchestrator session posted the answer | product decision | 94, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3) and in D3 (#5).
+None in the trial story #10, in D1 (#3), in D3 (#5) and in D5 (#7).
 
 ## Trial story
 
@@ -133,6 +133,42 @@ What it showed. Nothing of it is fixed yet:
 
 Candidates for a story: show the cause of a failed read on the screen; the variables of the live mode in `apps/api/.env.example` (only the owner can write it, and afk redacts by the names in it); a narrower `Bash(docker compose *)`; the Docker image built in CI; a quick retry after a failed first load.
 
+## Story D5
+
+#7, what waits for the owner, merged by the runner in #22 on 2026-12-25. The first story after the afk update (#21), so also the trial of the isolated ticks.
+
+| What | D5 (#7) |
+|---|---|
+| Cost of the team lead, USD | 13.66 |
+| Cost of the code reviewer, USD | 4.44 |
+| Cost together, USD | 18.10 |
+| Minutes from the claim to the merge | 48 |
+| Minutes of model ticks, team lead | 36.4 |
+| Rounds: spec review / local review / code review / fix | 1 / 1 / 2 / 1 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D5 (#7) | 0.18 | 2.41 | 1.63 | 5.90 | 2.43 | 0.24 | 0.88 |
+
+Counted separately: the owner's `approved` on a risky path, two minutes after the verdict `pass`.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| environment | The isolated ticks worked: nine ticks with a model, none broken, none stopped for something that is missing. The only stops were the two waits of the gate on the risky paths. |
+| permission | No refused command was found in the sessions of the roles. |
+| environment | `pnpm playwright-cli` was used in `implement` and in `review`, `pnpm servers:stop` once in each. The finding of the trial story is closed. |
+| role | The code review found that no test reads a draft or a fork from an answer of GitHub. The local review had passed the same code. |
+| script | The code reviewer started one minute after #22 was opened and about one minute after the fix. That was the luck of its pause (5 to 20 minutes here), not a repair: the finding of the stories before stays. |
+| script | The review of the afk update itself (#21, about 100 files) cost 4.64 USD, close to the tick budget of 5 USD. A larger pull request may not fit. |
+| stack | Reading open items from the real GitHub is not checked; the tests use the local one. |
+
+Candidates for a story: a risky pull request without a review can show as "Agent stopped"; no card when `approved` is needed for a changed CI script or a `PRD` pull request; "Could not be read" next to "Checked … in" with the same repository; a loading skeleton in the shape of cards; the three rules of `api-boundaries` that the update left out.
+
+The median cost of the team lead over D1 to D5 is 13.66 USD. The [bootstrap plan](bootstrap-plan.md) expected at most 12. Its first conclusion is due now and is not written yet.
+
 ## Carried over with changes
 
 What had to be edited in a file taken from supertool while the skeleton was built, and why.
@@ -178,7 +214,7 @@ What had to be edited in a file taken from supertool while the skeleton was buil
 | 2026-12-24 | `docs/sdd/spec.md` | The place of the decisions and the architecture, port 4000, the example of the risky paths, no capability has a file yet (this sentence is gone since #11). The decisions `T-…` are linked in supertool. | Bound lines. Section 2 still names `docs/product/prds/` and `pnpm afk:inbox`: they are planned parts of afk. |
 | 2026-12-24 | `.claude/rules` | `react`, `i18n` and `styles` rewritten, one line of `javascript`. | Next.js, next-intl and the tokens of supertool. |
 | 2026-12-25 | afk update: all files | From `b447673f` to `a8e9e07a`: 74 files taken as they are, one removed, 16 edited files merged by hand, two of them without a change. New in the manifest: the tests of `base.json`, of the `commit-msg` hook and of `playwright-cli`, the fixtures of `component-fc-type`. | A tick no longer sees the personal settings, plugins, MCP servers and memory of the machine; the guard has fewer holes; e2e runs in the pull request. |
-| 2026-12-25 | afk update: not taken | The rules `openapi-enum-name`, `process-env` and `no-dto-jsdoc` are not registered, although their files came. Not taken: the tests `ci-workflow` and `job-inputs`, the jobs that split the API tests and the stories. | The rules change the code of the API: a candidate for a story. The CI of Docket has no such jobs. |
+| 2026-12-25 | afk update: not taken | The rules `openapi-enum-name`, `process-env` and `no-dto-jsdoc` of `api-boundaries`, neither their files nor the registration. Also the tests `ci-workflow` and `job-inputs`, and the jobs that split the API tests and the stories. | The rules change the code of the API: a candidate for a story. The CI of Docket has no such jobs. |
 | 2026-12-25 | `changed-areas.mjs` | The path map of Docket stays. New: a change of root scripts that CI does not run starts the code jobs, but not e2e. | The map names the paths of Docket; `pre-push.mjs` and afk need the new functions. |
 | 2026-12-25 | `e2e-run.test.mjs` | An own file with the tests that were in `pre-push.test.mjs`. | supertool moved them out of that file, and its new file tests options that Docket does not have. |
 | 2026-12-25 | `afk.config.json` | `envExamplePaths` is `apps/api/.env.example`; `.mcp.json` is a risky path. | afk no longer needs the root `.env.example`. The finding of 2026-12-24 is closed. The file stays until the owner removes it. |
