@@ -1,7 +1,13 @@
-import type {
-  CheckedRepositoryDto,
-  QueueResponseDto,
-} from '@docket/core/src/api-contract/types.gen';
+interface RepositoryState {
+  name: string;
+  readAt: string | null;
+  failure: object | null;
+}
+
+interface CheckIsNothingWaitingOptions {
+  waitingList: readonly unknown[];
+  repositoryList: readonly RepositoryState[];
+}
 
 interface RepositoryNames {
   readNameList: string[];
@@ -12,11 +18,11 @@ interface RepositoryNames {
 
 const EMPTY_LENGTH = 0;
 
-const getNameList = (repositoryList: readonly CheckedRepositoryDto[]): string[] =>
+const getNameList = (repositoryList: readonly RepositoryState[]): string[] =>
   repositoryList.map(({ name }) => name);
 
 export const getRepositoryNames = (
-  repositoryList: readonly CheckedRepositoryDto[],
+  repositoryList: readonly RepositoryState[],
 ): RepositoryNames => ({
   readNameList: getNameList(repositoryList.filter(({ readAt }) => readAt !== null)),
   neverReadNameList: getNameList(repositoryList.filter(({ readAt }) => readAt === null)),
@@ -28,6 +34,6 @@ export const getRepositoryNames = (
 export const checkIsNothingWaiting = ({
   waitingList,
   repositoryList,
-}: Pick<QueueResponseDto, 'repositoryList' | 'waitingList'>): boolean =>
+}: CheckIsNothingWaitingOptions): boolean =>
   waitingList.length === EMPTY_LENGTH &&
   repositoryList.every(({ readAt, failure }) => readAt !== null && failure === null);

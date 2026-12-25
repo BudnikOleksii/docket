@@ -107,11 +107,17 @@ describe('open items of a live repository', () => {
     );
   });
 
-  it('do not wait when they are closed', async () => {
+  it('do not wait when they are merged or closed, whatever their labels are', async () => {
     const app = await readOnce();
-    setRepository({ pullList: [prepareRiskyPull({ isOpen: false })], issueList: [] });
+    const mergedPull = prepareRiskyPull({
+      isOpen: false,
+      mergedAt: CHANGED_LATER,
+      updatedAt: CHANGED_LATER,
+      labelNameList: ['needs human'],
+    });
+    setRepository({ pullList: [mergedPull], issueList: [] });
 
-    expect(await fetchSummary(app)).toMatchObject({ waiting: '', numbers: '' });
+    expect(await fetchSummary(app)).toMatchObject({ waiting: '', numbers: '5' });
   });
 
   it('read the story of a pull request, also without a label on it', async () => {
