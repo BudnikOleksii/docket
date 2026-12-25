@@ -6,7 +6,7 @@ const LONG_AGO = new Date('2026-01-01T00:00:00Z');
 const MERGED_NUMBERS = '131 165 190 195 196 201 203 204 219 222 224 226 228';
 
 const fetchRepository = async (mergedSince: Date) => {
-  const [repository] = await new FixtureGitHubGateway().fetchMergedList(mergedSince);
+  const [repository] = await new FixtureGitHubGateway().fetchRepositoryList(mergedSince);
 
   if (repository === undefined) {
     throw new Error('The recorded repository is missing');
@@ -45,10 +45,55 @@ describe('FixtureGitHubGateway', () => {
     expect(formatNumbers(pullRequestList)).toBe('224 226 228');
   });
 
-  it('returns the humans of the recorded afk.config.json', async () => {
-    const { humanLoginList } = await fetchRepository(LONG_AGO);
+  it('returns the rules of the recorded afk.config.json, which has no branch prefix', async () => {
+    const { humanLoginList, labelNames, riskyPathList, branchPrefix } =
+      await fetchRepository(LONG_AGO);
 
     expect(humanLoginList).toEqual(['owner']);
+    expect(labelNames).toEqual({
+      approved: 'approved',
+      needsHuman: 'needs human',
+      needsInput: 'needs input',
+    });
+    expect(riskyPathList).toContain('scripts/afk/**');
+    expect(branchPrefix).toBeNull();
+  });
+
+  it('returns what is open, whenever it was changed', async () => {
+    const { openPullRequestList, openIssueList } = await fetchRepository(
+      new Date('2026-12-24T13:00:00Z'),
+    );
+
+    expect(formatNumbers(openPullRequestList)).toBe('229 231');
+    expect(openPullRequestList.find(({ url }) => url.endsWith('/231'))).toMatchObject({
+      title: 'fix(features): make the import screen read well on a phone',
+      createdAt: '2026-12-24T12:38:46Z',
+      labelNameList: [],
+      authorLogin: 'owner',
+      isDraft: false,
+      isFromFork: false,
+      branch: 'TOOLS-230/import-screen-reads-well',
+      headPushedAt: '2026-12-24T12:31:21Z',
+    });
+    expect(
+      openPullRequestList
+        .find(({ url }) => url.endsWith('/229'))
+        ?.fileList.find(({ path }) => path === 'scripts/afk/gh.mjs'),
+    ).toMatchObject({ lineCount: 2 });
+    expect(openIssueList).toMatchObject([
+      {
+        number: 230,
+        url: 'https://github.com/owner/supertool/issues/230',
+        labelNameList: ['story', 'ready', 'needs human'],
+        labelEventList: { length: 4 },
+        commentList: { length: 9 },
+      },
+    ]);
+    expect(openIssueList[0]?.labelEventList).toContainEqual({
+      labelName: 'needs human',
+      actorLogin: 'owner',
+      createdAt: '2026-12-24T12:41:38Z',
+    });
   });
 
   it('returns what the rules read of a pull request', async () => {

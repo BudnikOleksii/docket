@@ -3,7 +3,7 @@ import { afterEach, beforeEach, vi } from 'vitest';
 import type { CheckedRepositoryDto } from '../../src/modules/queue/dtos/checked-repository.dto';
 import type { QueueResponseDto } from '../../src/modules/queue/dtos/queue-response.dto';
 import type { LiveApp } from './live-app';
-import type { LocalGitHub, LocalPull } from './local-github';
+import type { LocalGitHub, LocalIssue, LocalPull } from './local-github';
 
 import { useLiveApp } from './live-app';
 import { useLocalGitHub } from './local-github';
@@ -20,6 +20,7 @@ interface StartOptions {
 
 interface QueueSummary {
   numbers: string;
+  waiting: string;
   reasonsByNumber: Record<string, string>;
   repositoryByName: Record<string, Pick<CheckedRepositoryDto, 'failure' | 'readAt'>>;
 }
@@ -58,7 +59,26 @@ export const preparePull = (pull: Partial<LocalPull> & Pick<LocalPull, 'number'>
   ...pull,
 });
 
-const summarize = ({ repositoryList, dayList }: QueueResponseDto): QueueSummary => {
+/** Needs approval: its head passed the review at 10:00 and it touches a risky path. */
+export const prepareRiskyPull = (pull: Partial<LocalPull> = {}): LocalPull =>
+  preparePull({
+    number: 5,
+    isOpen: true,
+    mergedAt: null,
+    branch: 'DOCKET-9/x',
+    fileNameList: ['scripts/afk/a.mjs'],
+    ...pull,
+  });
+
+export const prepareStoppedIssue = (issue: Partial<LocalIssue> = {}): LocalIssue => ({
+  number: 6,
+  updatedAt: '2026-12-24T11:00:00Z',
+  labelNameList: ['needs human'],
+  labelEventList: [{ labelName: 'needs human', createdAt: '2026-12-24T11:00:00Z' }],
+  ...issue,
+});
+
+const summarize = ({ repositoryList, waitingList, dayList }: QueueResponseDto): QueueSummary => {
   const entryList = dayList.flatMap(({ rowList, quietList }) => [
     ...rowList.map(({ number, reasonList }) => ({
       number,
@@ -68,6 +88,7 @@ const summarize = ({ repositoryList, dayList }: QueueResponseDto): QueueSummary 
   ]);
 
   return {
+    waiting: waitingList.map(({ number, reason }) => `${number} ${reason.code}`).join(', '),
     numbers: entryList
       .map(({ number }) => number)
       .toSorted((left, right) => left - right)

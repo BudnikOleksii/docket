@@ -23,7 +23,15 @@ describe('parseReviewMarker', () => {
       sha: SHA,
       verdict: 'pass',
       story: '4',
+      wait: undefined,
     });
+  });
+
+  it('reads that the review waits for the owner', () => {
+    const marker = STORY_MARKER.replace(' -->', ' wait=human -->');
+
+    expect(parseReviewMarker(marker)).toMatchObject({ wait: 'human' });
+    expect(parseReview(marker)).toMatchObject({ isWaitingForHuman: true, isReadable: false });
   });
 
   it.each([
@@ -45,6 +53,7 @@ describe('parseReview', () => {
       sha: SHA,
       verdict: 'pass',
       isReadable: true,
+      isWaitingForHuman: false,
       deviatedItemIdList: ['A2'],
     });
   });
@@ -60,6 +69,7 @@ describe('parseReview', () => {
       sha: SHA,
       verdict: 'pass',
       isReadable: true,
+      isWaitingForHuman: false,
       deviatedItemIdList: [],
     });
   });
@@ -69,6 +79,7 @@ describe('parseReview', () => {
 
     expect(parseReview(formatBody({ ...DATA, itemList, model: 'x' }))).toMatchObject({
       isReadable: true,
+      isWaitingForHuman: false,
     });
   });
 
@@ -86,6 +97,7 @@ describe('parseReview', () => {
     expect(parseReview(body)).toMatchObject({
       sha: SHA,
       isReadable: false,
+      isWaitingForHuman: false,
       deviatedItemIdList: [],
     });
   });

@@ -8,6 +8,13 @@
       "when": 1798201051892,
       "tag": "0000_repository_snapshot",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798207800155,
+      "tag": "0001_open_items",
+      "breakpoints": true
     }
   ]
 }

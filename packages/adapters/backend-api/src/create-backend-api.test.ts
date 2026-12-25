@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { createBackendApi } from './create-backend-api';
 
-const ANSWER = { repositoryList: [], dayList: [] };
+const ANSWER = { repositoryList: [], waitingList: [], dayList: [] };
 const TIME_ZONE = 'Europe/Kyiv';
 const SHORT_LIMIT_MS = 50;
 

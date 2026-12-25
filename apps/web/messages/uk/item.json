@@ -5,5 +5,15 @@
     "reviewNotReadable": "Рев’ю не вдалося прочитати",
     "mergedPastReview": "Змерджено в обхід рев’ю",
     "userCanNotice": "Користувач це помітить: <names>{specNames}</names>"
+  },
+  "waitingReason": {
+    "approvalNeeded": "Потрібне схвалення: {count, plural, one {# рядок} few {# рядки} many {# рядків} other {# рядка}} {kinds}<paths>{directories}</paths>",
+    "deviationToAccept": "{count, plural, =0 {Відхилення, яке треба прийняти} other {Відхилення, яке треба прийняти: {itemIds}}}",
+    "agentStopped": "{count, plural, =0 {Агент зупинився} =1 {Агент зупинився: {itemIds} відрізняється від story} other {Агент зупинився: {itemIds} відрізняються від story}}",
+    "questionToAnswer": "Питання чекає на твою відповідь",
+    "kind": {
+      "agentRules": "правил і скриптів агентів",
+      "databaseMigration": "міграції бази даних"
+    }
   }
 }

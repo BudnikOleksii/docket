@@ -12,19 +12,19 @@ test('the app reaches the API on its own origin, and the API its database', asyn
     locale: 'en-US',
     language: 'en',
     title: 'Docket: attention queue',
-    heading: 'Merged without you',
+    heading: '2 wait for you',
   },
   {
     locale: 'uk-UA',
     language: 'uk',
     title: 'Docket: черга уваги',
-    heading: 'Змерджено без тебе',
+    heading: '2 чекають на тебе',
   },
   {
     locale: 'de-DE',
     language: 'en',
     title: 'Docket: attention queue',
-    heading: 'Merged without you',
+    heading: '2 wait for you',
   },
 ].forEach(({ locale, language, title, heading }) => {
   test.describe(`a browser in ${locale}`, () => {

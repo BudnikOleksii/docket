@@ -35,7 +35,7 @@ export const QueueDay: FC<QueueDayProps> = ({ day, now, timeZone, isRepositorySh
   return (
     <section className={classes['day']}>
       <div className={classes['head']}>
-        <Typography as="h2" className={classes['name']} variant="text">
+        <Typography as="h3" className={classes['name']} variant="text">
           {dayName === undefined ? date : translate(dayName, { date })}
         </Typography>
         <Typography as="span" className={classes['count']} variant="text">

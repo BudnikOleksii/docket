@@ -1,46 +1,91 @@
-import type { z } from 'zod';
-
 import { Injectable } from '@nestjs/common';
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { z } from 'zod';
 
-import type { GitHubGateway, RepositoryMerges } from './github-gateway';
+import type { GitHubGateway, RepositoryItems } from './github-gateway';
 
 import {
+  activityListSchema,
   afkConfigSchema,
   commentListSchema,
-  fileListSchema,
-  pullSchema,
+  eventListSchema,
+  issueSchema,
+  openFileListSchema,
+  openPullSchema,
 } from './github-response.schema';
 import { prepareMergedPullRequest } from './prepare-merged-pull-request';
+import { prepareOpenIssue, prepareOpenPullRequest } from './prepare-open-item';
+import { prepareRepositoryRules } from './repository-rules';
+
+type RecordedItems = Pick<
+  RepositoryItems,
+  'openIssueList' | 'openPullRequestList' | 'pullRequestList'
+>;
 
 const REPOSITORY = { owner: 'owner', name: 'supertool' };
 const RECORDED_AT = '2026-12-24T13:00:00Z';
 const REPOSITORY_DIRECTORY = join(__dirname, '../../../fixtures/github', REPOSITORY.name);
 const ITEMS_DIRECTORY = join(REPOSITORY_DIRECTORY, 'items');
 const PULL_FILE_NAME = 'pull.json';
+const OPEN_STATE = 'open';
+const NO_ITEMS: RecordedItems = { pullRequestList: [], openPullRequestList: [], openIssueList: [] };
+
+const recordedPullSchema = openPullSchema.extend({ state: z.string() });
+const recordedIssueSchema = issueSchema.extend({ state: z.string() });
 
 const readJson = async <T>(path: string, schema: z.ZodType<T>): Promise<T> =>
   schema.parse(JSON.parse(await readFile(path, 'utf8')));
 
-const readMergedPullRequest = async (
-  itemName: string,
-  mergedSince: Date,
-): Promise<RepositoryMerges['pullRequestList']> => {
-  const directory = join(ITEMS_DIRECTORY, itemName);
-  const pull = await readJson(join(directory, PULL_FILE_NAME), pullSchema);
-
-  if (pull.merged_at === null || new Date(pull.merged_at) < mergedSince) {
-    return [];
-  }
-
-  const [fileList, commentList] = await Promise.all([
-    readJson(join(directory, 'files.json'), fileListSchema),
+const readPull = async (directory: string, mergedSince: Date): Promise<RecordedItems> => {
+  const pull = await readJson(join(directory, PULL_FILE_NAME), recordedPullSchema);
+  const mergedAt = pull.merged_at;
+  const [fileList, commentList, eventList, activityList] = await Promise.all([
+    readJson(join(directory, 'files.json'), openFileListSchema),
     readJson(join(directory, 'comments.json'), commentListSchema),
+    readJson(join(directory, 'events.json'), eventListSchema),
+    readJson(join(REPOSITORY_DIRECTORY, 'activity.json'), activityListSchema),
   ]);
 
-  return [prepareMergedPullRequest({ pull, mergedAt: pull.merged_at, fileList, commentList })];
+  if (pull.state === OPEN_STATE) {
+    const openPullRequest = prepareOpenPullRequest({
+      pull,
+      fileList,
+      commentList,
+      eventList,
+      activityList,
+    });
+
+    return { ...NO_ITEMS, openPullRequestList: [openPullRequest] };
+  }
+
+  return mergedAt === null || new Date(mergedAt) < mergedSince
+    ? NO_ITEMS
+    : {
+        ...NO_ITEMS,
+        pullRequestList: [prepareMergedPullRequest({ pull, mergedAt, fileList, commentList })],
+      };
+};
+
+const readIssue = async (directory: string): Promise<RecordedItems> => {
+  const [issue, commentList, eventList] = await Promise.all([
+    readJson(join(directory, 'issue.json'), recordedIssueSchema),
+    readJson(join(directory, 'comments.json'), commentListSchema),
+    readJson(join(directory, 'events.json'), eventListSchema),
+  ]);
+
+  return issue.state === OPEN_STATE
+    ? { ...NO_ITEMS, openIssueList: [prepareOpenIssue({ issue, commentList, eventList })] }
+    : NO_ITEMS;
+};
+
+const readItem = async (itemName: string, mergedSince: Date): Promise<RecordedItems> => {
+  const directory = join(ITEMS_DIRECTORY, itemName);
+
+  return existsSync(join(directory, PULL_FILE_NAME))
+    ? readPull(directory, mergedSince)
+    : readIssue(directory);
 };
 
 @Injectable()
@@ -49,14 +94,11 @@ export class FixtureGitHubGateway implements GitHubGateway {
     return new Date(RECORDED_AT);
   }
 
-  async fetchMergedList(mergedSince: Date): Promise<RepositoryMerges[]> {
+  async fetchRepositoryList(mergedSince: Date): Promise<RepositoryItems[]> {
     const itemNameList = await readdir(ITEMS_DIRECTORY);
-    const pullNameList = itemNameList.filter((name) =>
-      existsSync(join(ITEMS_DIRECTORY, name, PULL_FILE_NAME)),
-    );
-    const [{ humans }, pullRequestList] = await Promise.all([
+    const [config, itemsList] = await Promise.all([
       readJson(join(REPOSITORY_DIRECTORY, 'afk.config.json'), afkConfigSchema),
-      Promise.all(pullNameList.map(async (name) => readMergedPullRequest(name, mergedSince))),
+      Promise.all(itemNameList.map(async (name) => readItem(name, mergedSince))),
     ]);
 
     return [
@@ -64,8 +106,10 @@ export class FixtureGitHubGateway implements GitHubGateway {
         repository: REPOSITORY,
         readAt: RECORDED_AT,
         failure: null,
-        humanLoginList: humans,
-        pullRequestList: pullRequestList.flat(),
+        ...prepareRepositoryRules(config),
+        pullRequestList: itemsList.flatMap(({ pullRequestList }) => pullRequestList),
+        openPullRequestList: itemsList.flatMap(({ openPullRequestList }) => openPullRequestList),
+        openIssueList: itemsList.flatMap(({ openIssueList }) => openIssueList),
       },
     ];
   }

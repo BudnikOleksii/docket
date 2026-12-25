@@ -9,6 +9,7 @@ import {
   setTime,
   useLiveQueue,
 } from '../helpers/live-queue';
+import { DEFAULT_CONFIG } from '../helpers/local-github';
 
 const SECOND_MS = 1000;
 const NOT_ANSWERING = 'GITHUB_NOT_ANSWERING';
@@ -60,6 +61,7 @@ describe('a failed reading', () => {
 
     expect(await fetchSummary(app)).toEqual({
       numbers: '1',
+      waiting: '',
       reasonsByNumber: { 1: '' },
       repositoryByName: {
         demo: { readAt: formatTime('13:00:00'), failure: prepareFailure({ code }) },
@@ -156,6 +158,8 @@ describe('the limit of requests', () => {
 describe('one bad repository', () => {
   it.each([
     { name: 'not valid', config: { humans: 'owner' } },
+    { name: 'without labels', config: { humans: ['owner'], riskyPaths: [] } },
+    { name: 'without risky paths', config: { ...DEFAULT_CONFIG, riskyPaths: undefined } },
     { name: 'not JSON', config: '{' },
     { name: 'missing', config: null },
   ])('does not empty the other one when its config is $name', async ({ config }) => {

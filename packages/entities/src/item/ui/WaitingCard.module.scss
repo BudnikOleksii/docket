@@ -1,0 +1,74 @@
+.card,
+.stacked {
+  position: relative;
+
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr) auto;
+
+  gap: var(--space-4) var(--space-12);
+
+  padding: var(--space-16);
+
+  background: var(--surface);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-large);
+
+  &:hover {
+    border-color: var(--outline);
+  }
+}
+
+.number {
+  padding-top: var(--space-2);
+
+  color: var(--on-surface-variant);
+}
+
+.content {
+  grid-column: 1 / -1;
+
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font: var(--type-card-title);
+  text-decoration: none;
+  color: inherit;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+
+    content: "";
+  }
+}
+
+.detail.detail {
+  margin-top: var(--space-2);
+
+  color: var(--on-surface-variant);
+}
+
+.time {
+  grid-row: 1;
+  grid-column: 2;
+
+  white-space: nowrap;
+}
+
+@media (min-width: 600px) {
+  .card {
+    grid-template-columns: var(--number-column) minmax(0, 1fr) auto;
+
+    .content {
+      grid-column: 2;
+    }
+
+    .time {
+      grid-column: 3;
+    }
+  }
+}

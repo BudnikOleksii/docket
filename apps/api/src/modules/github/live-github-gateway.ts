@@ -4,13 +4,14 @@ import { Logger } from '@nestjs/common';
 import { setTimeout as wait } from 'node:timers/promises';
 
 import type { GitHubClient } from './github-client';
-import type { GitHubGateway, MergedPullRequest, RepositoryMerges } from './github-gateway';
-import type { GitHubRepository, StoredItem, StoredRepository } from './github.repository';
+import type { GitHubGateway, RepositoryItems } from './github-gateway';
+import type { GitHubRepository, StoredRepository } from './github.repository';
 
 import { decodeAfkConfig } from './decode-afk-config';
 import { GitHubError } from './github-error';
-import { prepareMergedPullRequest } from './prepare-merged-pull-request';
+import { prepareStoredItems } from './prepare-stored-items';
 import { RepositoryReader } from './repository-reader';
+import { NO_RULES, prepareRepositoryRules } from './repository-rules';
 
 interface RepositoryKey {
   owner: string;
@@ -49,41 +50,30 @@ const waitAtMost = async (promise: Promise<void>, maxWaitMs: number): Promise<vo
   }
 };
 
-const prepareStoredPullRequest = ({ mergedAt, answers }: StoredItem): MergedPullRequest =>
-  prepareMergedPullRequest({
-    pull: answers.pull,
-    mergedAt: answers.pull.merged_at ?? mergedAt.toISOString(),
-    fileList: answers.filePageList.flatMap(({ data }) => data),
-    commentList: answers.commentPageList.flatMap(({ data }) => data),
-  });
-
-const prepareFailure = ({ failure }: StoredRepository): RepositoryMerges['failure'] =>
+const prepareFailure = ({ failure }: StoredRepository): RepositoryItems['failure'] =>
   failure && {
     code: failure.code,
     since: failure.since.toISOString(),
     limitEndsAt: failure.limitEndsAt?.toISOString() ?? null,
   };
 
-const prepareMerges = (
+const prepareRepositoryItems = (
   { owner, name }: RepositoryKey,
   stored: StoredRepository,
   mergedSince: Date,
-): RepositoryMerges => {
+): RepositoryItems => {
   const { readAt, answers, itemList } = stored;
   const state = { repository: { owner, name }, failure: prepareFailure(stored) };
+  const config = answers === undefined ? undefined : decodeAfkConfig(answers.config.data);
 
-  if (readAt === null || answers === undefined) {
-    return { ...state, readAt: null, humanLoginList: [], pullRequestList: [] };
-  }
-
-  return {
-    ...state,
-    readAt: readAt.toISOString(),
-    humanLoginList: decodeAfkConfig(answers.config.data)?.humans ?? [],
-    pullRequestList: itemList
-      .filter(({ mergedAt }) => mergedAt >= mergedSince)
-      .map(prepareStoredPullRequest),
-  };
+  return readAt === null || config === undefined
+    ? { ...state, ...NO_RULES, ...prepareStoredItems([], mergedSince), readAt: null }
+    : {
+        ...state,
+        ...prepareRepositoryRules(config),
+        ...prepareStoredItems(itemList, mergedSince),
+        readAt: readAt.toISOString(),
+      };
 };
 
 export class LiveGitHubGateway implements GitHubGateway, BeforeApplicationShutdown {
@@ -103,14 +93,14 @@ export class LiveGitHubGateway implements GitHubGateway, BeforeApplicationShutdo
     return new Date();
   }
 
-  async fetchMergedList(mergedSince: Date): Promise<RepositoryMerges[]> {
+  async fetchRepositoryList(mergedSince: Date): Promise<RepositoryItems[]> {
     const { repositoryList, gitHubRepository, maxWaitMs } = this.options;
 
     return Promise.all(
       repositoryList.map(async (repository) => {
         await waitAtMost(this.refresh(repository, mergedSince), maxWaitMs);
 
-        return prepareMerges(
+        return prepareRepositoryItems(
           repository,
           await gitHubRepository.findOrCreate(repository),
           mergedSince,

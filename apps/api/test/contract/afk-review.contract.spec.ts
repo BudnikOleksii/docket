@@ -57,6 +57,17 @@ const PASS_REVIEW = {
   ],
   mustFixList: [],
 };
+const WAITING_REQUIREMENTS = {
+  ...REQUIREMENTS,
+  deviationList: [{ item: 'B1', isCurrent: true }],
+};
+const WAITING_REVIEW = {
+  ...PASS_REVIEW,
+  itemList: [
+    { id: 'B1', status: 'deviated', note: 'The owner decides' },
+    ...PASS_REVIEW.itemList.slice(1),
+  ],
+};
 const REVIEW_CONTEXT = {
   git: { readFile: () => 'one line\n' },
   config: { project: { storyTestPattern: '**/*.stories.tsx' } },
@@ -74,8 +85,7 @@ const getKeyList = (list: readonly object[]): string[] =>
 const getSchemaKeyList = ({ shape }: { shape: object }): string[] => getKeyList([shape]);
 
 describe('a review written by the scripts of afk', () => {
-  let comment = '';
-  let passComment = '';
+  let [comment, passComment, waitingComment] = ['', '', ''];
   let statusList: unknown[] = [];
 
   beforeAll(async () => {
@@ -104,12 +114,23 @@ describe('a review written by the scripts of afk', () => {
 
     comment = writeComment(REQUIREMENTS, REVIEW);
     passComment = writeComment(PASS_REQUIREMENTS, PASS_REVIEW);
+    waitingComment = writeComment(WAITING_REQUIREMENTS, WAITING_REVIEW);
     statusList = Object.values(ITEM_STATUS);
   });
 
   it('has a marker with the verdict and the story', () => {
-    expect(parseReviewMarker(comment)).toEqual({ sha: SHA, verdict: 'changes', story: '4' });
-    expect(parseReviewMarker(passComment)).toEqual({ sha: SHA, verdict: 'pass', story: '4' });
+    expect(parseReviewMarker(comment)).toEqual({
+      sha: SHA,
+      verdict: 'changes',
+      story: '4',
+      wait: undefined,
+    });
+    expect(parseReviewMarker(passComment)).toEqual({
+      sha: SHA,
+      verdict: 'pass',
+      story: '4',
+      wait: undefined,
+    });
   });
 
   it('is readable when it passes', () => {
@@ -117,6 +138,7 @@ describe('a review written by the scripts of afk', () => {
       sha: SHA,
       verdict: 'pass',
       isReadable: true,
+      isWaitingForHuman: false,
       deviatedItemIdList: [],
     });
   });
@@ -126,7 +148,16 @@ describe('a review written by the scripts of afk', () => {
       sha: SHA,
       verdict: 'changes',
       isReadable: true,
+      isWaitingForHuman: false,
       deviatedItemIdList: ['A1'],
+    });
+  });
+
+  it('waits for the owner when only a deviated behaviour is open', () => {
+    expect(parseReviewMarker(waitingComment)).toMatchObject({ verdict: 'changes', wait: 'human' });
+    expect(parseReview(waitingComment)).toMatchObject({
+      isWaitingForHuman: true,
+      deviatedItemIdList: ['B1'],
     });
   });
 

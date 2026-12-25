@@ -15,12 +15,50 @@ export const pullSchema = z.object({
 
 export const pullListSchema = z.array(pullSchema);
 
-export const fileListSchema = z.array(
-  z.object({
-    filename: z.string(),
-    previous_filename: z.string().optional(),
-    status: z.string(),
+const labelSchema = z.object({ name: z.string() });
+
+const labelListSchema = z.array(labelSchema);
+
+const pullRepositorySchema = z.object({ full_name: z.string() });
+
+export const openPullSchema = pullSchema.extend({
+  created_at: z.iso.datetime(),
+  draft: z.boolean(),
+  labels: labelListSchema,
+  head: z.object({
+    sha: z.string(),
+    ref: z.string(),
+    /** Null when the fork was deleted. */
+    repo: pullRepositorySchema.nullable(),
   }),
+  base: z.object({ repo: pullRepositorySchema }),
+});
+
+export const openPullListSchema = z.array(openPullSchema);
+
+export const issueSchema = z.object({
+  number: z.number(),
+  title: z.string(),
+  html_url: z.string(),
+  created_at: z.iso.datetime(),
+  updated_at: z.iso.datetime(),
+  labels: labelListSchema,
+  /** GitHub lists a pull request as an issue too, and only that entry has this key. */
+  pull_request: z.object({}).optional(),
+});
+
+export const issueListSchema = z.array(issueSchema);
+
+const fileSchema = z.object({
+  filename: z.string(),
+  previous_filename: z.string().optional(),
+  status: z.string(),
+});
+
+export const fileListSchema = z.array(fileSchema);
+
+export const openFileListSchema = z.array(
+  fileSchema.extend({ additions: z.number(), deletions: z.number() }),
 );
 
 export const commentListSchema = z.array(
@@ -32,11 +70,37 @@ export const commentListSchema = z.array(
   }),
 );
 
+const eventSchema = z.object({
+  event: z.string(),
+  actor: userSchema,
+  created_at: z.string(),
+  label: labelSchema.optional(),
+});
+
+export const eventListSchema = z.array(eventSchema);
+
+export const activityListSchema = z.array(
+  z.object({ ref: z.string(), after: z.string(), timestamp: z.string() }),
+);
+
 /** The file as GitHub sends it, not decoded. */
 export const fileContentSchema = z.object({ content: z.string(), encoding: z.literal('base64') });
 
-export const afkConfigSchema = z.object({ humans: z.array(z.string()) });
+const projectSchema = z.object({ branchPrefix: z.string().optional() });
+
+export const afkConfigSchema = z.object({
+  humans: z.array(z.string()),
+  labels: z.object({ approved: z.string(), needsHuman: z.string(), needsInput: z.string() }),
+  riskyPaths: z.array(z.string()),
+  project: projectSchema.optional(),
+});
 
 export type Pull = z.infer<typeof pullSchema>;
 export type FileList = z.infer<typeof fileListSchema>;
 export type CommentList = z.infer<typeof commentListSchema>;
+export type OpenPull = z.infer<typeof openPullSchema>;
+export type OpenFileList = z.infer<typeof openFileListSchema>;
+export type Issue = z.infer<typeof issueSchema>;
+export type EventList = z.infer<typeof eventListSchema>;
+export type ActivityList = z.infer<typeof activityListSchema>;
+export type AfkConfig = z.infer<typeof afkConfigSchema>;

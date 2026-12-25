@@ -13,6 +13,7 @@ import type {
   QueuePullRequestDto,
   QueueResponseDto,
   QueueRowDto,
+  WaitingItemDto,
 } from '@docket/core/src/api-contract/types.gen';
 
 import { readMessages } from './read-messages';
@@ -91,18 +92,33 @@ export const prepareDay = ({
   quietList,
 });
 
+export const prepareWaitingItem = ({
+  number = DEFAULT_NUMBER,
+  name = 'supertool',
+  waitingSince = '2026-12-24T12:53:00Z',
+}: PullRequestValues & { waitingSince?: string } = {}): WaitingItemDto => ({
+  repository: { owner: 'owner', name },
+  number,
+  title: `feat: waits ${number}`,
+  url: `https://github.com/owner/${name}/issues/${number}`,
+  waitingSince,
+  reason: { code: 'QUESTION_TO_ANSWER' },
+});
+
 export const prepareRepository = ({
   name = 'supertool',
   readAt = '2026-12-24T13:00:00Z',
-}: Partial<Pick<CheckedRepositoryDto, 'name' | 'readAt'>> = {}): CheckedRepositoryDto => ({
+  failure = null,
+}: Partial<Omit<CheckedRepositoryDto, 'owner'>> = {}): CheckedRepositoryDto => ({
   owner: 'owner',
   name,
   readAt,
-  failure: null,
+  failure,
 });
 
 export const prepareAnswer = (overrides: Partial<QueueResponseDto> = {}): QueueResponseDto => ({
   repositoryList: [prepareRepository()],
+  waitingList: [],
   dayList: [prepareDay({ rowList: [prepareRow()] })],
   ...overrides,
 });

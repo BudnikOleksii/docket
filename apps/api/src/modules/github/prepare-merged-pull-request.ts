@@ -1,6 +1,8 @@
 import type { MergedPullRequest } from './github-gateway';
 import type { CommentList, FileList, Pull } from './github-response.schema';
 
+import { prepareCommentList } from './prepare-comment-list';
+
 interface PrepareMergedPullRequestOptions {
   pull: Pull;
   mergedAt: string;
@@ -26,10 +28,5 @@ export const prepareMergedPullRequest = ({
     previousPath: file.previous_filename,
     status: file.status,
   })),
-  commentList: commentList.map((comment) => ({
-    id: comment.id,
-    authorLogin: comment.user?.login ?? null,
-    createdAt: comment.created_at,
-    body: comment.body,
-  })),
+  commentList: prepareCommentList(commentList),
 });

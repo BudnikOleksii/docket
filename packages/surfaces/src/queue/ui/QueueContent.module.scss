@@ -1,11 +1,18 @@
+.merged {
+  margin-top: var(--space-48);
+}
+
 .empty {
   margin-top: var(--space-24);
+}
 
-  overflow-wrap: anywhere;
+.emptyTitle.emptyTitle {
+  font-weight: var(--font-weight-strong);
 }
 
 .note.note {
   margin-top: var(--space-4);
 
   color: var(--on-surface-variant);
+  overflow-wrap: anywhere;
 }

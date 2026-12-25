@@ -5,7 +5,7 @@ import type { BackendApi } from '@docket/core/src/ports/backend-api';
 
 import { prepareQueueQuery } from './prepare-queue-query';
 
-const ANSWER = { repositoryList: [], dayList: [] };
+const ANSWER = { repositoryList: [], waitingList: [], dayList: [] };
 const TIME_ZONE = 'Europe/Kyiv';
 
 describe('prepareQueueQuery', () => {

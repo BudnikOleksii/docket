@@ -2,9 +2,11 @@ import { z } from 'zod';
 
 import type { ObjectValuesUnion } from '@docket/core/src/primitives/utility-types/object-values-union';
 
+import { parseMarker } from './afk-marker';
+
 const DATA_VERSION = 1;
 const REVIEW_KIND = 'review';
-const MARKER_LINE_PATTERN = /^<!-- afk:(?<entries>[^\n]*?) -->(?:\r?\n|$)/u;
+const WAIT_FOR_HUMAN = 'human';
 const LINE_BREAK_PATTERN = /\r?\n/u;
 const DATA_PREFIX = '<!-- afk-data:';
 const DATA_SUFFIX = ' -->';
@@ -32,6 +34,7 @@ const markerSchema = z.object({
   sha: z.string(),
   verdict: z.string().optional(),
   story: z.string().optional(),
+  wait: z.string().optional(),
 });
 
 export const reviewItemSchema = z.object({
@@ -64,37 +67,23 @@ interface ReviewMarker {
   sha: string;
   verdict: string | undefined;
   story: string | undefined;
+  wait: string | undefined;
 }
 
 export interface Review {
   sha: string;
   verdict: ReviewVerdict | undefined;
   isReadable: boolean;
+  isWaitingForHuman: boolean;
   deviatedItemIdList: string[];
 }
 
-const parseMarkerEntry = (token: string): [string, string] => {
-  const [key = '', ...valuePartList] = token.split('=');
-
-  return [key, valuePartList.join('=')];
-};
-
 export const parseReviewMarker = (body: string): ReviewMarker | undefined => {
-  const entryText = MARKER_LINE_PATTERN.exec(body)?.groups?.['entries'];
-
-  if (entryText === undefined) {
-    return undefined;
-  }
-
-  const entryList = entryText
-    .split(/\s+/u)
-    .map((token) => parseMarkerEntry(token))
-    .filter(([, value]) => value !== '');
-  const { data } = markerSchema.safeParse(Object.fromEntries(entryList));
+  const { data } = markerSchema.safeParse(parseMarker(body));
 
   return data === undefined
     ? undefined
-    : { sha: data.sha, verdict: data.verdict, story: data.story };
+    : { sha: data.sha, verdict: data.verdict, story: data.story, wait: data.wait };
 };
 
 const parseVerdict = (value: string | undefined): ReviewVerdict | undefined =>
@@ -139,6 +128,7 @@ export const parseReview = (body: string): Review | undefined => {
     sha,
     verdict,
     isReadable,
+    isWaitingForHuman: marker.wait === WAIT_FOR_HUMAN,
     deviatedItemIdList: isReadable && data !== undefined ? getDeviatedItemIdList(data) : [],
   };
 };

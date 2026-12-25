@@ -34,6 +34,71 @@ export type CheckedRepositoryDto = {
     failure: RepositoryFailureDto | null;
 };
 
+export type ApprovalNeededReasonDto = {
+    code: 'APPROVAL_NEEDED';
+    /**
+     * Added and deleted lines of the risky files
+     */
+    riskyLineCount: number;
+    riskyKindList: Array<'AGENT_RULES' | 'DATABASE_MIGRATION'>;
+    /**
+     * Directories of the risky files without a kind; a file in the root is its name
+     */
+    riskyDirectoryList: Array<string>;
+};
+
+export type DeviationToAcceptReasonDto = {
+    code: 'DEVIATION_TO_ACCEPT';
+    /**
+     * Empty when the review cannot be read
+     */
+    itemIdList: Array<string>;
+};
+
+export type AgentStoppedReasonDto = {
+    code: 'AGENT_STOPPED';
+    /**
+     * Story items with an open deviation
+     */
+    itemIdList: Array<string>;
+    /**
+     * The first sentence of the last report, raw Markdown
+     */
+    reportSentence: string | null;
+};
+
+export type QuestionToAnswerReasonDto = {
+    code: 'QUESTION_TO_ANSWER';
+};
+
+export type QueueRepositoryDto = {
+    owner: string;
+    name: string;
+};
+
+export type WaitingItemDto = {
+    repository: QueueRepositoryDto;
+    number: number;
+    title: string;
+    /**
+     * The address on GitHub
+     */
+    url: string;
+    /**
+     * When the reason began
+     */
+    waitingSince: string;
+    reason: ({
+        code: 'APPROVAL_NEEDED';
+    } & ApprovalNeededReasonDto) | ({
+        code: 'DEVIATION_TO_ACCEPT';
+    } & DeviationToAcceptReasonDto) | ({
+        code: 'AGENT_STOPPED';
+    } & AgentStoppedReasonDto) | ({
+        code: 'QUESTION_TO_ANSWER';
+    } & QuestionToAnswerReasonDto);
+};
+
 export type QuestionNotAnsweredReasonDto = {
     code: 'QUESTION_NOT_ANSWERED';
     questionCount: number;
@@ -59,11 +124,6 @@ export type MergedPastReviewReasonDto = {
 export type UserCanNoticeReasonDto = {
     code: 'USER_CAN_NOTICE';
     capabilityList: Array<string>;
-};
-
-export type QueueRepositoryDto = {
-    owner: string;
-    name: string;
 };
 
 export type QueueRowDto = {
@@ -98,6 +158,10 @@ export type QueueDayDto = {
 
 export type QueueResponseDto = {
     repositoryList: Array<CheckedRepositoryDto>;
+    /**
+     * The oldest first
+     */
+    waitingList: Array<WaitingItemDto>;
     dayList: Array<QueueDayDto>;
 };
 

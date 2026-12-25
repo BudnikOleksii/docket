@@ -9,9 +9,9 @@ export const itemSnapshotTable = pgTable(
       .notNull()
       .references(() => repositoryTable.id, { onDelete: 'cascade' }),
     number: integer('number').notNull(),
-    headSha: text('head_sha').notNull(),
+    headSha: text('head_sha'),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
-    mergedAt: timestamp('merged_at', { withTimezone: true }).notNull(),
+    mergedAt: timestamp('merged_at', { withTimezone: true }),
     readAt: timestamp('read_at', { withTimezone: true }).notNull(),
     answers: jsonb('answers').$type<unknown>().notNull(),
   },

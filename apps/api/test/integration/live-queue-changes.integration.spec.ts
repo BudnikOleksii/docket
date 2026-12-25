@@ -118,7 +118,7 @@ describe('more than one page', () => {
     const app = await start();
 
     expect(await fetchSummary(app)).toMatchObject({ numbers: '0' });
-    expect(github.pathList.filter((path) => path.includes('/pulls?'))).toEqual(
+    expect(github.pathList.filter((path) => path.includes('/pulls?state=closed'))).toEqual(
       ['1', '2'].map(
         (page) =>
           `/repos/owner/demo/pulls?state=closed&sort=updated&direction=desc&per_page=100&page=${page}`,
