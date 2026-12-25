@@ -4,24 +4,12 @@
     "title": "{count, plural, one {# waits for you} other {# wait for you}}",
     "nothing": "Nothing waits for you",
     "notKnown": "What waits for you is not known",
-    "failed": "Could not be read: {repositories}.",
-    "time": {
-      "justNow": "just now",
-      "minutes": "{minutes} min",
-      "hours": "{hours} h",
-      "hoursAndMinutes": "{hours} h {minutes} min",
-      "days": "{days} d",
-      "daysAndHours": "{days} d {hours} h"
-    }
+    "failed": "Could not be read: {repositories}."
   },
   "merged": "Merged without you",
   "hint": "What may need a look. The rest is in the quiet line.",
   "loading": "Loading the queue",
   "notRead": "Not read yet: {repositories}.",
-  "age": {
-    "updated": "Updated {age}",
-    "justNow": "just now"
-  },
   "day": {
     "today": "Today, {date}",
     "yesterday": "Yesterday, {date}",
@@ -31,10 +19,5 @@
   "empty": {
     "title": "Nothing was merged in the last seven days",
     "checked": "Checked {age} in {repositories}."
-  },
-  "failure": {
-    "noAnswer": "The API does not answer.",
-    "olderData": "The API does not answer. This is the data of {time}.",
-    "tryAgain": "Try again"
   }
 }

@@ -5,6 +5,8 @@ import type { WaitingItemDto } from '@docket/core/src/api-contract/types.gen';
 import { Badge, BADGE_TONE } from '@docket/ui/src/badge/Badge';
 import { Typography } from '@docket/ui/src/typography/Typography';
 
+import type { ItemLinkProps } from './item-link-props';
+
 import { GITHUB_LANGUAGE } from './github-language';
 import classes from './WaitingCard.module.scss';
 import { WaitingReasonText } from './WaitingReasonText';
@@ -13,6 +15,7 @@ export interface WaitingCardProps {
   item: WaitingItemDto;
   waitingTime: string;
   isRepositoryShown: boolean;
+  ItemLink: FC<ItemLinkProps>;
 }
 
 const PART_SEPARATOR = ' · ';
@@ -21,6 +24,7 @@ export const WaitingCard: FC<WaitingCardProps> = ({
   item: { repository, number, title, url, reason },
   waitingTime,
   isRepositoryShown,
+  ItemLink,
 }) => {
   const reportSentence =
     reason.code === WAITING_REASON_CODE.AgentStopped ? reason.reportSentence : null;
@@ -31,9 +35,15 @@ export const WaitingCard: FC<WaitingCardProps> = ({
         {isRepositoryShown ? `${repository.name} #${number}` : `#${number}`}
       </Typography>
       <div className={classes['content']}>
-        <a className={classes['title']} href={url}>
-          <WaitingReasonText reason={reason} />
-        </a>
+        {reason.code === WAITING_REASON_CODE.ApprovalNeeded ? (
+          <ItemLink className={classes['title']} number={number} repository={repository}>
+            <WaitingReasonText reason={reason} />
+          </ItemLink>
+        ) : (
+          <a className={classes['title']} href={url}>
+            <WaitingReasonText reason={reason} />
+          </a>
+        )}
         <Typography className={classes['detail']} variant="text">
           <span lang={GITHUB_LANGUAGE}>{title}</span>
           {reportSentence !== null && (

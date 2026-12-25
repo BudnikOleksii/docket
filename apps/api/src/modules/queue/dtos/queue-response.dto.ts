@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-import { CheckedRepositoryDto } from './checked-repository.dto';
+import { CheckedRepositoryDto } from '../../../shared/dtos/checked-repository.dto';
 import { QueueDayDto } from './queue-day.dto';
 import { WaitingItemDto } from './waiting-item.dto';
 

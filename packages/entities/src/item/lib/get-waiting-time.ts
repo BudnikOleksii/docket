@@ -12,7 +12,7 @@ const WAITING_UNIT = {
 
 type WaitingUnit = ObjectValuesUnion<typeof WAITING_UNIT>;
 
-interface GetWaitingTimeOptions {
+export interface GetWaitingTimeOptions {
   since: Date;
   now: Date;
 }

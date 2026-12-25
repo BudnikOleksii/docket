@@ -1,0 +1,35 @@
+.file {
+  overflow: hidden;
+
+  background: var(--surface);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-large);
+}
+
+.head.head {
+  padding: var(--space-8) var(--space-12);
+
+  font: var(--type-code);
+  color: inherit;
+
+  outline-offset: calc(-1 * var(--space-2));
+}
+
+.path {
+  flex: 1;
+
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.counts {
+  color: var(--on-surface-variant);
+  white-space: nowrap;
+}
+
+.fallback {
+  padding: var(--space-12);
+
+  border-top: 1px solid var(--outline-variant);
+}

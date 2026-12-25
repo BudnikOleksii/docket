@@ -9,12 +9,15 @@ export type DisclosureProps = PropsWithChildren<{
   label: ReactNode;
   defaultOpen?: boolean;
   toggleClassName?: string | undefined;
+  /** Makes the label a heading of the page. */
+  headingElement?: 'h2' | 'h3';
 }>;
 
 export const Disclosure: FC<DisclosureProps> = ({
   label,
   defaultOpen = false,
   toggleClassName,
+  headingElement: Heading,
   children,
 }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
@@ -24,20 +27,24 @@ export const Disclosure: FC<DisclosureProps> = ({
     setIsOpen((wasOpen) => !wasOpen);
   };
 
+  const toggle = (
+    <button
+      aria-controls={contentId}
+      aria-expanded={isOpen}
+      className={joinClassNames(classes['toggle'], toggleClassName)}
+      type="button"
+      onClick={handleClick}
+    >
+      <svg aria-hidden className={classes['mark']} viewBox="0 0 12 12">
+        <path d="M3.5 1 8.5 6 3.5 11" />
+      </svg>
+      {label}
+    </button>
+  );
+
   return (
     <div>
-      <button
-        aria-controls={contentId}
-        aria-expanded={isOpen}
-        className={joinClassNames(classes['toggle'], toggleClassName)}
-        type="button"
-        onClick={handleClick}
-      >
-        <svg aria-hidden className={classes['mark']} viewBox="0 0 12 12">
-          <path d="M3.5 1 8.5 6 3.5 11" />
-        </svg>
-        {label}
-      </button>
+      {Heading === undefined ? toggle : <Heading className={classes['heading']}>{toggle}</Heading>}
       <div hidden={!isOpen} id={contentId}>
         {children}
       </div>

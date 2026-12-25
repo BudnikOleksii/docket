@@ -1,12 +1,3 @@
-import type { ReactElement } from 'react';
-
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render } from '@testing-library/react';
-import { IntlProvider } from 'use-intl';
-import { vi } from 'vitest';
-
-import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
-import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type {
   CheckedRepositoryDto,
   QueueDayDto,
@@ -16,49 +7,7 @@ import type {
   WaitingItemDto,
 } from '@docket/core/src/api-contract/types.gen';
 
-import { readMessages } from './read-messages';
-
-const MINUTE_MS = 60_000;
-const NO_TIME = 0;
 const DEFAULT_NUMBER = 131;
-
-interface AdvanceTimeOptions {
-  minutes?: number;
-  milliseconds?: number;
-}
-
-export const advanceTime = async ({
-  minutes = NO_TIME,
-  milliseconds = NO_TIME,
-}: AdvanceTimeOptions = {}): Promise<void> => {
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(minutes * MINUTE_MS + milliseconds);
-  });
-};
-
-interface RenderQueueOptions {
-  screenElement: ReactElement;
-  locale?: LocaleCode;
-}
-
-export const renderQueue = async ({
-  screenElement,
-  locale = 'en',
-}: RenderQueueOptions): Promise<void> => {
-  render(
-    <IntlProvider
-      locale={locale}
-      messages={{
-        ...readMessages(locale, I18N_NAMESPACE.item),
-        ...readMessages(locale, I18N_NAMESPACE.queue),
-      }}
-      timeZone="Europe/Kyiv"
-    >
-      <QueryClientProvider client={new QueryClient()}>{screenElement}</QueryClientProvider>
-    </IntlProvider>,
-  );
-  await advanceTime();
-};
 
 interface PullRequestValues {
   number?: number;

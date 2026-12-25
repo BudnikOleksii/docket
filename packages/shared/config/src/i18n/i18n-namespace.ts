@@ -2,5 +2,6 @@
 export const I18N_NAMESPACE = {
   homePage: 'homePage',
   item: 'item',
+  itemPage: 'itemPage',
   queue: 'queue',
 } as const;

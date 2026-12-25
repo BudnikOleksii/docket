@@ -17,6 +17,81 @@ const FAILURE = {
   limitEndsAt: null,
 };
 
+const HEAD_SHA = '98b3f4cbbbeb24f8336597e57186ec8e37f265f7';
+const prepareFile = (path: string) => ({
+  path,
+  status: 'modified',
+  addedCount: 2,
+  deletedCount: 1,
+  lineCount: 3,
+  patch: null,
+});
+const preparePull = (marker: string) => ({
+  number: 5,
+  title: 'title',
+  url: 'https://github.com/owner/demo/pull/5',
+  createdAt: '2026-12-24T08:00:00Z',
+  labelNameList: ['needs human'],
+  labelEventList: [],
+  commentList: [
+    {
+      id: 1,
+      authorLogin: 'owner',
+      createdAt: '2026-12-24T10:00:00Z',
+      body: `<!-- afk:role=code-reviewer agent=code-reviewer-1 kind=review ${marker} -->`,
+    },
+  ],
+  authorLogin: 'owner',
+  isDraft: false,
+  isFromFork: false,
+  branch: 'DOCKET-2/x',
+  headSha: HEAD_SHA,
+  headPushedAt: null,
+  fileList: [prepareFile('scripts/afk/a.mjs'), prepareFile('docs/a.md')],
+});
+const STORY = {
+  number: 2,
+  title: 'story',
+  url: 'https://github.com/owner/demo/issues/2',
+  createdAt: '2026-12-24T08:00:00Z',
+  labelNameList: [],
+  labelEventList: [],
+  commentList: [
+    {
+      id: 2,
+      authorLogin: 'owner',
+      createdAt: '2026-12-24T09:00:00Z',
+      body: '<!-- afk:role=team-lead agent=team-lead-1 kind=deviation item=A2 of=x -->',
+    },
+  ],
+};
+
+const prepareService = (marker = `sha=${HEAD_SHA} verdict=pass`) => {
+  const fetchRepository = vi.fn(async ({ name }: { name: string }) =>
+    name === 'demo'
+      ? {
+          repository: { owner: 'owner', name: 'demo' },
+          readAt: '2026-12-24T12:55:00Z',
+          failure: FAILURE,
+          humanLoginList: ['owner'],
+          ...NOTHING_OPEN,
+          riskyPathList: ['scripts/afk/**'],
+          branchPrefix: 'DOCKET-',
+          pullRequestList: [],
+          openPullRequestList: [preparePull(marker)],
+          openIssueList: [STORY],
+        }
+      : undefined,
+  );
+  const gitHubService = {
+    getNow: () => new Date('2026-12-24T13:00:00Z'),
+    fetchRepository,
+  } as unknown as GitHubService;
+
+  return { fetchRepository, service: new QueueService(gitHubService) };
+};
+const KEY = { owner: 'owner', name: 'demo', number: '5' };
+
 describe('QueueService', () => {
   it('asks for the merges of the last eight days and returns the days', async () => {
     const fetchRepositoryList = vi.fn(async () => [
@@ -140,5 +215,64 @@ describe('QueueService', () => {
     ]);
     expect(dayList).toHaveLength(1);
     expect(dayList[0]?.rowList.map(({ repository }) => repository.name)).toEqual(['busy']);
+  });
+});
+
+describe('one open pull request', () => {
+  it('has the reason of the queue, its review and its risky files, from the window of the queue', async () => {
+    const { fetchRepository, service } = prepareService();
+
+    expect(await service.fetchPullRequest(KEY)).toMatchObject({
+      repository: {
+        owner: 'owner',
+        name: 'demo',
+        readAt: '2026-12-24T12:55:00Z',
+        failure: FAILURE,
+      },
+      state: {
+        pullRequest: { number: 5, headSha: HEAD_SHA },
+        reason: { code: 'APPROVAL_NEEDED', riskyLineCount: 3 },
+        headReview: { state: 'PASSED', createdAt: '2026-12-24T10:00:00Z' },
+        riskyFileList: [{ path: 'scripts/afk/a.mjs' }],
+      },
+    });
+    expect(fetchRepository).toHaveBeenCalledWith({
+      owner: 'owner',
+      name: 'demo',
+      mergedSince: new Date('2026-12-16T13:00:00Z'),
+    });
+  });
+
+  it.each([
+    [`sha=${HEAD_SHA} verdict=pass story=4`, 'PASSED'],
+    [`sha=${HEAD_SHA} verdict=changes`, 'CHANGES_REQUESTED'],
+    [`sha=${HEAD_SHA} verdict=maybe`, 'NOT_READABLE'],
+  ])('calls a review with "%s" %s', async (marker, state) => {
+    const answer = await prepareService(marker).service.fetchPullRequest(KEY);
+
+    expect(answer?.state?.headReview).toEqual({ state, createdAt: '2026-12-24T10:00:00Z' });
+  });
+
+  it('has no review of an older commit, and reads the story for the reason', async () => {
+    const { service } = prepareService('sha=old verdict=pass');
+    const answer = await service.fetchPullRequest(KEY);
+
+    expect(answer?.state).toMatchObject({
+      headReview: null,
+      reason: { code: 'AGENT_STOPPED', itemIdList: ['A2'] },
+    });
+  });
+
+  it.each(['2', '05', '5.0', 'abc', ''])('has no state for the number "%s"', async (number) => {
+    expect(await prepareService().service.fetchPullRequest({ ...KEY, number })).toMatchObject({
+      repository: { name: 'demo' },
+      state: undefined,
+    });
+  });
+
+  it('is nothing in a repository that Docket does not read', async () => {
+    const { service } = prepareService();
+
+    expect(await service.fetchPullRequest({ ...KEY, name: 'other' })).toBeUndefined();
   });
 });

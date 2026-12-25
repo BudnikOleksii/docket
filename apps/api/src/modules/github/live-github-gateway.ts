@@ -4,9 +4,10 @@ import { Logger } from '@nestjs/common';
 import { setTimeout as wait } from 'node:timers/promises';
 
 import type { GitHubClient } from './github-client';
-import type { GitHubGateway, RepositoryItems } from './github-gateway';
+import type { FetchRepositoryOptions, GitHubGateway, RepositoryItems } from './github-gateway';
 import type { GitHubRepository, StoredRepository } from './github.repository';
 
+import { checkIsSameRepository } from './check-is-same-repository';
 import { decodeAfkConfig } from './decode-afk-config';
 import { GitHubError } from './github-error';
 import { prepareStoredItems } from './prepare-stored-items';
@@ -94,24 +95,38 @@ export class LiveGitHubGateway implements GitHubGateway, BeforeApplicationShutdo
   }
 
   async fetchRepositoryList(mergedSince: Date): Promise<RepositoryItems[]> {
-    const { repositoryList, gitHubRepository, maxWaitMs } = this.options;
-
     return Promise.all(
-      repositoryList.map(async (repository) => {
-        await waitAtMost(this.refresh(repository, mergedSince), maxWaitMs);
-
-        return prepareRepositoryItems(
-          repository,
-          await gitHubRepository.findOrCreate(repository),
-          mergedSince,
-        );
-      }),
+      this.options.repositoryList.map(async (repository) =>
+        this.fetchItems(repository, mergedSince),
+      ),
     );
+  }
+
+  async fetchRepository({
+    mergedSince,
+    ...key
+  }: FetchRepositoryOptions): Promise<RepositoryItems | undefined> {
+    const repository = this.options.repositoryList.find((entry) =>
+      checkIsSameRepository(entry, key),
+    );
+
+    return repository === undefined ? undefined : this.fetchItems(repository, mergedSince);
   }
 
   async beforeApplicationShutdown(): Promise<void> {
     this.shutdown.abort();
     await Promise.all(this.refreshByRepository.values());
+  }
+
+  private async fetchItems(repository: RepositoryKey, mergedSince: Date): Promise<RepositoryItems> {
+    const { gitHubRepository, maxWaitMs } = this.options;
+    await waitAtMost(this.refresh(repository, mergedSince), maxWaitMs);
+
+    return prepareRepositoryItems(
+      repository,
+      await gitHubRepository.findOrCreate(repository),
+      mergedSince,
+    );
   }
 
   /** Requests at the same time get the same promise, so they cause one reading. It never rejects. */

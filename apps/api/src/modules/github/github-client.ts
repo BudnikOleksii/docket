@@ -9,6 +9,7 @@ import type { StoredAnswer } from './stored-answer.schema';
 
 import { createOctokit } from './create-octokit';
 import { convertToGitHubError, GitHubError } from './github-error';
+import { replaceNullCharacters } from './replace-null-characters';
 
 type OctokitResponse = Awaited<ReturnType<Octokit['request']>>;
 
@@ -41,7 +42,7 @@ const parseAnswer = <T>(
     throw new GitHubError({ code: REPOSITORY_FAILURE_CODE.GitHubNotAnswering, status });
   }
 
-  const parsed = schema.safeParse(data);
+  const parsed = schema.safeParse(replaceNullCharacters(data));
 
   if (!parsed.success) {
     throw new GitHubError({ code: REPOSITORY_FAILURE_CODE.AnswerNotReadable, status });

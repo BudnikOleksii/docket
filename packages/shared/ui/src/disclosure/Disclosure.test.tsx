@@ -60,4 +60,16 @@ describe('Disclosure', () => {
     expect(screen.getByText(CONTENT)).toBeVisible();
     expect(screen.getByRole('button', { name: LABEL })).toHaveAttribute('aria-expanded', 'true');
   });
+
+  it('is a heading of the page when it is asked to', () => {
+    render(
+      <Disclosure headingElement="h2" label={LABEL}>
+        {CONTENT}
+      </Disclosure>,
+    );
+
+    expect(screen.getByRole('heading', { level: 2, name: LABEL })).toContainElement(
+      screen.getByRole('button', { name: LABEL }),
+    );
+  });
 });

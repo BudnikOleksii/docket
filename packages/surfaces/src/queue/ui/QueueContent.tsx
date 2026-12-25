@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from 'use-intl';
 
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import type { QueueResponseDto } from '@docket/core/src/api-contract/types.gen';
+import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
 
 import { checkIsNothingWaiting, getRepositoryNames } from '../lib/repository-state';
 import { MergedSection } from './MergedSection';
@@ -15,12 +16,13 @@ export interface QueueContentProps {
   age: string | undefined;
   now: Date;
   timeZone: string;
+  ItemLink: FC<ItemLinkProps>;
 }
 
 const EMPTY_LENGTH = 0;
 const ONE_REPOSITORY = 1;
 
-export const QueueContent: FC<QueueContentProps> = ({ queue, age, now, timeZone }) => {
+export const QueueContent: FC<QueueContentProps> = ({ queue, age, now, timeZone, ItemLink }) => {
   const translate = useTranslations(I18N_NAMESPACE.queue);
   const format = useFormatter();
   const { repositoryList, waitingList, dayList } = queue;
@@ -38,7 +40,12 @@ export const QueueContent: FC<QueueContentProps> = ({ queue, age, now, timeZone 
     <>
       <QueueNotes checkedText={isNothingWaiting ? checkedText : undefined} queue={queue} />
       {waitingList.length > EMPTY_LENGTH && (
-        <WaitingList isRepositoryShown={isRepositoryShown} now={now} waitingList={waitingList} />
+        <WaitingList
+          ItemLink={ItemLink}
+          isRepositoryShown={isRepositoryShown}
+          now={now}
+          waitingList={waitingList}
+        />
       )}
       {!isNothingRead && (
         <MergedSection

@@ -4,8 +4,7 @@ import { useNow, useTimeZone } from 'use-intl';
 import type { QueueResponseDto } from '@docket/core/src/api-contract/types.gen';
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
 import { prepareQueueQuery } from '@docket/entities/src/item/api/prepare-queue-query';
-
-import { getLaterTime, getOldestReadAt } from '../lib/data-age';
+import { getLaterTime, getOldestReadAt } from '@docket/entities/src/item/lib/data-age';
 
 interface QueueState {
   queue: QueueResponseDto | undefined;
@@ -19,7 +18,7 @@ interface QueueState {
 const CLOCK_INTERVAL_MS = 60_000;
 const FALLBACK_TIME_ZONE = 'UTC';
 
-export const useQueue = (backendApi: BackendApi): QueueState => {
+export const useQueue = (backendApi: Pick<BackendApi, 'fetchQueue'>): QueueState => {
   const clock = useNow({ updateInterval: CLOCK_INTERVAL_MS });
   const timeZone = useTimeZone() ?? FALLBACK_TIME_ZONE;
   const { data, dataUpdatedAt, isError, refetch } = useQuery(

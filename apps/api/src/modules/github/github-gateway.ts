@@ -9,7 +9,12 @@ interface ChangedFile {
 }
 
 interface ReviewedFile extends ChangedFile {
+  addedCount: number;
+  deletedCount: number;
+  /** Added and deleted lines. */
   lineCount: number;
+  /** The unified diff without a file header; null when GitHub sends none. */
+  patch: string | null;
 }
 
 interface IssueComment {
@@ -81,8 +86,16 @@ export interface RepositoryItems extends RepositoryRules {
   openIssueList: OpenIssue[];
 }
 
+export interface FetchRepositoryOptions {
+  owner: string;
+  name: string;
+  mergedSince: Date;
+}
+
 export interface GitHubGateway {
   getNow: () => Date;
   /** The merges since `mergedSince` and everything that is open, from one reading. */
   fetchRepositoryList: (mergedSince: Date) => Promise<RepositoryItems[]>;
+  /** The same for one repository, or nothing when Docket does not read it. */
+  fetchRepository: (options: FetchRepositoryOptions) => Promise<RepositoryItems | undefined>;
 }

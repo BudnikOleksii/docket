@@ -1,0 +1,60 @@
+import type { FC, ReactNode } from 'react';
+
+import { useTranslations } from 'use-intl';
+
+import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
+import type { RiskyFileGroup } from '@docket/config/src/item/risky-file-group';
+import { RISKY_FILE_GROUP } from '@docket/config/src/item/risky-file-group';
+import type { RiskyFileDto } from '@docket/core/src/api-contract/types.gen';
+import { Disclosure } from '@docket/ui/src/disclosure/Disclosure';
+
+import { getLineCount } from '../lib/get-line-count';
+import classes from './FileGroup.module.scss';
+import { RiskyFile } from './RiskyFile';
+
+export interface FileGroupProps {
+  group: RiskyFileGroup;
+  fileList: readonly RiskyFileDto[];
+}
+
+const EMPTY_LENGTH = 0;
+
+const MESSAGE_KEY_BY_GROUP = {
+  [RISKY_FILE_GROUP.Rules]: 'rules',
+  [RISKY_FILE_GROUP.Code]: 'code',
+  [RISKY_FILE_GROUP.Tests]: 'tests',
+} as const;
+
+const renderLabel = (name: string, counts: string): ReactNode => (
+  <span className={classes['label']}>
+    <span className={classes['name']}>{name}</span> <span>{counts}</span>
+  </span>
+);
+
+export const FileGroup: FC<FileGroupProps> = ({ group, fileList }) => {
+  const translate = useTranslations(I18N_NAMESPACE.itemPage);
+
+  if (fileList.length === EMPTY_LENGTH) {
+    return null;
+  }
+
+  const name = translate(`group.${MESSAGE_KEY_BY_GROUP[group]}`);
+  const counts = translate('counts', {
+    fileCount: fileList.length,
+    lineCount: getLineCount(fileList),
+  });
+
+  return (
+    <Disclosure
+      defaultOpen={group !== RISKY_FILE_GROUP.Tests}
+      headingElement="h2"
+      label={renderLabel(name, counts)}
+    >
+      <div className={classes['files']}>
+        {fileList.map((file) => (
+          <RiskyFile key={file.path} file={file} />
+        ))}
+      </div>
+    </Disclosure>
+  );
+};

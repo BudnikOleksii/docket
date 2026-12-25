@@ -22,6 +22,7 @@
   --type-text: 400 14px/20px var(--font-sans);
   --type-note: 400 13px/18px var(--font-sans);
   --type-code: 400 13px/20px var(--font-mono);
+  --type-diff: 400 12px/18px var(--font-mono);
 
   --radius-small: 4px;
   --radius-medium: 6px;
@@ -32,11 +33,16 @@
   --skeleton-height: 14px;
   --bar-height: 56px;
   --page-width: 880px;
+  --page-width-wide: 1200px;
   --number-column: 56px;
+  --diff-number-column: 34px;
+  --diff-sign-column: 20px;
 }
 
 @media (min-width: 600px) {
   :root {
+    --type-diff: 400 12.5px/20px var(--font-mono);
+    --diff-number-column: 44px;
     --type-title: var(--font-weight-strong) 28px/34px var(--font-sans);
   }
 }

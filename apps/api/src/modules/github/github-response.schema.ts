@@ -58,7 +58,12 @@ const fileSchema = z.object({
 export const fileListSchema = z.array(fileSchema);
 
 export const openFileListSchema = z.array(
-  fileSchema.extend({ additions: z.number(), deletions: z.number() }),
+  fileSchema.extend({
+    additions: z.number(),
+    deletions: z.number(),
+    /** GitHub leaves it out for a binary file and for a large diff. */
+    patch: z.string().optional(),
+  }),
 );
 
 export const commentListSchema = z.array(

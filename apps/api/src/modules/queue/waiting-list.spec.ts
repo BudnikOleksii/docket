@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type {
+  DiffFile,
   LabelEvent,
   OpenIssue,
   OpenPullRequest,
@@ -73,6 +74,15 @@ const prepareIssue = (issue: Partial<OpenIssue> = {}): OpenIssue => ({
   ...issue,
 });
 
+const prepareFile = (path: string): DiffFile => ({
+  path,
+  status: 'modified',
+  addedCount: 2,
+  deletedCount: 1,
+  lineCount: 3,
+  patch: null,
+});
+
 /** It has a passed review of its head commit from 10:00 and no risky file. */
 const preparePull = (pull: Partial<OpenPullRequest> = {}): OpenPullRequest => ({
   number: 5,
@@ -88,11 +98,11 @@ const preparePull = (pull: Partial<OpenPullRequest> = {}): OpenPullRequest => ({
   branch: 'DOCKET-4/a-story',
   headSha: HEAD_SHA,
   headPushedAt: formatTime('09:00'),
-  fileList: [{ path: 'src/index.ts', status: 'modified', lineCount: 2 }],
+  fileList: [prepareFile('src/index.ts')],
   ...pull,
 });
 
-const RISKY_FILE_LIST = [{ path: 'scripts/afk/a.mjs', status: 'modified', lineCount: 3 }];
+const RISKY_FILE_LIST = [prepareFile('scripts/afk/a.mjs')];
 
 const prepareRiskyPull = (pull: Partial<OpenPullRequest> = {}): OpenPullRequest =>
   preparePull({ fileList: RISKY_FILE_LIST, ...pull });
@@ -167,7 +177,7 @@ describe('approval needed', () => {
 
   it('is needed for a file that moved out of a risky path', () => {
     const fileList = [
-      { path: 'docs/a.mjs', previousPath: 'scripts/afk/a.mjs', status: 'renamed', lineCount: 0 },
+      { ...prepareFile('docs/a.mjs'), previousPath: 'scripts/afk/a.mjs', status: 'renamed' },
     ];
 
     expect(summarizePull(preparePull({ fileList }))).toEqual(['5 APPROVAL_NEEDED 10:00']);

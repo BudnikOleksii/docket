@@ -8,5 +8,6 @@ import { QueueService } from './queue.service';
   imports: [GitHubModule],
   controllers: [QueueController],
   providers: [QueueService],
+  exports: [QueueService],
 })
 export class QueueModule {}

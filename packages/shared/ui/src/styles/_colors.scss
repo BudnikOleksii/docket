@@ -18,6 +18,10 @@
   --on-success-container: light-dark(#1c5c31, #9fdcb0);
   --warning-container: light-dark(#fae8c8, #49340f);
   --on-warning-container: light-dark(#6e4200, #f3cf8e);
+  --diff-add: light-dark(#e3f4e7, #14291c);
+  --diff-add-gutter: light-dark(#c3e6cc, #1d4029);
+  --diff-del: light-dark(#fbe6e4, #331a1a);
+  --diff-del-gutter: light-dark(#f3c8c4, #522523);
 
   color-scheme: light dark;
 }

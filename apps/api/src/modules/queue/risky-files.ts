@@ -8,8 +8,8 @@ interface GetRiskyPathListOptions {
   riskyPathList: readonly string[];
 }
 
-interface GetRiskySummaryOptions {
-  fileList: readonly ReviewedFile[];
+interface GetRiskyFilesOptions<T extends ReviewedFile> {
+  fileList: readonly T[];
   riskyPathList: readonly string[];
 }
 
@@ -62,17 +62,31 @@ const getDirectoryOrFileName = (path: string): string =>
 const getUniqueList = (valueList: readonly string[]): string[] =>
   [...new Set(valueList)].toSorted();
 
+/** A moved file is judged by both names; the new one comes first. */
+const getRiskyPath = (
+  { path, previousPath }: ReviewedFile,
+  riskyPathList: readonly string[],
+): string | undefined =>
+  getRiskyPathList({
+    pathList: previousPath === undefined ? [path] : [path, previousPath],
+    riskyPathList,
+  })[0];
+
+/** The files that the reason counts and that the page of the pull request shows. */
+export const getRiskyFileList = <T extends ReviewedFile>({
+  fileList,
+  riskyPathList,
+}: GetRiskyFilesOptions<T>): T[] =>
+  fileList.filter((file) => getRiskyPath(file, riskyPathList) !== undefined);
+
 export const getRiskySummary = ({
   fileList,
   riskyPathList,
-}: GetRiskySummaryOptions): RiskySummary | undefined => {
-  const riskyFileList = fileList.flatMap(({ path, previousPath, lineCount }) => {
-    const pathList = previousPath === undefined ? [path] : [path, previousPath];
-    const [riskyPath] = getRiskyPathList({ pathList, riskyPathList });
+}: GetRiskyFilesOptions<ReviewedFile>): RiskySummary | undefined => {
+  const riskyFileList = getRiskyFileList({ fileList, riskyPathList }).map((file) => {
+    const path = getRiskyPath(file, riskyPathList) ?? file.path;
 
-    return riskyPath === undefined
-      ? []
-      : [{ path: riskyPath, lineCount, kind: getKind(riskyPath) }];
+    return { path, lineCount: file.lineCount, kind: getKind(path) };
   });
 
   return riskyFileList.length === 0

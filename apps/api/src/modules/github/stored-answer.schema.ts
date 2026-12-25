@@ -47,6 +47,8 @@ const openPullAnswersSchema = z.object({
   commentPageList: commentPageListSchema,
   eventPageList: eventPageListSchema.nullable(),
   activity: prepareStoredAnswerSchema(activityListSchema).nullable(),
+  /** Missing in what was stored before Docket kept diffs: a file without one is then not known. */
+  hasDiffs: z.literal(true).optional(),
 });
 
 const issueAnswersSchema = z.object({

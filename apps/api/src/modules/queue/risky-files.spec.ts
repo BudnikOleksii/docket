@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { ReviewedFile } from './queue-input.types';
 
-import { getRiskySummary } from './risky-files';
+import { getRiskyFileList, getRiskySummary } from './risky-files';
 
 const RISKY_PATH_LIST = [
   'apps/api/src/database/migrations/**',
@@ -81,5 +81,23 @@ describe('getRiskySummary', () => {
         prepareFile({ path: '.claude/a.md', previousPath: 'scripts/afk/a.md', lineCount: 3 }),
       ),
     ).toMatchObject({ riskyLineCount: 3 });
+  });
+});
+
+describe('getRiskyFileList', () => {
+  it('has the files that the summary counts: a moved one and one without lines too', () => {
+    const fileList = [
+      prepareFile({ path: 'scripts/afk/a.mjs', lineCount: 4 }),
+      prepareFile({ path: 'docs/a.mjs', previousPath: 'scripts/afk/b.mjs', lineCount: 2 }),
+      prepareFile({ path: 'docs/a.md', lineCount: 40 }),
+      prepareFile({ path: '.claude/logo.png', lineCount: 0 }),
+    ];
+    const [first, moved, , binary] = fileList;
+    const riskyFileList = getRiskyFileList({ fileList, riskyPathList: RISKY_PATH_LIST });
+
+    expect(riskyFileList).toEqual([first, moved, binary]);
+    expect(riskyFileList.reduce((sum, { lineCount }) => sum + lineCount, 0)).toBe(
+      summarize(...fileList)?.riskyLineCount,
+    );
   });
 });

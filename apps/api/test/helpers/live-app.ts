@@ -9,6 +9,7 @@ import { text } from 'node:stream/consumers';
 import { Pool } from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 
+import type { ItemResponseDto } from '../../src/modules/item/dtos/item-response.dto';
 import type { QueueResponseDto } from '../../src/modules/queue/dtos/queue-response.dto';
 
 import { AppModule } from '../../src/app/app.module';
@@ -76,6 +77,13 @@ export class LiveApp {
     }
 
     return JSON.parse(body) as QueueResponseDto;
+  }
+
+  /** The status and the body, because a 404 is an answer of this route. */
+  async fetchItem(path: string): Promise<{ status: number | undefined; item: ItemResponseDto }> {
+    const { status, body } = await this.fetchPath({ path: `/api/items/${path}` });
+
+    return { status, item: JSON.parse(body) as ItemResponseDto };
   }
 
   async close(): Promise<void> {

@@ -70,7 +70,10 @@ export const prepareOpenPullRequest = ({
       path: file.filename,
       previousPath: file.previous_filename,
       status: file.status,
+      addedCount: file.additions,
+      deletedCount: file.deletions,
       lineCount: file.additions + file.deletions,
+      patch: file.patch ?? null,
     })),
   };
 };
