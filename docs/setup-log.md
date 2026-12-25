@@ -12,7 +12,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-25 | D2 (#4) | The must-fix `A3` was fixed outside afk, in #16: the contract test now takes the marker from the scripts of afk. | orchestrator session | product decision, it follows from the row above | about 10 | Nothing |
 | 2026-12-25 | D4 (#6) | The spec review stopped with `needs human`: the story allows only `127.0.0.1`, and a process in a container has to listen on `0.0.0.0` inside it. The owner accepted it, because the port is published on `127.0.0.1` only. | owner; an orchestrator session posted the answer | product decision | 94, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39) and in D8 (#28).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28) and in D8b (#46).
 
 ## Trial story
 
@@ -332,6 +332,47 @@ What it showed:
 Candidates for a story: a scenario with an underlined heading in the living spec `queue`; `pnpm generate:client` without an environment file (named by D7 too).
 
 The median cost of the team lead over the nine stories D1 to D8 is 12.08 USD, with the review 14.99; the median of its ticks is 36.4 minutes. The three small stories cost 5.89, 7.67 and 9.23 USD.
+
+## Story D8b
+
+#46, the page of a merged pull request, and Markdown inside one line. Merged by the runner in #50 on 2026-12-25. The second half of D8.
+
+| What | D8b (#46) |
+|---|---|
+| Cost of the team lead, USD | 11.75 |
+| Cost of the code reviewer, USD | 1.63 |
+| Cost together, USD | 13.38 |
+| Minutes from the claim to the merge | 39 |
+| Minutes of model ticks, team lead | 34.3 |
+| Rounds: spec review / local review / code review / fix | 2 / 1 / 1 / 0 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D8b (#46) | 0.16 | 2.80 | 2.59 | 4.23 | 1.75 | 0.22 | 0 |
+
+Counted separately: the session took `ready` from #30 and #40 for the time of this story and gave it back after the merge. No risky path.
+
+It has 79 files and 1,415 new lines of code and tests, counted as for D6. It is just below the limit of 12 USD for the team lead, and the largest of the four small stories: a page and a new component for Markdown that the queue uses too. The component could have been a story of its own.
+
+| | D8 | D8b | Together |
+|---|---|---|---|
+| Cost of the team lead, USD | 9.23 | 11.75 | 20.98 |
+| Cost with the review, USD | 12.40 | 13.38 | 25.78 |
+| New lines, code and tests | 1,361 | 1,415 | 2,776 |
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| role | The first spec review found a wrong rule about the baselines of the queue: a right implementation would have looked like a regression. The second round of the spec and of its review cost 2.00 USD, and the code review then found nothing that had to be fixed. |
+| role | A task said to look at each new baseline and was ticked, but the PR body says that only some of the 16 files were opened. The session looked at six of them after the merge and saw no defect. |
+| permission | The deny rules refused one read command in `spec-review`, because `.npmrc` was in its list of files. The role read the other files and named the refusal in the PR body. |
+| stack | `@docket/ui` has a new dependency, `marked`. Only its lexer is used; React draws the elements, so HTML stays text. |
+
+Candidates for a story: Markdown marks in the stop reason on a card (#230 shows its backticks); a character reference in the address of a link; the second link to the same review when a merge has two reasons.
+
+The median cost of the team lead over the ten stories D1 to D8b is 11.91 USD, for the first time below the limit of 12; with the review 14.19. The median of its ticks is 35.4 minutes. The four small stories have a median of 8.45 USD, but each brings about half of what a story of D1 to D6 did.
 
 ## Carried over with changes
 
