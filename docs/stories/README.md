@@ -17,4 +17,26 @@ S1 is merged (#252, 2026-12-24).
 | [d4-live-github-reading.md](d4-live-github-reading.md) | docket | D2 | yes, a migration |
 | [d5-waiting-items.md](d5-waiting-items.md) | docket | D3, D4 | no |
 
-**After them, without a text yet:** the page of a pull request (read only); approve at a commit; answer and let the agent continue; "seen" and the questions; an issue from a remark; settings. The product manager role (SDD-07) writes them if it exists by then. The API of these stories is sketched in [../architecture.md](../architecture.md#api).
+## Phase 5: decisions
+
+Written on 2026-12-25, after the [first conclusion](../setup-conclusion.md). They are cut smaller than D1 to D5 on purpose, so that the cost can be compared.
+
+| File | Needs | Writes to GitHub | Risky path |
+|---|---|---|---|
+| [d6-pull-request-page.md](d6-pull-request-page.md) | | no | yes, the gateway |
+| [d7-story-items.md](d7-story-items.md) | D6 | no | perhaps |
+| [d8-merged-page.md](d8-merged-page.md) | D6 | no | perhaps |
+| [d9-stopped-story-page.md](d9-stopped-story-page.md) | D7, D8 | no | perhaps |
+| [d10-approve-api.md](d10-approve-api.md) | D6 | **yes, the first one** | yes |
+| [d11-approve-button.md](d11-approve-button.md) | D7, D10 | through D10 | no |
+| [d12-answer.md](d12-answer.md) | D9, D11 | yes | yes |
+| [d13-seen.md](d13-seen.md) | D8, D10 | no | yes, a migration |
+| [d14-issue-from-question.md](d14-issue-from-question.md) | D12, D13 | yes | yes |
+| [d15-settings-repositories.md](d15-settings-repositories.md) | D10 | no | yes, the gateway |
+| [d16-settings-preferences.md](d16-settings-preferences.md) | D15 | no | yes, the gateway |
+
+After D9 every page can be read in Docket. After D12 the owner can decide there. "Perhaps" means: only when the story has to read more from GitHub.
+
+**The owner does two things before the first real decision through Docket**, and no story waits for them: the token gets write access to Issues and Pull requests, and supertool narrows its `curl` permission ([open questions](../open-questions.md#open)).
+
+**Not in these stories:** rows older than seven days that nobody has seen; reviews or summaries by a model.

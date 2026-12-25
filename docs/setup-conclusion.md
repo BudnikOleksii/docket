@@ -9,7 +9,7 @@ Written on 2026-12-25, after D5, as the [bootstrap plan](bootstrap-plan.md#what-
 | # | Expectation | Result | Numbers |
 |---|---|---|---|
 | 1 | The scripts do not depend on the project | **passed** | Of the 62 files of `scripts/afk` one differs, `repository.test.mjs`, which is own by design. It took changes in supertool first: S1, S1b and the path of the env example. |
-| 2 | The roles do not depend on the frontend framework | **passed** | No role was edited because of React or Vite. Six files of the roles and `docs/sdd/spec.md` still differ, in the places of documents, ports, migrations and the sign-in. Four files of `.claude/rules` were rewritten for the stack; they are not roles. |
+| 2 | The roles do not depend on the frontend framework | **passed** | No role was edited because of React or Vite. Six files of the roles and `docs/sdd/spec.md` still differ, in the places of documents, ports, migrations and the sign-in. In `.claude/rules` three files were rewritten for the stack and one line of a fourth; they are not roles. |
 | 3 | A story runs alone, at least 4 of 5 | **on the edge** | D1, D3 and D5 had no intervention. D2 has two rows in the log, D4 one. D4 was the owner's answer to a real product question, which the plan does not count: then it is 4 of 5. Counted as logged, it is 3 of 5. |
 | 4 | Median of at most 12 USD without the review | **failed** | 13.66 USD; only D2 (8.67) was below 12. With the review 17.44. Ticks of the team lead: median 41.5 minutes. supertool had 8.0 USD and 31 minutes. |
 | 5 | A screen appears without product code by hand | **passed** | D3 came from the issue, the mockups and the roles. |
@@ -27,7 +27,7 @@ Written on 2026-12-25, after D5, as the [bootstrap plan](bootstrap-plan.md#what-
 
 - The stories were large: 44 to 128 files each, and 1,150 to 3,900 new lines without documents, JSON and generated files, about half of them tests. The plan called the limit a guess for this reason. That size is the cause is likely, not proven.
 - A third goes into the text before the code. A smaller story does not make this part much smaller, so cutting stories in half may not halve the cost.
-- The reviews earn their place: the code review found six must-fix defects before the merge, in four of the five stories, after the local review had passed the same code.
+- The reviews earn their place: the code review had six must-fix findings before the merge, in four of the five stories, after the local review had passed the same code. Two were forbidden comments, the others missing or partial tests.
 
 ## What came back to supertool
 
@@ -45,10 +45,10 @@ Written on 2026-12-25, after D5, as the [bootstrap plan](bootstrap-plan.md#what-
 
 ## Plugin or not
 
-**Recommendation: no plugin now. Keep the copy with the manifest.** The owner decides.
+**No plugin now. Keep the copy with the manifest.** Decided by the owner on 2026-12-25: a plugin only after everything is built and tested.
 
-- A plugin carries skills, agents and hooks. It does not carry `scripts/afk`, CI and the lint rules, which are most of the 694 files in the manifest.
-- T-17 waits for stable roles. Between the two versions that Docket took, on two days in a row, supertool changed the setup in 12 commits.
+- A plugin carries skills, agents and hooks. It does not carry CI, `scripts/afk` and the lint rules; the last two are most of the 694 files in the manifest.
+- T-17 waits for stable roles. Between the two versions that Docket took, on two days in a row, 12 commits of supertool changed `scripts/afk`, `.claude` or `scripts/ops`.
 - The copy held in its first real update (#21): 74 files came as they are, 16 were merged by hand. The update was merged 17 minutes after #20; its review cost 4.64 USD.
 - The work by hand is what hurts, and S2 removes a part of it. A plugin would not.
 
@@ -57,6 +57,6 @@ Look at it again when an update brings no change of a role, or when a third repo
 ## What to do next
 
 1. **The owner uses the live mode for a day.** Only this can confirm rows 3 and 6. Then this page gets its final word.
-2. Pull supertool again for #291. Check whether the loop without a session (#261) replaces the watch script.
+2. Pull supertool again for #291 when the work there is ready (the owner, 2026-12-25). Check whether the loop without a session (#261) replaces the watch script.
 3. S2 in supertool, before the next larger update.
 4. Cut the stories of phase 5 smaller, one behaviour group each, and compare the median again. Keep 12 USD as the limit until then.
