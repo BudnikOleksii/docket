@@ -1,6 +1,6 @@
 # The owner answers and the agent goes on
 
-Blocked by D9 and D11 (put the issue numbers here)
+Blocked by D9c and D11 (put the issue numbers here)
 
 ## What
 

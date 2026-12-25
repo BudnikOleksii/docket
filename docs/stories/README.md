@@ -21,7 +21,7 @@ S1 is merged (#252, 2026-12-24).
 
 Written on 2026-12-25, after the [first conclusion](../setup-conclusion.md). They are cut smaller than D1 to D5 on purpose, so that the cost can be compared.
 
-D6 still became the largest story so far ([setup log](../setup-log.md#story-d6)). After it D7 and D8 were split into the API and the page (D7b, D8b), and D17 was added from the findings of its review.
+D6 still became the largest story so far ([setup log](../setup-log.md#story-d6)). After it D7 and D8 were split into the API and the page (D7b, D8b), D9 into the API, a component (D9b) and the page (D9c), and D17 was added from the findings of its review.
 
 | File | Needs | Writes to GitHub | Risky path |
 |---|---|---|---|
@@ -30,17 +30,19 @@ D6 still became the largest story so far ([setup log](../setup-log.md#story-d6))
 | [d7b-story-items-page.md](d7b-story-items-page.md) | D7 | no | no |
 | [d8-merged-page.md](d8-merged-page.md) | D6 | no | yes, the gateway |
 | [d8b-merged-page.md](d8b-merged-page.md) | D8 | no | no |
-| [d9-stopped-story-page.md](d9-stopped-story-page.md) | D7b, D8b | no | perhaps |
+| [d9-stopped-story-api.md](d9-stopped-story-api.md) | D7b, D8b | no | yes, the gateway |
+| [d9b-markdown-text.md](d9b-markdown-text.md) | D8b | no | no |
+| [d9c-stopped-story-page.md](d9c-stopped-story-page.md) | D9, D9b | no | no |
 | [d10-approve-api.md](d10-approve-api.md) | D6 | **yes, the first one** | yes |
 | [d11-approve-button.md](d11-approve-button.md) | D7b, D10, D17 | through D10 | no |
-| [d12-answer.md](d12-answer.md) | D9, D11 | yes | yes |
+| [d12-answer.md](d12-answer.md) | D9c, D11 | yes | yes |
 | [d13-seen.md](d13-seen.md) | D8b, D10 | no | yes, a migration |
 | [d14-issue-from-question.md](d14-issue-from-question.md) | D12, D13 | yes | yes |
 | [d15-settings-repositories.md](d15-settings-repositories.md) | D10 | no | yes, the gateway |
 | [d16-settings-preferences.md](d16-settings-preferences.md) | D15 | no | yes, the gateway |
 | [d17-honest-diff.md](d17-honest-diff.md) | D6 | no | no |
 
-After D9 every page can be read in Docket. After D12 the owner can decide there. "Perhaps" means: only when the story has to read more from GitHub.
+After D9c every page can be read in Docket. After D12 the owner can decide there.
 
 **The owner does two things before the first real decision through Docket**, and no story waits for them: the token gets write access to Issues and Pull requests, and supertool narrows its `curl` permission ([open questions](../open-questions.md#open)).
 
