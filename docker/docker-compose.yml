@@ -1,4 +1,5 @@
-# The development database. The live instance on port 4100 comes with the story that reads GitHub.
+# `postgres` is the development database. The profile `live` is the live instance on port 4100:
+# only the owner starts it, with `pnpm compose:up` from the main checkout.
 name: docket
 
 services:
@@ -18,5 +19,50 @@ services:
       timeout: 5s
       retries: 30
 
+  live-postgres:
+    profiles: [live]
+    image: postgres:16.16
+    environment:
+      POSTGRES_USER: docket
+      POSTGRES_PASSWORD: docket
+      POSTGRES_DB: docket_live
+    volumes:
+      - live-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U docket -d docket_live']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  live:
+    profiles: [live]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    depends_on:
+      live-postgres:
+        condition: service_healthy
+    # The token and the repositories. Without this file the service does not start.
+    env_file: ../apps/api/.env
+    environment:
+      DOCKET_GITHUB: live
+      # Docker forwards a published port to the network interface of the container, not to its loopback.
+      DOCKET_LISTEN_HOST: '0.0.0.0'
+      DATABASE_URL: postgres://docket:docket@live-postgres:5432/docket_live
+    ports:
+      - '127.0.0.1:4100:4100'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4100/api/health').then(({ ok }) => process.exit(ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
 volumes:
   postgres-data:
+  live-postgres-data:

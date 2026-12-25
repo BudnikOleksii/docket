@@ -8,6 +8,7 @@ import { vi } from 'vitest';
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type {
+  CheckedRepositoryDto,
   QueueDayDto,
   QueuePullRequestDto,
   QueueResponseDto,
@@ -90,8 +91,18 @@ export const prepareDay = ({
   quietList,
 });
 
+export const prepareRepository = ({
+  name = 'supertool',
+  readAt = '2026-12-24T13:00:00Z',
+}: Partial<Pick<CheckedRepositoryDto, 'name' | 'readAt'>> = {}): CheckedRepositoryDto => ({
+  owner: 'owner',
+  name,
+  readAt,
+  failure: null,
+});
+
 export const prepareAnswer = (overrides: Partial<QueueResponseDto> = {}): QueueResponseDto => ({
-  repositoryList: [{ owner: 'owner', name: 'supertool', readAt: '2026-12-24T13:00:00Z' }],
+  repositoryList: [prepareRepository()],
   dayList: [prepareDay({ rowList: [prepareRow()] })],
   ...overrides,
 });

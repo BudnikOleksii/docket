@@ -8,4 +8,6 @@
 .git
 .afk
 **/.env
-**/.env.*.local
+**/.env.*
+.claude
+.playwright-cli

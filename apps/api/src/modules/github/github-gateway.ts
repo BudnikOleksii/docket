@@ -1,3 +1,5 @@
+import type { RepositoryFailureCode } from '@docket/config/src/repository/repository-failure-code';
+
 export const GITHUB_GATEWAY = Symbol('GITHUB_GATEWAY');
 
 interface ChangedFile {
@@ -13,7 +15,7 @@ interface IssueComment {
   body: string;
 }
 
-interface MergedPullRequest {
+export interface MergedPullRequest {
   number: number;
   title: string;
   url: string;
@@ -25,9 +27,16 @@ interface MergedPullRequest {
   commentList: IssueComment[];
 }
 
+interface RepositoryFailure {
+  code: RepositoryFailureCode;
+  since: string;
+  limitEndsAt: string | null;
+}
+
 export interface RepositoryMerges {
   repository: { owner: string; name: string };
-  readAt: string;
+  readAt: string | null;
+  failure: RepositoryFailure | null;
   humanLoginList: string[];
   pullRequestList: MergedPullRequest[];
 }

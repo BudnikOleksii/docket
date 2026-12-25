@@ -15,9 +15,18 @@ describe('getOldestReadAt', () => {
     expect(getOldestReadAt(repositoryList)).toEqual(new Date('2026-12-24T12:57:00Z'));
   });
 
-  it('has no time without a repository', () => {
-    expect(getOldestReadAt([])).toBeUndefined();
+  it('leaves out a repository that was never read', () => {
+    expect(getOldestReadAt([{ readAt: null }, { readAt: '2026-12-24T12:57:00Z' }])).toEqual(
+      new Date('2026-12-24T12:57:00Z'),
+    );
   });
+
+  it.each([{ repositoryList: [] }, { repositoryList: [{ readAt: null }] }])(
+    'has no time for $repositoryList',
+    ({ repositoryList }) => {
+      expect(getOldestReadAt(repositoryList)).toBeUndefined();
+    },
+  );
 });
 
 describe('getLaterTime', () => {

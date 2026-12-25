@@ -28,7 +28,9 @@ Long-form companion of the root `AGENTS.md` (hard rule 5: tests ship in the same
 - Nest finds a dependency by decorator metadata, so every injected parameter needs `@Inject(...)` and must not be an `import type`.
 - One unit spec per controller and service. Mock the layer below, not the database driver.
 - An integration spec boots the real `AppModule`. When the endpoint reads the database, it starts its own PostgreSQL container and applies the real migrations; otherwise the address of a closed port is enough. The examples are in `apps/api/test/integration/`. Go through HTTP.
-- No test needs a token or the network. GitHub is the recorded files in `apps/api/fixtures/github/` or a small file written by hand next to the test.
+- No test needs a token or the network. GitHub is the recorded files in `apps/api/fixtures/github/`, a small file written by hand next to the test, or the local GitHub.
+- **The local GitHub** (`apps/api/test/helpers/local-github.ts`) is an HTTP server with pages, ETags and 304. `useLocalGitHub` fails a test that sent anything but `GET`; `intercept` answers with a failure or a delay.
+- `useLiveQueue` (`test/helpers/live-queue.ts`) adds the real `AppModule` in live mode and PostgreSQL. Only `Date` is faked there, because HTTP and PostgreSQL need the real timers.
 
 ## Before you call it done
 

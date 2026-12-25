@@ -5,8 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { QueueResponseDto } from '../../src/modules/queue/dtos/queue-response.dto';
 
-import { API_PREFIX } from '../../src/app/api-prefix';
 import { AppModule } from '../../src/app/app.module';
+import { configureApplication } from '../../src/app/configure-application';
 import { ENV } from '../../src/app/env.schema';
 
 const CLOSED_PORT_URL = 'postgres://test:test@127.0.0.1:1/test';
@@ -33,10 +33,10 @@ describe('GET /api/queue', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(ENV)
-      .useValue({ PORT: 0, DATABASE_URL: CLOSED_PORT_URL })
+      .useValue({ DOCKET_GITHUB: 'fixture', PORT: 0, DATABASE_URL: CLOSED_PORT_URL })
       .compile();
     app = moduleRef.createNestApplication();
-    app.setGlobalPrefix(API_PREFIX);
+    configureApplication(app);
     await app.listen(0, '127.0.0.1');
     url = `${await app.getUrl()}/api/queue`;
   });
@@ -106,11 +106,11 @@ describe('GET /api/queue', () => {
     });
   });
 
-  it('names the recorded repository and the time of the recording', async () => {
+  it('names the recorded repository and the time of the recording, without a failure', async () => {
     const { repositoryList } = await fetchQueue('Europe/Kyiv');
 
     expect(repositoryList).toEqual([
-      { owner: 'owner', name: 'supertool', readAt: '2026-12-24T13:00:00Z' },
+      { owner: 'owner', name: 'supertool', readAt: '2026-12-24T13:00:00Z', failure: null },
     ]);
   });
 

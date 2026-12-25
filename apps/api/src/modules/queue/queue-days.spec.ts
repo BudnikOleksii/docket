@@ -74,7 +74,13 @@ const preparePullRequest = (overrides: Partial<MergedPullRequest> = {}): MergedP
 const prepareDayList = (pullRequestList: MergedPullRequest[], timeZone = 'Europe/Kyiv') =>
   prepareQueueDayList({
     repositoryList: [
-      { repository: REPOSITORY, readAt: READ_AT, humanLoginList: ['Owner'], pullRequestList },
+      {
+        repository: REPOSITORY,
+        readAt: READ_AT,
+        failure: null,
+        humanLoginList: ['Owner'],
+        pullRequestList,
+      },
     ],
     now: NOW,
     timeZone,
@@ -257,6 +263,7 @@ describe('days', () => {
         {
           repository: REPOSITORY,
           readAt: READ_AT,
+          failure: null,
           humanLoginList: ['owner'],
           pullRequestList: [
             preparePullRequest({ number: 1, mergedAt: '2026-10-21T21:00:30Z' }),
@@ -276,6 +283,7 @@ describe('days', () => {
       repositoryList: ['one', 'two'].map((name) => ({
         repository: { owner: 'owner', name },
         readAt: READ_AT,
+        failure: null,
         humanLoginList: ['owner'],
         pullRequestList: [preparePullRequest()],
       })),

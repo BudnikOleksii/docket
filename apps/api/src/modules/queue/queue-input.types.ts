@@ -1,3 +1,5 @@
+import type { RepositoryFailureCode } from '@docket/config/src/repository/repository-failure-code';
+
 export interface ChangedFile {
   path: string;
   previousPath?: string | undefined;
@@ -23,9 +25,16 @@ export interface MergedPullRequest {
   commentList: PullRequestComment[];
 }
 
+interface RepositoryFailure {
+  code: RepositoryFailureCode;
+  since: string;
+  limitEndsAt: string | null;
+}
+
 export interface RepositoryMerges {
   repository: { owner: string; name: string };
-  readAt: string;
+  readAt: string | null;
+  failure: RepositoryFailure | null;
   humanLoginList: string[];
   pullRequestList: MergedPullRequest[];
 }

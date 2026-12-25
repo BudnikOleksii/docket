@@ -9,13 +9,29 @@ export type HealthResponseDto = {
     database: 'up' | 'down';
 };
 
+export type RepositoryFailureDto = {
+    code: 'GITHUB_NOT_ANSWERING' | 'TOKEN_REFUSED' | 'LIMIT_REACHED' | 'ACCESS_DENIED' | 'CONFIG_NOT_READABLE' | 'ANSWER_NOT_READABLE';
+    /**
+     * The first failure with this code after the last success
+     */
+    since: string;
+    /**
+     * With LIMIT_REACHED: GitHub is not asked before this time
+     */
+    limitEndsAt: string | null;
+};
+
 export type CheckedRepositoryDto = {
     owner: string;
     name: string;
     /**
-     * When its data was read from GitHub
+     * When its last complete reading began; null when it was never read completely
      */
-    readAt: string;
+    readAt: string | null;
+    /**
+     * What is wrong with it now, if anything is
+     */
+    failure: RepositoryFailureDto | null;
 };
 
 export type QuestionNotAnsweredReasonDto = {

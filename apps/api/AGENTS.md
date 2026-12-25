@@ -4,11 +4,19 @@ NestJS API. Listens on `127.0.0.1` only; every route starts with `/api`.
 
 - **Layers:** controller → service → repository, one directory per module in `src/modules/`. Only a repository gets `DRIZZLE`.
 - **Every injected parameter needs `@Inject(...)`**, and an injected class must not be `import type`: the tests compile with SWC.
-- **`modules/github`:** the port `GitHubGateway`, today only with the fixture gateway. Another module uses `GitHubService`.
+- **`modules/github`:** the port `GitHubGateway` with a fixture and a live gateway; `DOCKET_GITHUB` picks one. Another module uses `GitHubService`.
+  - `github-client.ts` is the only user of octokit and only reads: `create-octokit.ts` refuses every method but `GET`. No error of octokit leaves the client, because its text may repeat the token.
+  - `live-github-gateway.ts` decides when GitHub is asked, `repository-reader.ts` reads one repository completely or not at all, `github.repository.ts` stores the answers.
 - **`modules/queue`:** `GET /api/queue`. The rules are pure functions: the current time and the time zone are parameters. The answer names every checked repository with the time its data was read (`readAt`, from the gateway, never the clock). A reason is a code of `@docket/config` with values, never a sentence.
 - **Environment:** `src/app/env.schema.ts` is the only reader of `process.env`. Its errors name a variable, never its value.
-- **Database:** Drizzle. A table goes into `src/database/schemas/<name>.schema.ts`, then `pnpm --filter @docket/api db:generate` writes the migration into `src/database/migrations/`. Never edit a migration by hand. `main.ts` applies them at the start. There is no table yet.
+- **Database:** Drizzle. A table goes into `src/database/schemas/<name>.schema.ts`, then `pnpm --filter @docket/api db:generate` writes the migration into `src/database/migrations/`. Never edit a migration by hand. `main.ts` applies them at the start. Tables: `repository`, `item_snapshot`, both a cache of public answers without the token.
 - **OpenAPI:** the build writes `openapi.json` (git-ignored). `HealthController.check` becomes the operation `healthCheck`. After a change of a route or a DTO run `pnpm generate:client` and commit the result.
+- **Application:** `configureApplication` sets the prefix and, in live mode, the `Host` check; `main.ts`, `emit-openapi.ts` and the tests call it.
 - **Tests:** unit specs next to the code; `test/integration/*.integration.spec.ts` boot the real `AppModule`, and the one that needs the database starts PostgreSQL with Testcontainers and needs Docker. `test/contract/` feeds the output of `scripts/afk` to the parser of the queue; `turbo.json` makes a change there run the tests again.
 - **Recorded GitHub data:** `fixtures/github/`, described in its `README.md`. The fixture gateway reads it; its current time is the time of the recording.
+- **Live mode, only for the owner; no agent starts it or calls port 4100.** From the main checkout:
+  1. Make a fine-grained token for the listed repositories only, with read access to Contents, Issues and Pull requests (Metadata comes with them), and no write access.
+  2. Add `DOCKET_GITHUB_TOKEN=<token>` and `DOCKET_REPOSITORIES=owner/name,owner/name` to `apps/api/.env`.
+  3. `pnpm compose:up`, then open `http://127.0.0.1:4100`; `localhost` gets 403. `pnpm compose:down` stops it and keeps the data.
+  - `docker/docker-compose.yml` sets `DOCKET_GITHUB=live`, the database and `DOCKET_LISTEN_HOST=0.0.0.0`, which only a container needs: the port is published on `127.0.0.1`. Live mode ignores `PORT`.
 - This package compiles with TypeScript 6 (`catalog:nest-ts6`); the rest of the repository uses 7.

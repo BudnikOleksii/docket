@@ -2,6 +2,7 @@
   "title": "Merged without you",
   "hint": "What may need a look. The rest is in the quiet line.",
   "loading": "Loading the queue",
+  "notRead": "Not read yet: {repositories}.",
   "age": {
     "updated": "Updated {age}",
     "justNow": "just now"

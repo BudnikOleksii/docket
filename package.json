@@ -6,6 +6,8 @@
   "license": "UNLICENSED",
   "scripts": {
     "dev": "turbo run dev",
+    "compose:up": "docker compose -f docker/docker-compose.yml --profile live up --build --detach --wait live",
+    "compose:down": "docker compose -f docker/docker-compose.yml --profile live down live live-postgres",
     "docker:clean": "node scripts/ops/docker-clean.mjs",
     "servers:stop": "node scripts/ops/stop-servers.mjs",
     "push": "node scripts/ops/push.mjs",

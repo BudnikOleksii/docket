@@ -19,7 +19,11 @@ export class QueueService {
     );
 
     return {
-      repositoryList: repositoryList.map(({ repository, readAt }) => ({ ...repository, readAt })),
+      repositoryList: repositoryList.map(({ repository, readAt, failure }) => ({
+        ...repository,
+        readAt,
+        failure,
+      })),
       dayList: prepareQueueDayList({ repositoryList, now, timeZone }),
     };
   }

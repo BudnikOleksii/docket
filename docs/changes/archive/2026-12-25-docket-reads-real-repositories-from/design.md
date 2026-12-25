@@ -18,7 +18,7 @@ repositoryList: [{ owner, name,
 |---|---|
 | `GITHUB_NOT_ANSWERING` | no connection, no answer in 5 seconds, 5xx |
 | `TOKEN_REFUSED` | 401 |
-| `LIMIT_REACHED` | 403 or 429 with `x-ratelimit-remaining: 0`, with `retry-after`, or with a message about a rate limit |
+| `LIMIT_REACHED` | 429; 403 with `x-ratelimit-remaining: 0`, with `retry-after`, or with a message about a rate limit |
 | `ACCESS_DENIED` | any other 403, and 404 of the list of pull requests |
 | `CONFIG_NOT_READABLE` | `afk.config.json` is missing or does not fit the schema |
 | `ANSWER_NOT_READABLE` | anything else, for example an answer that does not fit the schema |
@@ -31,7 +31,7 @@ repositoryList: [{ owner, name,
 2. `GET /repos/{owner}/{repo}/contents/afk.config.json`, base64, from the default branch.
 3. For each pull request merged in the window: `…/pulls/{n}/files` and `…/issues/{n}/comments`, 100 per page. They are skipped when the stored `updated_at` is the same **and** the item was read at least a minute after it. `updated_at` has whole seconds, so a comment in the same second would be lost otherwise.
 
-- Every request with a stored answer sends its ETag. A stored answer is `{ etag, hasNextPage, data }` by request path, with `data` cut down by the zod schema. So a 304 of any page gives its data.
+- Every request with a stored answer sends its ETag. A stored answer is `{ etag, hasNextPage, data }`, kept per list in the order of its pages, with `data` cut down by the zod schema. So a 304 of any page gives its data.
 - **The next page is asked for when the page has 100 entries, or when its `Link` header named one** (`hasNextPage`, for a 304 the stored one). An empty page ends the list and is stored like any other. The ETag covers only the body: a full page that got a successor still answers 304, and a 304 has no `Link` header, so a stored "no next page" is never trusted for a full page. The entries are counted as GitHub sent them. The list of pull requests also ends at `mergedSince`, and the files end after page 30, because GitHub gives at most 3000.
 - At most 10 requests of a repository at a time.
 - **All or nothing:** a reading is saved in one transaction at its end. A failed one changes only the failure, so the stored data always is one complete reading and `readAt` is true for all of it.
