@@ -1,20 +1,45 @@
 import { prepareLookList } from './looks';
 
 export const ITEM_PATH = '/owner/supertool/229';
+export const REQUIREMENTS_PATH = '/owner/supertool/231';
+export const REQUIREMENTS_TITLE = 'fix(features): make the import screen read well on a phone';
 
 const LANGUAGE_LIST = [
   {
     code: 'en',
+    path: ITEM_PATH,
     locale: 'en-US',
     title: 'Approval needed: 325 lines of agent rules and scripts',
-    tests: 'Tests 5 files, 221 lines',
+    folded: 'Tests 5 files, 221 lines',
   },
   {
     code: 'uk',
+    path: ITEM_PATH,
     locale: 'uk-UA',
     title: 'Потрібне схвалення: 325 рядків правил і скриптів агентів',
-    tests: 'Тести 5 файлів, 221 рядок',
+    folded: 'Тести 5 файлів, 221 рядок',
   },
 ] as const;
 
-export const ITEM_LOOK_LIST = prepareLookList('item', LANGUAGE_LIST);
+const REQUIREMENTS_LANGUAGE_LIST = [
+  {
+    code: 'en',
+    path: REQUIREMENTS_PATH,
+    locale: 'en-US',
+    title: REQUIREMENTS_TITLE,
+    folded: '6 items without open points',
+  },
+  {
+    code: 'uk',
+    path: REQUIREMENTS_PATH,
+    locale: 'uk-UA',
+    title: REQUIREMENTS_TITLE,
+    folded: '6 пунктів без відкритих питань',
+  },
+] as const;
+
+/** #229 has risky lines and no story, #231 has the requirements of a story and no risky line. */
+export const ITEM_LOOK_LIST = [
+  ...prepareLookList('item', LANGUAGE_LIST),
+  ...prepareLookList('requirements', REQUIREMENTS_LANGUAGE_LIST),
+];

@@ -20,6 +20,9 @@ const TITLE = 'The import screen reads well on a phone';
 const SENTENCE = 'This story waits for `A2`.';
 const HTML_TEXT = '<img src=x onerror=alert(1)>';
 const WAITING_TIME = '20 min';
+const ISSUE_URL = 'https://github.com/owner/supertool/issues/230';
+const PULL_REQUEST_URL = 'https://github.com/owner/supertool/pull/230';
+const PAGE_PATH = '/owner/supertool/230';
 
 const prepareStopped = (itemIdList: string[], reportSentence: string | null = null): Reason => ({
   code: 'AGENT_STOPPED',
@@ -39,7 +42,7 @@ const prepareItem = (overrides: Partial<WaitingItemDto> = {}): WaitingItemDto =>
   repository: { owner: 'owner', name: 'supertool' },
   number: 230,
   title: TITLE,
-  url: 'https://github.com/owner/supertool/issues/230',
+  url: ISSUE_URL,
   waitingSince: '2026-12-24T12:41:38Z',
   reason: prepareStopped(['A2'], SENTENCE),
   ...overrides,
@@ -76,7 +79,7 @@ describe('WaitingCard', () => {
 
     expect(
       screen.getByRole('link', { name: 'The agent stopped: A2 differs from the story' }),
-    ).toHaveAttribute('href', 'https://github.com/owner/supertool/issues/230');
+    ).toHaveAttribute('href', ISSUE_URL);
     expect(screen.getByText('#230')).toBeVisible();
     expect(screen.getByRole('paragraph')).toHaveTextContent(`${TITLE} · “${SENTENCE}”`);
     expect(screen.getByText(WAITING_TIME)).toBeVisible();
@@ -141,19 +144,25 @@ describe('WaitingCard', () => {
     expect(screen.getByRole('link').textContent).toBe(uk);
   });
 
-  it.each<{ reason: Reason; href: string }>([
-    { reason: prepareApproval(), href: '/owner/supertool/230' },
+  it.each<{ kind: string; reason: Reason; url: string; href: string }>([
+    { kind: 'pull request', reason: prepareApproval(), url: PULL_REQUEST_URL, href: PAGE_PATH },
     {
+      kind: 'pull request',
       reason: { code: 'DEVIATION_TO_ACCEPT', itemIdList: [] },
-      href: 'https://github.com/owner/supertool/issues/230',
+      url: PULL_REQUEST_URL,
+      href: PAGE_PATH,
     },
-    { reason: prepareStopped([]), href: 'https://github.com/owner/supertool/issues/230' },
+    { kind: 'pull request', reason: prepareStopped([]), url: PULL_REQUEST_URL, href: PAGE_PATH },
     {
+      kind: 'pull request',
       reason: { code: 'QUESTION_TO_ANSWER' },
-      href: 'https://github.com/owner/supertool/issues/230',
+      url: PULL_REQUEST_URL,
+      href: PULL_REQUEST_URL,
     },
-  ])('leads to $href with the reason $reason.code', ({ reason, href }) => {
-    renderCard({ item: prepareItem({ reason }) });
+    { kind: 'issue', reason: prepareStopped([]), url: ISSUE_URL, href: ISSUE_URL },
+    { kind: 'issue', reason: { code: 'QUESTION_TO_ANSWER' }, url: ISSUE_URL, href: ISSUE_URL },
+  ])('of a $kind with the reason $reason.code leads to $href', ({ reason, url, href }) => {
+    renderCard({ item: prepareItem({ reason, url }) });
 
     expect(screen.getByRole('link')).toHaveAttribute('href', href);
   });

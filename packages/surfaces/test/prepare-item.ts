@@ -2,7 +2,10 @@ import type {
   CheckedRepositoryDto,
   ItemNotKnownDto,
   ItemResponseDto,
+  ProofDto,
+  ReviewItemDto,
   RiskyFileDto,
+  StoryReviewDto,
 } from '@docket/core/src/api-contract/types.gen';
 
 import { prepareRepository } from './prepare-queue';
@@ -16,6 +19,39 @@ export const prepareFile = (file: Partial<RiskyFileDto> = {}): RiskyFileDto => (
   patch: '@@ -0,0 +1 @@\n+first line',
   url: 'https://github.com/owner/supertool/blob/abc/scripts/afk/a.mjs',
   ...file,
+});
+
+export const REVIEW_URL = 'https://github.com/owner/supertool/pull/229#issuecomment-1';
+
+export const PLACE_URL = 'https://github.com/owner/supertool/blob/abc/src/a.ts#L4-L9';
+
+export const prepareProof = (kind: ProofDto['kind'], text: string = kind): ProofDto => ({
+  kind,
+  text,
+  place: null,
+});
+
+export const preparePlace = (): ProofDto => ({
+  ...prepareProof('FILE', 'src/a.ts:4-9'),
+  place: { path: 'src/a.ts', startLine: 4, endLine: 9, url: PLACE_URL },
+});
+
+/** It is done and a place in a file shows it. */
+export const prepareReviewItem = (item: Partial<ReviewItemDto> = {}): ReviewItemDto => ({
+  id: 'B1',
+  text: 'A size and its unit stay on one line.',
+  status: 'done',
+  note: null,
+  group: 'REST',
+  isClaim: false,
+  proofList: [preparePlace()],
+  ...item,
+});
+
+export const prepareStoryReview = (itemList: ReviewItemDto[]): StoryReviewDto => ({
+  state: 'LISTED',
+  url: REVIEW_URL,
+  itemList,
 });
 
 /** It needs approval: one line in one file, and there are two other files. */
@@ -34,7 +70,7 @@ export const prepareItem = (item: Partial<ItemResponseDto> = {}): ItemResponseDt
   headReview: { state: 'PASSED', createdAt: '2026-12-24T12:17:17Z' },
   storyReview: {
     state: 'NO_STORY',
-    url: 'https://github.com/owner/supertool/pull/229#issuecomment-1',
+    url: REVIEW_URL,
     itemList: [],
   },
   fileCount: 3,

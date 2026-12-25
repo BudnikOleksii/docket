@@ -27,5 +27,26 @@
   },
   "noRiskyLine": "No line is on a risky path.",
   "otherFiles": "{fileCount, plural, one {# other file} other {# other files}}, {lineCount, plural, one {# line} other {# lines}}",
-  "diffOnGitHub": "Diff on GitHub"
+  "diffOnGitHub": "Diff on GitHub",
+  "requirements": {
+    "deviated": "Differs from the story",
+    "all": "Requirements of the story",
+    "review": "Whole review on GitHub",
+    "rest": "{count, plural, one {# item} other {# items}} without open points",
+    "notReadable": "What the review says about the requirements cannot be read.",
+    "claim": "Claim",
+    "status": {
+      "done": "Done",
+      "partial": "Partly done",
+      "missing": "Missing",
+      "unclear": "Unclear",
+      "deviated": "Deviation",
+      "notARequirement": "Not a requirement"
+    },
+    "proof": {
+      "ci": "Shown by CI",
+      "diff": "In the diff",
+      "report": "Reported by the author"
+    }
+  }
 }
