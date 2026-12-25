@@ -6,6 +6,8 @@ import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import type { QueueResponseDto } from '@docket/core/src/api-contract/types.gen';
 import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
 
+import type { OpenDays } from '../lib/open-days';
+
 import { checkIsNothingWaiting, getRepositoryNames } from '../lib/repository-state';
 import { MergedSection } from './MergedSection';
 import { QueueNotes } from './QueueNotes';
@@ -17,12 +19,20 @@ export interface QueueContentProps {
   now: Date;
   timeZone: string;
   ItemLink: FC<ItemLinkProps>;
+  openDays: OpenDays;
 }
 
 const EMPTY_LENGTH = 0;
 const ONE_REPOSITORY = 1;
 
-export const QueueContent: FC<QueueContentProps> = ({ queue, age, now, timeZone, ItemLink }) => {
+export const QueueContent: FC<QueueContentProps> = ({
+  queue,
+  age,
+  now,
+  timeZone,
+  ItemLink,
+  openDays,
+}) => {
   const translate = useTranslations(I18N_NAMESPACE.queue);
   const format = useFormatter();
   const { repositoryList, waitingList, dayList } = queue;
@@ -49,10 +59,12 @@ export const QueueContent: FC<QueueContentProps> = ({ queue, age, now, timeZone,
       )}
       {!isNothingRead && (
         <MergedSection
+          ItemLink={ItemLink}
           checkedText={isNothingWaiting ? undefined : checkedText}
           dayList={dayList}
           isRepositoryShown={isRepositoryShown}
           now={now}
+          openDays={openDays}
           timeZone={timeZone}
         />
       )}

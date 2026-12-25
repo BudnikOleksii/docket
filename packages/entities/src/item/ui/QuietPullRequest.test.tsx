@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { ItemLink } from '../../../test/ItemLink';
 import { QuietPullRequest } from './QuietPullRequest';
 
 const PULL_REQUEST = {
@@ -12,18 +13,21 @@ const PULL_REQUEST = {
 };
 
 describe('QuietPullRequest', () => {
-  it('shows the number and the title as a link in English', () => {
-    render(<QuietPullRequest isRepositoryShown={false} pullRequest={PULL_REQUEST} />);
+  it('shows the number and the title as a link to its page, in English', () => {
+    render(
+      <QuietPullRequest ItemLink={ItemLink} isRepositoryShown={false} pullRequest={PULL_REQUEST} />,
+    );
 
     const link = screen.getByRole('link', { name: PULL_REQUEST.title });
 
-    expect(link).toHaveAttribute('href', PULL_REQUEST.url);
-    expect(link).toHaveAttribute('lang', 'en');
+    expect(link).toHaveAttribute('href', '/owner/supertool/222');
+    expect(link).not.toHaveAttribute('lang');
+    expect(screen.getByText(PULL_REQUEST.title)).toHaveAttribute('lang', 'en');
     expect(screen.getByText('#222')).toBeVisible();
   });
 
   it('puts the name of the repository before the number when it is asked to', () => {
-    render(<QuietPullRequest isRepositoryShown pullRequest={PULL_REQUEST} />);
+    render(<QuietPullRequest ItemLink={ItemLink} isRepositoryShown pullRequest={PULL_REQUEST} />);
 
     expect(screen.getByText('supertool #222')).toBeVisible();
   });

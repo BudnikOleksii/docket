@@ -11,6 +11,7 @@ export type DisclosureProps = PropsWithChildren<{
   toggleClassName?: string | undefined;
   /** Makes the label a heading of the page. */
   headingElement?: 'h2' | 'h3';
+  onToggle?: (isOpen: boolean) => void;
 }>;
 
 export const Disclosure: FC<DisclosureProps> = ({
@@ -18,13 +19,15 @@ export const Disclosure: FC<DisclosureProps> = ({
   defaultOpen = false,
   toggleClassName,
   headingElement: Heading,
+  onToggle,
   children,
 }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const contentId = useId();
 
   const handleClick = (): void => {
-    setIsOpen((wasOpen) => !wasOpen);
+    setIsOpen(!isOpen);
+    onToggle?.(!isOpen);
   };
 
   const toggle = (

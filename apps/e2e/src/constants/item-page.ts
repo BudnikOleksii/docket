@@ -2,6 +2,8 @@ import { prepareLookList } from './looks';
 
 export const ITEM_PATH = '/owner/supertool/229';
 export const REQUIREMENTS_PATH = '/owner/supertool/231';
+export const MERGED_PATH = '/owner/supertool/196';
+export const QUIET_PATH = '/owner/supertool/219';
 export const REQUIREMENTS_TITLE = 'fix(features): make the import screen read well on a phone';
 
 const LANGUAGE_LIST = [
@@ -38,8 +40,26 @@ const REQUIREMENTS_LANGUAGE_LIST = [
   },
 ] as const;
 
-/** #229 has risky lines and no story, #231 has the requirements of a story and no risky line. */
+const MERGED_LANGUAGE_LIST = [
+  {
+    code: 'en',
+    path: MERGED_PATH,
+    locale: 'en-US',
+    title: '10 questions to you, not answered',
+    folded: null,
+  },
+  {
+    code: 'uk',
+    path: MERGED_PATH,
+    locale: 'uk-UA',
+    title: '10 питань до тебе без відповіді',
+    folded: null,
+  },
+] as const;
+
+/** #196 is merged and has questions and changed specs, #229 has risky lines and no story, #231 has the requirements of a story and no risky line. */
 export const ITEM_LOOK_LIST = [
   ...prepareLookList('item', LANGUAGE_LIST),
   ...prepareLookList('requirements', REQUIREMENTS_LANGUAGE_LIST),
+  ...prepareLookList('merged', MERGED_LANGUAGE_LIST),
 ];

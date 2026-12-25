@@ -353,25 +353,21 @@ describe('an item that Docket does not know', () => {
 
     expect(screen.getByText('Not read yet: other.')).toBeVisible();
   });
-
-  it('is a merged pull request too', async () => {
-    await openItem({ answer: prepareMergedItem() });
-
-    expect(getMainHeading()).toBe('Docket does not know supertool #229');
-    expect(getGroupList()).toEqual([]);
-  });
-
-  it('is what an open page becomes when its pull request was merged', async () => {
-    const fetchItem = await openItem();
-    fetchItem.mockResolvedValue(prepareMergedItem());
-    await advanceTime({ minutes: 1 });
-
-    expect(getMainHeading()).toBe('Docket does not know supertool #229');
-    expect(screen.queryByText(FIRST_LINE)).not.toBeInTheDocument();
-  });
 });
 
 describe('the refresh', () => {
+  it('shows the page of a merge when the pull request was merged', async () => {
+    const fetchItem = await openItem();
+    fetchItem.mockResolvedValue(
+      prepareMergedItem({ reasonList: [{ code: 'MERGED_PAST_REVIEW' }], headReview: null }),
+    );
+    await advanceTime({ minutes: 1 });
+
+    expect(getMainHeading()).toBe('Merged past the review');
+    expect(getMainText()).toContain('Merged December 24 at 3:01');
+    expect(screen.queryByText(FIRST_LINE)).not.toBeInTheDocument();
+  });
+
   it('asks once a minute and shows the new answer', async () => {
     const fetchItem = await openItem();
     fetchItem.mockResolvedValue(

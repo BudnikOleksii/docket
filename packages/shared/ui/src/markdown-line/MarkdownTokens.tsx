@@ -1,0 +1,71 @@
+import type { Token } from 'marked';
+import type { FC, ReactNode } from 'react';
+
+import { Fragment } from 'react';
+
+import { getTokenOffsets } from './get-token-offsets';
+import { MarkdownLink } from './MarkdownLink';
+
+export interface MarkdownTokensProps {
+  tokenList: readonly Token[] | undefined;
+  isInLink?: boolean;
+}
+
+const NO_TOKENS: readonly Token[] = [];
+
+export const MarkdownTokens: FC<MarkdownTokensProps> = ({
+  tokenList = NO_TOKENS,
+  isInLink = false,
+}) => {
+  const offsetList = getTokenOffsets(tokenList);
+
+  const renderToken = (token: Token): ReactNode => {
+    switch (token.type) {
+      case 'strong': {
+        return (
+          <strong>
+            <MarkdownTokens isInLink={isInLink} tokenList={token.tokens} />
+          </strong>
+        );
+      }
+      case 'em': {
+        return (
+          <em>
+            <MarkdownTokens isInLink={isInLink} tokenList={token.tokens} />
+          </em>
+        );
+      }
+      case 'codespan': {
+        return <code>{token.text}</code>;
+      }
+      case 'escape':
+      case 'text': {
+        return token.text;
+      }
+      case 'link':
+      case 'image': {
+        return (
+          <MarkdownLink
+            address={token.href}
+            isInLink={isInLink}
+            raw={token.raw}
+            tokenList={token.tokens ?? NO_TOKENS}
+          >
+            {token.type === 'image' ? (
+              token.text
+            ) : (
+              <MarkdownTokens isInLink tokenList={token.tokens} />
+            )}
+          </MarkdownLink>
+        );
+      }
+      default: {
+        return token.raw;
+      }
+    }
+  };
+
+  return tokenList.map((token, index) => (
+    <Fragment key={offsetList[index]}>{renderToken(token)}</Fragment>
+  ));
+};

@@ -1,0 +1,20 @@
+.list {
+  margin: var(--space-8) 0 0;
+  padding: 0;
+
+  list-style: none;
+
+  border-top: 1px solid var(--outline-variant);
+
+  li {
+    padding: var(--space-12) 0;
+
+    overflow-wrap: anywhere;
+
+    border-bottom: 1px solid var(--outline-variant);
+  }
+
+  a {
+    color: inherit;
+  }
+}

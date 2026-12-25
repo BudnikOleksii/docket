@@ -15,4 +15,8 @@
   gap: var(--space-4) var(--space-16);
 
   color: var(--on-surface-variant);
+
+  a {
+    color: inherit;
+  }
 }

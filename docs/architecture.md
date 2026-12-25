@@ -151,6 +151,7 @@ The development database is on 5442, the live one has no open port. The live API
 | Routes | TanStack Router 1.172.1 | React Router | typed parameters and search, routes in files |
 | Server data | TanStack Query 5.108.9 | plain `fetch` in effects | refresh, cache and error states are its job |
 | Texts | use-intl 4.16.2 | i18next | the same message format and hooks as next-intl, so the i18n rules and the parity check stay |
+| Markdown | marked 18.4.4, only its lexer | react-markdown | gives tokens, which become React elements, so no HTML is made and nothing needs a sanitizer; no dependencies |
 | GitHub | octokit 5.0.7, REST | `gh`, GraphQL | typed; ETags work with REST; no login of the machine is borrowed |
 | Static files in live mode | @nestjs/serve-static 12.1.2 | nginx | one process, one origin |
 | Fonts | @fontsource IBM Plex Sans 5.3.1, Mono 5.3.2 | Google Fonts | no request to the outside, has Cyrillic |

@@ -1,4 +1,4 @@
-import type { ComponentProps, FC } from 'react';
+import type { ComponentProps } from 'react';
 
 import { cleanup, render, screen } from '@testing-library/react';
 import { IntlProvider } from 'use-intl';
@@ -8,8 +8,7 @@ import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { WaitingItemDto } from '@docket/core/src/api-contract/types.gen';
 
-import type { ItemLinkProps } from './item-link-props';
-
+import { ItemLink } from '../../../test/ItemLink';
 import { readMessages } from '../../../test/read-messages';
 import { WaitingCard } from './WaitingCard';
 
@@ -47,10 +46,6 @@ const prepareItem = (overrides: Partial<WaitingItemDto> = {}): WaitingItemDto =>
   reason: prepareStopped(['A2'], SENTENCE),
   ...overrides,
 });
-
-const ItemLink: FC<ItemLinkProps> = ({ repository: { owner, name }, number, children }) => (
-  <a href={`/${owner}/${name}/${number}`}>{children}</a>
-);
 
 interface RenderCardOptions extends Partial<ComponentProps<typeof WaitingCard>> {
   locale?: LocaleCode;

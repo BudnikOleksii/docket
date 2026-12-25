@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { Disclosure } from './Disclosure';
 
@@ -59,6 +59,23 @@ describe('Disclosure', () => {
 
     expect(screen.getByText(CONTENT)).toBeVisible();
     expect(screen.getByRole('button', { name: LABEL })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('tells the page each time whether it was opened or closed', async () => {
+    const user = userEvent.setup();
+    const handleToggle = vi.fn<(isOpen: boolean) => void>();
+
+    render(
+      <Disclosure label={LABEL} onToggle={handleToggle}>
+        {CONTENT}
+      </Disclosure>,
+    );
+    expect(handleToggle).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: LABEL }));
+    await user.click(screen.getByRole('button', { name: LABEL }));
+
+    expect(handleToggle.mock.calls).toEqual([[true], [false]]);
   });
 
   it('is a heading of the page when it is asked to', () => {

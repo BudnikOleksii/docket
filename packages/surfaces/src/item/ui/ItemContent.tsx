@@ -10,6 +10,7 @@ import { Typography } from '@docket/ui/src/typography/Typography';
 import { ItemHead } from './ItemHead';
 import { ItemNotKnown } from './ItemNotKnown';
 import { ItemSkeleton } from './ItemSkeleton';
+import { MergedContent } from './MergedContent';
 import { RiskyLines } from './RiskyLines';
 import { StoryReview } from './StoryReview';
 
@@ -34,8 +35,12 @@ export const ItemContent: FC<ItemContentProps> = ({ answer, name, number, isErro
     );
   }
 
-  return 'code' in answer || answer.state === ITEM_STATE.Merged ? (
-    <ItemNotKnown name={name} number={number} repository={answer.repository} />
+  if ('code' in answer) {
+    return <ItemNotKnown name={name} number={number} repository={answer.repository} />;
+  }
+
+  return answer.state === ITEM_STATE.Merged ? (
+    <MergedContent item={answer} />
   ) : (
     <>
       <ItemHead item={answer} now={now} />

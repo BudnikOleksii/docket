@@ -4,7 +4,10 @@ import { Fragment } from 'react';
 
 import { REASON_CODE } from '@docket/config/src/queue/reason-code';
 import type { QueueRowDto } from '@docket/core/src/api-contract/types.gen';
+import { MarkdownLine } from '@docket/ui/src/markdown-line/MarkdownLine';
 import { Typography } from '@docket/ui/src/typography/Typography';
+
+import type { ItemLinkProps } from './item-link-props';
 
 import { GITHUB_LANGUAGE } from './github-language';
 import { PullRequestLine } from './PullRequestLine';
@@ -14,24 +17,29 @@ import { ReasonText } from './ReasonText';
 export interface QueueRowProps {
   row: QueueRowDto;
   isRepositoryShown: boolean;
+  ItemLink: FC<ItemLinkProps>;
 }
 
 const PART_SEPARATOR = ' · ';
 
-export const QueueRow: FC<QueueRowProps> = ({ row, isRepositoryShown }) => {
+export const QueueRow: FC<QueueRowProps> = ({ row, isRepositoryShown, ItemLink }) => {
   const [firstReason, ...otherReasonList] = row.reasonList;
-  const githubText =
-    firstReason?.code === REASON_CODE.QuestionNotAnswered
-      ? `“${firstReason.firstQuestion}”`
-      : row.title;
 
   return (
     <PullRequestLine isRepositoryShown={isRepositoryShown} pullRequest={row}>
-      <a className={classes['title']} href={row.url}>
+      <ItemLink className={classes['title']} number={row.number} repository={row.repository}>
         {firstReason !== undefined && <ReasonText reason={firstReason} />}
-      </a>
+      </ItemLink>
       <Typography className={classes['detail']} variant="text">
-        <span lang={GITHUB_LANGUAGE}>{githubText}</span>
+        <span lang={GITHUB_LANGUAGE}>
+          {firstReason?.code === REASON_CODE.QuestionNotAnswered ? (
+            <>
+              “<MarkdownLine text={firstReason.firstQuestion} />”
+            </>
+          ) : (
+            row.title
+          )}
+        </span>
         {otherReasonList.map((reason) => (
           <Fragment key={reason.code}>
             {PART_SEPARATOR}
