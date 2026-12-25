@@ -8,12 +8,20 @@ const QUIET_LINE_NAME = '2 quiet merges';
 const FIRST_QUIET_TITLE = 'docs(sdd): add stories 15 to 19 to the pilot backlog';
 const SECOND_QUIET_TITLE = 'test(api): check the seed data files in the build output';
 const NO_ANIMATION = 0;
+const REFRESH_INTERVAL_MS = 60_000;
+const AFTER_TIME_LIMIT = { timeout: 15_000 };
 
 const tabToQuietLine = async (page: Page): Promise<void> => {
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: QUIET_LINE_NAME })).toBeFocused();
+};
+
+const waitForRefresh = async (page: Page): Promise<void> => {
+  const request = page.waitForRequest(QUEUE_API_PATTERN);
+  await page.clock.fastForward(REFRESH_INTERVAL_MS);
+  await request;
 };
 
 test.use({ locale: 'en-US', timezoneId: RECORDED_TIME_ZONE });
@@ -68,6 +76,36 @@ test('says that the API does not answer, and shows the queue after another try',
 
   await expect(page.getByRole('heading', { name: 'Today, December 24' })).toBeVisible();
   await expect(page.getByRole('alert')).toBeHidden();
+});
+
+test('says that the API does not answer when the first request stays open', async ({ page }) => {
+  await page.route(QUEUE_API_PATTERN, () => undefined);
+  await page.goto('/');
+
+  await expect(page.getByRole('status', { name: 'Loading the queue' })).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('The API does not answer.', AFTER_TIME_LIMIT);
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+});
+
+test('keeps the rows and says that the API does not answer when a refresh stays open', async ({
+  page,
+}) => {
+  await page.goto('/');
+
+  const day = page.getByRole('heading', { name: 'Today, December 24' });
+
+  await expect(day).toBeVisible();
+
+  await page.route(QUEUE_API_PATTERN, () => undefined);
+  await waitForRefresh(page);
+
+  await expect(page.getByRole('status')).toContainText(
+    'The API does not answer.',
+    AFTER_TIME_LIMIT,
+  );
+  await expect(day).toBeVisible();
+
+  await waitForRefresh(page);
 });
 
 (

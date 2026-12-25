@@ -29,7 +29,7 @@ The layers, segments and import rules of supertool stay. A package is created by
 | `packages/shared/core` | `AppError`, port interfaces, API contract types |
 | `packages/shared/config` | routes, locales, limits, reason codes |
 | `packages/shared/ui`, `packages/shared/lib` | design system; strict context |
-| `packages/adapters/backend-api` | the generated client behind the `BackendApi` port |
+| `packages/adapters/backend-api` | the generated client behind the `BackendApi` port; gives up a request after 10 seconds |
 | `packages/adapters/preferences` | theme and language in `localStorage`, behind a port |
 | `packages/adapters/error-reporter` | the only user of `console` |
 | `packages/app-shell` | composition root, query client, `IntlProvider`; the ports reach a surface as a prop, through the context of the router |

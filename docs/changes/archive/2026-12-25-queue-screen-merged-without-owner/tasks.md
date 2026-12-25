@@ -44,3 +44,7 @@ Documents and proof
 - [x] Update what is no longer true: root `AGENTS.md` ("no screen", the map; `pnpm ai:check` limits its size), `apps/web/AGENTS.md`, `apps/api/AGENTS.md`, `apps/e2e/AGENTS.md` and `docs/ai/knowledge/visual-qa.md` (baselines, fixed clock), `docs/ai/knowledge/testing.md` (new packages, messages in tests), `packages/shared/ui/AGENTS.md` (`Alert`), the description in `packages/adapters/backend-api/package.json` ("no port yet"), `docs/architecture.md` (the row of `GET /api/queue`), `docs/design/README.md` (`QueueRow`). Name them in the `Knowledge delta:` line of the PR body.
 - [x] Archive (`docs/sdd/spec.md` §9.3): apply both deltas to `docs/specs/queue/spec.md` and `docs/specs/design-system/spec.md`, change the Purpose of `queue` ("there is no screen yet"), then move this folder to `docs/changes/archive/<YYYY-MM-DD>-queue-screen-merged-without-owner/`.
 - [x] Gates: `pnpm turbo run test --filter=@docket/surfaces --force` and the same for `entities`, `ui`, `api`, `adapter-backend-api` and `storybook`; `pnpm lint:arch` with `packages/lint-config/architecture-limits.json` unchanged; `pnpm i18n:parity`; then `pnpm gates` green on the last commit; hand its last line over for the PR body. `pnpm push` runs the e2e suite.
+
+Round 2 of the review
+
+- [x] Test first: the adapter gives up a request that is never answered, or whose answer never ends; e2e: the first request and a refresh that stay open.

@@ -115,7 +115,7 @@ A day with quiet pull requests SHALL end with one closed line that shows their n
 
 ### Requirement: Loading, empty and failed queue
 
-Until the first answer the page SHALL show a skeleton that tells assistive technology that the queue is loading. When no day has a merge, the page SHALL say so and name the repositories that were checked. When the API does not answer or answers with an error, the page SHALL say so and offer "Try again"; an answer that was loaded before SHALL stay on the screen, together with the time of its data.
+Until the first answer the page SHALL show a skeleton that tells assistive technology that the queue is loading. When no day has a merge, the page SHALL say so and name the repositories that were checked. When the API does not answer or answers with an error, the page SHALL say so and offer "Try again"; an answer that was loaded before SHALL stay on the screen, together with the time of its data. A request that has no complete answer after 10 seconds SHALL be given up and count as "does not answer".
 
 #### Scenario: First load
 
@@ -136,12 +136,25 @@ Until the first answer the page SHALL show a skeleton that tells assistive techn
 - THEN the page says that the API does not answer and has the button "Try again"
 - AND after the API works again, a click on it shows the queue
 
+#### Scenario: The first request stays open
+
+- GIVEN the API takes the request and never answers
+- WHEN the user opens `/` and 10 seconds pass
+- THEN the page says that the API does not answer and has the button "Try again"
+
 #### Scenario: A refresh fails
 
 - GIVEN a queue on the screen
 - WHEN the next request fails
 - THEN the rows stay, and a message above them says that the API does not answer, gives the date and time of the data and offers "Try again"
 - AND the message goes away after the next successful answer
+
+#### Scenario: A refresh stays open
+
+- GIVEN a queue on the screen
+- WHEN the API takes the next request and never answers, and 10 seconds pass
+- THEN the rows stay with the message that the API does not answer and "Try again"
+- AND the page asks again with the next refresh
 
 ### Requirement: Age and refresh of the data
 

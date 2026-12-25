@@ -15,7 +15,7 @@ Each new package follows `packages/shared/ui` (manifest, `tsconfig.json`, `.oxli
 | Where | What |
 |---|---|
 | `packages/shared/core/src/ports/backend-api.ts` | the port `BackendApi` with `fetchQueue({ timeZone, signal })`, types only |
-| `packages/adapters/backend-api/src/create-backend-api.ts` | the port over the generated `QueueApiService`; any network failure or status outside 2xx rejects |
+| `packages/adapters/backend-api/src/create-backend-api.ts` | the port over the generated `QueueApiService`; any network failure, status outside 2xx or request without a complete answer after 10 seconds rejects |
 | `packages/entities/src/item/api/` | `prepareQueueQuery({ backendApi, timeZone })`: query options |
 | `packages/entities/src/item/ui/` | the row of a merged pull request and the text of a reason; namespace `item` |
 | `packages/surfaces/src/queue/{ui,lib}/` | `QueueScreen` (prop `backendApi`), top bar, days, states; name of a day and age as pure functions; namespace `queue` |
@@ -33,6 +33,7 @@ Each new package follows `packages/shared/ui` (manifest, `tsconfig.json`, `.oxli
 - `refetchInterval: 60_000`; `refetchIntervalInBackground` stays `false`. `staleTime: 60_000` with the default `refetchOnWindowFocus` gives the request on return to the tab.
 - `networkMode: 'always'`. The default pauses requests when the machine is offline, but the API is on this machine.
 - `retry: false`. The default waits through three retries before it reports an error; the next minute is the retry.
+- While a request is open, TanStack Query starts no other one. So the adapter gives up after 10 seconds (`AbortSignal.timeout`, together with the signal of the caller), well before the next refresh.
 - With a failed refresh TanStack Query keeps `data` and sets `isError`: that is the state "rows and a message". Without `data`, a new attempt goes back to pending, so "Try again" shows the skeleton.
 
 ## Time

@@ -8,6 +8,7 @@ import { createBackendApi } from './create-backend-api';
 
 const ANSWER = { repositoryList: [], dayList: [] };
 const TIME_ZONE = 'Europe/Kyiv';
+const SHORT_LIMIT_MS = 50;
 
 let server: Server | undefined = undefined;
 
@@ -70,6 +71,26 @@ describe('createBackendApi', () => {
     await expect(
       createBackendApi({ baseUrl }).fetchQueue({ timeZone: TIME_ZONE }),
     ).rejects.toBeDefined();
+  });
+
+  it.each<{ state: string; listener: RequestListener }>([
+    { state: 'takes the request and never answers', listener: () => undefined },
+    {
+      state: 'never ends its answer',
+      listener: (_request, response) => {
+        response.setHeader('Content-Type', 'application/json');
+        response.write('{');
+      },
+    },
+  ])('rejects after the time limit when the API $state', async ({ listener }) => {
+    const baseUrl = await startServer(listener);
+
+    await expect(
+      createBackendApi({ baseUrl, timeLimitMs: SHORT_LIMIT_MS }).fetchQueue({
+        timeZone: TIME_ZONE,
+        signal: new AbortController().signal,
+      }),
+    ).rejects.toMatchObject({ name: 'TimeoutError' });
   });
 
   it('stops the request when the caller gives up', async () => {
