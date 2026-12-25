@@ -21,19 +21,23 @@ S1 is merged (#252, 2026-12-24).
 
 Written on 2026-12-25, after the [first conclusion](../setup-conclusion.md). They are cut smaller than D1 to D5 on purpose, so that the cost can be compared.
 
+D6 still became the largest story so far ([setup log](../setup-log.md#story-d6)). After it D7 was split into the API and the page (D7b), and D17 was added from the findings of its review.
+
 | File | Needs | Writes to GitHub | Risky path |
 |---|---|---|---|
 | [d6-pull-request-page.md](d6-pull-request-page.md) | | no | yes, the gateway |
-| [d7-story-items.md](d7-story-items.md) | D6 | no | perhaps |
+| [d7-story-items.md](d7-story-items.md) | D6 | no | no |
+| [d7b-story-items-page.md](d7b-story-items-page.md) | D7 | no | no |
 | [d8-merged-page.md](d8-merged-page.md) | D6 | no | perhaps |
-| [d9-stopped-story-page.md](d9-stopped-story-page.md) | D7, D8 | no | perhaps |
+| [d9-stopped-story-page.md](d9-stopped-story-page.md) | D7b, D8 | no | perhaps |
 | [d10-approve-api.md](d10-approve-api.md) | D6 | **yes, the first one** | yes |
-| [d11-approve-button.md](d11-approve-button.md) | D7, D10 | through D10 | no |
+| [d11-approve-button.md](d11-approve-button.md) | D7b, D10, D17 | through D10 | no |
 | [d12-answer.md](d12-answer.md) | D9, D11 | yes | yes |
 | [d13-seen.md](d13-seen.md) | D8, D10 | no | yes, a migration |
 | [d14-issue-from-question.md](d14-issue-from-question.md) | D12, D13 | yes | yes |
 | [d15-settings-repositories.md](d15-settings-repositories.md) | D10 | no | yes, the gateway |
 | [d16-settings-preferences.md](d16-settings-preferences.md) | D15 | no | yes, the gateway |
+| [d17-honest-diff.md](d17-honest-diff.md) | D6 | no | no |
 
 After D9 every page can be read in Docket. After D12 the owner can decide there. "Perhaps" means: only when the story has to read more from GitHub.
 
