@@ -237,7 +237,7 @@ describe('one open pull request', () => {
   it('has the reason of the queue, its review and its risky files, from the window of the queue', async () => {
     const { fetchRepository, service } = prepareService();
 
-    expect(await service.fetchPullRequest(KEY)).toMatchObject({
+    expect(await service.fetchItem(KEY)).toMatchObject({
       repository: {
         owner: 'owner',
         name: 'demo',
@@ -264,16 +264,19 @@ describe('one open pull request', () => {
     [`sha=${HEAD_SHA} verdict=changes`, 'CHANGES_REQUESTED'],
     [`sha=${HEAD_SHA} verdict=maybe`, 'NOT_READABLE'],
   ])('calls a review with "%s" %s', async (marker, state) => {
-    const answer = await prepareService(marker).service.fetchPullRequest(KEY);
+    const answer = await prepareService(marker).service.fetchItem(KEY);
 
-    expect(answer?.state?.headReview).toEqual({ state, createdAt: '2026-12-24T10:00:00Z' });
+    expect(answer?.state).toHaveProperty('headReview', {
+      state,
+      createdAt: '2026-12-24T10:00:00Z',
+    });
   });
 
   it.each([
     [`sha=${HEAD_SHA} verdict=pass`, 'NO_STORY', 'PASSED'],
     [`sha=${HEAD_SHA} verdict=pass story=4`, 'NOT_READABLE', 'PASSED'],
   ])('has what a review with "%s" says about the story: %s', async (marker, state, headState) => {
-    const answer = await prepareService(marker).service.fetchPullRequest(KEY);
+    const answer = await prepareService(marker).service.fetchItem(KEY);
 
     expect(answer?.state).toMatchObject({
       headReview: { state: headState },
@@ -287,7 +290,7 @@ describe('one open pull request', () => {
 
   it('has no review of an older commit, and reads the story for the reason', async () => {
     const { service } = prepareService('sha=old verdict=pass');
-    const answer = await service.fetchPullRequest(KEY);
+    const answer = await service.fetchItem(KEY);
 
     expect(answer?.state).toMatchObject({
       headReview: null,
@@ -296,23 +299,26 @@ describe('one open pull request', () => {
     });
   });
 
-  it.each(['2', '05', '5.0', 'abc', ''])('has no state for the number "%s"', async (number) => {
-    expect(await prepareService().service.fetchPullRequest({ ...KEY, number })).toMatchObject({
-      repository: { name: 'demo' },
-      state: undefined,
-    });
-  });
+  it.each(['3', '02', '05', '5.0', 'abc', ''])(
+    'has no state for the number "%s"',
+    async (number) => {
+      expect(await prepareService().service.fetchItem({ ...KEY, number })).toMatchObject({
+        repository: { name: 'demo' },
+        state: undefined,
+      });
+    },
+  );
 
   it('is nothing in a repository that Docket does not read', async () => {
     const { service } = prepareService();
 
-    expect(await service.fetchPullRequest({ ...KEY, name: 'other' })).toBeUndefined();
+    expect(await service.fetchItem({ ...KEY, name: 'other' })).toBeUndefined();
   });
 });
 
 describe('one merged pull request', () => {
   it('has the reasons of the queue with what they count, and the review of the merged commit', async () => {
-    const answer = await prepareService().service.fetchPullRequest({ ...KEY, number: '7' });
+    const answer = await prepareService().service.fetchItem({ ...KEY, number: '7' });
 
     expect(answer).toEqual({
       repository: {
@@ -337,6 +343,179 @@ describe('one merged pull request', () => {
           itemList: [],
         },
       },
+    });
+  });
+});
+
+const ISSUE_URL = 'https://github.com/owner/demo/issues/2';
+const PULL_URL = 'https://github.com/owner/demo/pull/5';
+const formatTime = (time: string): string => `2026-12-24T${time}:00Z`;
+const prepareComment = (time: string, entries: string, text: string) => ({
+  id: Number(time.replace(':', '')),
+  authorLogin: 'owner',
+  createdAt: formatTime(time),
+  body: `<!-- afk:role=team-lead agent=team-lead-1 ${entries} -->\n${text}`,
+});
+const prepareLabelled = (labelName: string, commentList: object[]) => ({
+  labelNameList: [labelName],
+  labelEventList: [{ labelName, actorLogin: 'owner', createdAt: formatTime('11:00') }],
+  commentList,
+});
+const PULL = { ...preparePull(''), labelNameList: [], commentList: [], title: 'pull' };
+
+const fetchState = async ({
+  issue = {},
+  pullList = [],
+  number = '2',
+}: {
+  issue?: object;
+  pullList?: object[];
+  number?: string;
+}) => {
+  const gitHubService = {
+    getNow: () => new Date('2026-12-24T13:00:00Z'),
+    fetchRepository: async () => ({
+      repository: { owner: 'owner', name: 'demo' },
+      readAt: null,
+      failure: null,
+      humanLoginList: ['owner'],
+      ...NOTHING_OPEN,
+      branchPrefix: 'DOCKET-',
+      pullRequestList: [],
+      openPullRequestList: pullList,
+      openIssueList: [{ ...STORY, body: null, commentList: [], ...issue }],
+    }),
+  } as unknown as GitHubService;
+  const answer = await new QueueService(gitHubService).fetchItem({ ...KEY, number });
+
+  return answer?.state;
+};
+
+describe('one open issue', () => {
+  it('has its reason, its deviations, the report and its newest pull request', async () => {
+    const issue = {
+      body: '## Behaviour\n1. abc',
+      ...prepareLabelled('needs human', [
+        prepareComment('10:00', 'kind=deviation item=B1 of=ba7816bf8f01', 'Why.'),
+        prepareComment('10:30', 'kind=report', 'It stopped. More.'),
+      ]),
+    };
+
+    expect(
+      await fetchState({ issue, pullList: [{ ...PULL, number: 8 }, { ...PULL, number: 9 }, PULL] }),
+    ).toEqual({
+      kind: 'OPEN_ISSUE',
+      issue: expect.objectContaining({ number: 2, title: 'story' }),
+      reason: { code: 'AGENT_STOPPED', itemIdList: ['B1'], reportSentence: 'It stopped.' },
+      waitingSince: formatTime('11:00'),
+      pullRequest: { number: 9, title: 'pull' },
+      deviationList: [{ id: 'B1', text: 'abc', reason: 'Why.' }],
+      agentComment: {
+        text: 'It stopped. More.',
+        createdAt: formatTime('10:30'),
+        url: `${ISSUE_URL}#issuecomment-1030`,
+      },
+    });
+  });
+
+  it('has nothing of it when it does not wait and has no pull request', async () => {
+    expect(await fetchState({ pullList: [{ ...PULL, branch: 'DOCKET-22/x' }] })).toMatchObject({
+      kind: 'OPEN_ISSUE',
+      reason: null,
+      waitingSince: null,
+      pullRequest: null,
+      deviationList: [],
+      agentComment: null,
+    });
+  });
+
+  it('has the last comment of an agent before the label of a question', async () => {
+    const issue = prepareLabelled('needs input', [
+      prepareComment('10:00', 'kind=status', 'Old.'),
+      prepareComment('10:30', 'kind=status', 'Which one?'),
+      prepareComment('11:30', 'kind=status', 'Later.'),
+    ]);
+
+    expect(await fetchState({ issue })).toMatchObject({
+      reason: { code: 'QUESTION_TO_ANSWER' },
+      waitingSince: formatTime('11:00'),
+      agentComment: { text: 'Which one?', url: `${ISSUE_URL}#issuecomment-1030` },
+    });
+  });
+
+  it.each([
+    { labelName: 'needs human', code: 'AGENT_STOPPED' },
+    { labelName: 'needs input', code: 'QUESTION_TO_ANSWER' },
+  ])('says that there is no comment of an agent with "$labelName"', async ({ labelName, code }) => {
+    const comment = prepareComment('10:00', 'kind=report', 'Text.');
+    const issue = prepareLabelled(labelName, [
+      { ...comment, body: 'Of the owner.' },
+      { ...comment, authorLogin: 'stranger' },
+    ]);
+
+    expect(await fetchState({ issue })).toMatchObject({ reason: { code }, agentComment: null });
+  });
+});
+
+describe('the comment of an agent for an open pull request', () => {
+  it.each([
+    {
+      name: 'its own comment, also when the story has a newer one',
+      own: '10:00',
+      story: '10:30',
+      url: `${PULL_URL}#issuecomment-1000`,
+    },
+    {
+      name: 'the one of the story when its own is after the label',
+      own: '11:30',
+      story: '10:30',
+      url: `${ISSUE_URL}#issuecomment-1030`,
+    },
+    { name: 'none when both are after the label', own: '11:30', story: '11:40', url: undefined },
+  ])('with a question is $name', async ({ own, story, url }) => {
+    const state = await fetchState({
+      number: '5',
+      issue: { commentList: [prepareComment(story, 'kind=status', 'Of the story.')] },
+      pullList: [
+        {
+          ...PULL,
+          ...prepareLabelled('needs input', [prepareComment(own, 'kind=status', 'Its own.')]),
+        },
+      ],
+    });
+
+    expect(state).toMatchObject({
+      kind: 'OPEN',
+      reason: { code: 'QUESTION_TO_ANSWER' },
+      agentComment: url === undefined ? null : { url },
+    });
+  });
+
+  it.each([
+    { own: '10:30', story: '10:00', url: `${PULL_URL}#issuecomment-1030` },
+    { own: '10:00', story: '10:30', url: `${ISSUE_URL}#issuecomment-1030` },
+  ])('when it is stopped is the newer report, $url', async ({ own, story, url }) => {
+    const state = await fetchState({
+      number: '5',
+      issue: { commentList: [prepareComment(story, 'kind=report', 'Of the story.')] },
+      pullList: [
+        {
+          ...PULL,
+          ...prepareLabelled('needs human', [prepareComment(own, 'kind=report', 'Its own.')]),
+        },
+      ],
+    });
+
+    expect(state).toMatchObject({ reason: { code: 'AGENT_STOPPED' }, agentComment: { url } });
+  });
+
+  it('is none without a reason', async () => {
+    const commentList = [prepareComment('10:00', 'kind=report', 'Text.')];
+
+    expect(await fetchState({ number: '5', pullList: [{ ...PULL, commentList }] })).toMatchObject({
+      kind: 'OPEN',
+      reason: null,
+      agentComment: null,
     });
   });
 });

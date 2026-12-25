@@ -3,11 +3,11 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ITEM_STATE } from '@docket/config/src/item/item-state';
 
 import type { CheckedRepositoryDto } from '../../shared/dtos/checked-repository.dto';
-import type { WaitingReasonDto } from '../../shared/dtos/waiting-reason.dto';
 import type { QueueResponseDto } from './dtos/queue-response.dto';
 import type {
   DiffFile,
   MergedPullRequest,
+  OpenIssue,
   OpenPullRequest,
   RepositoryItems,
 } from './queue-input.types';
@@ -18,15 +18,16 @@ import { getMergeFindings } from './merge-reasons';
 import { DAY_COUNT, prepareQueueDayList } from './queue-days';
 import { getRiskyFileList } from './risky-files';
 import { getStoryReview } from './story-review';
-import { getReason, prepareWaitingList } from './waiting-list';
+import { getIssueDetails, getPullRequestDetails } from './waiting-details';
+import { prepareWaitingList } from './waiting-list';
 
 const DAY_MS = 86_400_000;
 const FETCH_WINDOW_MS = (DAY_COUNT + 1) * DAY_MS;
 
-interface FetchPullRequestOptions {
+interface FetchItemOptions {
   owner: string;
   name: string;
-  /** As it is in the address, so whatever is not a number of a pull request is just not found. */
+  /** As it is in the address, so whatever is not a number of an item is just not found. */
   number: string;
 }
 
@@ -35,10 +36,10 @@ interface PullRequestReviews {
   storyReview: ReturnType<typeof getStoryReview>;
 }
 
-interface OpenPullRequestState extends PullRequestReviews {
+interface OpenPullRequestState
+  extends PullRequestReviews, ReturnType<typeof getPullRequestDetails> {
   kind: typeof ITEM_STATE.Open;
   pullRequest: OpenPullRequest;
-  reason: WaitingReasonDto | null;
   riskyFileList: DiffFile[];
 }
 
@@ -47,12 +48,19 @@ interface MergedPullRequestState extends PullRequestReviews, ReturnType<typeof g
   pullRequest: MergedPullRequest;
 }
 
+interface OpenIssueState extends ReturnType<typeof getIssueDetails> {
+  kind: typeof ITEM_STATE.OpenIssue;
+  issue: OpenIssue;
+}
+
 export type PullRequestState = MergedPullRequestState | OpenPullRequestState;
 
-interface PullRequestAnswer {
+export type ItemState = OpenIssueState | PullRequestState;
+
+interface ItemStateAnswer {
   repository: CheckedRepositoryDto;
-  /** Undefined when no pull request that Docket keeps has the number. */
-  state: PullRequestState | undefined;
+  /** Undefined when nothing that Docket keeps has the number. */
+  state: ItemState | undefined;
 }
 
 /** One window for every request: a reading deletes the stored merges that are outside of its own. */
@@ -78,7 +86,7 @@ const prepareOpenState = (
 ): OpenPullRequestState => ({
   kind: ITEM_STATE.Open,
   pullRequest,
-  reason: getReason(pullRequest, repository),
+  ...getPullRequestDetails(pullRequest, repository),
   ...prepareReviews(pullRequest, repository),
   riskyFileList: getRiskyFileList({
     fileList: pullRequest.fileList,
@@ -96,7 +104,13 @@ const prepareMergedState = (
   ...prepareReviews(pullRequest, repository),
 });
 
-const findState = (repository: RepositoryItems, number: string): PullRequestState | undefined => {
+const prepareIssueState = (issue: OpenIssue, repository: RepositoryItems): OpenIssueState => ({
+  kind: ITEM_STATE.OpenIssue,
+  issue,
+  ...getIssueDetails(issue, repository),
+});
+
+const findState = (repository: RepositoryItems, number: string): ItemState | undefined => {
   const checkHasNumber = (entry: { number: number }): boolean => `${entry.number}` === number;
   const openPullRequest = repository.openPullRequestList.find(checkHasNumber);
 
@@ -106,7 +120,13 @@ const findState = (repository: RepositoryItems, number: string): PullRequestStat
 
   const mergedPullRequest = repository.pullRequestList.find(checkHasNumber);
 
-  return mergedPullRequest && prepareMergedState(mergedPullRequest, repository);
+  if (mergedPullRequest !== undefined) {
+    return prepareMergedState(mergedPullRequest, repository);
+  }
+
+  const issue = repository.openIssueList.find(checkHasNumber);
+
+  return issue && prepareIssueState(issue, repository);
 };
 
 @Injectable()
@@ -125,11 +145,7 @@ export class QueueService {
   }
 
   /** Gives nothing for a repository that Docket does not read. */
-  async fetchPullRequest({
-    owner,
-    name,
-    number,
-  }: FetchPullRequestOptions): Promise<PullRequestAnswer | undefined> {
+  async fetchItem({ owner, name, number }: FetchItemOptions): Promise<ItemStateAnswer | undefined> {
     const repository = await this.gitHubService.fetchRepository({
       owner,
       name,

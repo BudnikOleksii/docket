@@ -66,6 +66,8 @@ export interface OpenIssue {
   number: number;
   title: string;
   url: string;
+  /** Null when it has none or when it is not known. */
+  body: string | null;
   createdAt: string;
   labelNameList: string[];
   labelEventList: LabelEvent[];

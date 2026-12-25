@@ -9,10 +9,10 @@ export const checkIsHuman = (login: string | null, humanLoginList: readonly stri
   humanLoginList.some((human) => human.toLowerCase() === login?.toLowerCase());
 
 /** The owner and the agents write with the same logins, so both are in it, the oldest first. */
-export const getTrustedCommentList = (
-  commentList: readonly PullRequestComment[],
+export const getTrustedCommentList = <T extends PullRequestComment>(
+  commentList: readonly T[],
   humanLoginList: readonly string[],
-): PullRequestComment[] =>
+): T[] =>
   commentList
     .filter(({ authorLogin }) => checkIsHuman(authorLogin, humanLoginList))
     .toSorted(compareCommentOrder);

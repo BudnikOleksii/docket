@@ -35,7 +35,7 @@ export const ItemContent: FC<ItemContentProps> = ({ answer, name, number, isErro
     );
   }
 
-  if ('code' in answer) {
+  if ('code' in answer || answer.state === ITEM_STATE.OpenIssue) {
     return <ItemNotKnown name={name} number={number} repository={answer.repository} />;
   }
 

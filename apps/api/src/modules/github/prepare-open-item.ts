@@ -12,7 +12,7 @@ import { checkIsFromFork } from './check-is-from-fork';
 import { prepareCommentList } from './prepare-comment-list';
 
 interface PrepareOpenIssueOptions {
-  issue: Pick<Issue, 'created_at' | 'html_url' | 'labels' | 'number' | 'title'>;
+  issue: Pick<Issue, 'body' | 'created_at' | 'html_url' | 'labels' | 'number' | 'title'>;
   commentList: CommentList;
   eventList: EventList;
 }
@@ -35,6 +35,7 @@ export const prepareOpenIssue = ({
   number: issue.number,
   title: issue.title,
   url: issue.html_url,
+  body: issue.body ?? null,
   createdAt: issue.created_at,
   labelNameList: issue.labels.map(({ name }) => name),
   labelEventList: eventList.flatMap(({ event, label, actor, created_at: createdAt }) =>

@@ -1,6 +1,7 @@
 import { WAITING_REASON_CODE } from '@docket/config/src/queue/waiting-reason-code';
 
 import type { WaitingReasonDto } from '../../shared/dtos/waiting-reason.dto';
+import type { CommentSource } from './agent-comments';
 import type {
   OpenIssue,
   OpenPullRequest,
@@ -9,7 +10,7 @@ import type {
 } from './queue-input.types';
 
 import { REVIEW_VERDICT } from './afk-review';
-import { getOpenDeviationIdList, getReportSentence } from './agent-comments';
+import { getOpenDeviationIdList, getReportSentence, getReportSourceList } from './agent-comments';
 import { checkIsHuman, getOwnerCommentList } from './human-comments';
 import { checkHasLabel, getLastLabelEvent } from './label-state';
 import { getLatestReview } from './latest-review';
@@ -29,7 +30,7 @@ interface GetStoppedStateOptions {
   item: OpenIssue;
   storyCommentList: readonly PullRequestComment[];
   pullRequestCommentList: readonly PullRequestComment[];
-  reportCommentList: readonly PullRequestComment[];
+  reportSourceList: readonly CommentSource[];
   rules: RepositoryRules;
 }
 
@@ -114,7 +115,7 @@ const getStoppedState = ({
   item,
   storyCommentList,
   pullRequestCommentList,
-  reportCommentList,
+  reportSourceList,
   rules: { humanLoginList, labelNames },
 }: GetStoppedStateOptions): WaitingState | undefined =>
   checkHasLabel(item, labelNames.needsHuman)
@@ -127,7 +128,7 @@ const getStoppedState = ({
             pullRequestCommentList,
             humanLoginList,
           }),
-          reportSentence: getReportSentence(reportCommentList, humanLoginList),
+          reportSentence: getReportSentence(reportSourceList, humanLoginList),
         },
       }
     : undefined;
@@ -163,7 +164,7 @@ export const getIssueState = ({
     item: issue,
     storyCommentList: issue.commentList,
     pullRequestCommentList: pullRequestList.flatMap(({ commentList }) => commentList),
-    reportCommentList: issue.commentList,
+    reportSourceList: [issue],
     rules,
   }) ?? getQuestionState(issue, rules);
 
@@ -182,7 +183,7 @@ export const getPullRequestState = ({
       item: pullRequest,
       storyCommentList,
       pullRequestCommentList: commentList,
-      reportCommentList: [...storyCommentList, ...commentList],
+      reportSourceList: getReportSourceList(pullRequest, story),
       rules,
     }) ??
     getQuestionState(pullRequest, rules)

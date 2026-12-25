@@ -2,6 +2,7 @@ import type {
   ItemNotKnownDto,
   ItemResponseDto,
   MergedItemResponseDto,
+  OpenIssueResponseDto,
   QueueResponseDto,
 } from '../api-contract/types.gen';
 
@@ -19,7 +20,11 @@ export interface FetchItemOptions {
 }
 
 /** That Docket does not know an item is an answer too, and not a failure. */
-export type ItemAnswer = ItemNotKnownDto | ItemResponseDto | MergedItemResponseDto;
+export type ItemAnswer =
+  | ItemNotKnownDto
+  | ItemResponseDto
+  | MergedItemResponseDto
+  | OpenIssueResponseDto;
 
 export interface BackendApi {
   fetchQueue: (options: FetchQueueOptions) => Promise<QueueResponseDto>;
