@@ -134,6 +134,7 @@ describe('FixtureGitHubGateway', () => {
       path: 'docs/specs/dashboard/spec.md',
       previousPath: undefined,
       status: 'modified',
+      lineCount: 181,
     });
     expect(pullRequest?.commentList).toContainEqual({
       id: 7_976_652_723,

@@ -10,8 +10,8 @@ const REPOSITORY = { owner: 'owner', name: 'demo' };
 const NOW = new Date('2026-12-24T13:00:00Z');
 const READ_AT = '2026-12-24T13:00:00Z';
 const USER_CAN_NOTICE_FILE_LIST = [
-  { path: 'docs/specs/auth/spec.md', status: 'modified' },
-  { path: 'src/index.ts', status: 'modified' },
+  { path: 'docs/specs/auth/spec.md', status: 'modified', lineCount: 1 },
+  { path: 'src/index.ts', status: 'modified', lineCount: 1 },
 ];
 const QUESTION = { code: 'QUESTION_NOT_ANSWERED', questionCount: 1, firstQuestion: 'Right?' };
 const DIFFERS = { code: 'DIFFERS_FROM_STORY', itemIdList: ['A2'] };

@@ -37,6 +37,7 @@ export interface LocalPull extends LocalIssue {
   /** The repository of the branch: another one is a fork, null a deleted fork. */
   headRepository?: string | null;
   mergedAt: string | null;
+  body?: string;
   headSha?: string;
   branch?: string;
   /** Without it GitHub knows no push of the branch. */
@@ -103,6 +104,7 @@ const prepareHeadRepository = ({ headRepository }: LocalPull, fullName: string) 
 const preparePull = (pull: LocalPull, fullName: string) => ({
   ...prepareEntry(pull),
   html_url: `https://github.com/${fullName}/pull/${pull.number}`,
+  body: pull.body ?? null,
   draft: pull.isDraft ?? false,
   merged_at: pull.mergedAt,
   head: {

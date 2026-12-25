@@ -2,6 +2,7 @@ import type {
   CheckedRepositoryDto,
   ItemNotKnownDto,
   ItemResponseDto,
+  MergedItemResponseDto,
   ProofDto,
   ReviewItemDto,
   RiskyFileDto,
@@ -56,6 +57,7 @@ export const prepareStoryReview = (itemList: ReviewItemDto[]): StoryReviewDto =>
 
 /** It needs approval: one line in one file, and there are two other files. */
 export const prepareItem = (item: Partial<ItemResponseDto> = {}): ItemResponseDto => ({
+  state: 'OPEN',
   repository: prepareRepository(),
   number: 229,
   title: 'fix(afk): carry out the comments',
@@ -77,6 +79,24 @@ export const prepareItem = (item: Partial<ItemResponseDto> = {}): ItemResponseDt
   lineCount: 24,
   riskyFileList: [prepareFile()],
   ...item,
+});
+
+/** A quiet one: it has no reason. */
+export const prepareMergedItem = (): MergedItemResponseDto => ({
+  state: 'MERGED',
+  repository: prepareRepository(),
+  number: 229,
+  title: 'fix(afk): carry out the comments',
+  url: 'https://github.com/owner/supertool/pull/229',
+  headSha: '0bf46d3116ff4eeddbb121e3c4e491e8f0200156',
+  mergedAt: '2026-12-24T13:01:00Z',
+  fileCount: 3,
+  lineCount: 24,
+  reasonList: [],
+  questionList: [],
+  changedSpecList: [],
+  headReview: { state: 'PASSED', createdAt: '2026-12-24T12:17:17Z' },
+  storyReview: { state: 'NO_STORY', url: REVIEW_URL, itemList: [] },
 });
 
 export const prepareNotKnown = (repository: CheckedRepositoryDto | null): ItemNotKnownDto => ({

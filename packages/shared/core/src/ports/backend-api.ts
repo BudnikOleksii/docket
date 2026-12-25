@@ -1,4 +1,9 @@
-import type { ItemNotKnownDto, ItemResponseDto, QueueResponseDto } from '../api-contract/types.gen';
+import type {
+  ItemNotKnownDto,
+  ItemResponseDto,
+  MergedItemResponseDto,
+  QueueResponseDto,
+} from '../api-contract/types.gen';
 
 export interface FetchQueueOptions {
   timeZone: string;
@@ -14,7 +19,7 @@ export interface FetchItemOptions {
 }
 
 /** That Docket does not know an item is an answer too, and not a failure. */
-export type ItemAnswer = ItemNotKnownDto | ItemResponseDto;
+export type ItemAnswer = ItemNotKnownDto | ItemResponseDto | MergedItemResponseDto;
 
 export interface BackendApi {
   fetchQueue: (options: FetchQueueOptions) => Promise<QueueResponseDto>;

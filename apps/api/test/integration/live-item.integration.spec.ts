@@ -90,6 +90,28 @@ const startWithoutDiffs = async (): Promise<LiveApp> => {
   return app;
 };
 
+/** Has read a merge of two files, but as the version before the line counts stored it; it is 13:02. */
+const startWithoutLineCounts = async (): Promise<LiveApp> => {
+  setPullList(preparePull({ number: 5, fileNameList: ['src/a.ts', 'src/b.ts'] }));
+  const app = await start();
+  const { item } = await app.fetchMergedItem(ITEM_PATH);
+  await updateDatabase(
+    `update item_snapshot set answers = jsonb_set(
+      answers,
+      '{filePageList,0,data}',
+      (
+        select jsonb_agg(file - 'additions' - 'deletions')
+        from jsonb_array_elements(answers #> '{filePageList,0,data}') as file
+      )
+    )`,
+  );
+  readAgainAt('13:02:00');
+
+  expect(item).toMatchObject({ fileCount: 2, lineCount: 6 });
+
+  return app;
+};
+
 describe('one commit', () => {
   it('has the new head and only its lines after a push', async () => {
     setPullList(preparePushed(HEAD_A));
@@ -183,10 +205,10 @@ describe('one commit', () => {
     );
   });
 
-  it('becomes unknown after the merge', async () => {
+  it('is the merged one after the merge', async () => {
     setPullList(preparePushed(HEAD_A));
     const app = await start();
-    await app.fetchItem(ITEM_PATH);
+    const { item } = await app.fetchItem(ITEM_PATH);
     setPullList(
       preparePushed(HEAD_A, {
         isOpen: false,
@@ -196,9 +218,118 @@ describe('one commit', () => {
     );
     setTime('13:02:00');
 
-    expect(await app.fetchItem(ITEM_PATH)).toMatchObject({
+    expect(item.state).toBe('OPEN');
+    expect(await app.fetchMergedItem(ITEM_PATH)).toMatchObject({
+      status: OK,
+      item: {
+        state: 'MERGED',
+        repository: { name: 'demo', failure: null },
+        headSha: HEAD_A,
+        mergedAt: CHANGED_LATER,
+        fileCount: 1,
+        lineCount: 3,
+        reasonList: [],
+        headReview: { state: 'PASSED' },
+      },
+    });
+  });
+});
+
+describe('a merged pull request', () => {
+  const REVIEW_DATA = {
+    version: 1,
+    story: 4,
+    requirementVersion: 'x',
+    itemList: [
+      { id: 'B1', status: 'done', evidenceList: ['src/a.ts:4'], testList: [], text: 'It works' },
+      {
+        id: 'A2',
+        status: 'deviated',
+        evidenceList: [],
+        testList: [],
+        text: 'It is **fast**',
+        note: 'It is slow',
+      },
+    ],
+    mustFixList: [],
+  };
+  const BODY_LINE_LIST = [
+    '- [ ] First?',
+    '## What a user sees',
+    '- [ ] Second?',
+    '- [x] Done',
+    '### In **Settings** ###',
+    '- [ ] Third?',
+  ];
+
+  it('has the deviated item with its note, its questions under their headings and a moved spec', async () => {
+    const review = prepareReview({ verdict: 'pass', sha: HEAD_A });
+    setPullList(
+      preparePull({
+        number: 5,
+        headSha: HEAD_A,
+        body: BODY_LINE_LIST.join('\n'),
+        commentList: [
+          {
+            ...review,
+            body: `${review.body.replace('mustfix=0', 'mustfix=0 story=4')}\n<!-- afk-data:${JSON.stringify(REVIEW_DATA)} -->`,
+          },
+        ],
+        fileList: [
+          {
+            filename: 'docs/specs/new/spec.md',
+            previousFilename: 'docs/specs/old/spec.md',
+            status: 'renamed',
+          },
+          { filename: 'src/a.ts' },
+        ],
+      }),
+    );
+    const app = await start();
+    const { item } = await app.fetchMergedItem(ITEM_PATH);
+
+    expect(item).toMatchObject({
+      reasonList: [
+        { code: 'QUESTION_NOT_ANSWERED', questionCount: 3, firstQuestion: 'First?' },
+        { code: 'DIFFERS_FROM_STORY', itemIdList: ['A2'] },
+        { code: 'USER_CAN_NOTICE', capabilityList: ['old'] },
+      ],
+      questionList: [
+        { text: 'First?', heading: null },
+        { text: 'Second?', heading: 'What a user sees' },
+        { text: 'Third?', heading: 'In **Settings**' },
+      ],
+      changedSpecList: [
+        { capability: 'old', url: expect.stringMatching(/\/pull\/5\/files#diff-[\da-f]{64}$/u) },
+      ],
+      storyReview: {
+        state: 'LISTED',
+        url: 'https://github.com/owner/demo/pull/5#issuecomment-0',
+        itemList: [{ id: 'A2', text: 'It is **fast**', note: 'It is slow' }, { id: 'B1' }],
+      },
+    });
+  });
+});
+
+describe('a closed pull request', () => {
+  it.each([
+    { name: 'was closed without a merge', mergedAt: null },
+    { name: 'was merged 9 days ago', mergedAt: '2026-12-15T13:00:00Z' },
+  ])('is unknown when it $name', async ({ mergedAt }) => {
+    setPullList(preparePull({ number: 5, mergedAt }));
+    const app = await start();
+
+    expect(await app.fetchItem(ITEM_PATH)).toEqual({
       status: 404,
-      item: { code: 'ITEM_NOT_KNOWN', repository: { name: 'demo', failure: null } },
+      item: {
+        code: 'ITEM_NOT_KNOWN',
+        repository: {
+          owner: 'owner',
+          name: 'demo',
+          readAt: formatTime('13:00:00'),
+          failure: null,
+        },
+      },
     });
   });
 });
@@ -284,6 +415,40 @@ describe('files stored without diffs', () => {
       },
     });
     expect(await fetchLines(app)).toEqual({ headSha: HEAD_A, patchList: [null] });
+  });
+});
+
+describe('a merge stored without line counts', () => {
+  const NOT_COUNTED = { state: 'MERGED', fileCount: 2, lineCount: null };
+
+  it('has no number of lines, and its files are not read again', async () => {
+    const app = await startWithoutLineCounts();
+
+    expect(await app.fetchMergedItem(ITEM_PATH)).toMatchObject({
+      status: OK,
+      item: {
+        ...NOT_COUNTED,
+        repository: { readAt: formatTime('13:02:00'), failure: null },
+      },
+    });
+    expect(github.pathList).not.toEqual([]);
+    expect(github.pathList.filter((path) => path.includes('/5'))).toEqual([]);
+  });
+
+  it('stays known while GitHub does not answer', async () => {
+    const app = await startWithoutLineCounts();
+    github.intercept = () => ({ status: 502 });
+
+    expect(await app.fetchMergedItem(ITEM_PATH)).toMatchObject({
+      status: OK,
+      item: {
+        ...NOT_COUNTED,
+        repository: {
+          readAt: formatTime('13:00:00'),
+          failure: { code: 'GITHUB_NOT_ANSWERING' },
+        },
+      },
+    });
   });
 });
 

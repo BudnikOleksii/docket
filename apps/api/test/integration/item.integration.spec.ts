@@ -4,6 +4,8 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { ItemResponseDto } from '../../src/modules/item/dtos/item-response.dto';
+import type { MergedItemResponseDto } from '../../src/modules/item/dtos/merged-item-response.dto';
+import type { QueueResponseDto } from '../../src/modules/queue/dtos/queue-response.dto';
 
 import { AppModule } from '../../src/app/app.module';
 import { configureApplication } from '../../src/app/configure-application';
@@ -11,6 +13,7 @@ import { ENV } from '../../src/app/env.schema';
 
 const CLOSED_PORT_URL = 'postgres://test:test@127.0.0.1:1/test';
 const HEAD_SHA = '0bf46d3116ff4eeddbb121e3c4e491e8f0200156';
+const RECORDED_MERGE_COUNT = 13;
 const REPOSITORY = {
   owner: 'owner',
   name: 'supertool',
@@ -31,35 +34,44 @@ const countByGroup = ({ riskyFileList }: ItemResponseDto) =>
     }),
   );
 
+let app: INestApplication | undefined = undefined;
+let apiUrl = '';
+let url = '';
+
+beforeAll(async () => {
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(ENV)
+    .useValue({ DOCKET_GITHUB: 'fixture', PORT: 0, DATABASE_URL: CLOSED_PORT_URL })
+    .compile();
+  app = moduleRef.createNestApplication();
+  configureApplication(app);
+  await app.listen(0, '127.0.0.1');
+  apiUrl = `${await app.getUrl()}/api`;
+  url = `${apiUrl}/items`;
+});
+
+afterAll(async () => {
+  await app?.close();
+});
+
+const fetchMerged = async (number: string) => {
+  const response = await fetch(`${url}/owner/supertool/${number}`);
+
+  return (await response.json()) as MergedItemResponseDto;
+};
+
+const fetchItem = async (path: string) => {
+  const response = await fetch(`${url}/${path}`);
+
+  return { status: response.status, item: (await response.json()) as ItemResponseDto };
+};
+
 describe('GET /api/items/:owner/:repo/:number', () => {
-  let app: INestApplication | undefined = undefined;
-  let url = '';
-
-  beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(ENV)
-      .useValue({ DOCKET_GITHUB: 'fixture', PORT: 0, DATABASE_URL: CLOSED_PORT_URL })
-      .compile();
-    app = moduleRef.createNestApplication();
-    configureApplication(app);
-    await app.listen(0, '127.0.0.1');
-    url = `${await app.getUrl()}/api/items`;
-  });
-
-  afterAll(async () => {
-    await app?.close();
-  });
-
-  const fetchItem = async (path: string) => {
-    const response = await fetch(`${url}/${path}`);
-
-    return { status: response.status, item: (await response.json()) as ItemResponseDto };
-  };
-
   it('returns the recorded #229 with the risky files in their groups', async () => {
     const { item } = await fetchItem('owner/supertool/229');
 
     expect(item).toMatchObject({
+      state: 'OPEN',
       repository: REPOSITORY,
       number: 229,
       title: "fix(afk): carry out the owner's comments on the pull request of a story (SDD-12)",
@@ -166,7 +178,7 @@ describe('GET /api/items/:owner/:repo/:number', () => {
   });
 
   describe('an unknown item', () => {
-    it.each(['999', '230', '190', 'abc', '229.0', '-229', '0'])(
+    it.each(['999', '230', 'abc', '229.0', '-229', '0'])(
       'answers 404 with the state of the repository for %s',
       async (number) => {
         expect(await fetchItem(`owner/supertool/${number}`)).toEqual({
@@ -182,5 +194,116 @@ describe('GET /api/items/:owner/:repo/:number', () => {
         item: { code: 'ITEM_NOT_KNOWN', repository: null },
       });
     });
+  });
+});
+
+describe('a merged pull request', () => {
+  const PULL_URL = 'https://github.com/owner/supertool/pull';
+
+  it('returns the recorded #196 with its questions and specs', async () => {
+    const item = await fetchMerged('196');
+    const [firstQuestion] = item.questionList;
+
+    expect(item).toMatchObject({
+      state: 'MERGED',
+      repository: REPOSITORY,
+      number: 196,
+      title:
+        'refactor(features): move the categories, the profile and the account delete into slices (ARCH-08)',
+      url: `${PULL_URL}/196`,
+      headSha: '285ada714547a45184c1f25dd86193c3ac71c3e5',
+      mergedAt: '2026-12-23T07:08:04Z',
+      fileCount: 97,
+      lineCount: 4486,
+      reasonList: [
+        { code: 'QUESTION_NOT_ANSWERED', questionCount: 10, firstQuestion: firstQuestion?.text },
+        { code: 'USER_CAN_NOTICE', capabilityList: ['categories', 'settings'] },
+      ],
+      questionList: { length: 10 },
+      changedSpecList: [
+        {
+          capability: 'categories',
+          url: `${PULL_URL}/196/files#diff-665b38eee73f738032db5f0674f551ab5927b5c97583c4ebec60e27cca8bb527`,
+        },
+        {
+          capability: 'settings',
+          url: `${PULL_URL}/196/files#diff-a81f8e3f915aad220de4db5ed8dfe1f07c646e48749bc79960f01536af712ced`,
+        },
+      ],
+      headReview: { state: 'PASSED' },
+      storyReview: {
+        state: 'NO_STORY',
+        url: `${PULL_URL}/196#issuecomment-7983294880`,
+        itemList: [],
+      },
+    });
+    expect(firstQuestion?.text).toBe(
+      'The form of a category offers only main categories as parents.',
+    );
+    expect(new Set(item.questionList.map(({ heading }) => heading))).toEqual(
+      new Set(['What a user can notice']),
+    );
+  });
+
+  it('returns the recorded #219, which is quiet', async () => {
+    expect(await fetchMerged('219')).toMatchObject({
+      state: 'MERGED',
+      fileCount: 11,
+      lineCount: 459,
+      reasonList: [],
+      questionList: [],
+      changedSpecList: [],
+    });
+  });
+
+  it('returns the review of #204 with its items and the places at the merged commit', async () => {
+    const { headReview, storyReview } = await fetchMerged('204');
+    const placeUrlList = storyReview.itemList
+      .flatMap(({ proofList }) => proofList)
+      .flatMap(({ place }) => place?.url ?? []);
+
+    expect(headReview).toEqual({ state: 'PASSED', createdAt: '2026-12-23T06:57:42Z' });
+    expect(storyReview).toMatchObject({
+      state: 'LISTED',
+      url: `${PULL_URL}/204#issuecomment-7983031795`,
+      itemList: { length: 10 },
+    });
+    expect(placeUrlList).not.toEqual([]);
+    expect(
+      placeUrlList.filter(
+        (placeUrl) => !placeUrl.includes('/blob/281bc7b7703a358f1e879b04f818bb5ba24946ae/'),
+      ),
+    ).toEqual([]);
+  });
+
+  it('returns #131 without a review, because only an older commit has one', async () => {
+    expect(await fetchMerged('131')).toMatchObject({
+      reasonList: [{ code: 'MERGED_PAST_REVIEW' }],
+      headReview: null,
+      storyReview: { state: 'NO_REVIEW', url: null, itemList: [] },
+    });
+  });
+
+  it('has the reasons of its row and the number of questions in them, for every merge', async () => {
+    const response = await fetch(`${apiUrl}/queue?timeZone=UTC`);
+    const { dayList } = (await response.json()) as QueueResponseDto;
+    const rowList = [
+      ...dayList.flatMap((day) => day.rowList),
+      ...dayList.flatMap((day) =>
+        day.quietList.map((pullRequest) => Object.assign(pullRequest, { reasonList: [] })),
+      ),
+    ].map(({ number, reasonList }) => ({ number, reasonList }));
+    const itemList = await Promise.all(rowList.map(async ({ number }) => fetchMerged(`${number}`)));
+
+    expect(rowList).toHaveLength(RECORDED_MERGE_COUNT);
+    expect(itemList.map(({ number, reasonList }) => ({ number, reasonList }))).toEqual(rowList);
+    expect(itemList.map(({ questionList }) => questionList.length)).toEqual(
+      rowList.map(({ reasonList }) =>
+        reasonList.reduce(
+          (count, reason) => ('questionCount' in reason ? reason.questionCount : count),
+          0,
+        ),
+      ),
+    );
   });
 });

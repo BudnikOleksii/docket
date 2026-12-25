@@ -1,32 +1,20 @@
 import { ApiExtraModels, ApiProperty } from '@nestjs/swagger';
 
+import { ITEM_STATE } from '@docket/config/src/item/item-state';
+
 import type { WaitingReasonDto } from '../../../shared/dtos/waiting-reason.dto';
 
-import { CheckedRepositoryDto } from '../../../shared/dtos/checked-repository.dto';
 import {
   WAITING_REASON_DTO_LIST,
   WAITING_REASON_SCHEMA,
 } from '../../../shared/dtos/waiting-reason.dto';
-import { HeadReviewDto } from './head-review.dto';
+import { PullRequestItemDto } from './pull-request-item.dto';
 import { RiskyFileDto } from './risky-file.dto';
-import { StoryReviewDto } from './story-review.dto';
 
 @ApiExtraModels(...WAITING_REASON_DTO_LIST)
-export class ItemResponseDto {
-  @ApiProperty({ type: CheckedRepositoryDto })
-  repository!: CheckedRepositoryDto;
-
-  @ApiProperty({ type: 'integer' })
-  number!: number;
-
-  @ApiProperty({ type: String })
-  title!: string;
-
-  @ApiProperty({ type: String, description: 'The address on GitHub' })
-  url!: string;
-
-  @ApiProperty({ type: String, description: 'The commit that everything here belongs to' })
-  headSha!: string;
+export class ItemResponseDto extends PullRequestItemDto {
+  @ApiProperty({ type: String, enum: [ITEM_STATE.Open] })
+  state!: typeof ITEM_STATE.Open;
 
   @ApiProperty({
     // With a discriminator the generated type would lose the null.
@@ -35,22 +23,6 @@ export class ItemResponseDto {
     description: 'The one of the queue; null when it does not wait',
   })
   reason!: WaitingReasonDto | null;
-
-  @ApiProperty({
-    type: HeadReviewDto,
-    nullable: true,
-    description: 'The latest review of the head commit; null when it has none',
-  })
-  headReview!: HeadReviewDto | null;
-
-  @ApiProperty({
-    type: StoryReviewDto,
-    description: 'What that review says about each requirement of the story',
-  })
-  storyReview!: StoryReviewDto;
-
-  @ApiProperty({ type: 'integer', description: 'All changed files' })
-  fileCount!: number;
 
   @ApiProperty({ type: 'integer', description: 'Added and deleted lines of all files' })
   lineCount!: number;

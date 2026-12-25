@@ -10,6 +10,7 @@ import { Pool } from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 
 import type { ItemResponseDto } from '../../src/modules/item/dtos/item-response.dto';
+import type { MergedItemResponseDto } from '../../src/modules/item/dtos/merged-item-response.dto';
 import type { QueueResponseDto } from '../../src/modules/queue/dtos/queue-response.dto';
 
 import { AppModule } from '../../src/app/app.module';
@@ -84,6 +85,14 @@ export class LiveApp {
     const { status, body } = await this.fetchPath({ path: `/api/items/${path}` });
 
     return { status, item: JSON.parse(body) as ItemResponseDto };
+  }
+
+  async fetchMergedItem(
+    path: string,
+  ): Promise<{ status: number | undefined; item: MergedItemResponseDto }> {
+    const { status, body } = await this.fetchPath({ path: `/api/items/${path}` });
+
+    return { status, item: JSON.parse(body) as MergedItemResponseDto };
   }
 
   async close(): Promise<void> {

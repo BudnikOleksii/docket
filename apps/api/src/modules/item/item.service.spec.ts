@@ -29,6 +29,8 @@ const PULL_REQUEST = {
   headSha: 'abc',
   fileList: [RISKY_FILE, { ...RISKY_FILE, path: 'docs/a.md', lineCount: 4 }],
 };
+const COUNTED = { path: 'src/a.ts', lineCount: 3 };
+const NOT_COUNTED = { path: 'src/b.ts', lineCount: null };
 const KEY = { owner: 'owner', repo: 'demo', number: '5' };
 
 const prepareService = (answer: unknown) => {
@@ -45,6 +47,7 @@ describe('ItemService', () => {
     const { fetchPullRequest, service } = prepareService({
       repository: REPOSITORY,
       state: {
+        kind: 'OPEN',
         pullRequest: PULL_REQUEST,
         reason: null,
         headReview: HEAD_REVIEW,
@@ -54,6 +57,7 @@ describe('ItemService', () => {
     });
 
     expect(await service.find(KEY)).toEqual({
+      state: 'OPEN',
       repository: REPOSITORY,
       number: 5,
       title: 'title',
@@ -83,6 +87,7 @@ describe('ItemService', () => {
     const { service } = prepareService({
       repository: REPOSITORY,
       state: {
+        kind: 'OPEN',
         pullRequest: PULL_REQUEST,
         reason: null,
         headReview: HEAD_REVIEW,
@@ -130,6 +135,148 @@ describe('ItemService', () => {
           ],
         },
       ],
+    });
+  });
+
+  describe('of a merged pull request', () => {
+    const prepareMerged = (state: object = {}, fileList: object[] = []) =>
+      prepareService({
+        repository: REPOSITORY,
+        state: {
+          kind: 'MERGED',
+          pullRequest: { ...PULL_REQUEST, mergedAt: '2026-12-24T11:00:00Z', fileList },
+          reasonList: [],
+          questionList: [],
+          changedSpecList: [],
+          headReview: HEAD_REVIEW,
+          storyReview: NO_REVIEW,
+          ...state,
+        },
+      }).service;
+    const QUIET_ITEM = {
+      state: 'MERGED',
+      repository: REPOSITORY,
+      number: 5,
+      title: 'title',
+      url: 'https://github.com/owner/demo/pull/5',
+      headSha: 'abc',
+      mergedAt: '2026-12-24T11:00:00Z',
+      fileCount: 0,
+      lineCount: 0,
+      reasonList: [],
+      questionList: [],
+      changedSpecList: [],
+      headReview: HEAD_REVIEW,
+      storyReview: NO_REVIEW,
+    };
+
+    it('returns a quiet one', async () => {
+      expect(await prepareMerged().find(KEY)).toEqual(QUIET_ITEM);
+    });
+
+    it('returns the reasons, the questions, the specs and the review of the merged commit', async () => {
+      const reasonList = [
+        { code: 'QUESTION_NOT_ANSWERED', questionCount: 3, firstQuestion: 'First?' },
+        { code: 'DIFFERS_FROM_STORY', itemIdList: ['A2'] },
+        { code: 'USER_CAN_NOTICE', capabilityList: ['categories', 'old'] },
+      ];
+      const questionList = [
+        { text: 'First?', heading: null },
+        { text: 'Second?', heading: 'What a user sees' },
+        { text: 'Third?', heading: 'In **Settings**' },
+      ];
+      const service = prepareMerged({
+        reasonList,
+        questionList,
+        changedSpecList: [
+          { capability: 'categories', path: 'docs/specs/categories/spec.md' },
+          { capability: 'old', path: 'docs/specs/settings/spec.md' },
+        ],
+        storyReview: {
+          state: 'LISTED',
+          url: REVIEW_URL,
+          itemList: [
+            {
+              id: 'B1',
+              text: 'It works',
+              status: 'done',
+              evidenceList: ['src/a.ts:4'],
+              testList: [],
+            },
+            {
+              id: 'A2',
+              text: 'It is **fast**',
+              status: 'deviated',
+              note: 'It is slow',
+              evidenceList: [],
+              testList: [],
+            },
+          ],
+        },
+      });
+
+      expect(await service.find(KEY)).toEqual({
+        ...QUIET_ITEM,
+        reasonList,
+        questionList,
+        changedSpecList: [
+          {
+            capability: 'categories',
+            url: 'https://github.com/owner/demo/pull/5/files#diff-665b38eee73f738032db5f0674f551ab5927b5c97583c4ebec60e27cca8bb527',
+          },
+          {
+            capability: 'old',
+            url: 'https://github.com/owner/demo/pull/5/files#diff-a81f8e3f915aad220de4db5ed8dfe1f07c646e48749bc79960f01536af712ced',
+          },
+        ],
+        storyReview: {
+          state: 'LISTED',
+          url: REVIEW_URL,
+          itemList: [
+            {
+              id: 'A2',
+              text: 'It is **fast**',
+              status: 'deviated',
+              note: 'It is slow',
+              group: 'DEVIATED',
+              isClaim: false,
+              proofList: [],
+            },
+            {
+              id: 'B1',
+              text: 'It works',
+              status: 'done',
+              note: null,
+              group: 'REST',
+              isClaim: false,
+              proofList: [
+                {
+                  kind: 'FILE',
+                  text: 'src/a.ts:4',
+                  place: {
+                    path: 'src/a.ts',
+                    startLine: 4,
+                    endLine: 4,
+                    url: 'https://github.com/owner/demo/blob/abc/src/a.ts#L4',
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      });
+    });
+
+    it.each([
+      { name: 'every file has a count', fileList: [COUNTED, COUNTED], lineCount: 6 },
+      { name: 'the last file has none', fileList: [COUNTED, NOT_COUNTED], lineCount: null },
+      { name: 'the first file has none', fileList: [NOT_COUNTED, COUNTED], lineCount: null },
+      { name: 'no file has one', fileList: [NOT_COUNTED, NOT_COUNTED], lineCount: null },
+    ])('has the line count $lineCount when $name', async ({ fileList, lineCount }) => {
+      expect(await prepareMerged({}, fileList).find(KEY)).toMatchObject({
+        fileCount: 2,
+        lineCount,
+      });
     });
   });
 

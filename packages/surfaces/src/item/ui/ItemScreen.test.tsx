@@ -9,7 +9,12 @@ import type { BackendApi, ItemAnswer } from '@docket/core/src/ports/backend-api'
 
 import type { QueueLinkProps } from './ItemScreen';
 
-import { prepareFile, prepareItem, prepareNotKnown } from '../../../test/prepare-item';
+import {
+  prepareFile,
+  prepareItem,
+  prepareMergedItem,
+  prepareNotKnown,
+} from '../../../test/prepare-item';
 import { prepareRepository } from '../../../test/prepare-queue';
 import { advanceTime, renderScreen, setVisibility } from '../../../test/render-screen';
 import { ItemScreen } from './ItemScreen';
@@ -349,9 +354,16 @@ describe('an item that Docket does not know', () => {
     expect(screen.getByText('Not read yet: other.')).toBeVisible();
   });
 
+  it('is a merged pull request too', async () => {
+    await openItem({ answer: prepareMergedItem() });
+
+    expect(getMainHeading()).toBe('Docket does not know supertool #229');
+    expect(getGroupList()).toEqual([]);
+  });
+
   it('is what an open page becomes when its pull request was merged', async () => {
     const fetchItem = await openItem();
-    fetchItem.mockResolvedValue(prepareNotKnown(prepareRepository()));
+    fetchItem.mockResolvedValue(prepareMergedItem());
     await advanceTime({ minutes: 1 });
 
     expect(getMainHeading()).toBe('Docket does not know supertool #229');
