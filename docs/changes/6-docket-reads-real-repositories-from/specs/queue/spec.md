@@ -58,7 +58,7 @@ In live mode the API SHALL ask GitHub about a repository only when the queue is 
 
 ### Requirement: Only what may have changed
 
-A request to GitHub SHALL repeat the ETag of the last answer to the same request. An answer 304 SHALL keep the stored data and count as fresh. The files and comments of a pull request that did not change since they were read SHALL NOT be asked for again.
+A request to GitHub SHALL repeat the ETag of the last answer to the same request. An answer 304 SHALL keep the stored data and count as fresh. The files and comments of a pull request that did not change since they were read SHALL NOT be asked for again, when they were read at least a minute after its last change. A 304 for a full page SHALL NOT hide a page that was added after it.
 
 #### Scenario: Nothing changed
 
@@ -82,9 +82,16 @@ A request to GitHub SHALL repeat the ETag of the last answer to the same request
 - WHEN the queue is requested, and again when GitHub answers 304 to every page
 - THEN both times it does not have the reason "merged past the review"
 
+#### Scenario: A new page behind an unchanged one
+
+- GIVEN stored data of a pull request with exactly 100 comments, none of them a review of the merged commit, and so with the reason "merged past the review"
+- AND comment 101 since then, a review of the merged commit with the verdict `pass`
+- WHEN the queue is requested after a minute and GitHub answers 304 to the first page of the comments
+- THEN the pull request does not have the reason "merged past the review"
+
 ### Requirement: Repository that cannot be read
 
-When a repository cannot be read, the queue SHALL be built from its last complete data, and the answer SHALL say for this repository what is wrong and since when. The reasons are: GitHub does not answer, the token is refused, the limit of requests is reached, no access to the repository, its `afk.config.json` is missing or not valid, and an answer that cannot be read. With the limit the answer SHALL also say when it ends, and GitHub SHALL NOT be asked about the repository before that. "Since" SHALL be the first failure with this reason after the last success. A successful reading SHALL remove the failure. The other repositories SHALL NOT be affected.
+When a repository cannot be read, the queue SHALL be built from its last complete data, and the answer SHALL say for this repository what is wrong and since when. The reasons are: GitHub does not answer, the token is refused, the limit of requests is reached, no access to the repository, its `afk.config.json` is missing or not valid, and an answer that cannot be read. With the limit the answer SHALL also say when it ends, and GitHub SHALL NOT be asked about the repository before that. When GitHub names no end, it SHALL be one minute after the failure. "Since" SHALL be the first failure with this reason after the last success. A successful reading SHALL remove the failure. The other repositories SHALL NOT be affected.
 
 #### Scenario: GitHub does not answer
 
@@ -124,6 +131,13 @@ When a repository cannot be read, the queue SHALL be built from its last complet
 - WHEN the queue is requested at 13:10
 - THEN the answer has the stored rows and the failure `LIMIT_REACHED` with the end 13:40
 - AND a request at 13:39 sends nothing to GitHub, and one at 13:41 does
+
+#### Scenario: A limit without an end
+
+- GIVEN stored data and a GitHub that answers 403 with a message about a rate limit, without `retry-after`, with requests remaining and an hourly window that ends at 13:50
+- WHEN the queue is requested at 13:10
+- THEN the failure is `LIMIT_REACHED` with the end 13:11
+- AND a request at 13:12 asks GitHub again
 
 #### Scenario: One of two repositories fails
 
@@ -166,7 +180,7 @@ The answer of `GET /api/queue` SHALL name every repository that Docket reads, wi
 
 ### Requirement: Loading, empty and failed queue
 
-Until the first answer the page SHALL show a skeleton that tells assistive technology that the queue is loading. When no day has a merge, the page SHALL say so and name the repositories that were read. A repository that was never read SHALL be named in a line "Not read yet" above the days, and the page SHALL NOT say that nothing was merged when no listed repository was read. When the API does not answer or answers with an error, the page SHALL say so and offer "Try again"; an answer that was loaded before SHALL stay on the screen, together with the time of its data. A request that has no complete answer after 10 seconds SHALL be given up and count as "does not answer".
+Until the first answer the page SHALL show a skeleton that tells assistive technology that the queue is loading. When no day has a merge, the page SHALL say so and name the repositories that were read. A repository that was never read SHALL be named in a line "Not read yet" above the days, and the page SHALL NOT say that nothing was merged when no listed repository was read. When the API does not answer or answers with an error, the page SHALL say so and offer "Try again"; an answer that was loaded before SHALL stay on the screen, together with the time of its data, if any of its repositories has one. A request that has no complete answer after 10 seconds SHALL be given up and count as "does not answer".
 
 #### Scenario: First load
 
@@ -226,6 +240,12 @@ Until the first answer the page SHALL show a skeleton that tells assistive techn
 - WHEN the API takes the next request and never answers, and 10 seconds pass
 - THEN the rows stay with the message that the API does not answer and "Try again"
 - AND the page asks again with the next refresh
+
+#### Scenario: A refresh fails without any time
+
+- GIVEN an answer on the screen that names only `docket`, without a time
+- WHEN the next request fails
+- THEN "Not read yet: docket." stays, and the message says that the API does not answer, gives no time and offers "Try again"
 
 ### Requirement: Age and refresh of the data
 

@@ -23,15 +23,16 @@ repositoryList: [{ owner, name,
 | `CONFIG_NOT_READABLE` | `afk.config.json` is missing or does not fit the schema |
 | `ANSWER_NOT_READABLE` | anything else, for example an answer that does not fit the schema |
 
-`limitEndsAt` is `retry-after`, else `x-ratelimit-reset`, else one minute from now (GitHub's rule for the secondary limit). The list of pull requests is read before the config, so a 404 of the config means the file and not the repository.
+`limitEndsAt` is the first that fits, as GitHub documents it: `retry-after`; `x-ratelimit-reset`, only when `x-ratelimit-remaining` is `0`; one minute from now. With requests remaining, `x-ratelimit-reset` is the end of the hourly window and says nothing about a secondary limit. The list of pull requests is read before the config, so a 404 of the config means the file and not the repository.
 
 ## Reading one repository
 
-1. `GET /repos/{owner}/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100`, page by page until the oldest `updated_at` of a page is before `mergedSince`. A merge never is newer than `updated_at`, so nothing is missed. The entries have every field of `pullSchema`: no request per pull request.
+1. `GET /repos/{owner}/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100`, page by page until the oldest `updated_at` of a page is before `mergedSince`. A merge never is newer than `updated_at`, so nothing is missed. The entries have every field of `pullSchema`: no request per pull request. `pullSchema` gets `updated_at`, which this list and step 3 need.
 2. `GET /repos/{owner}/{repo}/contents/afk.config.json`, base64, from the default branch.
 3. For each pull request merged in the window: `…/pulls/{n}/files` and `…/issues/{n}/comments`, 100 per page. They are skipped when the stored `updated_at` is the same **and** the item was read at least a minute after it. `updated_at` has whole seconds, so a comment in the same second would be lost otherwise.
 
-- Every request with a stored answer sends its ETag. A stored answer is `{ etag, hasNextPage, data }` by request path, with `data` cut down by the zod schema. So a 304 of any page gives its data and the way to the next page.
+- Every request with a stored answer sends its ETag. A stored answer is `{ etag, hasNextPage, data }` by request path, with `data` cut down by the zod schema. So a 304 of any page gives its data.
+- **The next page is asked for when the page has 100 entries, or when its `Link` header named one** (`hasNextPage`, for a 304 the stored one). An empty page ends the list and is stored like any other. The ETag covers only the body: a full page that got a successor still answers 304, and a 304 has no `Link` header, so a stored "no next page" is never trusted for a full page. The entries are counted as GitHub sent them. The list of pull requests also ends at `mergedSince`, and the files end after page 30, because GitHub gives at most 3000.
 - At most 10 requests of a repository at a time.
 - **All or nothing:** a reading is saved in one transaction at its end. A failed one changes only the failure, so the stored data always is one complete reading and `readAt` is true for all of it.
 - A pull request may move between two pages while they are read. Items are unique by number, and the next reading sees the changed first page.
@@ -55,7 +56,7 @@ Both are a cache of public answers and never hold the token. Data read from `jso
 ## Modules
 
 - `github.repository.ts` is the only file that touches Drizzle. The live gateway and the client stay internal in `modules/github/`; `GitHubService` stays the public face.
-- **The client is the only user of octokit** and has one public method, a conditional `GET`. A hook before each octokit request throws for any other method, also for one added later.
+- **The client is the only user of octokit** and has one public method, a conditional `GET`. One internal factory builds the octokit instance with a hook that throws before any request with another method, also for one added later. The client gets its instance only from this factory, and the test of the hook calls the factory and sends a `POST` with the instance.
 - octokit's own `retry` and `throttle` are switched off (`{ enabled: false }`): they repeat a request and can wait for the end of the limit. `request.timeout` does nothing with fetch, so each request gets `AbortSignal.timeout`.
 - **No error of octokit leaves the client.** It becomes a failure code there. `RequestError` hides the header, but its `cause` and the message of GitHub are foreign text and may repeat the token. A log line has the repository, the code and the HTTP status, nothing else. octokit gets a silent `log`.
 - The address of GitHub and the time limits are a provider with constants, which a test overrides. They are no environment variable: it would send the token to any address.

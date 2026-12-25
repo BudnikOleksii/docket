@@ -42,7 +42,7 @@ The API SHALL send only `GET` requests to GitHub.
 
 #### Scenario: Another method is refused
 
-- GIVEN the client of the live mode
+- GIVEN the HTTP client that the live mode uses for GitHub
 - WHEN a request with the method `POST` is made with it
 - THEN it fails before anything is sent
 

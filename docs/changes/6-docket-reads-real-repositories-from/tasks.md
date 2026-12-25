@@ -18,15 +18,15 @@ Tables
 Live gateway (`apps/api/src/modules/github/`, a risky path)
 
 - [ ] The test helper: a local HTTP server that plays GitHub (`design.md`, "Tests"). It records method, path and headers of each request; after every test a shared check fails for any method but `GET`.
-- [ ] Test first: the client. Page by page with the `Link` header, ETag sent, 304 as "not changed", `GET` only, each kind of failure, the time limit of a request, no retry.
+- [ ] Test first: the client. Page by page (`design.md`, "Reading one repository": a page with 100 entries always leads to the next one, also after a 304; an empty page ends the list), ETag sent, 304 as "not changed", `GET` only (the hook through the factory), each kind of failure, the three cases of `limitEndsAt`, the time limit of a request, no retry.
 - [ ] Test first (with PostgreSQL): `github.repository.ts`, the store of the answers, the reading time and the failure.
-- [ ] Test first: the reading of one repository: the merged list of the window, items that did not change are not asked for, a failed reading keeps the stored data as it was.
+- [ ] Test first: the reading of one repository (add `updated_at` to `pullSchema`): the merged list of the window, items that did not change are not asked for, a failed reading keeps the stored data as it was.
 - [ ] Test first: when GitHub is asked: only on a request, older than a minute, one reading for two requests, the pause until the limit ends, the wait of 8 seconds, one bad repository next to a good one.
 - [ ] `github.module.ts` picks the gateway by `DOCKET_GITHUB`. The fixture gateway stays the default and touches neither database nor network.
 
 Answer of the queue
 
-- [ ] Test first: `readAt` may be `null` and each repository has `failure` (`design.md`, "The answer"), in the port, both gateways, `queue.service.ts` and the DTOs. The recorded data answers `failure: null`.
+- [ ] Test first: `readAt` may be `null` and each repository has `failure` (`design.md`, "The answer"), in the port, both gateways, `queue-input.types.ts` (`RepositoryMerges`), `queue.service.ts` and the DTOs. The recorded data answers `failure: null`.
 - [ ] Integration spec through HTTP on the real `AppModule` in live mode, with PostgreSQL and the local GitHub: the scenarios of "Repository that cannot be read" and "Reading GitHub on demand".
 - [ ] Integration spec: search the token (`operations`, "The token stays in the API"). See it fail once with a temporary line that logs the raw error of octokit; do not commit that line.
 - [ ] Generated client: `pnpm gates build`, then `pnpm --filter @docket/adapter-backend-api generate:client`; commit both generated directories. A second run after the commit changes nothing (`client-drift`).
