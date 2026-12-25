@@ -9,6 +9,7 @@ import {
 } from '../../../shared/dtos/waiting-reason.dto';
 import { HeadReviewDto } from './head-review.dto';
 import { RiskyFileDto } from './risky-file.dto';
+import { StoryReviewDto } from './story-review.dto';
 
 @ApiExtraModels(...WAITING_REASON_DTO_LIST)
 export class ItemResponseDto {
@@ -41,6 +42,12 @@ export class ItemResponseDto {
     description: 'The latest review of the head commit; null when it has none',
   })
   headReview!: HeadReviewDto | null;
+
+  @ApiProperty({
+    type: StoryReviewDto,
+    description: 'What that review says about each requirement of the story',
+  })
+  storyReview!: StoryReviewDto;
 
   @ApiProperty({ type: 'integer', description: 'All changed files' })
   fileCount!: number;

@@ -54,6 +54,8 @@ describe('parseReview', () => {
       verdict: 'pass',
       isReadable: true,
       isWaitingForHuman: false,
+      story: '4',
+      itemList: DATA.itemList,
       deviatedItemIdList: ['A2'],
     });
   });
@@ -70,6 +72,8 @@ describe('parseReview', () => {
       verdict: 'pass',
       isReadable: true,
       isWaitingForHuman: false,
+      story: undefined,
+      itemList: [],
       deviatedItemIdList: [],
     });
   });
@@ -98,6 +102,7 @@ describe('parseReview', () => {
       sha: SHA,
       isReadable: false,
       isWaitingForHuman: false,
+      itemList: [],
       deviatedItemIdList: [],
     });
   });

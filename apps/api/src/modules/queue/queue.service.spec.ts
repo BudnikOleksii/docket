@@ -253,12 +253,29 @@ describe('one open pull request', () => {
     expect(answer?.state?.headReview).toEqual({ state, createdAt: '2026-12-24T10:00:00Z' });
   });
 
+  it.each([
+    [`sha=${HEAD_SHA} verdict=pass`, 'NO_STORY', 'PASSED'],
+    [`sha=${HEAD_SHA} verdict=pass story=4`, 'NOT_READABLE', 'PASSED'],
+  ])('has what a review with "%s" says about the story: %s', async (marker, state, headState) => {
+    const answer = await prepareService(marker).service.fetchPullRequest(KEY);
+
+    expect(answer?.state).toMatchObject({
+      headReview: { state: headState },
+      storyReview: {
+        state,
+        url: 'https://github.com/owner/demo/pull/5#issuecomment-1',
+        itemList: [],
+      },
+    });
+  });
+
   it('has no review of an older commit, and reads the story for the reason', async () => {
     const { service } = prepareService('sha=old verdict=pass');
     const answer = await service.fetchPullRequest(KEY);
 
     expect(answer?.state).toMatchObject({
       headReview: null,
+      storyReview: { state: 'NO_REVIEW', url: null, itemList: [] },
       reason: { code: 'AGENT_STOPPED', itemIdList: ['A2'] },
     });
   });

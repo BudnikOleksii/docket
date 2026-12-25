@@ -32,6 +32,11 @@ export const prepareItem = (item: Partial<ItemResponseDto> = {}): ItemResponseDt
     riskyDirectoryList: [],
   },
   headReview: { state: 'PASSED', createdAt: '2026-12-24T12:17:17Z' },
+  storyReview: {
+    state: 'NO_STORY',
+    url: 'https://github.com/owner/supertool/pull/229#issuecomment-1',
+    itemList: [],
+  },
   fileCount: 3,
   lineCount: 24,
   riskyFileList: [prepareFile()],

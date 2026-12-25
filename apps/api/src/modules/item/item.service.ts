@@ -9,6 +9,7 @@ import type { ItemResponseDto } from './dtos/item-response.dto';
 import { QueueService } from '../queue/queue.service';
 import { getFileGroup } from './get-file-group';
 import { getFileUrl } from './get-file-url';
+import { prepareReviewItemList } from './prepare-review-item-list';
 
 interface FindItemOptions {
   owner: string;
@@ -34,7 +35,7 @@ export class ItemService {
     }
 
     const { repository, state } = answer;
-    const { pullRequest, reason, headReview, riskyFileList } = state;
+    const { pullRequest, reason, headReview, storyReview, riskyFileList } = state;
     const { fileList } = pullRequest;
 
     return {
@@ -45,6 +46,14 @@ export class ItemService {
       headSha: pullRequest.headSha,
       reason,
       headReview,
+      storyReview: {
+        ...storyReview,
+        itemList: prepareReviewItemList({
+          itemList: storyReview.itemList,
+          repository,
+          sha: pullRequest.headSha,
+        }),
+      },
       fileCount: fileList.length,
       lineCount: fileList.reduce((sum, { lineCount }) => sum + lineCount, 0),
       riskyFileList: riskyFileList.map((file) => ({

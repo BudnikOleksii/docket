@@ -11,6 +11,7 @@ interface ReviewedPullRequest {
 
 interface DatedReview {
   review: Review;
+  commentId: number;
   createdAt: string;
 }
 
@@ -19,9 +20,9 @@ export const getLatestReview = (
   humanLoginList: readonly string[],
 ): DatedReview | undefined =>
   getTrustedCommentList(commentList, humanLoginList)
-    .flatMap(({ body, createdAt }) => {
+    .flatMap(({ id, body, createdAt }) => {
       const review = parseReview(body);
 
-      return review === undefined ? [] : [{ review, createdAt }];
+      return review === undefined ? [] : [{ review, commentId: id, createdAt }];
     })
     .findLast(({ review }) => review.sha === headSha);

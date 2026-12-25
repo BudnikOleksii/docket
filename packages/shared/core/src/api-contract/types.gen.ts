@@ -170,6 +170,65 @@ export type HeadReviewDto = {
     createdAt: string;
 };
 
+export type ProofPlaceDto = {
+    path: string;
+    startLine: number;
+    /**
+     * The same as the first one for a single line
+     */
+    endLine: number;
+    /**
+     * These lines at the reviewed commit on GitHub
+     */
+    url: string;
+};
+
+export type ProofDto = {
+    kind: 'FILE' | 'CI' | 'DIFF' | 'REPORT' | 'OTHER';
+    /**
+     * As the review has it
+     */
+    text: string;
+    /**
+     * Only with the kind FILE
+     */
+    place: ProofPlaceDto | null;
+};
+
+export type ReviewItemDto = {
+    /**
+     * B1, A1 or C1, as in the review
+     */
+    id: string;
+    /**
+     * The text of the requirement in the review
+     */
+    text: string;
+    status: 'done' | 'partial' | 'missing' | 'unclear' | 'deviated' | 'not-a-requirement';
+    note: string | null;
+    group: 'DEVIATED' | 'OPEN' | 'CLAIM' | 'REST';
+    /**
+     * Every proof is a report that nobody verified; possible in every group
+     */
+    isClaim: boolean;
+    /**
+     * The evidence, then the tests
+     */
+    proofList: Array<ProofDto>;
+};
+
+export type StoryReviewDto = {
+    state: 'NO_REVIEW' | 'NO_STORY' | 'NOT_READABLE' | 'LISTED';
+    /**
+     * The comment on GitHub; null only with NO_REVIEW
+     */
+    url: string | null;
+    /**
+     * In the order of the groups; empty unless LISTED
+     */
+    itemList: Array<ReviewItemDto>;
+};
+
 export type RiskyFileDto = {
     path: string;
     /**
@@ -209,6 +268,10 @@ export type ItemResponseDto = {
      * The latest review of the head commit; null when it has none
      */
     headReview: HeadReviewDto | null;
+    /**
+     * What that review says about each requirement of the story
+     */
+    storyReview: StoryReviewDto;
     /**
      * All changed files
      */

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { REVIEW_ITEM_STATUS } from '@docket/config/src/item/review-item-status';
 import type { ObjectValuesUnion } from '@docket/core/src/primitives/utility-types/object-values-union';
 
 import { parseMarker } from './afk-marker';
@@ -17,15 +18,6 @@ export const REVIEW_VERDICT = {
 } as const;
 
 type ReviewVerdict = ObjectValuesUnion<typeof REVIEW_VERDICT>;
-
-export const REVIEW_ITEM_STATUS = {
-  Done: 'done',
-  Partial: 'partial',
-  Missing: 'missing',
-  Unclear: 'unclear',
-  Deviated: 'deviated',
-  NotARequirement: 'not-a-requirement',
-} as const;
 
 const markerSchema = z.object({
   role: z.string(),
@@ -46,6 +38,8 @@ export const reviewItemSchema = z.object({
   note: z.string().optional(),
   amendedBy: z.string().optional(),
 });
+
+export type ReviewItem = z.infer<typeof reviewItemSchema>;
 
 export const reviewMustFixSchema = z.object({
   title: z.string(),
@@ -75,6 +69,10 @@ export interface Review {
   verdict: ReviewVerdict | undefined;
   isReadable: boolean;
   isWaitingForHuman: boolean;
+  /** The issue that the marker names. */
+  story: string | undefined;
+  /** Empty when the review cannot be read. */
+  itemList: ReviewItem[];
   deviatedItemIdList: string[];
 }
 
@@ -107,8 +105,17 @@ const parseReviewData = (line: string): ReviewData | undefined => {
     : undefined;
 };
 
-const getDeviatedItemIdList = ({ itemList }: ReviewData): string[] =>
+const getDeviatedItemIdList = (itemList: readonly ReviewItem[]): string[] =>
   itemList.filter(({ status }) => status === REVIEW_ITEM_STATUS.Deviated).map(({ id }) => id);
+
+const findReviewData = (body: string): { hasData: boolean; data: ReviewData | undefined } => {
+  const dataLine = body.split(LINE_BREAK_PATTERN).findLast((line) => line.startsWith(DATA_PREFIX));
+
+  return {
+    hasData: dataLine !== undefined,
+    data: dataLine === undefined ? undefined : parseReviewData(dataLine),
+  };
+};
 
 export const parseReview = (body: string): Review | undefined => {
   const marker = parseReviewMarker(body);
@@ -119,16 +126,18 @@ export const parseReview = (body: string): Review | undefined => {
 
   const { sha, story } = marker;
   const verdict = parseVerdict(marker.verdict);
-  const dataLine = body.split(LINE_BREAK_PATTERN).findLast((line) => line.startsWith(DATA_PREFIX));
-  const data = dataLine === undefined ? undefined : parseReviewData(dataLine);
-  const isDataReadable = dataLine === undefined ? story === undefined : data !== undefined;
+  const { hasData, data } = findReviewData(body);
+  const isDataReadable = hasData ? data !== undefined : story === undefined;
   const isReadable = isDataReadable && verdict !== undefined;
+  const itemList = isReadable && data !== undefined ? data.itemList : [];
 
   return {
     sha,
     verdict,
     isReadable,
     isWaitingForHuman: marker.wait === WAIT_FOR_HUMAN,
-    deviatedItemIdList: isReadable && data !== undefined ? getDeviatedItemIdList(data) : [],
+    story,
+    itemList,
+    deviatedItemIdList: getDeviatedItemIdList(itemList),
   };
 };
