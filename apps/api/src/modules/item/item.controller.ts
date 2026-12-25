@@ -1,8 +1,16 @@
 import { Controller, Get, Inject, Param } from '@nestjs/common';
-import { ApiNotFoundResponse, ApiOkResponse, ApiParam, ApiTags } from '@nestjs/swagger';
+import {
+  ApiExtraModels,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiParam,
+  ApiTags,
+} from '@nestjs/swagger';
 
+import type { ItemAnswerDto } from './dtos/item-answer.dto';
+
+import { ITEM_ANSWER_DTO_LIST, ITEM_ANSWER_SCHEMA } from './dtos/item-answer.dto';
 import { ItemNotKnownDto } from './dtos/item-not-known.dto';
-import { ItemResponseDto } from './dtos/item-response.dto';
 import { ItemService } from './item.service';
 
 @ApiTags('item')
@@ -14,16 +22,18 @@ export class ItemController {
   @ApiParam({ name: 'owner', type: String })
   @ApiParam({ name: 'repo', type: String })
   @ApiParam({ name: 'number', type: String })
-  @ApiOkResponse({ type: ItemResponseDto })
+  @ApiExtraModels(...ITEM_ANSWER_DTO_LIST)
+  @ApiOkResponse({ schema: ITEM_ANSWER_SCHEMA })
   @ApiNotFoundResponse({
     type: ItemNotKnownDto,
-    description: 'No open pull request in the data of a repository that Docket reads',
+    description:
+      'Neither an open nor a merged pull request in the data of a repository that Docket reads',
   })
   async find(
     @Param('owner') owner: string,
     @Param('repo') repo: string,
     @Param('number') number: string,
-  ): Promise<ItemResponseDto> {
+  ): Promise<ItemAnswerDto> {
     return this.itemService.find({ owner, repo, number });
   }
 }

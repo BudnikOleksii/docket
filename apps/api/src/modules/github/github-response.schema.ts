@@ -53,6 +53,9 @@ const fileSchema = z.object({
   filename: z.string(),
   previous_filename: z.string().optional(),
   status: z.string(),
+  /** Missing in what was stored before Docket kept line counts. */
+  additions: z.number().optional(),
+  deletions: z.number().optional(),
 });
 
 export const fileListSchema = z.array(fileSchema);

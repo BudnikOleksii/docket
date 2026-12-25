@@ -66,6 +66,21 @@ const STORY = {
   ],
 };
 
+const MERGED_PULL = {
+  number: 7,
+  title: 'merged',
+  url: 'https://github.com/owner/demo/pull/7',
+  body: '## Open\n- [ ] Right?',
+  authorLogin: 'owner',
+  mergedAt: '2026-12-24T11:00:00Z',
+  headSha: HEAD_SHA,
+  fileList: [
+    { path: 'docs/specs/auth/spec.md', status: 'modified', lineCount: 1 },
+    { path: 'src/a.ts', status: 'modified', lineCount: null },
+  ],
+  commentList: preparePull(`sha=${HEAD_SHA} verdict=pass`).commentList,
+};
+
 const prepareService = (marker = `sha=${HEAD_SHA} verdict=pass`) => {
   const fetchRepository = vi.fn(async ({ name }: { name: string }) =>
     name === 'demo'
@@ -77,7 +92,7 @@ const prepareService = (marker = `sha=${HEAD_SHA} verdict=pass`) => {
           ...NOTHING_OPEN,
           riskyPathList: ['scripts/afk/**'],
           branchPrefix: 'DOCKET-',
-          pullRequestList: [],
+          pullRequestList: [MERGED_PULL],
           openPullRequestList: [preparePull(marker)],
           openIssueList: [STORY],
         }
@@ -230,6 +245,7 @@ describe('one open pull request', () => {
         failure: FAILURE,
       },
       state: {
+        kind: 'OPEN',
         pullRequest: { number: 5, headSha: HEAD_SHA },
         reason: { code: 'APPROVAL_NEEDED', riskyLineCount: 3 },
         headReview: { state: 'PASSED', createdAt: '2026-12-24T10:00:00Z' },
@@ -291,5 +307,36 @@ describe('one open pull request', () => {
     const { service } = prepareService();
 
     expect(await service.fetchPullRequest({ ...KEY, name: 'other' })).toBeUndefined();
+  });
+});
+
+describe('one merged pull request', () => {
+  it('has the reasons of the queue with what they count, and the review of the merged commit', async () => {
+    const answer = await prepareService().service.fetchPullRequest({ ...KEY, number: '7' });
+
+    expect(answer).toEqual({
+      repository: {
+        owner: 'owner',
+        name: 'demo',
+        readAt: '2026-12-24T12:55:00Z',
+        failure: FAILURE,
+      },
+      state: {
+        kind: 'MERGED',
+        pullRequest: MERGED_PULL,
+        reasonList: [
+          { code: 'QUESTION_NOT_ANSWERED', questionCount: 1, firstQuestion: 'Right?' },
+          { code: 'USER_CAN_NOTICE', capabilityList: ['auth'] },
+        ],
+        questionList: [{ text: 'Right?', heading: 'Open' }],
+        changedSpecList: [{ capability: 'auth', path: 'docs/specs/auth/spec.md' }],
+        headReview: { state: 'PASSED', createdAt: '2026-12-24T10:00:00Z' },
+        storyReview: {
+          state: 'NO_STORY',
+          url: 'https://github.com/owner/demo/pull/7#issuecomment-1',
+          itemList: [],
+        },
+      },
+    });
   });
 });

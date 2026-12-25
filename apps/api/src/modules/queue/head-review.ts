@@ -18,7 +18,7 @@ const STATE_BY_VERDICT = {
 
 /** Only a review of the head commit counts, as for the reason. */
 export const getHeadReview = (
-  pullRequest: OpenPullRequest,
+  pullRequest: Pick<OpenPullRequest, 'commentList' | 'headSha'>,
   humanLoginList: readonly string[],
 ): HeadReview | null => {
   const latest = getLatestReview(pullRequest, humanLoginList);

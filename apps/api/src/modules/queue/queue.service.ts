@@ -1,12 +1,20 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import { ITEM_STATE } from '@docket/config/src/item/item-state';
+
 import type { CheckedRepositoryDto } from '../../shared/dtos/checked-repository.dto';
 import type { WaitingReasonDto } from '../../shared/dtos/waiting-reason.dto';
 import type { QueueResponseDto } from './dtos/queue-response.dto';
-import type { DiffFile, OpenPullRequest, RepositoryItems } from './queue-input.types';
+import type {
+  DiffFile,
+  MergedPullRequest,
+  OpenPullRequest,
+  RepositoryItems,
+} from './queue-input.types';
 
 import { GitHubService } from '../github/github.service';
 import { getHeadReview } from './head-review';
+import { getMergeFindings } from './merge-reasons';
 import { DAY_COUNT, prepareQueueDayList } from './queue-days';
 import { getRiskyFileList } from './risky-files';
 import { getStoryReview } from './story-review';
@@ -22,18 +30,29 @@ interface FetchPullRequestOptions {
   number: string;
 }
 
-interface OpenPullRequestState {
-  pullRequest: OpenPullRequest;
-  reason: WaitingReasonDto | null;
+interface PullRequestReviews {
   headReview: ReturnType<typeof getHeadReview>;
   storyReview: ReturnType<typeof getStoryReview>;
+}
+
+interface OpenPullRequestState extends PullRequestReviews {
+  kind: typeof ITEM_STATE.Open;
+  pullRequest: OpenPullRequest;
+  reason: WaitingReasonDto | null;
   riskyFileList: DiffFile[];
 }
 
+interface MergedPullRequestState extends PullRequestReviews, ReturnType<typeof getMergeFindings> {
+  kind: typeof ITEM_STATE.Merged;
+  pullRequest: MergedPullRequest;
+}
+
+export type PullRequestState = MergedPullRequestState | OpenPullRequestState;
+
 interface PullRequestAnswer {
   repository: CheckedRepositoryDto;
-  /** Undefined when no open pull request has the number. */
-  state: OpenPullRequestState | undefined;
+  /** Undefined when no pull request that Docket keeps has the number. */
+  state: PullRequestState | undefined;
 }
 
 /** One window for every request: a reading deletes the stored merges that are outside of its own. */
@@ -45,19 +64,50 @@ const prepareCheckedRepository = ({
   failure,
 }: RepositoryItems): CheckedRepositoryDto => ({ ...repository, readAt, failure });
 
-const prepareState = (
+const prepareReviews = (
+  pullRequest: MergedPullRequest | OpenPullRequest,
+  { humanLoginList }: RepositoryItems,
+): PullRequestReviews => ({
+  headReview: getHeadReview(pullRequest, humanLoginList),
+  storyReview: getStoryReview(pullRequest, humanLoginList),
+});
+
+const prepareOpenState = (
   pullRequest: OpenPullRequest,
   repository: RepositoryItems,
 ): OpenPullRequestState => ({
+  kind: ITEM_STATE.Open,
   pullRequest,
   reason: getReason(pullRequest, repository),
-  headReview: getHeadReview(pullRequest, repository.humanLoginList),
-  storyReview: getStoryReview(pullRequest, repository.humanLoginList),
+  ...prepareReviews(pullRequest, repository),
   riskyFileList: getRiskyFileList({
     fileList: pullRequest.fileList,
     riskyPathList: repository.riskyPathList,
   }),
 });
+
+const prepareMergedState = (
+  pullRequest: MergedPullRequest,
+  repository: RepositoryItems,
+): MergedPullRequestState => ({
+  kind: ITEM_STATE.Merged,
+  pullRequest,
+  ...getMergeFindings({ pullRequest, humanLoginList: repository.humanLoginList }),
+  ...prepareReviews(pullRequest, repository),
+});
+
+const findState = (repository: RepositoryItems, number: string): PullRequestState | undefined => {
+  const checkHasNumber = (entry: { number: number }): boolean => `${entry.number}` === number;
+  const openPullRequest = repository.openPullRequestList.find(checkHasNumber);
+
+  if (openPullRequest !== undefined) {
+    return prepareOpenState(openPullRequest, repository);
+  }
+
+  const mergedPullRequest = repository.pullRequestList.find(checkHasNumber);
+
+  return mergedPullRequest && prepareMergedState(mergedPullRequest, repository);
+};
 
 @Injectable()
 export class QueueService {
@@ -90,13 +140,9 @@ export class QueueService {
       return undefined;
     }
 
-    const pullRequest = repository.openPullRequestList.find(
-      (entry) => `${entry.number}` === number,
-    );
-
     return {
       repository: prepareCheckedRepository(repository),
-      state: pullRequest && prepareState(pullRequest, repository),
+      state: findState(repository, number),
     };
   }
 }

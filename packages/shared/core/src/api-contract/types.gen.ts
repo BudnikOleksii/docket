@@ -257,13 +257,9 @@ export type ItemResponseDto = {
      */
     url: string;
     /**
-     * The commit that everything here belongs to
+     * The commit that everything here belongs to: the last one of the branch
      */
     headSha: string;
-    /**
-     * The one of the queue; null when it does not wait
-     */
-    reason: ApprovalNeededReasonDto | DeviationToAcceptReasonDto | AgentStoppedReasonDto | QuestionToAnswerReasonDto | null;
     /**
      * The latest review of the head commit; null when it has none
      */
@@ -276,6 +272,11 @@ export type ItemResponseDto = {
      * All changed files
      */
     fileCount: number;
+    state: 'OPEN';
+    /**
+     * The one of the queue; null when it does not wait
+     */
+    reason: ApprovalNeededReasonDto | DeviationToAcceptReasonDto | AgentStoppedReasonDto | QuestionToAnswerReasonDto | null;
     /**
      * Added and deleted lines of all files
      */
@@ -284,6 +285,72 @@ export type ItemResponseDto = {
      * The files that "approval needed" counts
      */
     riskyFileList: Array<RiskyFileDto>;
+};
+
+export type QuestionDto = {
+    /**
+     * Raw Markdown of the pull request
+     */
+    text: string;
+    /**
+     * The nearest heading above it, raw Markdown without the # marks
+     */
+    heading: string | null;
+};
+
+export type ChangedSpecDto = {
+    /**
+     * For a moved spec the old name
+     */
+    capability: string;
+    /**
+     * The diff of its file on GitHub
+     */
+    url: string;
+};
+
+export type MergedItemResponseDto = {
+    repository: CheckedRepositoryDto;
+    number: number;
+    title: string;
+    /**
+     * The address on GitHub
+     */
+    url: string;
+    /**
+     * The commit that everything here belongs to: the last one of the branch
+     */
+    headSha: string;
+    /**
+     * The latest review of the head commit; null when it has none
+     */
+    headReview: HeadReviewDto | null;
+    /**
+     * What that review says about each requirement of the story
+     */
+    storyReview: StoryReviewDto;
+    /**
+     * All changed files
+     */
+    fileCount: number;
+    state: 'MERGED';
+    mergedAt: string;
+    /**
+     * Added and deleted lines of all files; null when one of them has no count
+     */
+    lineCount: number | null;
+    /**
+     * The ones of the queue; empty for a quiet pull request
+     */
+    reasonList: Array<QuestionNotAnsweredReasonDto | DiffersFromStoryReasonDto | ReviewNotReadableReasonDto | MergedPastReviewReasonDto | UserCanNoticeReasonDto>;
+    /**
+     * The ones that "question not answered" counts, in the order of the body
+     */
+    questionList: Array<QuestionDto>;
+    /**
+     * The ones that "a user can notice it" names, in the same order
+     */
+    changedSpecList: Array<ChangedSpecDto>;
 };
 
 export type ItemNotKnownDto = {
@@ -351,7 +418,7 @@ export type ItemFindData = {
 
 export type ItemFindErrors = {
     /**
-     * No open pull request in the data of a repository that Docket reads
+     * Neither an open nor a merged pull request in the data of a repository that Docket reads
      */
     404: ItemNotKnownDto;
 };
@@ -359,7 +426,11 @@ export type ItemFindErrors = {
 export type ItemFindError = ItemFindErrors[keyof ItemFindErrors];
 
 export type ItemFindResponses = {
-    200: ItemResponseDto;
+    200: ({
+        state: 'OPEN';
+    } & ItemResponseDto) | ({
+        state: 'MERGED';
+    } & MergedItemResponseDto);
 };
 
 export type ItemFindResponse = ItemFindResponses[keyof ItemFindResponses];

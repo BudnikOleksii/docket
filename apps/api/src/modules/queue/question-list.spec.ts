@@ -4,6 +4,9 @@ import { getQuestionList } from './question-list';
 
 const joinLines = (...lineList: string[]): string => lineList.join('\n');
 
+const getTextList = (body: string | null): string[] =>
+  getQuestionList(body).map(({ text }) => text);
+
 describe('getQuestionList', () => {
   it('returns the unticked boxes and not the ticked ones', () => {
     const body = joinLines(
@@ -16,7 +19,7 @@ describe('getQuestionList', () => {
       '1. [ ] The second',
     );
 
-    expect(getQuestionList(body)).toEqual(['The first', 'The second']);
+    expect(getTextList(body)).toEqual(['The first', 'The second']);
   });
 
   it('leaves out the sections about tests and evidence with their parts', () => {
@@ -34,7 +37,7 @@ describe('getQuestionList', () => {
       '- [ ] five',
     );
 
-    expect(getQuestionList(body)).toEqual([]);
+    expect(getTextList(body)).toEqual([]);
   });
 
   it('counts a box in a section after an excluded one', () => {
@@ -46,7 +49,7 @@ describe('getQuestionList', () => {
       '- [ ] yes',
     );
 
-    expect(getQuestionList(body)).toEqual(['yes']);
+    expect(getTextList(body)).toEqual(['yes']);
   });
 
   it('leaves out boxes in code blocks', () => {
@@ -71,7 +74,7 @@ describe('getQuestionList', () => {
       '- [ ] real',
     );
 
-    expect(getQuestionList(body)).toEqual(['real']);
+    expect(getTextList(body)).toEqual(['real']);
   });
 
   it('leaves out boxes in HTML comments', () => {
@@ -84,7 +87,7 @@ describe('getQuestionList', () => {
       '- [ ] real',
     );
 
-    expect(getQuestionList(body)).toEqual(['real']);
+    expect(getTextList(body)).toEqual(['real']);
   });
 
   it('counts nested and quoted boxes', () => {
@@ -97,7 +100,7 @@ describe('getQuestionList', () => {
       '> - [ ] quoted',
     );
 
-    expect(getQuestionList(body)).toEqual(['nested', 'deeper', 'with a tab', 'quoted']);
+    expect(getTextList(body)).toEqual(['nested', 'deeper', 'with a tab', 'quoted']);
   });
 
   it('joins the lines of one box with a space', () => {
@@ -113,21 +116,82 @@ describe('getQuestionList', () => {
       'After the line',
     );
 
-    expect(getQuestionList(body)).toEqual(['Is this the right text?', 'Second', 'Third']);
+    expect(getTextList(body)).toEqual(['Is this the right text?', 'Second', 'Third']);
   });
 
   it('reads a body with the line ends of Windows', () => {
-    expect(getQuestionList('## Evidence\r\n- [ ] no\r\n## Open\r\n- [ ] yes\r\n')).toEqual(['yes']);
+    expect(getTextList('## Evidence\r\n- [ ] no\r\n## Open\r\n- [ ] yes\r\n')).toEqual(['yes']);
   });
 
   it('returns the text as it is', () => {
     const text = '<img src=x onerror=alert(1)> **bold** &amp;';
 
-    expect(getQuestionList(`- [ ] ${text}`)).toEqual([text]);
-    expect(getQuestionList('- [ ] a  b\tc `<!-- d -->`')).toEqual(['a  b\tc `<!-- d -->`']);
+    expect(getTextList(`- [ ] ${text}`)).toEqual([text]);
+    expect(getTextList('- [ ] a  b\tc `<!-- d -->`')).toEqual(['a  b\tc `<!-- d -->`']);
   });
 
   it.each([null, ''])('finds nothing in the body %j', (body) => {
-    expect(getQuestionList(body)).toEqual([]);
+    expect(getTextList(body)).toEqual([]);
+  });
+});
+
+describe('the heading of a question', () => {
+  it('is the nearest one above it, raw and without its marks', () => {
+    const body = joinLines(
+      '- [ ] first',
+      '## What a user sees',
+      '- [ ] second',
+      '- [x] done',
+      '### In **Settings** ###',
+      '- [ ] third',
+      '  goes on',
+      '# Top',
+      '- [ ] fourth',
+    );
+
+    expect(getQuestionList(body)).toEqual([
+      { text: 'first', heading: null },
+      { text: 'second', heading: 'What a user sees' },
+      { text: 'third goes on', heading: 'In **Settings**' },
+      { text: 'fourth', heading: 'Top' },
+    ]);
+  });
+
+  it.each([
+    ['## Open', 'Open'],
+    ['## Open ##  ', 'Open'],
+    ['# Open #####', 'Open'],
+    ['## C#', 'C#'],
+    ['## Issue #28', 'Issue #28'],
+    ['##', null],
+    ['## ', null],
+    ['## ##', null],
+  ])('of "%s" is %j', (line, heading) => {
+    expect(getQuestionList(joinLines('# Above', line, '- [ ] yes'))).toEqual([
+      { text: 'yes', heading },
+    ]);
+  });
+
+  it('is the one of the section after the test plan', () => {
+    const body = joinLines('## Test plan', '- [ ] no', '## Found and left', '- [ ] yes');
+
+    expect(getQuestionList(body)).toEqual([{ text: 'yes', heading: 'Found and left' }]);
+  });
+
+  it('is not a line in a code block, in a comment or in a quote', () => {
+    const body = joinLines(
+      '## Open',
+      '```',
+      '## Other',
+      '```',
+      '<!--',
+      '## Other',
+      '-->',
+      '> ## Other',
+      '',
+      '- [ ] yes',
+    );
+
+    expect(getQuestionList(body)).toEqual([{ text: 'yes', heading: 'Open' }]);
   });
 });

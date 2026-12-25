@@ -6,6 +6,11 @@ export interface ChangedFile {
   status: string;
 }
 
+export interface MergedFile extends ChangedFile {
+  /** Added and deleted lines; null when they are not known. */
+  lineCount: number | null;
+}
+
 export interface ReviewedFile extends ChangedFile {
   /** Added and deleted lines. */
   lineCount: number;
@@ -33,7 +38,7 @@ export interface MergedPullRequest {
   authorLogin: string | null;
   mergedAt: string;
   headSha: string;
-  fileList: ChangedFile[];
+  fileList: MergedFile[];
   commentList: PullRequestComment[];
 }
 

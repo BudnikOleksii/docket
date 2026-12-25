@@ -10,6 +10,9 @@ interface PrepareMergedPullRequestOptions {
   commentList: CommentList;
 }
 
+const getLineCount = ({ additions, deletions }: FileList[number]): number | null =>
+  additions === undefined || deletions === undefined ? null : additions + deletions;
+
 export const prepareMergedPullRequest = ({
   pull,
   mergedAt,
@@ -27,6 +30,7 @@ export const prepareMergedPullRequest = ({
     path: file.filename,
     previousPath: file.previous_filename,
     status: file.status,
+    lineCount: getLineCount(file),
   })),
   commentList: prepareCommentList(commentList),
 });

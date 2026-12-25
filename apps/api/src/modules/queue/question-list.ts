@@ -6,6 +6,7 @@ const TAB_AS_SPACES = ' '.repeat(CODE_INDENT);
 const LINE_BREAK_PATTERN = /\r?\n/u;
 const QUOTE_PATTERN = /^(?: {0,3}> ?)+/u;
 const HEADING_PATTERN = /^\s*(?<mark>#{1,6})(?:\s+(?<title>.*))?$/u;
+const HEADING_END_PATTERN = /(?:^|\s)#+$/u;
 const LINE_PATTERN = /^\s*(?:(?:-\s*){3,}|(?:\*\s*){3,}|(?:_\s*){3,})$/u;
 const LIST_ITEM_PATTERN = /^(?<mark>\s*(?:[-*+]|\d{1,9}[.)]))(?:(?<space>\s+)(?<content>.*))?$/u;
 const UNTICKED_BOX_PATTERN = /^\[ \]\s+(?<question>\S.*)$/u;
@@ -20,9 +21,16 @@ interface Heading {
   title: string;
 }
 
+/** Both are raw Markdown. */
+export interface Question {
+  text: string;
+  /** The nearest one above, whatever its level is; null without one or without a text in it. */
+  heading: string | null;
+}
+
 interface ReaderState {
   headingList: Heading[];
-  questionList: string[];
+  questionList: Question[];
   isQuestionOpen: boolean;
   fence: string | undefined;
   isInComment: boolean;
@@ -70,13 +78,24 @@ const startBlock = (state: ReaderState, { indent }: Line): ReaderState => ({
 });
 
 const continueQuestion = (state: ReaderState, { text }: Line): ReaderState => {
-  if (!state.isQuestionOpen) {
+  const question = state.questionList.at(LAST_INDEX);
+
+  if (!state.isQuestionOpen || question === undefined) {
     return state;
   }
 
-  const question = [state.questionList.at(LAST_INDEX), text.trim()].join(' ');
+  const continued = { ...question, text: `${question.text} ${text.trim()}` };
 
-  return { ...state, questionList: [...state.questionList.slice(0, LAST_INDEX), question] };
+  return { ...state, questionList: [...state.questionList.slice(0, LAST_INDEX), continued] };
+};
+
+const cleanHeadingTitle = (title: string): string =>
+  title.trim().replace(HEADING_END_PATTERN, '').trimEnd();
+
+const getNearestHeading = ({ headingList }: ReaderState): string | null => {
+  const { title = '' } = headingList.at(LAST_INDEX) ?? {};
+
+  return title === '' ? null : title;
 };
 
 const readInsideFence: LineReader = (state, { text }) => {
@@ -119,7 +138,10 @@ const readHeading: LineReader = (state, line) => {
   const level = mark.length;
   const outerHeadingList = state.headingList.filter((heading) => heading.level < level);
 
-  return { ...startBlock(state, line), headingList: [...outerHeadingList, { level, title }] };
+  return {
+    ...startBlock(state, line),
+    headingList: [...outerHeadingList, { level, title: cleanHeadingTitle(title) }],
+  };
 };
 
 const readDividingLine: LineReader = (state, line) =>
@@ -132,12 +154,14 @@ const readListItem: LineReader = (state, line) => {
     return undefined;
   }
 
-  const question = UNTICKED_BOX_PATTERN.exec(content)?.groups?.['question']?.trimEnd();
-  const isQuestion = question !== undefined && !checkIsExcluded(state.headingList);
+  const text = UNTICKED_BOX_PATTERN.exec(content)?.groups?.['question']?.trimEnd();
+  const isQuestion = text !== undefined && !checkIsExcluded(state.headingList);
 
   return {
     ...state,
-    questionList: isQuestion ? [...state.questionList, question] : state.questionList,
+    questionList: isQuestion
+      ? [...state.questionList, { text, heading: getNearestHeading(state) }]
+      : state.questionList,
     isQuestionOpen: isQuestion,
     fence: FENCE_PATTERN.exec(content)?.groups?.['fence'],
     isInComment: COMMENT_START_PATTERN.test(content) && !content.includes(COMMENT_END),
@@ -175,7 +199,7 @@ const readLine = (state: ReaderState, rawLine: string): ReaderState => {
   return readText(state, line);
 };
 
-export const getQuestionList = (body: string | null): string[] =>
+export const getQuestionList = (body: string | null): Question[] =>
   (body ?? '')
     .split(LINE_BREAK_PATTERN)
     .reduce((state, line) => readLine(state, line), INITIAL_STATE).questionList;

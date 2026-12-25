@@ -3,6 +3,7 @@ import type { FC } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
+import { ITEM_STATE } from '@docket/config/src/item/item-state';
 import type { ItemAnswer } from '@docket/core/src/ports/backend-api';
 import { Typography } from '@docket/ui/src/typography/Typography';
 
@@ -33,7 +34,7 @@ export const ItemContent: FC<ItemContentProps> = ({ answer, name, number, isErro
     );
   }
 
-  return 'code' in answer ? (
+  return 'code' in answer || answer.state === ITEM_STATE.Merged ? (
     <ItemNotKnown name={name} number={number} repository={answer.repository} />
   ) : (
     <>
