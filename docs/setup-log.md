@@ -458,6 +458,7 @@ What had to be edited in a file taken from supertool while the skeleton was buil
 | 2026-12-25 | `e2e-run.test.mjs` | An own file with the tests that were in `pre-push.test.mjs`. | supertool moved them out of that file, and its new file tests options that Docket does not have. |
 | 2026-12-25 | `afk.config.json` | `envExamplePaths` is `apps/api/.env.example`; `.mcp.json` is a risky path. | afk no longer needs the root `.env.example`. The finding of 2026-12-24 is closed. The file stays until the owner removes it. |
 | 2026-12-25 | `playwright-cli` | `pnpm playwright-cli` runs the CLI of the pinned Playwright. | Closes the finding of the trial story: the command was not installed. |
+| 2026-12-26 | `.claude/rules/javascript.md` | A comment may give a reason, a limit or the meaning of a value; one that says what the code does stays forbidden. | The owner decided it ([D-06](decisions.md)); supertool still forbids every comment. |
 
 ## Stack notes
 
