@@ -12,7 +12,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-25 | D2 (#4) | The must-fix `A3` was fixed outside afk, in #16: the contract test now takes the marker from the scripts of afk. | orchestrator session | product decision, it follows from the row above | about 10 | Nothing |
 | 2026-12-25 | D4 (#6) | The spec review stopped with `needs human`: the story allows only `127.0.0.1`, and a process in a container has to listen on `0.0.0.0` inside it. The owner accepted it, because the port is published on `127.0.0.1` only. | owner; an orchestrator session posted the answer | product decision | 94, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28) and in D8b (#46).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46) and in D9 (#29).
 
 ## Trial story
 
@@ -373,6 +373,40 @@ What it showed:
 Candidates for a story: Markdown marks in the stop reason on a card (#230 shows its backticks); a character reference in the address of a link; the second link to the same review when a merge has two reasons.
 
 The median cost of the team lead over the ten stories D1 to D8b is 11.91 USD, for the first time below the limit of 12; with the review 14.19. The median of its ticks is 35.4 minutes. The four small stories have a median of 8.45 USD, but each brings about half of what a story of D1 to D6 did.
+
+## Story D9
+
+#29, the API returns what a stopped story asks. Merged by the runner in #55 on 2026-12-25. The first third of the old D9; a component (D9b, #52) and the page (D9c, #53) follow.
+
+| What | D9 (#29) |
+|---|---|
+| Cost of the team lead, USD | 7.86 |
+| Cost of the code reviewer, USD | 1.67 |
+| Cost together, USD | 9.53 |
+| Minutes from the claim to the merge | 39 |
+| Minutes of model ticks, team lead | 21.0 |
+| Rounds: spec review / local review / code review / fix | 1 / 1 / 1 / 0 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D9 (#29) | 0.16 | 1.56 | 1.25 | 2.92 | 1.77 | 0.20 | 0 |
+
+Counted separately: the owner set `approved`, because the gateway is a risky path; the merge came 13 minutes after the verdict. The reviewer also read #54, the texts of the split, for 0.74 USD. The session corrected one letter in the text of #52 before it asked the owner, and told them right after. With the owner's word it extended #53, also with the first finding below.
+
+It has 47 files and 1,384 new lines of code and tests, counted as for D6; 814 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| story | The list of deviations is also empty when Docket did not read the comments: an issue with neither a waiting label nor an open pull request. The answer does not tell the two apart. The code review found it; #53 now asks for a text that does not claim more than Docket knows. |
+| role | The code reviewer notes that about 20 new comments in the code go against `.claude/rules/javascript.md`, and that `main` has about 90 of the same kind in the API. In D1 to D5 forbidden comments were must-fix findings, here a nit. The owner has to settle the rule. |
+| environment | One integration test of the live queue failed once under load and passed 8 of 8 runs alone. The role names it in the PR body, and that its first push went out before the rerun. |
+
+Candidates for a story: the integration tests of the API can fail on a loaded machine, probably through the connection timeout of two seconds, and the log hides the cause.
+
+The median cost of the team lead over the eleven stories D1 to D9 is 11.75 USD, with the review 13.38. The median of its ticks is 34.3 minutes. The five small stories have a median of 7.86 USD.
 
 ## Carried over with changes
 
