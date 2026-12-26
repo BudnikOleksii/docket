@@ -11,6 +11,9 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-24 | D2 (#4) | The pull request #15 was merged with `approved`, but after the verdict `changes`. One must-fix finding (`A3`) stayed in `main`. | owner | product decision | not measured | Nothing yet |
 | 2026-12-25 | D2 (#4) | The must-fix `A3` was fixed outside afk, in #16: the contract test now takes the marker from the scripts of afk. | orchestrator session | product decision, it follows from the row above | about 10 | Nothing |
 | 2026-12-25 | D4 (#6) | The spec review stopped with `needs human`: the story allows only `127.0.0.1`, and a process in a container has to listen on `0.0.0.0` inside it. The owner accepted it, because the port is published on `127.0.0.1` only. | owner; an orchestrator session posted the answer | product decision | 94, all waiting | Nothing |
+| 2026-12-26 | D18 (#68) | The spec review asked for changes in its last round: the spec corrected the parser of `marked`, and a correction dropped visible text. The owner replaced it by a rule: a text that would lose a hidden character is shown as written. | owner; an orchestrator session proposed the text and restarted the runner | product decision | 2, all waiting | Nothing |
+| 2026-12-26 | D18 (#68) | The story stopped for a deviation from `B4`: a mark on a part of an emoji that Markdown itself splits. The owner accepted it, and rare cases of the same kind. | the same | product decision | 22, all waiting | Nothing |
+| 2026-12-26 | D18 (#68) | The spec review reached its limit again: the check whether something is lost had one more gap. The session set `.afk/STOP`. The owner dropped the check: a text with a hidden character is always shown as written. | the same | product decision; the rule of the first row was too complicated | 2, all waiting | Nothing |
 
 None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53) and in D17 (#40).
 
@@ -519,6 +522,42 @@ What it showed:
 Candidates for a story: hidden characters outside the diff, in titles, texts of the review and comments of the agent. The owner decides by these texts too.
 
 The median cost of the team lead over the fourteen stories D1 to D9c and D17 is 9.10 USD, with the review 11.38. The median of its ticks is 29.9 minutes. The eight small stories have a median of 7.77 USD.
+
+## Story D18
+
+#68, the texts around the diff hide nothing either. Merged by the runner in #70 on 2026-12-26. It came from the findings of D17. It is the most expensive story so far and the first since D4 with interventions.
+
+| What | D18 (#68) |
+|---|---|
+| Cost of the team lead, USD | 20.78 |
+| Cost of the code reviewer, USD | 2.02 |
+| Cost together, USD | 22.80 |
+| Minutes from the claim to the merge | 97, 26 of them waiting for the owner |
+| Minutes of model ticks, team lead | 61.0 |
+| Rounds: spec review / local review / code review / fix | 7 / 1 / 1 / 0 |
+| Interventions | 3 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D18 (#68) | 0.68 | 5.80 | 8.17 | 3.81 | 2.09 | 0.24 | 0 |
+
+Counted separately: the session took `ready` from #30 for the time of this story and gave it back after the merge. No risky path.
+
+It has 67 files and 1,360 new lines of code and tests, counted as for D6; 1,058 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| story | 14.65 USD went before the first line of code. The story asked for marks inside every element of Markdown, and `marked` loses some characters on its way. The session wrote this behaviour without looking at the parser. |
+| story | The first answer to the stop, proposed by the session, needed a check whether something is lost, and that check had gaps of its own. The rule without any check passed in the next two rounds. When a spec review finds one more case each time, the rule is too complicated: change the rule, not the case. |
+| role | The spec reviewer proved each gap with the installed `marked`, before any code was written. After that the code passed both reviews at once. |
+| script | The limit of two rounds stopped the story twice, as it should. Without it the spec would have gone on with corrections of the parser. |
+| permission | `git worktree remove --force` with a `cd` in front of it was refused again, as in D9b, and the stale registration of the scratch worktree stayed again. |
+
+Candidates for a story: the API cuts some hidden characters off before the page gets them; the title of a link, the language of a code block and extra cells of a table are not shown at all; a numeric character reference changes a bare `&` in the same text.
+
+The median cost of the team lead over the fifteen stories D1 to D9c, D17 and D18 is 9.23 USD, with the review 12.40. The median of its ticks is 31.3 minutes. The nine small stories have a median of 7.86 USD.
 
 ## Carried over with changes
 

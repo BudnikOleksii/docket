@@ -15,7 +15,7 @@ Out: a change of the API, a change of what a diff shows, a count or a warning fo
 ## Behaviour
 
 1. In a text that comes from GitHub each hidden character is shown as the mark of a diff, with its code. Hidden are the same characters as there. This holds for titles, paths and names in a reason, questions, the texts of the review with their proofs, deviations, and the reports and questions of an agent.
-2. In a Markdown text the marks also stand in bold, italic, code, code blocks, tables, headings and the words of a link. A refused address that is shown as text has them too. The address that a link opens does not change. When reading a text as Markdown would lose a hidden character that behaviour 1 marks, the whole text is shown as it is written, without Markdown, with its line breaks and with the marks; the parser is not corrected.
+2. A text that is read as Markdown and has a hidden character is always shown whole as it is written: without Markdown, with its line breaks and with the marks. A text without one stays Markdown as today. When a character reference such as `&#x200b;` gives a hidden character, it has a mark where it is shown. The parser is not corrected.
 3. A line break and a tab are not hidden, also when the line break is stored as U+000D and U+000A.
 4. Outside a diff, a character that is a part of a whole emoji is not marked: U+FE0F in "⚠️", U+200D in "👩‍💻". The same character anywhere else is.
 5. A character that controls the direction changes nothing on the page: the text around it stays in the order in which it is stored.
@@ -39,6 +39,6 @@ Out: a change of the API, a change of what a diff shows, a count or a warning fo
 
 None of them is a requirement of this story.
 
-- The last sentence of behaviour 2 is a comment of the owner on #68, after two rounds of the spec had tried to correct the parser of `marked`.
+- Behaviour 2 is the last comment of the owner on #68. The body of the issue still has the first text. The owner also accepted a mark on a part of an emoji that Markdown itself splits (behaviour 4).
 - Found by the implementer of #40. The mark and the rule are in `packages/shared/ui/src/diff-file/`: `MarkedText.tsx` and `hidden-characters.ts`.
 - Places that show a text of GitHub use `GITHUB_LANGUAGE`, `MarkdownLine` or `MarkdownText` today.
