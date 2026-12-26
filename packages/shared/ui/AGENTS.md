@@ -22,6 +22,7 @@
 - `ItemList` shows either the proofs of an item or the badge of a claim, never both; its type says so. The heading and the fold belong to the caller.
 - `TopBar`: a page wider than the queue passes `isWide`.
 - `MarkdownLine` shows one line of Markdown from GitHub. It makes React elements from the tokens of `marked`, never HTML, and links only an `http` or `https` address. The element around it and its `lang` belong to the caller.
+- `MarkdownText` shows a whole Markdown text by the same rules; it takes the marks of a line from `markdown-line`. The caller passes `startHeadingLevel`, the level of the highest heading, and owns the element around the text and its `lang`. A new line in a paragraph is a line break, as in a comment on GitHub.
 - `Skeleton` is hidden from assistive technology: the caller puts a `role="status"` with a name around the group.
 
 ## Tests

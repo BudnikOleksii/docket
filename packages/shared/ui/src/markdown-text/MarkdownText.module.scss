@@ -1,0 +1,128 @@
+@use "../markdown-line/marks";
+
+.text {
+  @include marks.marks;
+
+  font: var(--type-text);
+  white-space: pre-line;
+
+  :where(h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, pre, hr) {
+    margin: 0;
+  }
+
+  ul,
+  ol {
+    padding-inline-start: var(--space-20);
+  }
+
+  blockquote {
+    padding-inline-start: var(--space-12);
+
+    border-inline-start: 2px solid var(--outline-variant);
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--outline-variant);
+  }
+
+  pre {
+    padding: var(--space-12);
+
+    overflow-x: auto;
+
+    font: var(--type-code);
+    white-space: pre;
+
+    background: var(--surface-container);
+    border-radius: var(--radius-medium);
+  }
+
+  pre code {
+    font: inherit;
+  }
+
+  table {
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: var(--space-4) var(--space-8);
+
+    text-align: start;
+    overflow-wrap: break-word;
+
+    vertical-align: top;
+
+    border: 1px solid var(--outline-variant);
+  }
+
+  th {
+    font-weight: var(--font-weight-strong);
+  }
+
+  .left {
+    text-align: left;
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  .right {
+    text-align: right;
+  }
+}
+
+.text,
+.text blockquote {
+  > * + * {
+    margin-block-start: var(--space-12);
+  }
+}
+
+.text li {
+  > * + *,
+  + li {
+    margin-block-start: var(--space-8);
+  }
+}
+
+.highestHeading {
+  font: var(--type-card-title);
+}
+
+.heading {
+  font: var(--type-text);
+  font-weight: var(--font-weight-strong);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.raw {
+  white-space: pre-wrap;
+}
+
+.text ul > .task {
+  list-style: none;
+}
+
+.text .box {
+  float: inline-start;
+
+  width: var(--space-12);
+  height: var(--space-12);
+
+  margin: var(--space-4) var(--space-8) 0 0;
+
+  + * {
+    margin-block-start: 0;
+  }
+}
+
+.text ul > .task > .box {
+  margin-inline-start: calc(-1 * var(--space-20));
+}
