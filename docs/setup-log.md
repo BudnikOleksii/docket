@@ -15,7 +15,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-26 | D18 (#68) | The story stopped for a deviation from `B4`: a mark on a part of an emoji that Markdown itself splits. The owner accepted it, and rare cases of the same kind. | the same | product decision | 22, all waiting | Nothing |
 | 2026-12-26 | D18 (#68) | The spec review reached its limit again: the check whether something is lost had one more gap. The session set `.afk/STOP`. The owner dropped the check: a text with a hidden character is always shown as written. | the same | product decision; the rule of the first row was too complicated | 2, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40) and in D10 (#30).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30) and in D11 (#31).
 
 ## Trial story
 
@@ -595,6 +595,49 @@ Not proven: nobody has tried the writes with a real token. It needs the right Pu
 Candidates for a story: the service `live` needs a `stop_grace_period` that covers a running approval; a limit of GitHub that cannot be stored has no test.
 
 The median cost of the team lead over the sixteen stories D1 to D9c, D10, D17 and D18 is 10.49 USD, with the review 12.89. The median of its ticks is 32.8 minutes.
+
+## Story D11
+
+#31, the owner approves from the page. Merged by the runner in #76 on 2026-12-26. With D10 it closes the way from the queue to an approval on GitHub.
+
+| What | D11 (#31) |
+|---|---|
+| Cost of the team lead, USD | 23.12 |
+| Cost of the code reviewer, USD | 2.43 |
+| Cost together, USD | 25.55 |
+| Minutes from the claim to the merge | 86 |
+| Minutes of model ticks, team lead | 76.5 |
+| Rounds: spec review / local review / code review / fix | 2 / 3 / 1 / 0 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D11 (#31) | 0.16 | 3.33 | 2.78 | 9.10 | 7.48 | 0.27 | 0 |
+
+Counted separately: before the start the session added one note to the story, about the time limit of the client, with the consent of the owner. No risky path.
+
+It has 119 files and 4,105 new lines of code and tests, counted as for D6; 2,689 of them are tests. It is the most expensive story so far.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| role | The first local review found a defect in the browser that no test showed: after a reload between two approvals the queue opened scrolled down, with the message out of view. |
+| role | The fix of that defect promised more in the living spec than the code does. The second local review measured it. The tests had passed because they scrolled by 60 px in a low window. The two extra rounds cost 7.63 USD, a third of the team lead. |
+| story | The note about the time limit worked: an approval has 60 seconds, and without an answer the page says that nobody knows whether the label is set. |
+| permission | `git worktree remove --force` was refused again, in D11 twice, and the stale registration stayed. It is the same finding as in D9b, D18 and D10. |
+
+Not proven: the button was never used with a real token, see D10.
+
+Candidates for a story:
+
+- An answer 400, 403 or 500 of the API is shown as "The API does not answer".
+- When the owner leaves the page before the answer, the card goes away without a message. The spec says so on purpose.
+- The queue keeps its scroll position over a reload only when the position fits into the skeleton.
+- The API can give the old head for up to a minute after the head has moved.
+- The compose project `afk-<agent-id>` is not unique between repositories, so two runners on one machine can replace each other's database container.
+
+The median cost of the team lead over the seventeen stories D1 to D9c, D10, D11, D17 and D18 is 11.75 USD, with the review 13.38. The median of its ticks is 34.3 minutes.
 
 ## Carried over with changes
 
