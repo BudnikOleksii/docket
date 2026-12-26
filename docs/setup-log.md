@@ -12,7 +12,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-25 | D2 (#4) | The must-fix `A3` was fixed outside afk, in #16: the contract test now takes the marker from the scripts of afk. | orchestrator session | product decision, it follows from the row above | about 10 | Nothing |
 | 2026-12-25 | D4 (#6) | The spec review stopped with `needs human`: the story allows only `127.0.0.1`, and a process in a container has to listen on `0.0.0.0` inside it. The owner accepted it, because the port is published on `127.0.0.1` only. | owner; an orchestrator session posted the answer | product decision | 94, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29) and in D9b (#52).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52) and in D9c (#53).
 
 ## Trial story
 
@@ -442,6 +442,49 @@ What it showed:
 Candidates for supertool: the runner prunes stale registrations when it removes a worktree; the role sends `rm -r .afk/scratch` only after the removal has succeeded.
 
 The median cost of the team lead over the twelve stories D1 to D9b is 10.49 USD, with the review 12.89. The median of its ticks is 32.8 minutes. The six small stories have a median of 7.77 USD.
+
+## Story D9c
+
+#53, the page of a stopped story. Merged by the runner in #64 on 2026-12-26. The last third of the old D9; with it every card of the queue has a page in Docket.
+
+| What | D9c (#53) |
+|---|---|
+| Cost of the team lead, USD | 8.98 |
+| Cost of the code reviewer, USD | 1.38 |
+| Cost together, USD | 10.36 |
+| Minutes from the claim to the merge | 35 |
+| Minutes of model ticks, team lead | 28.5 |
+| Rounds: spec review / local review / code review / fix | 1 / 1 / 1 / 0 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D9c (#53) | 0.16 | 1.95 | 1.43 | 3.69 | 1.53 | 0.21 | 0 |
+
+Counted separately: the session took `ready` from #30 and #40 for the time of this story and gave it back after the merge. No risky path, no denied command.
+
+It has 70 files and 1,026 new lines of code and tests, counted as for D6; 640 of them are tests.
+
+| | D9 | D9b | D9c | Together |
+|---|---|---|---|---|
+| Cost of the team lead, USD | 7.86 | 7.60 | 8.98 | 24.44 |
+| Cost with the review, USD | 9.53 | 8.77 | 10.36 | 28.66 |
+| New lines, code and tests | 1,384 | 1,063 | 1,026 | 3,473 |
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| story | The split keeps each story below the limit, but it does not save money: D9 in three parts cost 24.44 USD of the team lead for 3,473 lines, D6 in one part 16.84 USD for 4,207. The two are different work, so this is a hint and not a proof. |
+| role | Stories with one topic pass at once: D9 and D9c had one round of everything, D9b a second one of the spec only. |
+| environment | `pnpm generate:client` failed again in a worktree without an environment file, as in D9. The role generated the client from the `openapi.json` of the gates, and `client-drift` confirmed it. |
+| role | The code review names two comments that say what the code does. It is the first review with the new rule ([D-06](decisions.md)), and it left the comments with a reason alone. |
+
+The session looked at 4 of the 16 new baselines and saw no defect.
+
+Candidates for a story: one shared part for the heads of the two pages; `pnpm generate:client` without an environment file.
+
+The median cost of the team lead over the thirteen stories D1 to D9c is 9.23 USD, with the review 12.40. The median of its ticks is 31.3 minutes. The seven small stories have a median of 7.86 USD.
 
 ## Carried over with changes
 
