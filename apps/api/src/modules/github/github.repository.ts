@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, notInArray, sql } from 'drizzle-orm';
+import { and, eq, lte, notInArray, sql } from 'drizzle-orm';
 
 import type { RepositoryFailureCode } from '@docket/config/src/repository/repository-failure-code';
 
@@ -58,6 +58,7 @@ interface SaveFailureOptions {
   limitEndsAt: Date | null;
 }
 
+type ItemWriter = Pick<Database, 'insert'>;
 type RepositoryRow = typeof repositoryTable.$inferSelect;
 type ItemRow = typeof itemSnapshotTable.$inferSelect;
 
@@ -93,6 +94,31 @@ const prepareStoredRepository = (
     answers,
     itemList,
   };
+};
+
+/**
+ * A reading of the queue and an approval may run at the same time, so an item is replaced only by a
+ * reading that did not begin earlier. The other one would put old labels back.
+ */
+const saveItemList = async (
+  database: ItemWriter,
+  repositoryId: number,
+  itemList: readonly StoredItem[],
+): Promise<void> => {
+  await database
+    .insert(itemSnapshotTable)
+    .values(itemList.map((item) => ({ ...item, repositoryId })))
+    .onConflictDoUpdate({
+      target: [itemSnapshotTable.repositoryId, itemSnapshotTable.number],
+      set: {
+        headSha: sql`excluded.head_sha`,
+        updatedAt: sql`excluded.updated_at`,
+        mergedAt: sql`excluded.merged_at`,
+        readAt: sql`excluded.read_at`,
+        answers: sql`excluded.answers`,
+      },
+      setWhere: lte(itemSnapshotTable.readAt, sql`excluded.read_at`),
+    });
 };
 
 @Injectable()
@@ -147,21 +173,13 @@ export class GitHubRepository {
         );
 
       if (changedItemList.length > 0) {
-        await transaction
-          .insert(itemSnapshotTable)
-          .values(changedItemList.map((item) => ({ ...item, repositoryId })))
-          .onConflictDoUpdate({
-            target: [itemSnapshotTable.repositoryId, itemSnapshotTable.number],
-            set: {
-              headSha: sql`excluded.head_sha`,
-              updatedAt: sql`excluded.updated_at`,
-              mergedAt: sql`excluded.merged_at`,
-              readAt: sql`excluded.read_at`,
-              answers: sql`excluded.answers`,
-            },
-          });
+        await saveItemList(transaction, repositoryId, changedItemList);
       }
     });
+  }
+
+  async saveItem(repositoryId: number, item: StoredItem): Promise<void> {
+    await saveItemList(this.database, repositoryId, [item]);
   }
 
   /** The time of the first failure stays while the code stays. */

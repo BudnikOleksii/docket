@@ -4,9 +4,17 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 
-import type { FetchRepositoryOptions, GitHubGateway, RepositoryItems } from './github-gateway';
+import type { ChangedLabels } from './fixture-pull-request-change';
+import type {
+  FetchRepositoryOptions,
+  GitHubGateway,
+  PullRequestChange,
+  PullRequestKey,
+  RepositoryItems,
+} from './github-gateway';
 
 import { checkIsSameRepository } from './check-is-same-repository';
+import { FixturePullRequestChange } from './fixture-pull-request-change';
 import {
   activityListSchema,
   afkConfigSchema,
@@ -19,6 +27,7 @@ import {
 import { prepareMergedPullRequest } from './prepare-merged-pull-request';
 import { prepareOpenIssue, prepareOpenPullRequest } from './prepare-open-item';
 import { prepareRepositoryRules } from './repository-rules';
+import { TaskQueue } from './task-queue';
 
 type RecordedItems = Pick<
   RepositoryItems,
@@ -31,6 +40,7 @@ const BRANCH_PREFIX = 'TOOLS-';
 const RECORDED_AT = '2026-12-24T13:00:00Z';
 const REPOSITORY_DIRECTORY = join(__dirname, '../../../fixtures/github', REPOSITORY.name);
 const ITEMS_DIRECTORY = join(REPOSITORY_DIRECTORY, 'items');
+const LONG_AGO = new Date(0);
 const PULL_FILE_NAME = 'pull.json';
 const OPEN_STATE = 'open';
 const NO_ITEMS: RecordedItems = { pullRequestList: [], openPullRequestList: [], openIssueList: [] };
@@ -71,6 +81,22 @@ const readPull = async (directory: string, mergedSince: Date): Promise<RecordedI
       };
 };
 
+const readRecordedHead = async (number: number) => {
+  const path = join(ITEMS_DIRECTORY, `${number}`, PULL_FILE_NAME);
+
+  if (!existsSync(path)) {
+    return undefined;
+  }
+
+  const { head, state, labels } = await readJson(path, recordedPullSchema);
+
+  return {
+    headSha: head.sha,
+    isOpen: state === OPEN_STATE,
+    labelNameList: labels.map(({ name }) => name),
+  };
+};
+
 const readIssue = async (directory: string): Promise<RecordedItems> => {
   const [issue, commentList, eventList] = await Promise.all([
     readJson(join(directory, 'issue.json'), recordedIssueSchema),
@@ -93,6 +119,11 @@ const readItem = async (itemName: string, mergedSince: Date): Promise<RecordedIt
 
 @Injectable()
 export class FixtureGitHubGateway implements GitHubGateway {
+  /** By the number of the pull request; gone after a restart. */
+  private readonly changedLabelsByNumber = new Map<number, ChangedLabels>();
+
+  private readonly changeQueue = new TaskQueue();
+
   getNow(): Date {
     return new Date(RECORDED_AT);
   }
@@ -106,6 +137,30 @@ export class FixtureGitHubGateway implements GitHubGateway {
     ...key
   }: FetchRepositoryOptions): Promise<RepositoryItems | undefined> {
     return checkIsSameRepository(key, REPOSITORY) ? this.readRepository(mergedSince) : undefined;
+  }
+
+  async changePullRequest<T>(
+    { number, ...key }: PullRequestKey,
+    change: (pullRequest: PullRequestChange) => Promise<T>,
+  ): Promise<T | undefined> {
+    if (!checkIsSameRepository(key, REPOSITORY)) {
+      return undefined;
+    }
+
+    return this.changeQueue.run(`${number}`, async () =>
+      change(
+        new FixturePullRequestChange({
+          repository: REPOSITORY,
+          number,
+          now: this.getNow(),
+          readItems: async () => this.readRepository(LONG_AGO),
+          readRecordedHead: async () => readRecordedHead(number),
+          saveLabels: (labels) => {
+            this.changedLabelsByNumber.set(number, labels);
+          },
+        }),
+      ),
+    );
   }
 
   private async readRepository(mergedSince: Date): Promise<RepositoryItems> {
@@ -122,7 +177,11 @@ export class FixtureGitHubGateway implements GitHubGateway {
       ...prepareRepositoryRules(config),
       branchPrefix: BRANCH_PREFIX,
       pullRequestList: itemsList.flatMap(({ pullRequestList }) => pullRequestList),
-      openPullRequestList: itemsList.flatMap(({ openPullRequestList }) => openPullRequestList),
+      openPullRequestList: itemsList
+        .flatMap(({ openPullRequestList }) => openPullRequestList)
+        .map((pullRequest) =>
+          Object.assign(pullRequest, this.changedLabelsByNumber.get(pullRequest.number)),
+        ),
       openIssueList: itemsList.flatMap(({ openIssueList }) => openIssueList),
     };
   }

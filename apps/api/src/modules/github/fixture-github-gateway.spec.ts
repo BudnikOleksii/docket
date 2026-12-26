@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
+import type { PullRequestChange } from './github-gateway';
+
 import { FixtureGitHubGateway } from './fixture-github-gateway';
 
 const LONG_AGO = new Date('2026-01-01T00:00:00Z');
 const MERGED_NUMBERS = '131 165 190 195 196 201 203 204 219 222 224 226 228';
+
+const readState = async (pullRequest: PullRequestChange) => {
+  const head = await pullRequest.readHead();
+
+  return { isOpen: head?.isOpen, labelState: pullRequest.labelState };
+};
 
 const fetchRepository = async (mergedSince: Date) => {
   const [repository] = await new FixtureGitHubGateway().fetchRepositoryList(mergedSince);
@@ -142,6 +150,124 @@ describe('FixtureGitHubGateway', () => {
       authorLogin: 'owner',
       createdAt: '2026-12-23T02:37:17Z',
       body: expect.stringContaining('kind=review'),
+    });
+  });
+
+  describe('changes', () => {
+    const KEY = { owner: 'Owner', name: 'supertool' };
+    const HEAD_SHA = '0bf46d3116ff4eeddbb121e3c4e491e8f0200156';
+    const EVENT = {
+      labelName: 'approved',
+      actorLogin: 'owner',
+      createdAt: '2026-12-24T13:00:00.000Z',
+    };
+
+    const change229 = async <T>(
+      gateway: FixtureGitHubGateway,
+      change: (pullRequest: PullRequestChange) => Promise<T>,
+    ) => gateway.changePullRequest({ ...KEY, number: 229 }, change);
+
+    const fetchLabels = async (gateway: FixtureGitHubGateway) => {
+      const items = await gateway.fetchRepository({ ...KEY, mergedSince: LONG_AGO });
+      const pullRequest = items?.openPullRequestList.find(({ url }) => url.endsWith('/229'));
+
+      return {
+        nameList: pullRequest?.labelNameList,
+        eventList: pullRequest?.labelEventList.filter(
+          ({ labelName }) => labelName === EVENT.labelName,
+        ),
+      };
+    };
+
+    it('the labels of a pull request in memory, with an event that is newer than its push', async () => {
+      const gateway = new FixtureGitHubGateway();
+
+      await change229(gateway, async (pullRequest) => {
+        expect(pullRequest).toMatchObject({
+          repository: { owner: 'owner', name: 'supertool' },
+          headSha: null,
+          labelState: 'NOT_KNOWN',
+        });
+        expect(await pullRequest.readHead()).toEqual({ headSha: HEAD_SHA, isOpen: true });
+        expect(pullRequest).toMatchObject({ headSha: HEAD_SHA, labelState: 'NOT_SET' });
+
+        await pullRequest.addApproved();
+
+        expect(pullRequest.labelState).toBe('SET');
+
+        const reading = await pullRequest.read();
+
+        expect(reading).toMatchObject({
+          pullRequest: { headSha: HEAD_SHA, labelNameList: ['approved'] },
+          rules: { humanLoginList: ['owner'], labelNames: { approved: 'approved' } },
+        });
+        expect(Date.parse(reading.pullRequest.headPushedAt ?? '')).toBeLessThan(
+          Date.parse(EVENT.createdAt),
+        );
+
+        await pullRequest.store();
+      });
+
+      expect(await fetchLabels(gateway)).toEqual({ nameList: ['approved'], eventList: [EVENT] });
+
+      await change229(gateway, async (pullRequest) => {
+        await pullRequest.readHead();
+
+        expect(pullRequest.labelState).toBe('SET');
+
+        await pullRequest.removeApproved();
+
+        expect(pullRequest.labelState).toBe('NOT_SET');
+      });
+
+      expect(await fetchLabels(gateway)).toEqual({ nameList: [], eventList: [EVENT] });
+    });
+
+    it('nothing that another gateway sees', async () => {
+      await change229(new FixtureGitHubGateway(), async (pullRequest) => pullRequest.addApproved());
+
+      expect(await fetchLabels(new FixtureGitHubGateway())).toEqual({
+        nameList: [],
+        eventList: [],
+      });
+    });
+
+    it('one after the other', async () => {
+      const gateway = new FixtureGitHubGateway();
+      const stateList = await Promise.all(
+        ['first', 'second'].map(async () =>
+          change229(gateway, async (pullRequest) => {
+            await pullRequest.readHead();
+            const { labelState } = pullRequest;
+            await pullRequest.addApproved();
+
+            return labelState;
+          }),
+        ),
+      );
+
+      expect(stateList).toEqual(['NOT_SET', 'SET']);
+    });
+
+    it.each([
+      { number: 226, isOpen: false, labelState: 'NOT_SET' },
+      { number: 219, isOpen: false, labelState: 'SET' },
+      { number: 229, isOpen: true, labelState: 'NOT_SET' },
+      { number: 230, isOpen: undefined, labelState: 'NOT_KNOWN' },
+      { number: 999, isOpen: undefined, labelState: 'NOT_KNOWN' },
+    ])('knows whether #$number is an open pull request', async ({ number, ...expected }) => {
+      expect(
+        await new FixtureGitHubGateway().changePullRequest({ ...KEY, number }, readState),
+      ).toEqual(expected);
+    });
+
+    it('nothing of another repository', async () => {
+      expect(
+        await new FixtureGitHubGateway().changePullRequest(
+          { owner: 'owner', name: 'other', number: 229 },
+          async () => 'changed',
+        ),
+      ).toBeUndefined();
     });
   });
 });

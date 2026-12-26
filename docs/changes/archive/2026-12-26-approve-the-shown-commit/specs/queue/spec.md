@@ -71,7 +71,7 @@ In live mode the API SHALL ask GitHub about a repository only when the queue or 
 
 ### Requirement: Only what may have changed
 
-A request to GitHub SHALL repeat the ETag of the stored answer to the same request, with three exceptions: the check of the head of an open pull request after its files were read, whose answer is not stored, the reads of the pull request itself during an approval, and the files that were stored before Docket kept diffs, until they are stored with them. An answer 304 SHALL keep the stored data and count as fresh. The files and comments of a pull request that did not change since they were read SHALL NOT be asked for again, when they were read at least a minute after its last change. Files of an open pull request that were stored without diffs are asked for all the same. A 304 for a full page SHALL NOT hide a page that was added after it.
+A request to GitHub SHALL repeat the ETag of the stored answer to the same request, with three exceptions: the check of the head of an open pull request after its files were read, whose answer is not stored, the reads of the pull request itself during an approval, and the files that were stored before Docket kept diffs, until they are stored with them. An answer 304 SHALL keep the stored data and count as fresh. The files and comments of a pull request that did not change since they were read SHALL NOT be asked for again, when they were read at least a minute after its last change. Files of an open pull request that were stored without diffs are asked for all the same, and an approval asks for every part of its pull request. A 304 for a full page SHALL NOT hide a page that was added after it.
 
 #### Scenario: Nothing changed
 
@@ -160,3 +160,73 @@ For a pull request the comments of its open story SHALL count together with its 
 - GIVEN two pull requests that touch a risky path and passed the review, each with `needs human` set at 12:10 and a valid `approved`, one set at 12:30 and one at 12:05
 - WHEN the queue is computed
 - THEN the first does not wait, and the second has the reason "agent stopped"
+
+### Requirement: Repository that cannot be read
+
+When a repository cannot be read, the queue SHALL be built from its last complete data, and the answer SHALL say for this repository what is wrong and since when. The reasons are: GitHub does not answer, the token is refused, the limit of requests is reached, no access to the repository, its `afk.config.json` is missing or not valid, and an answer that cannot be read. With the limit the answer SHALL also say when it ends, and GitHub SHALL NOT be asked about the repository before that. The one exception is the removal of a label that an approval has just added (`decisions`). When GitHub names no end, it SHALL be one minute after the failure. "Since" SHALL be the first failure with this reason after the last success. A successful reading SHALL remove the failure. The other repositories SHALL NOT be affected.
+
+#### Scenario: GitHub does not answer
+
+- GIVEN stored data with one merged pull request, and a GitHub that does not answer, or answers with 502
+- WHEN the queue is requested
+- THEN the answer has the stored pull request and the old time of the repository
+- AND the failure is `GITHUB_NOT_ANSWERING` with the time of this attempt
+
+#### Scenario: Still failing
+
+- GIVEN a repository that fails with `GITHUB_NOT_ANSWERING` since 13:00
+- WHEN the queue is requested at 13:05 and GitHub still does not answer
+- THEN GitHub was asked again
+- AND the failure still says 13:00
+
+#### Scenario: Another reason
+
+- GIVEN a repository that fails with `GITHUB_NOT_ANSWERING` since 13:00
+- WHEN the queue is requested at 13:05 and GitHub refuses the token
+- THEN the failure is `TOKEN_REFUSED` since 13:05
+
+#### Scenario: GitHub works again
+
+- GIVEN a repository with a failure
+- WHEN the queue is requested and GitHub answers
+- THEN the repository has a new time and no failure
+
+#### Scenario: Token refused
+
+- GIVEN stored data and a GitHub that answers 401
+- WHEN the queue is requested
+- THEN the answer has the stored rows and the failure `TOKEN_REFUSED`
+
+#### Scenario: No requests left
+
+- GIVEN stored data and a GitHub that answers 403 with no requests left and a limit that ends at 13:40
+- WHEN the queue is requested at 13:10
+- THEN the answer has the stored rows and the failure `LIMIT_REACHED` with the end 13:40
+- AND a request at 13:39 sends nothing to GitHub, and one at 13:41 does
+
+#### Scenario: A limit without an end
+
+- GIVEN stored data and a GitHub that answers 403 with a message about a rate limit, without `retry-after`, with requests remaining and an hourly window that ends at 13:50
+- WHEN the queue is requested at 13:10
+- THEN the failure is `LIMIT_REACHED` with the end 13:11
+- AND a request at 13:12 asks GitHub again
+
+#### Scenario: One of two repositories fails
+
+- GIVEN two repositories without stored data, where the `afk.config.json` of the second one is not valid
+- WHEN the queue is requested
+- THEN the answer has the merges of the first one, with its time and no failure
+- AND the second one has no time and the failure `CONFIG_NOT_READABLE`
+
+#### Scenario: A repository that does not exist
+
+- GIVEN a repository for which GitHub answers 404
+- WHEN the queue is requested
+- THEN it has the failure `ACCESS_DENIED`
+
+#### Scenario: A reading that stops in the middle
+
+- GIVEN stored data, and a GitHub that gives a new list of pull requests and then fails for the files of one
+- WHEN the queue is requested
+- THEN the rows and the time are the ones of the stored data, with the failure `GITHUB_NOT_ANSWERING`
+- AND the next successful reading has the new pull requests

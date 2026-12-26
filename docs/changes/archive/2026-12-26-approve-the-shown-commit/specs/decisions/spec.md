@@ -87,7 +87,7 @@ An old `approved` SHALL be removed before the label is added, so that the label 
 
 ### Requirement: Success only after GitHub confirmed
 
-The answer SHALL be a success only when GitHub has confirmed the label, the head and that the label counts as an approval. When a step fails, the answer SHALL carry what GitHub refused as a code and whether `approved` is set now: `SET`, `NOT_SET` or `NOT_KNOWN`. Once the label may have been added, the API SHALL try once to remove it in every case but a success.
+The answer SHALL be a success only when GitHub has confirmed the label, the head and that the label counts as an approval. When a step fails, the answer SHALL carry what GitHub refused as a code and whether `approved` is set now: `SET`, `NOT_SET` or `NOT_KNOWN`. Once the label may have been added, the API SHALL try once to remove it in every case but a success, also when the approval itself meets the limit of requests. After an addition that GitHub clearly refused there is nothing to remove. A limit that an approval meets SHALL be the failure of the repository in the queue.
 
 #### Scenario: The token may not write
 
@@ -137,6 +137,13 @@ The answer SHALL be a success only when GitHub has confirmed the label, the head
 - WHEN a pull request of it is approved
 - THEN the answer is `GITHUB_FAILED` with `LIMIT_REACHED`, and nothing is sent to GitHub
 
+#### Scenario: An approval meets the limit
+
+- GIVEN a GitHub that refuses every read with a limit of ten minutes after the label was added
+- WHEN a pull request is approved
+- THEN the label is removed, and the answer is `GITHUB_FAILED` with `LIMIT_REACHED` and `NOT_SET`
+- AND the queue says `LIMIT_REACHED` for the repository and asks GitHub nothing before the end
+
 #### Scenario: The same rule as afk
 
 - GIVEN a pull request that was approved through the API
@@ -145,7 +152,7 @@ The answer SHALL be a success only when GitHub has confirmed the label, the head
 
 ### Requirement: The card is gone at once
 
-After a success the next answer of `GET /api/queue` SHALL NOT have the card of the pull request, whatever the age of the stored data and whether GitHub answers or not. A reading that began before the approval SHALL NOT bring the card back.
+After a success the next answer of `GET /api/queue` SHALL NOT have a card of the pull request with "approval needed" or "agent stopped", whatever the age of the stored data and whether GitHub answers or not. A reading that began before the approval SHALL NOT bring the card back.
 
 #### Scenario: Within the minute
 

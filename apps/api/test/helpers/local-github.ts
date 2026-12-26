@@ -2,15 +2,19 @@ import type { IncomingHttpHeaders, IncomingMessage, Server, ServerResponse } fro
 import type { AddressInfo } from 'node:net';
 
 import { createHash } from 'node:crypto';
-import { once } from 'node:events';
+import { EventEmitter, once } from 'node:events';
 import { createServer } from 'node:http';
+import { text as readText } from 'node:stream/consumers';
 import { setTimeout as wait } from 'node:timers/promises';
+import { isDeepStrictEqual } from 'node:util';
 import { afterAll, afterEach, beforeAll, beforeEach, expect } from 'vitest';
 
 interface RecordedRequest {
   method: string;
   path: string;
   headers: IncomingHttpHeaders;
+  /** Only of a request that writes. */
+  body?: string;
 }
 
 interface Answer {
@@ -18,6 +22,8 @@ interface Answer {
   headers?: Record<string, string>;
   body?: unknown;
   delayMs?: number;
+  /** Answers when this is over. */
+  until?: Promise<unknown>;
   isBroken?: boolean;
 }
 
@@ -27,7 +33,7 @@ export interface LocalIssue {
   title?: string;
   body?: string;
   labelNameList?: string[];
-  labelEventList?: { labelName: string; createdAt: string }[];
+  labelEventList?: { labelName: string; createdAt: string; actorLogin?: string }[];
   commentList?: { body: string; createdAt: string }[];
 }
 
@@ -42,6 +48,9 @@ export interface LocalPull extends LocalIssue {
   branch?: string;
   /** Without it GitHub knows no push of the branch. */
   pushedAt?: string;
+  /** The pushes before the one of the head. */
+  olderPushList?: { headSha: string; pushedAt: string }[];
+  authorLogin?: string;
   fileNameList?: string[];
   /** For a test that needs more of a file than its name; it wins over `fileNameList`. */
   fileList?: LocalFile[];
@@ -65,6 +74,19 @@ interface LocalRepository {
 
 type Intercept = (request: RecordedRequest) => Answer | undefined;
 
+interface RequestSelector {
+  method?: string;
+  /** The path after the repository, without its query. */
+  rest: string;
+  /** Which one of the requests that fit, counted from now. */
+  count?: number;
+}
+
+interface PushOptions {
+  headSha: string;
+  pushedAt: string;
+}
+
 const OK = 200;
 const NOT_MODIFIED = 304;
 const NOT_FOUND = 404;
@@ -74,6 +96,11 @@ const LOOPBACK = '127.0.0.1';
 const REPOSITORY_PATH = /^\/repos\/(?<fullName>[^/]+\/[^/]+)\/(?<rest>.+)$/u;
 const PULL_PATH = /^pulls\/(?<number>\d+)$/u;
 const ITEM_PATH = /^(?:pulls|issues)\/(?<number>\d+)\/(?<kind>files|comments|events)$/u;
+
+const LABEL_LIST_PATH = /^issues\/(?<number>\d+)\/labels$/u;
+const LABEL_PATH = /^issues\/(?<number>\d+)\/labels\/(?<name>[^/]+)$/u;
+
+const NOT_FOUND_ANSWER: Answer = { status: NOT_FOUND, body: { message: 'Not Found' } };
 
 const CREATED_AT = '2026-12-24T08:00:00Z';
 
@@ -103,6 +130,8 @@ const prepareHeadRepository = ({ headRepository }: LocalPull, fullName: string) 
 
 const preparePull = (pull: LocalPull, fullName: string) => ({
   ...prepareEntry(pull),
+  user: { login: pull.authorLogin ?? 'owner' },
+  state: pull.isOpen === true ? 'open' : 'closed',
   html_url: `https://github.com/${fullName}/pull/${pull.number}`,
   draft: pull.isDraft ?? false,
   merged_at: pull.mergedAt,
@@ -131,9 +160,7 @@ const prepareSinglePull = (
 ): Answer => {
   const pull = pullList.find((entry) => entry.number === number);
 
-  return pull === undefined
-    ? { status: NOT_FOUND, body: { message: 'Not Found' } }
-    : { body: preparePull(pull, fullName) };
+  return pull === undefined ? NOT_FOUND_ANSWER : { body: preparePull(pull, fullName) };
 };
 
 const prepareIssueEntry = (issue: LocalIssue, fullName: string) => ({
@@ -152,10 +179,21 @@ const prepareIssueList = (
     .map((pull) => Object.assign(prepareIssueEntry(pull, fullName), { pull_request: {} })),
 ];
 
+/** The newest first. */
+const getPushList = (pull: LocalPull): PushOptions[] => [
+  ...(pull.pushedAt === undefined ? [] : [{ headSha: getHeadSha(pull), pushedAt: pull.pushedAt }]),
+  ...(pull.olderPushList ?? []),
+];
+
 const prepareActivityList = ({ pullList }: LocalRepository, ref: string | null): unknown[] =>
   pullList.flatMap((pull) =>
-    pull.pushedAt !== undefined && ref === `refs/heads/${getBranch(pull)}`
-      ? [{ ref, after: getHeadSha(pull), timestamp: pull.pushedAt, activity_type: 'push' }]
+    ref === `refs/heads/${getBranch(pull)}`
+      ? getPushList(pull).map(({ headSha, pushedAt }) => ({
+          ref,
+          after: headSha,
+          timestamp: pushedAt,
+          activity_type: 'push',
+        }))
       : [],
   );
 
@@ -186,9 +224,9 @@ const prepareItemPart = (
   }
 
   return kind === 'events'
-    ? (item?.labelEventList ?? []).map(({ labelName, createdAt }) => ({
+    ? (item?.labelEventList ?? []).map(({ labelName, createdAt, actorLogin = 'owner' }) => ({
         event: 'labeled',
-        actor: { login: 'owner' },
+        actor: { login: actorLogin },
         created_at: createdAt,
         label: { name: labelName },
       }))
@@ -259,13 +297,38 @@ const sendAnswer = ({
   }
 };
 
-/** Plays the part of GitHub that Docket reads: pages, ETags and a 304 without a `Link` header. */
+const checkIsWriting = ({ method }: Pick<RecordedRequest, 'method'>): boolean => method !== 'GET';
+
+const recordRequest = async (request: IncomingMessage): Promise<RecordedRequest> => {
+  const { method = '', url: path = '', headers } = request;
+
+  return checkIsWriting({ method })
+    ? { method, path, headers, body: await readText(request) }
+    : { method, path, headers };
+};
+
+const getRest = (path: string): string =>
+  REPOSITORY_PATH.exec(path.replace(/\?.*$/u, ''))?.groups?.['rest'] ?? '';
+
+/** Whole seconds, as GitHub has them. */
+const formatNow = (): string => new Date().toISOString().replace(/\.\d+Z$/u, 'Z');
+
+/**
+ * Plays the part of GitHub that Docket uses: pages, ETags, a 304 without a `Link` header, and the
+ * two writes of a label. A label that is there already gets no new event.
+ */
 export class LocalGitHub {
   readonly repositoryByName = new Map<string, LocalRepository>();
 
   requestList: RecordedRequest[] = [];
 
+  /** What it answers to a write replaces the write: GitHub then changed nothing. */
   intercept: Intercept = () => undefined;
+
+  /** The login of the token. */
+  tokenLogin = 'owner';
+
+  private changeList: ((request: RecordedRequest) => void)[] = [];
 
   private readonly server: Server = createServer((request, response) => {
     void this.handle(request, response);
@@ -279,6 +342,12 @@ export class LocalGitHub {
 
   get pathList(): string[] {
     return this.requestList.map(({ path }) => path);
+  }
+
+  get writeList(): Pick<RecordedRequest, 'body' | 'method' | 'path'>[] {
+    return this.requestList
+      .filter(checkIsWriting)
+      .map(({ method, path, body = '' }) => ({ method, path, body }));
   }
 
   async start(): Promise<void> {
@@ -296,6 +365,8 @@ export class LocalGitHub {
     this.repositoryByName.clear();
     this.requestList = [];
     this.intercept = () => undefined;
+    this.tokenLogin = 'owner';
+    this.changeList = [];
   }
 
   /** Changes GitHub once, right after it prepared the answer to a request with this part. */
@@ -310,11 +381,67 @@ export class LocalGitHub {
     };
   }
 
+  /** The same for one request of a kind, a write included: then it is right after the write. */
+  changeAfterRequest(
+    { method = 'GET', rest, count = 1 }: RequestSelector,
+    change: () => void,
+  ): void {
+    let seenCount = 0;
+    this.changeList.push((request) => {
+      seenCount += request.method === method && getRest(request.path) === rest ? 1 : 0;
+
+      if (seenCount === count) {
+        seenCount = Number.POSITIVE_INFINITY;
+        change();
+      }
+    });
+  }
+
+  /** Keeps the answers to the requests with this part of the path until `release` is called. */
+  holdAnswers(pathPart: string): { isReached: Promise<unknown>; release: () => void } {
+    const signals = new EventEmitter();
+    const isReached = once(signals, 'reached');
+    const isReleased = once(signals, 'released');
+    this.intercept = ({ path }) => {
+      if (!path.includes(pathPart)) {
+        return undefined;
+      }
+
+      signals.emit('reached');
+
+      return { until: isReleased };
+    };
+
+    return { isReached, release: () => signals.emit('released') };
+  }
+
+  getPull(number: number, fullName = 'owner/demo'): LocalPull {
+    const pull = this.repositoryByName
+      .get(fullName)
+      ?.pullList.find((entry) => entry.number === number);
+
+    if (pull === undefined) {
+      throw new Error(`The local GitHub has no pull request ${fullName}#${number}`);
+    }
+
+    return pull;
+  }
+
+  push(number: number, { headSha, pushedAt }: PushOptions): void {
+    const pull = this.getPull(number);
+    const olderPushList = getPushList(pull);
+    Object.assign(pull, { headSha, pushedAt, updatedAt: pushedAt, olderPushList });
+  }
+
   private async handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
-    const { method = '', url: path = '', headers } = request;
-    const recorded = { method, path, headers };
+    const recorded = await recordRequest(request);
+    const { headers } = recorded;
     this.requestList.push(recorded);
-    const answer = { ...this.prepareAnswer(recorded), ...this.intercept(recorded) };
+    const answer = this.answer(recorded);
+    this.changeList.forEach((change) => {
+      change(recorded);
+    });
+    await answer.until;
     await wait(answer.delayMs ?? 0);
 
     if (answer.isBroken === true) {
@@ -324,13 +451,62 @@ export class LocalGitHub {
     }
   }
 
+  private answer(recorded: RecordedRequest): Answer {
+    return checkIsWriting(recorded)
+      ? (this.intercept(recorded) ?? this.write(recorded))
+      : { ...this.prepareAnswer(recorded), ...this.intercept(recorded) };
+  }
+
+  private write({ method, path, body = '' }: RecordedRequest): Answer {
+    const { fullName = '', rest = '' } = REPOSITORY_PATH.exec(path)?.groups ?? {};
+    const isAddition = method === 'POST';
+    const { number, name = '' } =
+      (isAddition ? LABEL_LIST_PATH : LABEL_PATH).exec(rest)?.groups ?? {};
+    const pull = this.repositoryByName
+      .get(fullName)
+      ?.pullList.find((entry) => entry.number === Number(number));
+
+    if (pull === undefined || !['POST', 'DELETE'].includes(method)) {
+      return NOT_FOUND_ANSWER;
+    }
+
+    return isAddition
+      ? this.addLabels(pull, (JSON.parse(body) as { labels: string[] }).labels)
+      : LocalGitHub.removeLabel(pull, decodeURIComponent(name));
+  }
+
+  private addLabels(pull: LocalPull, addedNameList: string[]): Answer {
+    const labelNameList = pull.labelNameList ?? [];
+    const newNameList = addedNameList.filter((name) => !labelNameList.includes(name));
+    const createdAt = formatNow();
+    pull.labelNameList = [...labelNameList, ...newNameList];
+    pull.labelEventList = [
+      ...(pull.labelEventList ?? []),
+      ...newNameList.map((labelName) => ({ labelName, createdAt, actorLogin: this.tokenLogin })),
+    ];
+    pull.updatedAt = createdAt;
+
+    return { body: pull.labelNameList.map((name) => ({ name })) };
+  }
+
+  private static removeLabel(pull: LocalPull, labelName: string): Answer {
+    if (pull.labelNameList?.includes(labelName) !== true) {
+      return { status: NOT_FOUND, body: { message: 'Label does not exist' } };
+    }
+
+    pull.labelNameList = pull.labelNameList.filter((name) => name !== labelName);
+    pull.updatedAt = formatNow();
+
+    return { body: pull.labelNameList.map((name) => ({ name })) };
+  }
+
   private prepareAnswer({ path }: RecordedRequest): Answer {
     const url = new URL(path, this.baseUrl);
     const { fullName = '', rest = '' } = REPOSITORY_PATH.exec(url.pathname)?.groups ?? {};
     const repository = this.repositoryByName.get(fullName);
 
     if (repository === undefined || (rest.startsWith('contents/') && repository.config === null)) {
-      return { status: NOT_FOUND, body: { message: 'Not Found' } };
+      return NOT_FOUND_ANSWER;
     }
 
     const pullNumber = PULL_PATH.exec(rest)?.groups?.['number'];
@@ -355,10 +531,7 @@ export class LocalGitHub {
   }
 }
 
-const checkIsWriting = ({ method }: RecordedRequest): boolean => method !== 'GET';
-
-/** After every test it checks that nothing but `GET` was sent. */
-export const useLocalGitHub = (): LocalGitHub => {
+const useGitHub = (checkRequests: (github: LocalGitHub) => void): LocalGitHub => {
   const github = new LocalGitHub();
 
   beforeAll(async () => {
@@ -370,7 +543,7 @@ export const useLocalGitHub = (): LocalGitHub => {
   });
 
   afterEach(() => {
-    expect(github.requestList.filter(checkIsWriting)).toEqual([]);
+    checkRequests(github);
   });
 
   afterAll(async () => {
@@ -379,3 +552,31 @@ export const useLocalGitHub = (): LocalGitHub => {
 
   return github;
 };
+
+/** After every test it checks that nothing but `GET` was sent. */
+export const useLocalGitHub = (): LocalGitHub =>
+  useGitHub(({ writeList }) => {
+    expect(writeList).toEqual([]);
+  });
+
+/** The only two writes that Docket may send, here for `owner/demo` #5. */
+export const ADDITION = {
+  method: 'POST',
+  path: '/repos/owner/demo/issues/5/labels',
+  body: '{"labels":["approved"]}',
+};
+export const REMOVAL = {
+  method: 'DELETE',
+  path: '/repos/owner/demo/issues/5/labels/approved',
+  body: '',
+};
+
+/** After every test it checks that each write was exactly one of the two of `owner/demo` #5. */
+export const useWritableGitHub = (): LocalGitHub =>
+  useGitHub(({ writeList }) => {
+    expect(
+      writeList.filter(
+        (write) => !isDeepStrictEqual(write, ADDITION) && !isDeepStrictEqual(write, REMOVAL),
+      ),
+    ).toEqual([]);
+  });

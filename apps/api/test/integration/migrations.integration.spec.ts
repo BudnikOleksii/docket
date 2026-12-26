@@ -14,13 +14,13 @@ import {
   startPostgresContainer,
 } from '../helpers/postgres-container';
 
-const TABLE_LIST = [{ name: 'item_snapshot' }, { name: 'repository' }];
+const TABLE_LIST = [{ name: 'decision' }, { name: 'item_snapshot' }, { name: 'repository' }];
 const TABLE_QUERY =
   "select table_name as name from information_schema.tables where table_schema = 'public' order by 1";
 const APPLIED_QUERY = 'select * from drizzle.__drizzle_migrations order by id';
 const EMPTY_QUERY =
   'drop schema if exists drizzle cascade; drop schema public cascade; create schema public';
-const FIRST_MIGRATION = '0000_repository_snapshot';
+const MIGRATION_LIST = ['0000_repository_snapshot', '0001_open_items'];
 const SKELETON_JOURNAL = JSON.stringify({ version: '7', dialect: 'postgresql', entries: [] });
 
 let container: StartedTestContainer | undefined = undefined;
@@ -96,23 +96,31 @@ describe('the migrations on the database of the skeleton', () => {
   });
 });
 
+/** A folder with the first migrations, as an earlier version of Docket had it. */
+const prepareEarlierFolder = async (migrationCount: number): Promise<string> => {
+  const folder = await mkdtemp(join(tmpdir(), 'docket-migrations-'));
+  const journal = JSON.parse(
+    await readFile(join(MIGRATIONS_FOLDER, 'meta', '_journal.json'), 'utf8'),
+  );
+  await mkdir(join(folder, 'meta'));
+  await writeFile(
+    join(folder, 'meta', '_journal.json'),
+    JSON.stringify({ ...journal, entries: journal.entries.slice(0, migrationCount) }),
+  );
+  await Promise.all(
+    MIGRATION_LIST.slice(0, migrationCount).map(async (name) =>
+      copyFile(join(MIGRATIONS_FOLDER, `${name}.sql`), join(folder, `${name}.sql`)),
+    ),
+  );
+
+  return folder;
+};
+
 describe('the migrations on a database that has only merges', () => {
   let firstFolder = '';
 
   beforeAll(async () => {
-    firstFolder = await mkdtemp(join(tmpdir(), 'docket-migrations-'));
-    const journal = JSON.parse(
-      await readFile(join(MIGRATIONS_FOLDER, 'meta', '_journal.json'), 'utf8'),
-    );
-    await mkdir(join(firstFolder, 'meta'));
-    await writeFile(
-      join(firstFolder, 'meta', '_journal.json'),
-      JSON.stringify({ ...journal, entries: journal.entries.slice(0, 1) }),
-    );
-    await copyFile(
-      join(MIGRATIONS_FOLDER, `${FIRST_MIGRATION}.sql`),
-      join(firstFolder, `${FIRST_MIGRATION}.sql`),
-    );
+    firstFolder = await prepareEarlierFolder(1);
   });
 
   afterAll(async () => {
@@ -138,5 +146,41 @@ describe('the migrations on a database that has only merges', () => {
     expect(
       await queryRows('select number, head_sha, merged_at from item_snapshot where number = 2'),
     ).toEqual([{ number: 2, head_sha: null, merged_at: null }]);
+  });
+});
+
+describe('the migrations on a database of the version before', () => {
+  let earlierFolder = '';
+
+  beforeAll(async () => {
+    earlierFolder = await prepareEarlierFolder(MIGRATION_LIST.length);
+  });
+
+  afterAll(async () => {
+    await rm(earlierFolder, { recursive: true, force: true });
+  });
+
+  it('add the table of the decisions and keep the stored data', async () => {
+    await runMigrations({ databaseUrl, migrationsFolder: earlierFolder });
+    await queryRows("insert into repository (owner, name) values ('owner', 'demo')");
+    await queryRows(
+      `insert into item_snapshot select id, 1, 'sha', now(), null, now(), '{"openPull": 1}' from repository`,
+    );
+    const readAll = async () => [
+      await queryRows('select * from repository'),
+      await queryRows('select * from item_snapshot'),
+    ];
+    const storedList = await readAll();
+
+    expect(await queryRows(TABLE_QUERY)).toEqual([
+      { name: 'item_snapshot' },
+      { name: 'repository' },
+    ]);
+
+    await runMigrations({ databaseUrl, migrationsFolder: MIGRATIONS_FOLDER });
+
+    expect(await queryRows(TABLE_QUERY)).toEqual(TABLE_LIST);
+    expect(await readAll()).toEqual(storedList);
+    expect(await queryRows('select * from decision')).toEqual([]);
   });
 });

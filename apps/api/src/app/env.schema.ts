@@ -3,6 +3,7 @@ import { z } from 'zod';
 const DEFAULT_PORT = 4001;
 const MAX_PORT = 65_535;
 const LIVE_PORT = 4100;
+const WEB_PORT = 4000;
 const LOOPBACK_HOST = '127.0.0.1';
 const ALL_INTERFACES_HOST = '0.0.0.0';
 const TOKEN_PATTERN = /^[\u0021-\u007E]+$/u;
@@ -83,3 +84,9 @@ export const getListenAddress = (env: Env): ListenAddress =>
   env.DOCKET_GITHUB === GITHUB_SOURCE.Live
     ? { host: env.DOCKET_LISTEN_HOST, port: LIVE_PORT }
     : { host: LOOPBACK_HOST, port: env.PORT };
+
+/** Where the browser has the web app from: only its pages may write. */
+export const getWebOriginList = (env: Env): string[] =>
+  env.DOCKET_GITHUB === GITHUB_SOURCE.Live
+    ? [`http://${LIVE_HOST}`]
+    : [`http://localhost:${WEB_PORT}`, `http://${LOOPBACK_HOST}:${WEB_PORT}`];

@@ -2,9 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { GitHubGateway } from './github-gateway';
 
+import { GitHubError } from './github-error';
 import { GitHubService } from './github.service';
 
 const NOW = new Date('2026-12-24T13:00:00Z');
+
+const change = async (): Promise<string> => 'changed';
 
 describe('GitHubService', () => {
   it('passes the time and the repositories of the gateway on', async () => {
@@ -26,6 +29,7 @@ describe('GitHubService', () => {
       getNow: () => NOW,
       fetchRepositoryList: vi.fn(async () => repositoryList),
       fetchRepository: vi.fn(async () => repositoryList[0]),
+      changePullRequest: vi.fn(async () => undefined),
     };
     const service = new GitHubService(gateway);
 
@@ -37,5 +41,23 @@ describe('GitHubService', () => {
 
     expect(await service.fetchRepository(options)).toBe(repositoryList[0]);
     expect(gateway.fetchRepository).toHaveBeenCalledWith(options);
+  });
+
+  it('passes a change of a pull request on', async () => {
+    const changePullRequest = vi.fn(async () => 'answer');
+    const service = new GitHubService({ changePullRequest } as unknown as GitHubGateway);
+    const key = { owner: 'owner', name: 'demo', number: 5 };
+
+    expect(await service.changePullRequest(key, change)).toBe('answer');
+    expect(changePullRequest).toHaveBeenCalledWith(key, change);
+  });
+
+  it('knows the code of a failure of GitHub and of no other error', () => {
+    const service = new GitHubService({} as unknown as GitHubGateway);
+
+    expect(service.getFailureCode(new GitHubError({ code: 'ACCESS_DENIED' }))).toBe(
+      'ACCESS_DENIED',
+    );
+    expect(service.getFailureCode(new Error('ACCESS_DENIED'))).toBeUndefined();
   });
 });

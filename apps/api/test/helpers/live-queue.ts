@@ -17,6 +17,7 @@ interface ReviewOptions {
 interface StartOptions {
   repositoryNameList?: string[];
   maxWaitMs?: number;
+  requestTimeoutMs?: number;
 }
 
 interface QueueSummary {
@@ -31,9 +32,10 @@ interface LiveQueue {
   start: (options?: StartOptions) => Promise<LiveApp>;
   setPullList: (...pullList: LocalPull[]) => void;
   getDatabaseUrl: () => string;
+  queryRows: (query: string) => Promise<unknown[]>;
 }
 
-const HEAD = '98b3f4cbbbeb24f8336597e57186ec8e37f265f7';
+export const HEAD = '98b3f4cbbbeb24f8336597e57186ec8e37f265f7';
 const COMMENTED_AT = '2026-12-24T10:00:00Z';
 const START_TIME = '13:00:00';
 
@@ -109,8 +111,7 @@ export const fetchSummary = async (app: LiveApp): Promise<QueueSummary> =>
   summarize(await app.fetchQueue());
 
 /** The live mode with an empty database and a local GitHub that has `owner/demo`; it is 13:00. */
-export const useLiveQueue = (): LiveQueue => {
-  const github = useLocalGitHub();
+export const useLiveQueue = (github: LocalGitHub = useLocalGitHub()): LiveQueue => {
   const context = useLiveApp();
 
   beforeEach(() => {
@@ -125,6 +126,7 @@ export const useLiveQueue = (): LiveQueue => {
   return {
     github,
     getDatabaseUrl: context.getDatabaseUrl,
+    queryRows: context.queryRows,
     start: async (options) => context.start({ gitHubUrl: github.baseUrl, ...options }),
     setPullList: (...pullList) => {
       github.repositoryByName.set('owner/demo', { pullList });

@@ -402,6 +402,45 @@ describe('agent stopped', () => {
 
     expect(summarizePull(stoppedPull)).toEqual(['5 APPROVAL_NEEDED 10:00']);
   });
+
+  it.each([
+    { name: 'a newer one of the owner', time: '12:30', expected: [] },
+    { name: 'an older one', time: '12:05', expected: ['5 AGENT_STOPPED 12:10'] },
+    { name: 'one of the same time', time: '12:10', expected: ['5 AGENT_STOPPED 12:10'] },
+    {
+      name: 'a newer one that is older than the push',
+      time: '12:30',
+      pull: { headPushedAt: formatTime('12:40'), commentList: [] },
+      expected: ['5 AGENT_STOPPED 12:10'],
+    },
+    {
+      name: 'a newer one of another login',
+      time: '12:30',
+      actorLogin: OUTSIDER,
+      pull: { commentList: [] },
+      expected: ['5 AGENT_STOPPED 12:10'],
+    },
+  ])('looks at the label approved: $name', ({ time, actorLogin, pull = {}, expected }) => {
+    const approvedPull = prepareRiskyPull({
+      labelNameList: ['needs human', 'approved'],
+      labelEventList: [
+        prepareLabelEvent('12:10', 'needs human'),
+        prepareLabelEvent(time, 'approved', actorLogin),
+      ],
+      ...pull,
+    });
+
+    expect(summarizePull(approvedPull)).toEqual(expected);
+  });
+
+  it('stays after an approval when nobody knows since when the agent waits', () => {
+    const approvedPull = prepareRiskyPull({
+      labelNameList: ['needs human', 'approved'],
+      labelEventList: [prepareLabelEvent('12:30', 'approved')],
+    });
+
+    expect(summarizePull(approvedPull)).toEqual(['5 AGENT_STOPPED 08:00']);
+  });
 });
 
 describe('question to answer', () => {

@@ -2,7 +2,9 @@ import { Inject, Injectable } from '@nestjs/common';
 
 import { ITEM_STATE } from '@docket/config/src/item/item-state';
 
+import type { ApprovalCase } from '../../shared/approval-case';
 import type { CheckedRepositoryDto } from '../../shared/dtos/checked-repository.dto';
+import type { RepositoryRules } from './approval-case';
 import type { QueueResponseDto } from './dtos/queue-response.dto';
 import type {
   DiffFile,
@@ -13,6 +15,7 @@ import type {
 } from './queue-input.types';
 
 import { GitHubService } from '../github/github.service';
+import { getApprovalCase } from './approval-case';
 import { getHeadReview } from './head-review';
 import { getMergeFindings } from './merge-reasons';
 import { DAY_COUNT, prepareQueueDayList } from './queue-days';
@@ -142,6 +145,11 @@ export class QueueService {
       waitingList: prepareWaitingList(repositoryList),
       dayList: prepareQueueDayList({ repositoryList, now, timeZone }),
     };
+  }
+
+  /** The rule of the reason "approval needed", for data that was read outside of the queue. */
+  getApprovalCase(pullRequest: OpenPullRequest, rules: RepositoryRules): ApprovalCase {
+    return getApprovalCase(pullRequest, rules);
   }
 
   /** Gives nothing for a repository that Docket does not read. */

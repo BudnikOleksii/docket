@@ -1,13 +1,17 @@
 import { ConsoleLogger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { OLD_LABEL, setApprovablePull } from '../helpers/approval';
 import { TOKEN, useLiveApp } from '../helpers/live-app';
-import { useLocalGitHub } from '../helpers/local-github';
+import { HEAD } from '../helpers/live-queue';
+import { useWritableGitHub } from '../helpers/local-github';
 
 const PATH_LIST = ['/api/queue?timeZone=UTC', '/api/health', '/api/unknown'];
 
-const github = useLocalGitHub();
+const github = useWritableGitHub();
 const context = useLiveApp();
+
+const checkIsAdded = (): boolean => github.writeList.some(({ method }) => method === 'POST');
 
 const captureOutput = (): string[] => {
   const outputList: string[] = [];
@@ -59,5 +63,40 @@ describe('the token', () => {
     expect(outputList.join('\n')).not.toContain(TOKEN);
     expect(answerList[0]).toMatchObject({ status: 200, body: expect.stringContaining('since') });
     expect(JSON.stringify(answerList)).not.toContain(TOKEN);
+  });
+
+  it.each<{ step: string; checkFails: (method: string) => boolean; code: string }>([
+    { step: 'nothing', checkFails: () => false, code: 'APPROVED' },
+    { step: 'the first read', checkFails: () => true, code: 'GITHUB_FAILED' },
+    { step: 'the removal', checkFails: (method) => method === 'DELETE', code: 'GITHUB_FAILED' },
+    { step: 'the addition', checkFails: (method) => method === 'POST', code: 'GITHUB_FAILED' },
+    {
+      step: 'the check after it',
+      checkFails: (method) => method === 'GET' && checkIsAdded(),
+      code: 'GITHUB_FAILED',
+    },
+  ])('is nowhere after an approval that fails at $step', async ({ checkFails, code }) => {
+    setApprovablePull(github, OLD_LABEL);
+    github.intercept = ({ method, headers: { authorization } }) =>
+      checkFails(method)
+        ? {
+            status: 403,
+            headers: { deprecation: 'true', sunset: String(authorization) },
+            body: { message: `Forbidden: ${authorization}` },
+          }
+        : undefined;
+    const app = await context.start({ gitHubUrl: github.baseUrl, logger: new ConsoleLogger() });
+    const answer = await app.approve({ headSha: HEAD });
+    const decisionList = await context.queryRows('select * from decision');
+
+    expect(github.requestList.every(({ headers }) => headers.authorization?.includes(TOKEN))).toBe(
+      true,
+    );
+    expect(decisionList).toMatchObject([{ result: code }]);
+    expect(outputList.join('\n').includes('owner/demo#5: ACCESS_DENIED, HTTP status 403')).toBe(
+      code === 'GITHUB_FAILED',
+    );
+    expect(outputList.join('\n')).not.toContain(TOKEN);
+    expect(JSON.stringify([answer, decisionList])).not.toContain(TOKEN);
   });
 });

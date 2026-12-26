@@ -6,6 +6,7 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import type { Env } from './env.schema';
 
 import { DatabaseModule } from '../database/database.module';
+import { DecisionModule } from '../modules/decision/decision.module';
 import { GitHubModule } from '../modules/github/github.module';
 import { HealthModule } from '../modules/health/health.module';
 import { ItemModule } from '../modules/item/item.module';
@@ -33,6 +34,7 @@ const prepareWebAppOptions = (env: Env): ServeStaticModuleOptions[] =>
     GitHubModule,
     QueueModule,
     ItemModule,
+    DecisionModule,
   ],
 })
 export class AppModule {}

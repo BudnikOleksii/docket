@@ -13,7 +13,7 @@
 
 | `code` | Status | Meaning |
 |---|---|---|
-| `ITEM_NOT_KNOWN` | 404 | a repository that Docket does not read, not a number of an item, or no pull request with it |
+| `ITEM_NOT_KNOWN` | 404 | a repository that Docket does not read, not a number of an item, or no pull request with it; GitHub says the same when the token lost its access |
 | `HEAD_MOVED` | 409 | the head is another commit; `headSha` is the new one |
 | `CLOSED` | 409 | merged or closed |
 | `NOT_REVIEWED` | 409 | it needs approval, but the latest review of the head is missing or did not pass |
@@ -27,13 +27,13 @@
 
 ## The steps
 
-1. Read the pull request, and stop with `HEAD_MOVED` when the head is not `headSha`, then with `CLOSED`. Read the config, files, comments, events and pushes, compare the head again, and stop when the approval case is not "needed".
+1. Read the pull request and the config, and stop with `HEAD_MOVED` when the head is not `headSha`, then with `CLOSED`. The config comes first because the answer needs the name of the label for `labelState`. Read files, comments, events and pushes, compare the head again, and stop when the approval case is not "needed".
 2. If `approved` is on it, remove it. A 404 means that it is gone already.
 3. Add `approved`.
 4. Read the head again, then the parts again. It is a success only when the head is still `headSha`, the label is there and the approval case is "approved".
 5. Store this reading of the pull request.
 
-- **After step 3 was sent, everything but a success removes the label again**, with one attempt, also during a limit and when the add got no answer. So no label stays on a commit that Docket could not confirm, and the owner can simply try again. The story asks for this only when the head moved; for the other cases it leaves open what happens with the label.
+- **After step 3 was sent, everything but a success removes the label again**, except a clear refusal of the addition (3xx, 4xx) that left no label, with one attempt, also during a limit and when the add got no answer. So no label stays on a commit that Docket could not confirm, and the owner can simply try again. The story asks for this only when the head moved; for the other cases it leaves open what happens with the label.
 - A push after the read of the head in step 4 needs no answer here: its time is newer than the label, so afk and the queue do not count the label.
 - The label state after a write: 200 gives the new state; 3xx and 4xx leave the state as it was; no answer, 5xx and a 200 that cannot be read make it `NOT_KNOWN`. A removal after an unanswered add that gets 404 leaves it `NOT_KNOWN`, because the add may still arrive.
 
@@ -65,7 +65,7 @@ afk sets `needs human` on pull requests that wait for approval and removes it it
 
 - The reading client does not change. A second octokit instance is made for one approval, from the repository, the number and the label name. Its `before` hook lets through only `DELETE /repos/{owner}/{repo}/issues/{number}/labels/{name}` without a body and `POST /repos/{owner}/{repo}/issues/{number}/labels` with exactly `{ labels: [name] }`, compared as whole strings, and only with the base address of GitHub. Everything else throws there.
 - `create-octokit.ts` stays the only place that makes an instance.
-- `request.redirect` is `manual`: otherwise fetch would repeat a `POST` at the address of a 307. octokit does not throw for a 3xx, so the client takes only 200 with a list of labels.
+- `request.redirect` is `manual`: otherwise fetch would repeat a `POST` at the address of a 307. octokit does not throw for a 3xx, so the client takes only 200 with a list of labels; anything else is `ANSWER_NOT_READABLE`.
 - The name comes from `labels.approved` of the config and goes through `encodeURIComponent`. An empty name would make the address that removes all labels, and `.` or `..` changes the path. These three are `CONFIG_NOT_READABLE` before anything is written.
 - A 404 for the `POST` is `ACCESS_DENIED`. No text of GitHub leaves the client, as today.
 

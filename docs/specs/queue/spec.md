@@ -262,7 +262,7 @@ The answer of `GET /api/queue` SHALL name every repository that Docket reads, wi
 
 ### Requirement: Reading GitHub on demand
 
-In live mode the API SHALL ask GitHub about a repository only when the queue or an item of that repository is requested and the data of that repository is older than one minute. A request for an item SHALL read and wait for the repository of that item only, and it SHALL be the same reading as the one for the queue. Requests at the same time SHALL share one reading. An answer SHALL wait for a running reading at most 8 seconds; after that it SHALL be built from the stored data while the reading goes on. The data SHALL survive a restart of the API.
+In live mode the API SHALL ask GitHub about a repository only when the queue or an item of that repository is requested and the data of that repository is older than one minute. A request for an item SHALL read and wait for the repository of that item only, and it SHALL be the same reading as the one for the queue. Requests at the same time SHALL share one reading. An answer SHALL wait for a running reading at most 8 seconds; after that it SHALL be built from the stored data while the reading goes on. The data SHALL survive a restart of the API. An approval is the one other request that asks GitHub: it reads the one pull request it is about, whatever the age of the data (`decisions`).
 
 #### Scenario: First request
 
@@ -329,7 +329,7 @@ In live mode the API SHALL ask GitHub about a repository only when the queue or 
 
 ### Requirement: Only what may have changed
 
-A request to GitHub SHALL repeat the ETag of the stored answer to the same request, with two exceptions: the check of the head of an open pull request after its files were read, whose answer is not stored, and the files that were stored before Docket kept diffs, until they are stored with them. An answer 304 SHALL keep the stored data and count as fresh. The files and comments of a pull request that did not change since they were read SHALL NOT be asked for again, when they were read at least a minute after its last change. Files of an open pull request that were stored without diffs are asked for all the same. A 304 for a full page SHALL NOT hide a page that was added after it.
+A request to GitHub SHALL repeat the ETag of the stored answer to the same request, with three exceptions: the check of the head of an open pull request after its files were read, whose answer is not stored, the reads of the pull request itself during an approval, and the files that were stored before Docket kept diffs, until they are stored with them. An answer 304 SHALL keep the stored data and count as fresh. The files and comments of a pull request that did not change since they were read SHALL NOT be asked for again, when they were read at least a minute after its last change. Files of an open pull request that were stored without diffs are asked for all the same, and an approval asks for every part of its pull request. A 304 for a full page SHALL NOT hide a page that was added after it.
 
 #### Scenario: Nothing changed
 
@@ -370,7 +370,7 @@ A request to GitHub SHALL repeat the ETag of the stored answer to the same reque
 
 ### Requirement: Repository that cannot be read
 
-When a repository cannot be read, the queue SHALL be built from its last complete data, and the answer SHALL say for this repository what is wrong and since when. The reasons are: GitHub does not answer, the token is refused, the limit of requests is reached, no access to the repository, its `afk.config.json` is missing or not valid, and an answer that cannot be read. With the limit the answer SHALL also say when it ends, and GitHub SHALL NOT be asked about the repository before that. When GitHub names no end, it SHALL be one minute after the failure. "Since" SHALL be the first failure with this reason after the last success. A successful reading SHALL remove the failure. The other repositories SHALL NOT be affected.
+When a repository cannot be read, the queue SHALL be built from its last complete data, and the answer SHALL say for this repository what is wrong and since when. The reasons are: GitHub does not answer, the token is refused, the limit of requests is reached, no access to the repository, its `afk.config.json` is missing or not valid, and an answer that cannot be read. With the limit the answer SHALL also say when it ends, and GitHub SHALL NOT be asked about the repository before that. The one exception is the removal of a label that an approval has just added (`decisions`). When GitHub names no end, it SHALL be one minute after the failure. "Since" SHALL be the first failure with this reason after the last success. A successful reading SHALL remove the failure. The other repositories SHALL NOT be affected.
 
 #### Scenario: GitHub does not answer
 
@@ -553,7 +553,7 @@ An open pull request SHALL have the reason "deviation to accept" when the latest
 
 ### Requirement: Agent stopped
 
-An open issue with the label `needs human`, and an open pull request with it that has neither "approval needed" nor "deviation to accept", SHALL have the reason "agent stopped". It waits since the last time the label was set. The reason SHALL carry:
+An open issue with the label `needs human`, and an open pull request with it that has neither "approval needed" nor "deviation to accept", SHALL have the reason "agent stopped". A pull request with a valid `approved` that is newer than the last time `needs human` was set SHALL NOT have it, because afk then removes the label itself. It waits since the last time the label was set. The reason SHALL carry:
 
 - the ids of the story items with an open deviation, in the order of the comments and each once. A deviation is a comment of the kind `deviation` on the story, and it is open while no unmarked comment by a login in `humans` follows it on the story or on its pull request;
 - the first sentence of the last comment of the kind `report`, without its marker and headings, or nothing when there is none. The note of a claim that was released is not a report.
@@ -595,6 +595,12 @@ For a pull request the comments of its open story SHALL count together with its 
 - GIVEN a report that starts with a heading, then a sentence that goes on in the next line, then another one
 - WHEN the queue is computed
 - THEN the text in the reason is only the first sentence, its lines joined by a space
+
+#### Scenario: Approved after the agent stopped
+
+- GIVEN two pull requests that touch a risky path and passed the review, each with `needs human` set at 12:10 and a valid `approved`, one set at 12:30 and one at 12:05
+- WHEN the queue is computed
+- THEN the first does not wait, and the second has the reason "agent stopped"
 
 ### Requirement: Question to answer
 
