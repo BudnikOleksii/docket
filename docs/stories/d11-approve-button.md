@@ -1,6 +1,6 @@
 # The owner approves from the page
 
-Blocked by D7b, D10 and D17 (put the issue numbers here)
+Blocked by D7b, D10, D17 and D18 (put the issue numbers here)
 
 ## What
 
