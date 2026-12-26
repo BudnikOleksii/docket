@@ -74,6 +74,9 @@ const getMainText = () => screen.getByRole('main').textContent;
 const getGroupList = () =>
   screen.queryAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent);
 
+const getFileHeadList = () =>
+  screen.queryAllByRole('heading', { level: 3 }).map(({ textContent }) => textContent);
+
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW });
 });
@@ -153,7 +156,7 @@ describe('the lines on risky paths', () => {
     path: '.claude/a.md',
     addedCount: 2,
     deletedCount: 3,
-    patch: '@@ -4 +4 @@ # Title\n+rule line',
+    patch: '@@ -4,3 +4,2 @@ # Title\n-a\n-b\n-c\n+rule line\n+d',
   });
 
   it('stand in groups, rules first, and only the tests are folded', async () => {
@@ -244,6 +247,117 @@ describe('the lines on risky paths', () => {
     expect(context).toHaveAttribute('lang', 'en');
     expect(line).toHaveAttribute('lang', 'en');
     expect(document.querySelector('img')).toBeNull();
+  });
+});
+
+describe('hidden characters', () => {
+  const FILE_WITH_ONE = prepareFile({
+    path: 'scripts/one.mjs',
+    patch: '@@ -0,0 +1 @@\n+a\u202Eb',
+  });
+  const RISKY_FILE_LIST = [
+    FILE_WITH_ONE,
+    prepareFile({ path: 'scripts/two.mjs', patch: '@@ -0,0 +1 @@\n+a\u2066b\u2069' }),
+    prepareFile({
+      path: 'scripts/five.mjs',
+      patch: '@@ -0,0 +1 @@ \u200B\n+\u200B\u200Ba\u200B\u200B',
+    }),
+  ];
+
+  it.each<{ locale: LocaleCode; noteList: string[] }>([
+    {
+      locale: 'en',
+      noteList: ['1 hidden character', '2 hidden characters', '5 hidden characters'],
+    },
+    {
+      locale: 'uk',
+      noteList: ['1 прихований символ', '2 приховані символи', '5 прихованих символів'],
+    },
+  ])('are counted in the head of each file: $noteList', async ({ locale, noteList }) => {
+    await openItem({ answer: prepareItem({ riskyFileList: RISKY_FILE_LIST }), locale });
+    const [one, two, five] = noteList;
+
+    expect(getFileHeadList()).toEqual([
+      `scripts/one.mjs +1 −0 ${one}`,
+      `scripts/two.mjs +1 −0 ${two}`,
+      `scripts/five.mjs +1 −0 ${five}`,
+    ]);
+  });
+
+  it.each<{ locale: LocaleCode; note: string }>([
+    { locale: 'en', note: 'At least 1 hidden character' },
+    { locale: 'uk', note: 'Щонайменше 1 прихований символ' },
+  ])('are a lower bound without the lines: "$note"', async ({ locale, note }) => {
+    const riskyFileList = [
+      prepareFile({ path: 'scripts/a\u200B.mjs', patch: null }),
+      prepareFile({ path: 'scripts/b.mjs', addedCount: 2, patch: '@@ -0,0 +1,2 @@\n+a\u202Eb' }),
+    ];
+    await openItem({ answer: prepareItem({ riskyFileList }), locale });
+
+    expect(getFileHeadList()).toEqual([
+      `scripts/aU+200B.mjs +1 −0 ${note}`,
+      `scripts/b.mjs +2 −0 ${note}`,
+    ]);
+  });
+
+  it.each<{ locale: LocaleCode; code: string; tests: string }>([
+    {
+      locale: 'en',
+      code: 'Code 1 file, 1 line',
+      tests: 'Tests 2 files, 2 lines 1 file with hidden characters',
+    },
+    {
+      locale: 'uk',
+      code: 'Код 1 файл, 1 рядок',
+      tests: 'Тести 2 файли, 2 рядки 1 файл із прихованими символами',
+    },
+  ])('are named by the folded group that has them: "$tests"', async ({ locale, code, tests }) => {
+    const riskyFileList = [
+      prepareFile(),
+      { ...FILE_WITH_ONE, group: 'TESTS' as const },
+      prepareFile({ path: 'scripts/afk/a.test.mjs', group: 'TESTS' }),
+    ];
+    await openItem({ answer: prepareItem({ riskyFileList }), locale });
+
+    expect(getGroupList()).toEqual([code, tests]);
+    expect(screen.getByRole('button', { name: tests, expanded: false })).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: tests }));
+
+    expect(screen.getByRole('button', { name: tests, expanded: true })).toBeVisible();
+  });
+
+  it('are marks in the title of a hunk, in the language of GitHub', async () => {
+    const file = prepareFile({ patch: '@@ -0,0 +1 @@ a\u202Eb\n+c' });
+    await openItem({ answer: prepareItem({ riskyFileList: [file] }), locale: 'uk' });
+    const mark = screen.getByText('U+202E');
+
+    expect(mark.closest('[lang]')).toHaveAttribute('lang', 'en');
+    expect(mark.closest('td')).toHaveTextContent('Рядок 1: aU+202Eb');
+  });
+});
+
+describe('a diff that is not complete', () => {
+  it.each<{ locale: LocaleCode; text: string; link: string }>([
+    {
+      locale: 'en',
+      text: 'The diff of this file is not complete here.',
+      link: 'Open on GitHub',
+    },
+    { locale: 'uk', text: 'Diff цього файлу тут неповний.', link: 'Відкрити на GitHub' },
+  ])('is a sentence and a link: "$text"', async ({ locale, text, link }) => {
+    const riskyFileList = [
+      prepareFile({ path: 'a.mjs', addedCount: 2, patch: '@@ -0,0 +1,2 @@\n+a', url: '/a' }),
+      prepareFile({ path: 'b.mjs', addedCount: 2, patch: '@@ -0,0 +1 @@\n+a', url: '/b' }),
+    ];
+    await openItem({ answer: prepareItem({ riskyFileList }), locale });
+
+    expect(getFileHeadList()).toEqual(['a.mjs +2 −0', 'b.mjs +2 −0']);
+    expect(screen.getAllByText(text)).toHaveLength(riskyFileList.length);
+    expect(
+      screen.getAllByRole('link', { name: link }).map((element) => element.getAttribute('href')),
+    ).toEqual(['/a', '/b']);
+    expect(screen.queryByRole('row')).not.toBeInTheDocument();
   });
 });
 

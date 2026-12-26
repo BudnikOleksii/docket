@@ -14,39 +14,40 @@ export interface RiskyFileProps {
   file: RiskyFileDto;
 }
 
-const NO_CONTEXT = '';
-
-const renderContext = (context: ReactNode): ReactNode => (
-  <span lang={GITHUB_LANGUAGE}>{context}</span>
-);
-
 export const RiskyFile: FC<RiskyFileProps> = ({
   file: { path, previousPath, addedCount, deletedCount, patch, url },
 }) => {
   const translate = useTranslations(`${I18N_NAMESPACE.itemPage}.file`);
+
+  const renderWithLink = (text: string): ReactNode => (
+    <Typography className={classes['noLines']} variant="text">
+      <span>{text}</span>
+      <a href={url}>{translate('open')}</a>
+    </Typography>
+  );
 
   return (
     <DiffFile
       addedCount={addedCount}
       deletedCount={deletedCount}
       diff={patch}
+      getHiddenCharacterNote={(count, isLowerBound) =>
+        translate(isLowerBound ? 'hiddenCharactersAtLeast' : 'hiddenCharacters', { count })
+      }
       language={GITHUB_LANGUAGE}
+      notCompleteContent={renderWithLink(translate('notComplete'))}
       path={path}
       previousPath={previousPath}
       renderHunkTitle={({ firstLine, context }) =>
-        context === NO_CONTEXT
+        context === null
           ? translate('line', { line: `${firstLine}` })
           : translate.rich('lineWithContext', {
               line: `${firstLine}`,
-              text: context,
-              context: renderContext,
+              context: () => <span lang={GITHUB_LANGUAGE}>{context}</span>,
             })
       }
     >
-      <Typography className={classes['noDiff']} variant="text">
-        <span>{translate('noDiff')}</span>
-        <a href={url}>{translate('open')}</a>
-      </Typography>
+      {renderWithLink(translate('noDiff'))}
     </DiffFile>
   );
 };

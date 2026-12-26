@@ -4,5 +4,6 @@
   "env": { "browser": true },
   "rules": {
     "import/no-unassigned-import": ["error", { "allow": ["@testing-library/jest-dom/vitest"] }]
-  }
+  },
+  "overrides": [{ "files": ["test/**"], "rules": { "import/no-nodejs-modules": "off" } }]
 }

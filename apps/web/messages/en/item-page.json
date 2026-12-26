@@ -17,12 +17,16 @@
   "group": {
     "rules": "Rules",
     "code": "Code",
-    "tests": "Tests"
+    "tests": "Tests",
+    "hiddenCharacters": "{fileCount, plural, one {# file} other {# files}} with hidden characters"
   },
   "file": {
     "line": "Line {line}",
-    "lineWithContext": "Line {line}: <context>{text}</context>",
+    "lineWithContext": "Line {line}: <context></context>",
     "noDiff": "There is no diff of this file here.",
+    "notComplete": "The diff of this file is not complete here.",
+    "hiddenCharacters": "{count, plural, one {# hidden character} other {# hidden characters}}",
+    "hiddenCharactersAtLeast": "At least {count, plural, one {# hidden character} other {# hidden characters}}",
     "open": "Open on GitHub"
   },
   "noRiskyLine": "No line is on a risky path.",

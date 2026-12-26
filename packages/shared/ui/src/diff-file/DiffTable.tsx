@@ -4,12 +4,19 @@ import type { DiffHunk } from './parse-diff';
 
 import { joinClassNames } from '../class-names/join-class-names';
 import classes from './DiffTable.module.scss';
+import { MarkedText } from './MarkedText';
 import { DIFF_LINE_KIND } from './parse-diff';
+
+export interface HunkTitle {
+  firstLine: number;
+  /** It already has its marks; `null` when the hunk names nothing around it. */
+  context: ReactNode;
+}
 
 export interface DiffTableProps {
   hunkList: readonly DiffHunk[];
   language: string | undefined;
-  renderHunkTitle: (hunk: DiffHunk) => ReactNode;
+  renderHunkTitle: (title: HunkTitle) => ReactNode;
 }
 
 const COLUMN_COUNT = 3;
@@ -30,7 +37,10 @@ export const DiffTable: FC<DiffTableProps> = ({ hunkList, language, renderHunkTi
       <tbody key={`${hunk.firstLine} ${hunk.context}`}>
         <tr>
           <td className={classes['hunk']} colSpan={COLUMN_COUNT}>
-            {renderHunkTitle(hunk)}
+            {renderHunkTitle({
+              firstLine: hunk.firstLine,
+              context: hunk.context === '' ? null : <MarkedText text={hunk.context} />,
+            })}
           </td>
         </tr>
         {hunk.lineList.map(({ kind, number, text }) => (
@@ -38,7 +48,7 @@ export const DiffTable: FC<DiffTableProps> = ({ hunkList, language, renderHunkTi
             <td className={joinClassNames(classes['gutter'], classes['number'])}>{number}</td>
             <td className={classes['gutter']}>{SIGN_BY_KIND[kind]}</td>
             <td className={classes['text']} lang={language}>
-              {text}
+              <MarkedText text={text} />
             </td>
           </tr>
         ))}

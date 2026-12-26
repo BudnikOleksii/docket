@@ -18,7 +18,8 @@
 
 - `Alert`: the tone decides the role, `status` for a warning and `alert` for an error. Its button takes the text colour of the tone.
 - `Disclosure` forgets its state when it goes away. A page that needs it again takes it from `onToggle` and gives it back as `defaultOpen`.
-- `DiffFile` reads the hunks of a unified diff itself. When it cannot, it shows its children and no line, because a part of a diff would look like all of it.
+- `DiffFile` reads the hunks of a unified diff itself. It shows the lines only when they match the counts in the head of each hunk and of the file, because a part of a diff would look like all of it. Otherwise it shows its children (no diff) or `notCompleteContent` (a part, or something else).
+- In a path, a line and the context of a hunk `DiffFile` shows a hidden character as a mark with its code (`MarkedText`); the character itself never reaches the page. The mark is not isolated and no `inline-block`, or words of a right-to-left language would change their order around it. `renderHunkTitle` gets the context as a node with its marks. `getHiddenCharacterNote` gives the words for the head; what surrounds the file counts with `getHiddenCharacterCount`.
 - `ItemList` shows either the proofs of an item or the badge of a claim, never both; its type says so. The heading and the fold belong to the caller.
 - `TopBar`: a page wider than the queue passes `isWide`.
 - `MarkdownLine` shows one line of Markdown from GitHub. It makes React elements from the tokens of `marked`, never HTML, and links only an `http` or `https` address. The element around it and its `lang` belong to the caller. Inside a link the caller passes `isWithoutLinks`: the line then has the same words and no link.
@@ -27,6 +28,7 @@
 
 ## Tests
 
+- Only `test/` may use a module of Node. `test/read-recorded-files.ts` reads the recorded diffs of the API; `turbo.json` names these files as inputs of `test`.
 - Roles, links, the keyboard and state: `<Component>.test.tsx` next to the component, in jsdom.
 - Sizes, borders, computed colours and font faces: the `play` function of the story in `apps/storybook/src/stories/`.
 - The theme and the origin of the fonts in the built app: `apps/e2e/src/specs/`.
