@@ -12,7 +12,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-25 | D2 (#4) | The must-fix `A3` was fixed outside afk, in #16: the contract test now takes the marker from the scripts of afk. | orchestrator session | product decision, it follows from the row above | about 10 | Nothing |
 | 2026-12-25 | D4 (#6) | The spec review stopped with `needs human`: the story allows only `127.0.0.1`, and a process in a container has to listen on `0.0.0.0` inside it. The owner accepted it, because the port is published on `127.0.0.1` only. | owner; an orchestrator session posted the answer | product decision | 94, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52) and in D9c (#53).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53) and in D17 (#40).
 
 ## Trial story
 
@@ -485,6 +485,40 @@ The session looked at 4 of the 16 new baselines and saw no defect.
 Candidates for a story: one shared part for the heads of the two pages; `pnpm generate:client` without an environment file.
 
 The median cost of the team lead over the thirteen stories D1 to D9c is 9.23 USD, with the review 12.40. The median of its ticks is 31.3 minutes. The seven small stories have a median of 7.86 USD.
+
+## Story D17
+
+#40, the diff hides nothing from the owner. Merged by the runner in #66 on 2026-12-26. It came from the findings of the review of D6 and had to be done before the button that approves (D11).
+
+| What | D17 (#40) |
+|---|---|
+| Cost of the team lead, USD | 6.77 |
+| Cost of the code reviewer, USD | 1.31 |
+| Cost together, USD | 8.08 |
+| Minutes from the claim to the merge | 31 |
+| Minutes of model ticks, team lead | 25.6 |
+| Rounds: spec review / local review / code review / fix | 1 / 1 / 1 / 0 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D17 (#40) | 0.16 | 1.46 | 0.93 | 2.49 | 1.52 | 0.20 | 0 |
+
+Counted separately: the session took `ready` from #30 for the time of this story and gave it back after the merge. No risky path, no denied command.
+
+It has 29 files and 895 new lines of code and tests, counted as for D6; 578 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| story | A cut in the middle of the last line of a diff leaves every count right, so Docket cannot find it. The PR body names this limit. |
+| role | The stricter parser found test inputs of older stories whose counts did not match their lines. The spec review named one of them before the code was written. |
+| stack | `@docket/ui` allows Node modules in `test/**`, for the reader of the recorded files. `entities` and `surfaces` have the same exception. |
+
+Candidates for a story: hidden characters outside the diff, in titles, texts of the review and comments of the agent. The owner decides by these texts too.
+
+The median cost of the team lead over the fourteen stories D1 to D9c and D17 is 9.10 USD, with the review 11.38. The median of its ticks is 29.9 minutes. The eight small stories have a median of 7.77 USD.
 
 ## Carried over with changes
 
