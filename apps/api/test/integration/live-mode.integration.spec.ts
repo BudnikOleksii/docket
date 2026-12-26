@@ -67,7 +67,7 @@ describe('the live mode', () => {
       })),
     ),
   )('answers 403 to the host $host for $path', async ({ host, path }) => {
-    expect(await app?.fetchPath({ host, path })).toEqual({
+    expect(await app?.fetchPath({ host, path })).toMatchObject({
       status: 403,
       contentType: 'application/json; charset=utf-8',
       body: '{"message":"Forbidden","statusCode":403}',

@@ -17,7 +17,7 @@ export const pullListSchema = z.array(pullSchema);
 
 const labelSchema = z.object({ name: z.string() });
 
-const labelListSchema = z.array(labelSchema);
+export const labelListSchema = z.array(labelSchema);
 
 const pullRepositorySchema = z.object({ full_name: z.string() });
 
@@ -33,6 +33,9 @@ export const openPullSchema = pullSchema.extend({
   }),
   base: z.object({ repo: pullRepositorySchema }),
 });
+
+/** Not a part of what is stored: what was stored before has no state. */
+export const singlePullSchema = openPullSchema.extend({ state: z.enum(['open', 'closed']) });
 
 export const openPullListSchema = z.array(openPullSchema);
 
@@ -109,6 +112,7 @@ export type Pull = z.infer<typeof pullSchema>;
 export type FileList = z.infer<typeof fileListSchema>;
 export type CommentList = z.infer<typeof commentListSchema>;
 export type OpenPull = z.infer<typeof openPullSchema>;
+export type SinglePull = z.infer<typeof singlePullSchema>;
 export type OpenFileList = z.infer<typeof openFileListSchema>;
 export type Issue = z.infer<typeof issueSchema>;
 export type EventList = z.infer<typeof eventListSchema>;

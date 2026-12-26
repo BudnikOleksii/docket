@@ -4,15 +4,24 @@ import { Logger } from '@nestjs/common';
 import { setTimeout as wait } from 'node:timers/promises';
 
 import type { GitHubClient } from './github-client';
-import type { FetchRepositoryOptions, GitHubGateway, RepositoryItems } from './github-gateway';
+import type {
+  FetchRepositoryOptions,
+  GitHubGateway,
+  PullRequestChange,
+  PullRequestKey,
+  RepositoryItems,
+} from './github-gateway';
 import type { GitHubRepository, StoredRepository } from './github.repository';
 
+import { checkIsPaused } from './check-is-paused';
 import { checkIsSameRepository } from './check-is-same-repository';
 import { decodeAfkConfig } from './decode-afk-config';
 import { GitHubError } from './github-error';
+import { LivePullRequestChange } from './live-pull-request-change';
 import { prepareStoredItems } from './prepare-stored-items';
 import { RepositoryReader } from './repository-reader';
 import { NO_RULES, prepareRepositoryRules } from './repository-rules';
+import { TaskQueue } from './task-queue';
 
 interface RepositoryKey {
   owner: string;
@@ -34,11 +43,11 @@ interface ReadingStart {
 
 const FRESH_MS = 60_000;
 
-const checkIsReadingNeeded = ({ readAt, failure }: StoredRepository, now: Date): boolean => {
+const checkIsReadingNeeded = (stored: StoredRepository, now: Date): boolean => {
+  const { readAt } = stored;
   const isFresh = readAt !== null && now.getTime() - readAt.getTime() <= FRESH_MS;
-  const isPaused = failure !== null && failure.limitEndsAt !== null && failure.limitEndsAt > now;
 
-  return !isFresh && !isPaused;
+  return !isFresh && !checkIsPaused(stored, now);
 };
 
 const waitAtMost = async (promise: Promise<void>, maxWaitMs: number): Promise<void> => {
@@ -84,6 +93,8 @@ export class LiveGitHubGateway implements GitHubGateway, BeforeApplicationShutdo
 
   private readonly refreshByRepository = new Map<string, Promise<void>>();
 
+  private readonly changeQueue = new TaskQueue();
+
   private readonly shutdown = new AbortController();
 
   constructor(options: LiveGitHubGatewayOptions) {
@@ -106,16 +117,45 @@ export class LiveGitHubGateway implements GitHubGateway, BeforeApplicationShutdo
     mergedSince,
     ...key
   }: FetchRepositoryOptions): Promise<RepositoryItems | undefined> {
-    const repository = this.options.repositoryList.find((entry) =>
-      checkIsSameRepository(entry, key),
-    );
+    const repository = this.findRepository(key);
 
     return repository === undefined ? undefined : this.fetchItems(repository, mergedSince);
   }
 
+  async changePullRequest<T>(
+    { number, ...key }: PullRequestKey,
+    change: (pullRequest: PullRequestChange) => Promise<T>,
+  ): Promise<T | undefined> {
+    const repository = this.findRepository(key);
+
+    if (repository === undefined) {
+      return undefined;
+    }
+
+    const { client, gitHubRepository } = this.options;
+    const label = `${repository.owner}/${repository.name}#${number}`;
+
+    return this.changeQueue.run(label, async () =>
+      change(
+        new LivePullRequestChange({
+          client,
+          gitHubRepository,
+          repository,
+          number,
+          onFailure: async (failure, repositoryId) =>
+            this.keepFailureOfChange(label, failure, repositoryId),
+        }),
+      ),
+    );
+  }
+
   async beforeApplicationShutdown(): Promise<void> {
     this.shutdown.abort();
-    await Promise.all(this.refreshByRepository.values());
+    await Promise.all([...this.refreshByRepository.values(), this.changeQueue.waitForAll()]);
+  }
+
+  private findRepository(key: RepositoryKey): RepositoryKey | undefined {
+    return this.options.repositoryList.find((entry) => checkIsSameRepository(entry, key));
   }
 
   private async fetchItems(repository: RepositoryKey, mergedSince: Date): Promise<RepositoryItems> {
@@ -204,5 +244,29 @@ export class LiveGitHubGateway implements GitHubGateway, BeforeApplicationShutdo
       failedAt: startedAt,
       limitEndsAt: limitEndsAt ?? null,
     });
+  }
+
+  /** Only a limit is about the whole repository: the queue must not ask before its end either. */
+  private async keepFailureOfChange(
+    label: string,
+    { code, status, limitEndsAt }: GitHubError,
+    repositoryId: number,
+  ): Promise<void> {
+    this.logger.warn(`${label}: ${code}, HTTP status ${status ?? 'none'}`);
+
+    if (limitEndsAt === undefined) {
+      return;
+    }
+
+    try {
+      await this.options.gitHubRepository.saveFailure({
+        repositoryId,
+        code,
+        failedAt: this.getNow(),
+        limitEndsAt,
+      });
+    } catch {
+      this.logger.error(`${label}: the limit of requests cannot be stored`);
+    }
   }
 }

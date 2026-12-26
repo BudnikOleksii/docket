@@ -15,6 +15,13 @@
       "when": 1798207800155,
       "tag": "0001_open_items",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798307707591,
+      "tag": "0002_decision",
+      "breakpoints": true
     }
   ]
 }

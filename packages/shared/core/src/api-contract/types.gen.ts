@@ -428,6 +428,36 @@ export type ItemNotKnownDto = {
     repository: CheckedRepositoryDto | null;
 };
 
+export type ApproveRequestDto = {
+    /**
+     * The head commit that the owner has read
+     */
+    headSha: string;
+};
+
+export type ApprovalResponseDto = {
+    /**
+     * The commit that GitHub confirmed as approved
+     */
+    headSha: string;
+};
+
+export type ApprovalRefusalDto = {
+    code: 'ITEM_NOT_KNOWN' | 'HEAD_MOVED' | 'CLOSED' | 'NOT_REVIEWED' | 'NOTHING_TO_APPROVE' | 'APPROVAL_NOT_VALID' | 'GITHUB_FAILED';
+    /**
+     * The head that GitHub named last; null when it named none
+     */
+    headSha: string | null;
+    /**
+     * Is `approved` on the pull request now, whether it counts or not
+     */
+    labelState: 'SET' | 'NOT_SET' | 'NOT_KNOWN';
+    /**
+     * Why GitHub did not do a step. With another code than GITHUB_FAILED the removal of the label failed
+     */
+    gitHubFailureCode: 'GITHUB_NOT_ANSWERING' | 'TOKEN_REFUSED' | 'LIMIT_REACHED' | 'ACCESS_DENIED' | 'CONFIG_NOT_READABLE' | 'ANSWER_NOT_READABLE' | null;
+};
+
 export type HealthCheckData = {
     body?: never;
     path?: never;
@@ -503,3 +533,54 @@ export type ItemFindResponses = {
 };
 
 export type ItemFindResponse = ItemFindResponses[keyof ItemFindResponses];
+
+export type DecisionApproveData = {
+    body: ApproveRequestDto;
+    headers: {
+        /**
+         * A page of another origin cannot send it
+         */
+        'X-Docket-Request': '1';
+    };
+    path: {
+        number: string;
+        repo: string;
+        owner: string;
+    };
+    query?: never;
+    url: '/api/items/{owner}/{repo}/{number}/approvals';
+};
+
+export type DecisionApproveErrors = {
+    /**
+     * The body has no full SHA
+     */
+    400: unknown;
+    /**
+     * Not JSON, without the header, or not from the web app of Docket
+     */
+    403: unknown;
+    /**
+     * No pull request of a repository that Docket reads
+     */
+    404: ApprovalRefusalDto;
+    /**
+     * The pull request is not approved, and the code says why
+     */
+    409: ApprovalRefusalDto;
+    /**
+     * GitHub did not do a step
+     */
+    502: ApprovalRefusalDto;
+};
+
+export type DecisionApproveError = DecisionApproveErrors[keyof DecisionApproveErrors];
+
+export type DecisionApproveResponses = {
+    /**
+     * GitHub confirmed the approval of this commit
+     */
+    200: ApprovalResponseDto;
+};
+
+export type DecisionApproveResponse = DecisionApproveResponses[keyof DecisionApproveResponses];

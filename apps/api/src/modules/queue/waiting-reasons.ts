@@ -2,16 +2,13 @@ import { WAITING_REASON_CODE } from '@docket/config/src/queue/waiting-reason-cod
 
 import type { WaitingReasonDto } from '../../shared/dtos/waiting-reason.dto';
 import type { CommentSource } from './agent-comments';
-import type {
-  OpenIssue,
-  OpenPullRequest,
-  PullRequestComment,
-  RepositoryItems,
-} from './queue-input.types';
+import type { RepositoryRules } from './approval-case';
+import type { OpenIssue, OpenPullRequest, PullRequestComment } from './queue-input.types';
 
-import { REVIEW_VERDICT } from './afk-review';
+import { APPROVAL_CASE } from '../../shared/approval-case';
 import { getOpenDeviationIdList, getReportSentence, getReportSourceList } from './agent-comments';
-import { checkIsHuman, getOwnerCommentList } from './human-comments';
+import { checkIsApprovedAfterStop, getApprovalCase } from './approval-case';
+import { getOwnerCommentList } from './human-comments';
 import { checkHasLabel, getLastLabelEvent } from './label-state';
 import { getLatestReview } from './latest-review';
 import { getRiskySummary } from './risky-files';
@@ -20,11 +17,6 @@ export interface WaitingState {
   waitingSince: string;
   reason: WaitingReasonDto;
 }
-
-type RepositoryRules = Pick<
-  RepositoryItems,
-  'humanLoginList' | 'labelNames' | 'riskyPathList' | 'branchPrefix'
->;
 
 interface GetStoppedStateOptions {
   item: OpenIssue;
@@ -48,26 +40,6 @@ interface GetPullRequestStateOptions {
 
 const BEHAVIOUR_ID_PREFIX = 'B';
 
-const checkIsApproved = (
-  pullRequest: OpenPullRequest,
-  { humanLoginList, labelNames: { approved } }: RepositoryRules,
-): boolean => {
-  const event = getLastLabelEvent(pullRequest, approved);
-
-  return (
-    checkHasLabel(pullRequest, approved) &&
-    event !== undefined &&
-    checkIsHuman(event.actorLogin, humanLoginList) &&
-    pullRequest.headPushedAt !== null &&
-    Date.parse(event.createdAt) > Date.parse(pullRequest.headPushedAt)
-  );
-};
-
-const checkCanBeApproved = (
-  { isDraft, isFromFork, authorLogin }: OpenPullRequest,
-  { humanLoginList }: RepositoryRules,
-): boolean => !isDraft && !isFromFork && checkIsHuman(authorLogin, humanLoginList);
-
 const getApprovalState = (
   pullRequest: OpenPullRequest,
   rules: RepositoryRules,
@@ -78,10 +50,9 @@ const getApprovalState = (
     riskyPathList: rules.riskyPathList,
   });
 
-  return latest?.review.verdict === REVIEW_VERDICT.Pass &&
-    riskySummary !== undefined &&
-    checkCanBeApproved(pullRequest, rules) &&
-    !checkIsApproved(pullRequest, rules)
+  return getApprovalCase(pullRequest, rules) === APPROVAL_CASE.Needed &&
+    latest !== undefined &&
+    riskySummary !== undefined
     ? {
         waitingSince: latest.createdAt,
         reason: { code: WAITING_REASON_CODE.ApprovalNeeded, ...riskySummary },
@@ -179,13 +150,15 @@ export const getPullRequestState = ({
   return (
     getApprovalState(pullRequest, rules) ??
     getDeviationState(pullRequest, rules) ??
-    getStoppedState({
-      item: pullRequest,
-      storyCommentList,
-      pullRequestCommentList: commentList,
-      reportSourceList: getReportSourceList(pullRequest, story),
-      rules,
-    }) ??
+    (checkIsApprovedAfterStop(pullRequest, rules)
+      ? undefined
+      : getStoppedState({
+          item: pullRequest,
+          storyCommentList,
+          pullRequestCommentList: commentList,
+          reportSourceList: getReportSourceList(pullRequest, story),
+          rules,
+        })) ??
     getQuestionState(pullRequest, rules)
   );
 };

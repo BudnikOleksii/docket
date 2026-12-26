@@ -1,3 +1,4 @@
+import type { LabelState } from '@docket/config/src/decision/label-state';
 import type { RepositoryFailureCode } from '@docket/config/src/repository/repository-failure-code';
 
 export const GITHUB_GATEWAY = Symbol('GITHUB_GATEWAY');
@@ -99,10 +100,53 @@ export interface FetchRepositoryOptions {
   mergedSince: Date;
 }
 
+export interface PullRequestKey {
+  owner: string;
+  name: string;
+  number: number;
+}
+
+interface PullRequestHead {
+  headSha: string;
+  isOpen: boolean;
+}
+
+interface PullRequestReading {
+  pullRequest: OpenPullRequest;
+  rules: RepositoryRules;
+}
+
+/** One pull request during one approval. A method that asks GitHub throws a `GitHubError`. */
+export interface PullRequestChange {
+  /** As Docket is told to read it, whatever the case in the address was. */
+  readonly repository: { owner: string; name: string };
+  /** What GitHub named last; null when it named none. */
+  readonly headSha: string | null;
+  /** The state of `approved` after the last request, whether the label counts or not. */
+  readonly labelState: LabelState;
+  /** Always asks GitHub. Gives nothing when there is no pull request with the number. */
+  readHead: () => Promise<PullRequestHead | undefined>;
+  /** Everything the rules need, for the head that is the current one after its files were read. */
+  read: () => Promise<PullRequestReading>;
+  /** A label that is gone already is no failure. */
+  removeApproved: () => Promise<void>;
+  addApproved: () => Promise<void>;
+  /** Keeps the last reading for the queue. */
+  store: () => Promise<void>;
+}
+
 export interface GitHubGateway {
   getNow: () => Date;
   /** The merges since `mergedSince` and everything that is open, from one reading. */
   fetchRepositoryList: (mergedSince: Date) => Promise<RepositoryItems[]>;
   /** The same for one repository, or nothing when Docket does not read it. */
   fetchRepository: (options: FetchRepositoryOptions) => Promise<RepositoryItems | undefined>;
+  /**
+   * Gives nothing for a repository that Docket does not read. Changes of the same pull request run
+   * one after the other.
+   */
+  changePullRequest: <T>(
+    key: PullRequestKey,
+    change: (pullRequest: PullRequestChange) => Promise<T>,
+  ) => Promise<T | undefined>;
 }

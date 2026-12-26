@@ -1,4 +1,5 @@
 import type { INestApplication, LoggerService } from '@nestjs/common';
+import type { IncomingHttpHeaders } from 'node:http';
 import type { StartedTestContainer } from 'testcontainers';
 
 import { Test } from '@nestjs/testing';
@@ -31,6 +32,8 @@ export const MIGRATIONS_FOLDER = resolve(process.cwd(), 'src/database/migrations
 
 const LOOPBACK = '127.0.0.1';
 const LIVE_HOST = '127.0.0.1:4100';
+const LIVE_ORIGIN = `http://${LIVE_HOST}`;
+const RECORDED_ORIGIN = 'http://localhost:4000';
 const OK = 200;
 const REQUEST_TIMEOUT_MS = 2000;
 const MAX_WAIT_MS = 8000;
@@ -46,29 +49,78 @@ interface LiveAppOptions {
 interface FetchPathOptions {
   path: string;
   host?: string;
+  method?: string;
+  headers?: Record<string, string>;
+  body?: string;
+}
+
+interface ApproveOptions {
+  /** `owner/repo/number` */
+  item?: string;
+  headSha?: string;
+}
+
+interface ApprovalAnswer {
+  status: number | undefined;
+  answer: unknown;
 }
 
 interface PathAnswer {
   status: number | undefined;
   contentType: string | undefined;
+  headers: IncomingHttpHeaders;
   body: string;
 }
 
 export class LiveApp {
   private closed: Promise<void> | undefined = undefined;
 
-  constructor(private readonly app: INestApplication) {}
+  constructor(
+    private readonly app: INestApplication,
+    private readonly origin = LIVE_ORIGIN,
+  ) {}
 
-  async fetchPath({ path, host = LIVE_HOST }: FetchPathOptions): Promise<PathAnswer> {
-    const sent = request(`${await this.app.getUrl()}${path}`, { headers: { host }, agent: false });
-    sent.end();
+  async fetchPath({
+    path,
+    host = LIVE_HOST,
+    method = 'GET',
+    headers = {},
+    body = '',
+  }: FetchPathOptions): Promise<PathAnswer> {
+    const sent = request(`${await this.app.getUrl()}${path}`, {
+      method,
+      headers: { ...headers, host },
+      agent: false,
+    });
+    sent.end(body);
     const [response] = await once(sent, 'response');
 
     return {
       status: response.statusCode,
       contentType: response.headers['content-type'],
+      headers: response.headers,
       body: await text(response),
     };
+  }
+
+  /** What the web app has to send with a request that writes. */
+  getWritingHeaders(): Record<string, string> {
+    return {
+      'content-type': 'application/json',
+      'x-docket-request': '1',
+      origin: this.origin,
+    };
+  }
+
+  async approve({ item = 'owner/demo/5', headSha }: ApproveOptions): Promise<ApprovalAnswer> {
+    const { status, body } = await this.fetchPath({
+      path: `/api/items/${item}/approvals`,
+      method: 'POST',
+      headers: this.getWritingHeaders(),
+      body: JSON.stringify({ headSha }),
+    });
+
+    return { status, answer: JSON.parse(body) as unknown };
   }
 
   async fetchQueue(): Promise<QueueResponseDto> {
@@ -137,8 +189,23 @@ const startLiveApp = async ({
   return new LiveApp(app);
 };
 
+/** Recorded data with a real database. */
+const startRecordedApp = async (databaseUrl: string): Promise<LiveApp> => {
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(ENV)
+    .useValue({ DOCKET_GITHUB: 'fixture', PORT: 0, DATABASE_URL: databaseUrl })
+    .compile();
+  const app = moduleRef.createNestApplication();
+  configureApplication(app);
+  await app.listen(0, LOOPBACK);
+
+  return new LiveApp(app, RECORDED_ORIGIN);
+};
+
 interface LiveAppContext {
   start: (options: LiveAppOptions) => Promise<LiveApp>;
+  startRecorded: () => Promise<LiveApp>;
+  queryRows: (query: string) => Promise<unknown[]>;
   getDatabaseUrl: () => string;
 }
 
@@ -148,6 +215,24 @@ export const useLiveApp = (): LiveAppContext => {
   let databaseUrl = '';
   let appList: LiveApp[] = [];
 
+  const keepApp = (app: LiveApp): LiveApp => {
+    appList.push(app);
+
+    return app;
+  };
+
+  const queryRows = async (query: string): Promise<unknown[]> => {
+    const pool = new Pool({ connectionString: databaseUrl });
+
+    try {
+      const { rows } = await pool.query(query);
+
+      return rows;
+    } finally {
+      await pool.end();
+    }
+  };
+
   beforeAll(async () => {
     container = await startPostgresContainer();
     databaseUrl = getDatabaseUrl(container);
@@ -155,9 +240,7 @@ export const useLiveApp = (): LiveAppContext => {
   }, CONTAINER_START_TIMEOUT_MS);
 
   beforeEach(async () => {
-    const pool = new Pool({ connectionString: databaseUrl });
-    await pool.query('truncate repository cascade');
-    await pool.end();
+    await queryRows('truncate repository, decision cascade');
   });
 
   afterEach(async () => {
@@ -171,11 +254,8 @@ export const useLiveApp = (): LiveAppContext => {
 
   return {
     getDatabaseUrl: () => databaseUrl,
-    start: async (options) => {
-      const app = await startLiveApp({ ...options, databaseUrl });
-      appList.push(app);
-
-      return app;
-    },
+    queryRows,
+    start: async (options) => keepApp(await startLiveApp({ ...options, databaseUrl })),
+    startRecorded: async () => keepApp(await startRecordedApp(databaseUrl)),
   };
 };

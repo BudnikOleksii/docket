@@ -5,10 +5,13 @@ import { RequestError } from 'octokit';
 
 import { REPOSITORY_FAILURE_CODE } from '@docket/config/src/repository/repository-failure-code';
 
+import type { LabelTarget } from './label-target';
 import type { StoredAnswer } from './stored-answer.schema';
 
 import { createOctokit } from './create-octokit';
 import { convertToGitHubError, GitHubError } from './github-error';
+import { LabelClient } from './label-client';
+import { NO_BODY } from './no-body';
 import { replaceNullCharacters } from './replace-null-characters';
 
 type OctokitResponse = Awaited<ReturnType<Octokit['request']>>;
@@ -28,7 +31,6 @@ interface FetchAnswerOptions<T> {
 
 const NOT_MODIFIED = 304;
 const NEXT_LINK_PATTERN = /;\s*rel="next"/u;
-const NO_BODY = '';
 
 const checkIsNotModified = (error: unknown): boolean =>
   error instanceof RequestError && error.status === NOT_MODIFIED;
@@ -37,7 +39,6 @@ const parseAnswer = <T>(
   { data, headers, status }: OctokitResponse,
   schema: z.ZodType<T>,
 ): StoredAnswer<T> => {
-  // An empty text is what octokit gives when the connection breaks inside the body.
   if (data === NO_BODY) {
     throw new GitHubError({ code: REPOSITORY_FAILURE_CODE.GitHubNotAnswering, status });
   }
@@ -58,11 +59,17 @@ const parseAnswer = <T>(
 export class GitHubClient {
   private readonly octokit: Octokit;
 
-  private readonly requestTimeoutMs: number;
+  private readonly options: GitHubClientOptions;
 
-  constructor({ token, baseUrl, requestTimeoutMs }: GitHubClientOptions) {
+  constructor(options: GitHubClientOptions) {
+    const { token, baseUrl } = options;
     this.octokit = createOctokit({ token, baseUrl });
-    this.requestTimeoutMs = requestTimeoutMs;
+    this.options = options;
+  }
+
+  /** For one approval. Throws a `GitHubError` when the name of the label cannot be in an address. */
+  createLabelClient(target: LabelTarget): LabelClient {
+    return new LabelClient({ ...this.options, target });
   }
 
   /** Throws nothing but `GitHubError`. */
@@ -74,7 +81,9 @@ export class GitHubClient {
         method: 'GET',
         url: path,
         headers: typeof stored?.etag === 'string' ? { 'if-none-match': stored.etag } : {},
-        request: { signal: AbortSignal.any([signal, AbortSignal.timeout(this.requestTimeoutMs)]) },
+        request: {
+          signal: AbortSignal.any([signal, AbortSignal.timeout(this.options.requestTimeoutMs)]),
+        },
       });
 
       return parseAnswer(response, schema);
