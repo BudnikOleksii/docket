@@ -1,0 +1,70 @@
+# Design
+
+## Where the parts are
+
+| Part | Place |
+|---|---|
+| `approveItem({ owner, repo, number, headSha })` | port `BackendApi`, adapter `backend-api` |
+| Mutation and what it does to the stored answers | new package `@docket/features`, slice `item-approve`, segment `api` |
+| Which state the button has | the same slice, `lib`: a pure function |
+| Button, notice and alert, with the texts | the same slice, `ui`; namespace `itemApprove` |
+| `DecisionPanel`: column or bar, no text | `@docket/ui` |
+| Message and focus in the queue | `surfaces/queue`, namespace `queue` |
+| Opening the queue | the route in `apps/web`, through a callback prop, because a surface may not use the router |
+
+A refusal is an answer of the port, like `ITEM_NOT_KNOWN` of `fetchItem`: `approveItem` returns `ApprovalResponseDto | ApprovalRefusalDto` and rejects only when there is no readable answer. Each rejection means "not known whether the label is set", also a 500 or 403: a wrong "nothing happened" is the worse mistake.
+
+## Time limit
+
+60 seconds for this call only; the others keep 10. A normal approval is about fifteen requests to GitHub, each far below its limit of 5 seconds, and the first one that reaches the limit ends it. The limit stops only the waiting of the browser, never the approval in the API. A second attempt is safe: the API runs approvals of one pull request one after the other.
+
+## The mutation
+
+- It has a key with owner, name and number, and the state is read from the mutation cache (`useMutationState`), not from the hook that sent it. So a page that was opened again knows the running attempt. A second click in the same tick is stopped by asking the cache before sending, not by the rendered state.
+- `networkMode: 'always'` as in `refresh-options.ts`, otherwise it would wait for a network that the local API does not need. No retry.
+- What must happen even after the page went away belongs to the options of `useMutation`; callbacks of `mutate` do not run after an unmount. A page opens the queue when the attempt ends while it is mounted, not when it finds an old success.
+
+After a success, before the queue opens:
+
+1. note the card that follows the approved one in the stored queue, if there is one;
+2. cancel running requests for the queue, take the card out of the stored answers, and mark them as old, so that the queue asks again. This is no optimistic update: GitHub has confirmed, and the API guarantees that its next answer has no such card;
+3. remove the stored answer of the item once its page is gone, so that "back" does not show the old button.
+
+After anything else: mark the item as old, so that the page asks again.
+
+The message and the noted card are for one opening of the queue. `apps/web` holds them in memory like `openDays`; in the history of the browser they would come back with "back" and a reload. The effect that consumes them has to survive the double run of `StrictMode`. The scroll restoration would lead to the old place of the queue; after an approval the queue starts at its top.
+
+## Two commits
+
+The page refreshes once a minute, so its head can change under the reader without any click. Two things are kept apart:
+
+- **the read commit**: the SHA of the last attempt refused with `HEAD_MOVED`, else the first head that this page showed with "approval needed". Only a SHA is kept as state, never an answer. It starts new for another item, so the screen gets a key of the address;
+- **the newest commit**: the head of the answer when it differs from the read one, else the SHA of the refusal.
+
+The API may answer with its stored reading for up to a minute after `HEAD_MOVED`. Until its answer has the new head, the page shows the lines of the old one, so the button stays disabled whatever the review says.
+
+| First that fits | Button |
+|---|---|
+| an attempt runs | disabled, "Approving commit …" |
+| the answer has no "approval needed", and the head has not moved or its review has passed | none |
+| the repository has a failure | disabled, "Approving waits for GitHub" |
+| the head moved, and the answer does not have the new one or does not need approval | disabled, new commit, "Wait for the review" |
+| otherwise | "Approve commit …" with the head of the answer |
+
+A push that puts the old commit back after `HEAD_MOVED` keeps the button disabled until the page is loaded again. This is rare and safe.
+
+The comparison is `<repository>/compare/<read>..<new>` with **two** dots: three dots would compare the new commit with the common ancestor, which is not the difference after a force-push.
+
+## Texts
+
+The name of the label comes from the config of each repository and the API does not send it, so the texts say "approval label" and not `approved`.
+
+Every failure of the repository disables the button, not only `GITHUB_NOT_ANSWERING`: the data is old then and the approval needs the same requests. The notice above the page says which failure it is.
+
+## Disabled with the focus
+
+A native `disabled` takes the focus from the button that was just pressed, and a keyboard user starts at the top again. So these states use `aria-disabled`, and the component `Button` ignores the click.
+
+## e2e with an approval
+
+An approval on recorded data stays in the memory of the API until it ends. In the shared API of the suite it would break every spec that counts on #229, and it works only once. So each approving test gets its own API process (the same build, the same database, another port) and sends the requests of `/api` of its page there. The process ends with the test. No route or variable for tests is added to the API.
