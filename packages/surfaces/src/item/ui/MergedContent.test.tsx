@@ -7,6 +7,7 @@ import type {
   StoryReviewDto,
 } from '@docket/core/src/api-contract/types.gen';
 
+import { ItemLink } from '../../../test/ItemLink';
 import {
   prepareMergedItem,
   prepareReviewItem,
@@ -69,6 +70,7 @@ const openMerged = async ({ locale = 'en', ...item }: OpenOptions = {}) => {
     locale,
     screenElement: (
       <ItemScreen
+        ItemLink={ItemLink}
         QueueLink={({ children }) => <a href="/">{children}</a>}
         backendApi={{ fetchItem: async () => answer }}
         number="196"

@@ -92,4 +92,24 @@ describe('MarkdownLine', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(container.querySelector('img')).toBeNull();
   });
+
+  it.each([
+    { line: '[**a** b](https://a.example/x)', text: 'a b' },
+    { line: 'https://g.example', text: 'https://g.example' },
+    { line: '![a shot](https://a.example/a.png)', text: 'a shot' },
+    { line: '[](https://a.example/x)', text: 'https://a.example/x' },
+    { line: '[c](javascript:alert(1))', text: '[c](javascript:alert(1))' },
+    { line: '***[d](https://a.example/x)***', text: 'd' },
+  ])('shows $line without a link when it is asked to', ({ line, text }) => {
+    const { container } = render(<MarkdownLine isWithoutLinks text={line} />);
+
+    expect(container.textContent).toBe(text);
+    expect(container.querySelector('a, img')).toBeNull();
+  });
+
+  it('keeps the marks in the words of a link that it leaves out', () => {
+    render(<MarkdownLine isWithoutLinks text="[**a** b](https://a.example/x)" />);
+
+    expect(screen.getByText('a').tagName).toBe('STRONG');
+  });
 });

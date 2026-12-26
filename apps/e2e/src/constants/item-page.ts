@@ -3,6 +3,7 @@ import { prepareLookList } from './looks';
 export const ITEM_PATH = '/owner/supertool/229';
 export const REQUIREMENTS_PATH = '/owner/supertool/231';
 export const MERGED_PATH = '/owner/supertool/196';
+export const STOPPED_PATH = '/owner/supertool/230';
 export const QUIET_PATH = '/owner/supertool/219';
 export const REQUIREMENTS_TITLE = 'fix(features): make the import screen read well on a phone';
 
@@ -57,9 +58,27 @@ const MERGED_LANGUAGE_LIST = [
   },
 ] as const;
 
-/** #196 is merged and has questions and changed specs, #229 has risky lines and no story, #231 has the requirements of a story and no risky line. */
+const STOPPED_LANGUAGE_LIST = [
+  {
+    code: 'en',
+    path: STOPPED_PATH,
+    locale: 'en-US',
+    title: 'The agent stopped: A2 differs from the story',
+    folded: null,
+  },
+  {
+    code: 'uk',
+    path: STOPPED_PATH,
+    locale: 'uk-UA',
+    title: 'Агент зупинився: A2 відрізняється від story',
+    folded: null,
+  },
+] as const;
+
+/** #230 is an open issue with a deviation and a report, #196 is merged and has questions and changed specs, #229 has risky lines and no story, #231 has the requirements of a story and no risky line. */
 export const ITEM_LOOK_LIST = [
   ...prepareLookList('item', LANGUAGE_LIST),
   ...prepareLookList('requirements', REQUIREMENTS_LANGUAGE_LIST),
   ...prepareLookList('merged', MERGED_LANGUAGE_LIST),
+  ...prepareLookList('stopped', STOPPED_LANGUAGE_LIST),
 ];

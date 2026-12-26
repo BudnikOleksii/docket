@@ -64,3 +64,11 @@ export const LongTexts: Story = {
     await expect(Math.max(...rightList)).toBeLessThanOrEqual(right);
   },
 };
+
+export const WithoutLinks: Story = {
+  args: { isWithoutLinks: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('link')).toBeNull();
+    await expect(canvas.getByTestId('container')).toHaveTextContent('see the story and a shot');
+  },
+};

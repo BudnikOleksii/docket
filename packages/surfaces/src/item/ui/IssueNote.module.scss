@@ -1,0 +1,10 @@
+.note {
+  display: flex;
+
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-16);
+
+  a {
+    color: inherit;
+  }
+}

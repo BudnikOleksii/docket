@@ -1,0 +1,35 @@
+import { cleanup, screen } from '@testing-library/react';
+
+import type { LocaleCode } from '@docket/config/src/i18n/locales';
+import type { ItemAnswer } from '@docket/core/src/ports/backend-api';
+
+import { ItemScreen } from '../src/item/ui/ItemScreen';
+import { ItemLink } from './ItemLink';
+import { renderScreen } from './render-screen';
+
+/** Shows the page of this answer instead of the one that was shown before. */
+export const openItem = async (answer: ItemAnswer, locale: LocaleCode = 'en'): Promise<void> => {
+  cleanup();
+  await renderScreen({
+    locale,
+    screenElement: (
+      <ItemScreen
+        ItemLink={ItemLink}
+        QueueLink={({ children }) => <a href="/">{children}</a>}
+        backendApi={{ fetchItem: async () => answer }}
+        number="230"
+        owner="owner"
+        repo="supertool"
+      />
+    ),
+  });
+};
+
+/** Without the narrow space that some versions of ICU put before AM. */
+export const getMainText = (): string =>
+  screen.getByRole('main').textContent.replaceAll(/\s/gu, ' ');
+
+export const getMainHeading = (): string => screen.getByRole('heading', { level: 1 }).textContent;
+
+export const getSectionHeadingList = (): string[] =>
+  screen.queryAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent);

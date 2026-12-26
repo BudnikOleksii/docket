@@ -69,14 +69,16 @@ const renderCard = ({ locale = 'en', ...props }: RenderCardOptions = {}) =>
   );
 
 describe('WaitingCard', () => {
-  it('shows the reason as a link to GitHub, the title, the sentence in quotes and the time', () => {
+  it('shows the reason as a link to its page, the title, the sentence in quotes and the time', () => {
     renderCard();
 
     expect(
       screen.getByRole('link', { name: 'The agent stopped: A2 differs from the story' }),
-    ).toHaveAttribute('href', ISSUE_URL);
+    ).toHaveAttribute('href', PAGE_PATH);
     expect(screen.getByText('#230')).toBeVisible();
-    expect(screen.getByRole('paragraph')).toHaveTextContent(`${TITLE} · “${SENTENCE}”`);
+    expect(screen.getByRole('paragraph')).toHaveTextContent(
+      `${TITLE} · “This story waits for A2.”`,
+    );
     expect(screen.getByText(WAITING_TIME)).toBeVisible();
   });
 
@@ -139,27 +141,37 @@ describe('WaitingCard', () => {
     expect(screen.getByRole('link').textContent).toBe(uk);
   });
 
-  it.each<{ kind: string; reason: Reason; url: string; href: string }>([
-    { kind: 'pull request', reason: prepareApproval(), url: PULL_REQUEST_URL, href: PAGE_PATH },
+  it.each<{ kind: string; reason: Reason; url: string }>([
+    { kind: 'pull request', reason: prepareApproval(), url: PULL_REQUEST_URL },
     {
       kind: 'pull request',
       reason: { code: 'DEVIATION_TO_ACCEPT', itemIdList: [] },
       url: PULL_REQUEST_URL,
-      href: PAGE_PATH,
     },
-    { kind: 'pull request', reason: prepareStopped([]), url: PULL_REQUEST_URL, href: PAGE_PATH },
-    {
-      kind: 'pull request',
-      reason: { code: 'QUESTION_TO_ANSWER' },
-      url: PULL_REQUEST_URL,
-      href: PULL_REQUEST_URL,
-    },
-    { kind: 'issue', reason: prepareStopped([]), url: ISSUE_URL, href: ISSUE_URL },
-    { kind: 'issue', reason: { code: 'QUESTION_TO_ANSWER' }, url: ISSUE_URL, href: ISSUE_URL },
-  ])('of a $kind with the reason $reason.code leads to $href', ({ reason, url, href }) => {
+    { kind: 'pull request', reason: prepareStopped([]), url: PULL_REQUEST_URL },
+    { kind: 'pull request', reason: { code: 'QUESTION_TO_ANSWER' }, url: PULL_REQUEST_URL },
+    { kind: 'issue', reason: prepareStopped([]), url: ISSUE_URL },
+    { kind: 'issue', reason: { code: 'QUESTION_TO_ANSWER' }, url: ISSUE_URL },
+  ])('of a $kind with the reason $reason.code leads to its page', ({ reason, url }) => {
     renderCard({ item: prepareItem({ reason, url }) });
 
-    expect(screen.getByRole('link')).toHaveAttribute('href', href);
+    expect(screen.getByRole('link')).toHaveAttribute('href', PAGE_PATH);
+  });
+
+  it('shows the marks in the sentence of the report, and a link in it only as text', () => {
+    const { container } = renderCard({
+      item: prepareItem({
+        reason: prepareStopped([], '**Stop:** *read* [the plan](https://a.example/x) for `A2`.'),
+      }),
+    });
+
+    expect(screen.getByRole('paragraph').textContent).toBe(
+      `${TITLE} · “Stop: read the plan for A2.”`,
+    );
+    expect(container.querySelector('strong')).toHaveTextContent('Stop:');
+    expect(container.querySelector('em')).toHaveTextContent('read');
+    expect(screen.getByText('A2').tagName).toBe('CODE');
+    expect(screen.getByRole('link')).toHaveTextContent('The agent stopped');
   });
 
   it('puts the name of the repository before the number when it is asked to', () => {
@@ -177,8 +189,11 @@ describe('WaitingCard', () => {
       item: prepareItem({ title: HTML_TEXT, reason: prepareStopped(['A2'], HTML_TEXT) }),
     });
 
-    expect(screen.getByText(HTML_TEXT)).toHaveAttribute('lang', 'en');
-    expect(screen.getByText(`“${HTML_TEXT}”`)).toHaveAttribute('lang', 'en');
+    const [title, sentence] = screen.getAllByText(HTML_TEXT);
+
+    expect(title).toHaveAttribute('lang', 'en');
+    expect(screen.getByRole('paragraph')).toHaveTextContent(`${HTML_TEXT} · “${HTML_TEXT}”`);
+    expect(sentence?.closest('[lang]')).toHaveAttribute('lang', 'en');
     expect(container.querySelector('img')).toBeNull();
     expect(screen.getByRole('link').closest('[lang]')).toBeNull();
   });

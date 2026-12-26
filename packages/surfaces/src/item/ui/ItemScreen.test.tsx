@@ -9,12 +9,12 @@ import type { BackendApi, ItemAnswer } from '@docket/core/src/ports/backend-api'
 
 import type { QueueLinkProps } from './ItemScreen';
 
+import { ItemLink } from '../../../test/ItemLink';
 import {
   prepareFile,
   prepareItem,
   prepareMergedItem,
   prepareNotKnown,
-  prepareOpenIssue,
 } from '../../../test/prepare-item';
 import { prepareRepository } from '../../../test/prepare-queue';
 import { advanceTime, renderScreen, setVisibility } from '../../../test/render-screen';
@@ -54,6 +54,7 @@ const openItem = async ({
     locale,
     screenElement: (
       <ItemScreen
+        ItemLink={ItemLink}
         QueueLink={QueueLink}
         backendApi={{ fetchItem }}
         number={number}
@@ -251,6 +252,7 @@ describe('the states', () => {
     await renderScreen({
       screenElement: (
         <ItemScreen
+          ItemLink={ItemLink}
           QueueLink={QueueLink}
           backendApi={{ fetchItem: async () => new Promise(() => undefined) }}
           number="229"
@@ -272,6 +274,7 @@ describe('the states', () => {
     await renderScreen({
       screenElement: (
         <ItemScreen
+          ItemLink={ItemLink}
           QueueLink={QueueLink}
           backendApi={{ fetchItem }}
           number="229"
@@ -334,13 +337,6 @@ describe('an item that Docket does not know', () => {
     expect(getMainHeading()).toBe(heading);
     expect(screen.getByRole('link', { name: link })).toHaveAttribute('href', '/');
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
-  });
-
-  it('is also an open issue, which has no page yet', async () => {
-    await openItem({ answer: prepareOpenIssue(), number: '230' });
-
-    expect(getMainHeading()).toBe('Docket does not know supertool #230');
-    expect(screen.getByRole('link', { name: 'Back to the queue' })).toBeVisible();
   });
 
   it('says what is wrong with a repository that was never read', async () => {

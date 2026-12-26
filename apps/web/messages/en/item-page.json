@@ -66,5 +66,18 @@
       "changesRequested": "The review of the merged commit asked for changes.",
       "verdictNotReadable": "The verdict of the review cannot be read."
     }
+  },
+  "openIssue": {
+    "waitingSince": "Waits since {time}",
+    "pullRequest": "Pull request #{number}",
+    "deviations": "What the story asked for",
+    "textNotKnown": "Docket does not know the text of this requirement.",
+    "agentReason": "Reason of the agent",
+    "nothingFound": "Docket found no open deviation and no report or question of an agent.",
+    "onGitHub": "Issue on GitHub"
+  },
+  "agentComment": {
+    "title": "What the agent says",
+    "onGitHub": "Comment on GitHub"
   }
 }

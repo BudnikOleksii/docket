@@ -9,6 +9,7 @@ import { MarkdownLink } from './MarkdownLink';
 export interface MarkdownTokensProps {
   tokenList: readonly Token[] | undefined;
   isInLink?: boolean;
+  isWithoutLinks?: boolean;
 }
 
 const NO_TOKENS: readonly Token[] = [];
@@ -16,6 +17,7 @@ const NO_TOKENS: readonly Token[] = [];
 export const MarkdownTokens: FC<MarkdownTokensProps> = ({
   tokenList = NO_TOKENS,
   isInLink = false,
+  isWithoutLinks = false,
 }) => {
   const offsetList = getTokenOffsets(tokenList);
 
@@ -24,14 +26,22 @@ export const MarkdownTokens: FC<MarkdownTokensProps> = ({
       case 'strong': {
         return (
           <strong>
-            <MarkdownTokens isInLink={isInLink} tokenList={token.tokens} />
+            <MarkdownTokens
+              isInLink={isInLink}
+              isWithoutLinks={isWithoutLinks}
+              tokenList={token.tokens}
+            />
           </strong>
         );
       }
       case 'em': {
         return (
           <em>
-            <MarkdownTokens isInLink={isInLink} tokenList={token.tokens} />
+            <MarkdownTokens
+              isInLink={isInLink}
+              isWithoutLinks={isWithoutLinks}
+              tokenList={token.tokens}
+            />
           </em>
         );
       }
@@ -51,6 +61,7 @@ export const MarkdownTokens: FC<MarkdownTokensProps> = ({
           <MarkdownLink
             address={token.href}
             isInLink={isInLink}
+            isWithoutLinks={isWithoutLinks}
             raw={token.raw}
             tokenList={token.tokens ?? NO_TOKENS}
           >

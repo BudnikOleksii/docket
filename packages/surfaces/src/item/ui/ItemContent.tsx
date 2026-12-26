@@ -5,12 +5,15 @@ import { useTranslations } from 'use-intl';
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import { ITEM_STATE } from '@docket/config/src/item/item-state';
 import type { ItemAnswer } from '@docket/core/src/ports/backend-api';
+import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
 import { Typography } from '@docket/ui/src/typography/Typography';
 
+import { AgentComment } from './AgentComment';
 import { ItemHead } from './ItemHead';
 import { ItemNotKnown } from './ItemNotKnown';
 import { ItemSkeleton } from './ItemSkeleton';
 import { MergedContent } from './MergedContent';
+import { OpenIssueContent } from './OpenIssueContent';
 import { RiskyLines } from './RiskyLines';
 import { StoryReview } from './StoryReview';
 
@@ -21,9 +24,17 @@ export interface ItemContentProps {
   number: string;
   isError: boolean;
   now: Date;
+  ItemLink: FC<ItemLinkProps>;
 }
 
-export const ItemContent: FC<ItemContentProps> = ({ answer, name, number, isError, now }) => {
+export const ItemContent: FC<ItemContentProps> = ({
+  answer,
+  name,
+  number,
+  isError,
+  now,
+  ItemLink,
+}) => {
   const translate = useTranslations(I18N_NAMESPACE.itemPage);
 
   if (answer === undefined) {
@@ -35,8 +46,12 @@ export const ItemContent: FC<ItemContentProps> = ({ answer, name, number, isErro
     );
   }
 
-  if ('code' in answer || answer.state === ITEM_STATE.OpenIssue) {
+  if ('code' in answer) {
     return <ItemNotKnown name={name} number={number} repository={answer.repository} />;
+  }
+
+  if (answer.state === ITEM_STATE.OpenIssue) {
+    return <OpenIssueContent ItemLink={ItemLink} issue={answer} />;
   }
 
   return answer.state === ITEM_STATE.Merged ? (
@@ -44,6 +59,7 @@ export const ItemContent: FC<ItemContentProps> = ({ answer, name, number, isErro
   ) : (
     <>
       <ItemHead item={answer} now={now} />
+      <AgentComment comment={answer.agentComment} />
       <StoryReview item={answer} place="above" />
       <RiskyLines item={answer} />
       <StoryReview item={answer} place="below" />

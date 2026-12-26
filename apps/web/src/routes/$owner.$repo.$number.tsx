@@ -6,6 +6,7 @@ import { useTranslations } from 'use-intl';
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import { ItemScreen } from '@docket/surfaces/src/item/ui/ItemScreen';
 
+import { ItemLink } from '../navigation/ItemLink';
 import { QueueLink } from '../navigation/QueueLink';
 
 const ItemPage: FC = () => {
@@ -17,6 +18,7 @@ const ItemPage: FC = () => {
     <>
       <title>{translate('documentTitle', { repository: repo, number })}</title>
       <ItemScreen
+        ItemLink={ItemLink}
         QueueLink={QueueLink}
         backendApi={backendApi}
         number={number}

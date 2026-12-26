@@ -50,7 +50,8 @@ export class OpenIssueResponseDto {
 
   @ApiProperty({
     type: [DeviationDto],
-    description: 'The open ones; with "agent stopped" the ones that the reason names, in its order',
+    description:
+      'The open ones that Docket found; with "agent stopped" the ones that the reason names, in its order. The comments of an issue with neither a waiting label nor an open pull request are not read, so its list is empty even when it has a deviation',
   })
   deviationList!: DeviationDto[];
 
