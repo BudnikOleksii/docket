@@ -66,8 +66,8 @@ The API SHALL return titles, paths and lines of a diff as they are, with one exc
 
 - GIVEN a report with U+000D and U+000A as the line break, with "⚠️", "👩‍💻", U+200B in a sentence and `a`, U+200D, `b`
 - WHEN it is shown on the page of an open issue, and on the page of an open pull request
-- THEN it has exactly two marks, "U+200B" and "U+200D"
-- AND both emoji are unchanged, and its lines and paragraphs are those of the same report with U+000A
+- THEN the whole report is as it is written, without Markdown, with exactly two marks, "U+200B" and "U+200D"
+- AND both emoji are unchanged, and its line breaks are those of the same report with U+000A
 
 ### Requirement: Texts of the review
 

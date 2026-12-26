@@ -47,9 +47,10 @@ Titles, questions, sentences of reports and names of specs SHALL be shown in the
 
 #### Scenario: Hidden character in a question and in a sentence
 
-- GIVEN a row whose first question has U+200B in bold, and a card whose report sentence has U+200B in the words of a link
+- GIVEN a row whose first question is `**a`, U+200B, `b** c`, and a card whose report sentence is `See [x`, U+200B, `y](https://a.example/x)`
 - WHEN they are shown
-- THEN both have the mark "U+200B", the first one in bold, and the sentence has no link
+- THEN the question reads "**aU+200Bb** c" and the sentence "See [xU+200By](https://a.example/x)", each with the code in a mark
+- AND nothing in them is bold, and the sentence has no link of its own
 
 #### Scenario: Emoji in a title
 

@@ -51,65 +51,24 @@ A text that did not come from Docket itself, outside a diff, SHALL show each hid
 
 ### Requirement: Hidden characters in Markdown
 
-A line and a text of Markdown SHALL show the marks of "Hidden characters in a text" in every part of the text that they show: paragraphs, items, quotes, bold, italic, code, code blocks, head and body cells of tables, headings, the words of a link, the description of an image, HTML that is shown as text, and an address that is refused and shown as text. The address that a link opens SHALL NOT change. A text, a head cell and the words of a link that have only a hidden character SHALL count as something to show.
+A line or a text of Markdown that has a hidden character, by the rule of "Hidden characters in a text", SHALL be shown whole as it is written: without Markdown and without a link, with its spaces and line breaks, and with a mark for each hidden character. This SHALL hold wherever in the text the character stands. Long words in it SHALL wrap.
 
-When reading as Markdown would not show every hidden character of a line or a text, for example one in the title of a link, in an address behind other words, in the language of a code block, at the edge of a heading, in a cell that the head of the table does not have, or a U+000D without U+000A, the whole line or text SHALL be shown as it is written instead: without Markdown and without a link, with its spaces and line breaks, and with a mark for each hidden character. Long words in it SHALL wrap.
+Every other line or text SHALL be read as Markdown. A character reference, for example `&#x200b;`, that is read there as a hidden character SHALL be a mark where it is shown, and the element around it and the address of a link SHALL stay what they are. A reference that Markdown does not read, as in code, SHALL be shown as it is written. An emoji that Markdown itself splits is not whole in what is shown, so a hidden character of it SHALL be a mark there.
 
-An emoji that Markdown itself splits is not whole in what is shown, so its characters SHALL have marks there. A line or a text without a hidden character SHALL be read as Markdown, also when an emoji is in a place that is not shown. When it has a hidden character anywhere, a character of such an emoji SHALL count as one that Markdown would not show.
+#### Scenario: Line with a hidden character
 
-#### Scenario: Every place in a text
-
-- GIVEN a text with U+202E in bold, in italic, in code, in a code block, in a head cell and a body cell of a table, in a heading, in a quote, in an item with a box, in the words of a link, in the description of an image and in HTML
-- WHEN it is shown
-- THEN each of these places has the mark "U+202E" and is still what it was, for example a heading
-- AND the character itself is nowhere in the page
-
-#### Scenario: Addresses with a hidden character
-
-- GIVEN the lines `[a](docs/`, U+202E, `f.md)` and `https://a.example/x`, U+200B, `y`
-- WHEN they are shown
-- THEN the first is text as it is written, with the mark "U+202E"
-- AND the second is a link to `https://a.example/x%E2%80%8By`, whose words have the mark "U+200B"
-
-#### Scenario: Line that would lose a hidden character
-
-- GIVEN the lines `**c** [b](https://a.example/x`, U+200B, `y)`; `**c** [](https://a.example/x`, U+200B, `y)`; and `**c** [a](https://a.example "t`, U+200B, `")`
+- GIVEN the lines `**c** a`, U+200B, `b`; `**c`, U+200B, `**`; `**c** [a`, U+200B, `b](https://a.example/x)`; `**c** [b](https://a.example/x`, U+200B, `y)`; `**c** [a](https://a.example "t`, U+200B, `")`; and `**c** https://a.example/x`, U+200B, `y`
 - WHEN each is shown, with links and without links
-- THEN each is text exactly as it is written, also its asterisks and brackets, with the mark "U+200B" in the place of the character
+- THEN each is exactly as it is written, also its asterisks and brackets, with the mark "U+200B" in the place of the character
 - AND there is no link and nothing is bold
 
-#### Scenario: An emoji that Markdown splits
+#### Scenario: Text with a hidden character
 
-- GIVEN the lines `*`, U+FE0F, U+20E3, ` a*`; and the same with ` x`, U+200B, `y` behind it
+- GIVEN texts with a first paragraph `**x**` and an empty line, and below it U+202E in one of these: a heading, an item, a quote, a code block, the language of a code block, a head cell, a body cell, HTML
 - WHEN each is shown
-- THEN each has " a" in italic behind the mark "U+FE0F"
-- AND the second also has the mark "U+200B"
-
-#### Scenario: An emoji that Markdown splits next to a lost character
-
-- GIVEN the line `*`, U+FE0F, U+20E3, ` a* [b](https://a.example "t`, U+FE0F, `")`, and the same with U+200B in the place of the second U+FE0F
-- WHEN each is shown, as a line and as a text
-- THEN each is exactly as it is written, with one mark, for the character in the title, and the whole emoji has none
-- AND there is no link and nothing is italic
-
-#### Scenario: An emoji in a place that is not shown
-
-- GIVEN the line `[b](https://a.example "⚠️")`, and the same with `x`, U+200B, `y ` before it
-- WHEN each is shown
-- THEN the first is a link "b" without a mark
-- AND the second is as it is written, with the mark "U+200B" and no link
-
-#### Scenario: Line without links and with marks
-
-- GIVEN the line `[a`, U+202E, `b](https://a.example/x)`
-- WHEN it is shown without links
-- THEN it reads "aU+202Eb" with the code in a mark, and there is no link
-
-#### Scenario: Line breaks of a report
-
-- GIVEN a text of two paragraphs, the first with two lines, a list, a code block and a table, once with U+000A and once with U+000D and U+000A as the line break
-- WHEN both are shown
-- THEN both have the same elements and texts, and no mark
+- THEN the whole text is as it is written, with its asterisks, pipes and line breaks, and with the mark "U+202E" in the place of the character
+- AND there is no heading, list, quote, code block or table, and nothing is bold
+- AND the character itself is nowhere in the page
 
 #### Scenario: A lone U+000D
 
@@ -119,34 +78,46 @@ An emoji that Markdown itself splits is not whole in what is shown, so its chara
 
 #### Scenario: Only a hidden character
 
-- GIVEN the text U+FEFF, a table whose head cell has only U+FEFF, and the link `[`, U+FEFF, `](https://a.example/x)`
+- GIVEN the line and the text U+FEFF
 - WHEN each is shown
-- THEN each has the mark "U+FEFF": in a paragraph, in a head cell and as the words of the link
+- THEN each has the mark "U+FEFF" and nothing else
 
-#### Scenario: Heading that would lose a hidden character
+#### Scenario: Line breaks of a report
 
-- GIVEN the texts `# ` with U+FEFF; U+FEFF with a next line `---`; `# `, U+FEFF, `a`, U+000B; and U+FEFF, `a`, U+000B with a next line `===`
+- GIVEN a text of two paragraphs, the first with two lines, a list, a code block and a table, once with U+000A and once with U+000D and U+000A as the line break
+- WHEN both are shown
+- THEN both have the same elements and texts, and no mark
+
+#### Scenario: Character reference
+
+- GIVEN a text with `a&#x200b;b` in a paragraph, in bold, in a heading, in a head cell, in a body cell and in the words of a link to `https://a.example/x`
+- WHEN it is shown
+- THEN each of these places reads "aU+200Bb" with the code in a mark, and is still bold, a heading, a cell or a link
+- AND the link opens `https://a.example/x`, and the character itself is nowhere in the page
+
+#### Scenario: Character reference that stays as written
+
+- GIVEN a text with `&#x200b;` in code and in a code block
+- WHEN it is shown
+- THEN both show `&#x200b;` as text, as code, and there is no mark
+
+#### Scenario: An emoji that Markdown splits
+
+- GIVEN the line `*`, U+FE0F, U+20E3, ` a*`; and the same with ` x`, U+200B, `y` behind it
 - WHEN each is shown
-- THEN each is text as it is written, with its `# ` or its next line, and a mark in the place of each hidden character
-- AND there is no heading and no dividing line
+- THEN the first is in italic, with the mark "U+FE0F"
+- AND the second is as it is written, with its asterisks, the whole emoji and only the mark "U+200B", and nothing is italic
 
-#### Scenario: Table that would lose a hidden character
+#### Scenario: Line without links and with marks
 
-- GIVEN a text with the line `**x**`, directly below it a table with two columns whose body row is `| 1 | 2 |` with U+FEFF behind it; and a text with `**x**`, an empty line, and U+000D before the head row of such a table
-- WHEN each is shown
-- THEN the whole text is as it is written, with its asterisks, pipes and line breaks, and with the mark "U+FEFF" or "U+000D" in its place
-- AND there is no table, and nothing is bold
-
-#### Scenario: Address, title and language with a hidden character
-
-- GIVEN three texts, each with a first paragraph `**x**`: one with `[b](https://a.example/x`, U+200B, `y)`, one with `[a](https://a.example "t`, U+200B, `")`, and one with a code block whose language is `js` with U+200B
-- WHEN each is shown
-- THEN each whole text is as it is written, with the mark "U+200B" and its line breaks
-- AND there is no link and no code block
+- GIVEN the lines `[a`, U+202E, `b](https://a.example/x)` and `[a&#x202e;b](https://a.example/x)`
+- WHEN each is shown without links
+- THEN the first reads "[aU+202Eb](https://a.example/x)" and the second "aU+202Eb", each with the code in a mark
+- AND there is no link
 
 #### Scenario: Look of the marks in Markdown
 
-- GIVEN a line and a text with marks in each place, and a line and a text that are shown as they are written, each next to a word of 200 characters with a mark in it, in a container 380 px wide
+- GIVEN a line and a text that are shown as they are written, each with a line break and a word of 200 characters with a mark in it, and a line and a text of Markdown with marks from character references, in a container 380 px wide
 - WHEN they are shown in each theme
 - THEN each mark has a visible border, and nothing but the content of a code block or a table is wider than the container
 
@@ -177,7 +148,7 @@ An item list SHALL show each item with its id, its text, a badge with its status
 
 ### Requirement: Line of Markdown
 
-A line of Markdown SHALL show bold, italic and code as such, also inside each other and inside the text of a link. A link and a bare address SHALL be a link only when the address is an absolute `http` or `https` one. An image SHALL be a link to its address with its description as the text, under the same rule, and SHALL NOT be loaded. An image inside a link SHALL be only its description. A link or an image without a text SHALL show its address. Everything else, also HTML and a link with another address, SHALL be shown as text exactly as it is written, except that a backslash before a mark of Markdown is left out and that a hidden character is shown as "Hidden characters in Markdown" says. A line that would lose a hidden character SHALL be shown as it is written, as the same requirement says. A long word or address SHALL wrap. The caller MAY ask for a line without links, for a place that is a link itself: what would be a link SHALL then be the same words as plain text, with their marks, and everything else SHALL stay as it is.
+A line of Markdown SHALL show bold, italic and code as such, also inside each other and inside the text of a link. A link and a bare address SHALL be a link only when the address is an absolute `http` or `https` one. An image SHALL be a link to its address with its description as the text, under the same rule, and SHALL NOT be loaded. An image inside a link SHALL be only its description. A link or an image without a text SHALL show its address. Everything else, also HTML and a link with another address, SHALL be shown as text exactly as it is written, except that a backslash before a mark of Markdown is left out and that a character reference that is read as a hidden character is shown as its mark. A line that has a hidden character SHALL be shown whole as it is written, as "Hidden characters in Markdown" says. A long word or address SHALL wrap. The caller MAY ask for a line without links, for a place that is a link itself: what would be a link SHALL then be the same words as plain text, with the marks of character references, and everything else SHALL stay as it is.
 
 #### Scenario: Marks in a line
 
@@ -226,7 +197,7 @@ A line of Markdown SHALL show bold, italic and code as such, also inside each ot
 
 ### Requirement: Text of Markdown
 
-A whole Markdown text SHALL show its paragraphs, bullet and numbered lists, nested lists, quotes, code blocks, tables, dividing lines and headings as such. A text that would lose a hidden character SHALL be shown as it is written instead, as "Hidden characters in Markdown" says. A numbered list SHALL start with its own first number. A new line inside a paragraph SHALL be a line break, as in a comment on GitHub. Inside a paragraph, an item, a heading and a cell the rules of "Line of Markdown" SHALL hold. HTML and every other construct without a rule SHALL be shown as text as it is written, with the marks of "Hidden characters in Markdown", and an image SHALL NOT be loaded. A text that is empty or has only white space that is not a hidden character SHALL show nothing.
+A whole Markdown text SHALL show its paragraphs, bullet and numbered lists, nested lists, quotes, code blocks, tables, dividing lines and headings as such. A text that has a hidden character SHALL be shown whole as it is written instead, as "Hidden characters in Markdown" says. A numbered list SHALL start with its own first number. A new line inside a paragraph SHALL be a line break, as in a comment on GitHub. Inside a paragraph, an item, a heading and a cell the rules of "Line of Markdown" SHALL hold. HTML and every other construct without a rule SHALL be shown as text as it is written, and an image SHALL NOT be loaded. A text that is empty or has only white space that is not a hidden character SHALL show nothing.
 
 #### Scenario: Recorded report
 

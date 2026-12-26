@@ -1,10 +1,10 @@
 # Design
 
-## One pattern, three readers
+## One pattern, two readers
 
 `hidden-characters.ts` and `MarkedText` move from `packages/shared/ui/src/diff-file/` to `packages/shared/ui/src/hidden-characters/`, because they no longer belong to a diff. The pattern of a hidden character stays there once. A diff asks for every one of them, as today, so its marks and its counts do not change. A text around the diff uses the same pattern, but first steps over a line break (U+000A, or U+000D with U+000A) and a whole emoji. This is the default of `MarkedText`; the diff says that it wants all, so a new place cannot forget the rule for texts.
 
-The check below needs a third reader: every character of the pattern, also inside a whole emoji, but no line break. It is used only to compare, never to make a mark. One more function gives plain text with the codes, from the parts of the rule for a text. None of them has a second pattern.
+Two functions stand next to the reader for a text and use its parts: "has this text a hidden character", which both components of Markdown ask, and the plain text with the codes. Neither has a second pattern.
 
 ## What a whole emoji is
 
@@ -12,35 +12,20 @@ The check below needs a third reader: every character of the pattern, also insid
 
 The property needs the flag `v`. The browsers of today have it, but the compiler refuses it in a literal for the target ES2022: build the pattern with `new RegExp(…, 'gv')`, or show that a higher `target` changes nothing else. Do not write a list of emoji and add no package.
 
-## Marks in Markdown
+## Markdown with a hidden character
 
-The marks are made after Markdown is read, on the texts of the tokens. Replacing characters before that would change where a bare address ends and what a link opens. Every place that returns `token.text` or `token.raw` goes through `MarkedText`: `MarkdownTokens` (text, escape, codespan, image, the default), `MarkdownLink` (`raw`), and `MarkdownBlocks` (code, the default).
+A text for `MarkdownLine` or `MarkdownText` that has a hidden character, by the rule for a text, is shown whole as it is written, through `MarkedText`. Any other text is Markdown as today. Nothing checks what Markdown would lose (owner comment `C3`, which replaces `C1` and changes `B2`). `marked` stays as it is: Docket calls `Lexer.lexInline` and `Lexer.lex` as today and replaces no part of them.
 
-`marked` stays as it is: Docket calls `Lexer.lexInline` and `Lexer.lex` as today and replaces no part of them (owner comment `C1`).
-
-## Markdown that would lose a hidden character
-
-`marked` 18.4.4 loses some hidden characters: it turns a lone U+000D into a line break, takes U+FEFF, U+000B and U+000C off the edges of a heading, and drops the cells of a row that are more than the head has. Others are read but not shown by Docket: in the title of a link, in the address behind other words, in the language of a code block, in the label of a reference. For all of them there is one rule and no list of cases: the whole text is shown as it is written.
-
-1. Take the hidden characters of the original text, by the rule for a text. If there are none, show Markdown; nothing else is checked. So an emoji alone never leads to the text as written.
-2. Read the text with the unchanged lexer. Make two lists with the third reader, which also takes the characters inside a whole emoji: one of the original text, one of the strings that the components would show, each in its order.
-3. If the two lists are equal, show Markdown with marks. If not, show the original text through `MarkedText`.
-
-Step 1 takes the original text and not `token.raw`: there `marked` has already replaced U+000D. Step 2 takes only what is shown, and not every field of a token: `href`, `title` and `lang` hold characters that nobody sees. The lists are compared in their order and not by their length.
-
-The lists of step 2 must not come from the rule for a text. Markdown can split an emoji, and then that rule skips its U+FE0F in the original but finds it in what is shown, where it can stand in for a lost one. In `*`, U+FE0F, U+20E3, ` a* [b](https://a.example "t`, U+FE0F, `")` both lists would be `[U+FE0F]`, and the one in the title would disappear. With the third reader the original has two and the shown strings one, so the line is shown as written.
-
-Step 2 is a function next to each component (`markdown-line` for the tokens of a line, `markdown-text` for the blocks, which uses the first one). It decides with the helpers that the components use (`getWebAddress`, `checkHasText`, `checkIsShown`), and the two must agree. A table-driven test renders each form of block with a hidden character at both edges and in the middle, and compares the marks on the page with the hidden characters of the text. So neither a change of a component nor an update of `marked` can bring a silent loss.
-
-**Addresses.** `[b](https://a.example/x`, U+200B, `y)` shows only "b", and `[](…)` with this address shows it with `%E2%80%8B`. In both the character would not be seen, so the text is shown as written and has no link. `C1` makes no exception for an address. A bare address keeps its link, because its words show the mark; the address that it opens does not change.
-
-**White space of Docket.** `check-has-text.ts`, `check-is-shown.ts` and the empty head cell in `MarkdownTable` use `trim()`, and `MarkdownBlocks` uses `trimEnd()`. For JavaScript U+FEFF, U+000B, U+000C, U+2028 and U+2029 are white space. These places ask the shared rule: a hidden character is something to show and is not cut off. So a text, a head cell or the words of a link that have only U+FEFF stay Markdown with a mark. Only what `marked` itself drops leads to the text as written.
+Both components decide on the original text, before the lexer: `marked` replaces a lone U+000D, so its tokens no longer tell. In `MarkdownText` the decision also comes before the early return for a text that shows nothing, because `trim()` takes U+FEFF for white space.
 
 **Look of the text as written.** It keeps spaces and line breaks (`white-space: pre-wrap`, as `.raw`; the `pre-line` of `.text` would collapse spaces) and wraps long words. U+000D with U+000A is written as U+000A, so no U+000D reaches the page. In `MarkdownLine` it is a `span`, because the element around a line belongs to the caller; in `MarkdownText` it is one paragraph inside the element with the class `text`. It has no link, no heading and no other element of Markdown, also with `isWithoutLinks`.
 
-**Accepted.** Markdown can split a whole emoji: `*`, U+FE0F, U+20E3, ` a*` is italic, and its U+FE0F then gets a mark. Another hidden character that is shown changes nothing: the text stays Markdown. An emoji in a place that is not shown, for example "⚠️" in the title of a link, leads to the text as written when there is also a hidden character anywhere in the text, although only a part of an emoji would be missing. Both are a mark too many or a text without Markdown, which `C2` allows; neither loses a hidden character.
+**Marks on tokens.** A text that stays Markdown can still show a hidden character, in two cases, and both are in the `text` of a `text` token. So `MarkdownTokens` gives that text to `MarkedText`, and no other place needs it.
 
-Without a hidden character in it, what is not shown today stays so: the title of a link, the address behind its words, the language of a code block, and the cells that a row has more than the head.
+- A character reference: `marked` 18.4.4 decodes `&#x200b;` there, also in bold, in a heading, in a cell and in the words of a link. In code, a code block, an address, a title, the language of a code block and the description of an image it does not decode it. There the reference stays visible as it is written, as today, and gets no mark.
+- An emoji that Markdown splits: `*`, U+FE0F, U+20E3, ` a*` has no hidden character, because the emoji is whole, so it is read as italic. Its U+FE0F then stands without its `*` and gets a mark. The owner accepted this (`C2`). With a hidden character elsewhere in the text, the text is shown as written and the emoji is whole.
+
+A decoded character in a place that is not shown needs nothing (`C3`): `[&#xfeff;](https://a.example)` shows its address, as today.
 
 ## Values inside a message
 
