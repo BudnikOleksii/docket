@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 
 import type { QueuePullRequestDto } from '@docket/core/src/api-contract/types.gen';
+import { MarkedText } from '@docket/ui/src/hidden-characters/MarkedText';
 
 import type { ItemLinkProps } from './item-link-props';
 
@@ -25,7 +26,9 @@ export const QuietPullRequest: FC<QuietPullRequestProps> = ({
       number={pullRequest.number}
       repository={pullRequest.repository}
     >
-      <span lang={GITHUB_LANGUAGE}>{pullRequest.title}</span>
+      <span lang={GITHUB_LANGUAGE}>
+        <MarkedText text={pullRequest.title} />
+      </span>
     </ItemLink>
   </PullRequestLine>
 );

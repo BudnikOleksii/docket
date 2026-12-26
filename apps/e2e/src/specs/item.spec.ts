@@ -276,6 +276,17 @@ test('says that an item is not known', async ({ page }) => {
   await expect(page.getByRole('link', { name: BACK })).toBeVisible();
 });
 
+test('shows a hidden character of the address as its code, also in the title of the tab', async ({
+  page,
+}) => {
+  await page.goto('/owner/super%E2%80%AEtool/229');
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Docket does not know superU+202Etool #229',
+  );
+  await expect(page).toHaveTitle('Docket: superU+202Etool #229');
+});
+
 WIDTH_LIST.forEach(({ width, contentWidth }) => {
   test(`is ${contentWidth} px wide in a window of ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

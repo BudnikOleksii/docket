@@ -36,4 +36,4 @@ An id is a free text of the review, a directory comes from the config of the rep
 
 ## Plain text
 
-No text of GitHub is in a label today: the names of the links come from their content, which has the marks. What can only be plain text is the title of the tab and the label of the skeleton. Both take the name and the number from the address, which anyone can write into a link. They get the codes. `apps/web` may not import `@docket/ui` beyond its styles, so the route takes the function through `@docket/surfaces/src/item/lib/`. The request to the API keeps the raw values.
+No text of GitHub is in a label today: the names of the links come from their content, which has the marks. What can only be plain text is the title of the tab and the label of the skeleton. Both take the name and the number from the address, which anyone can write into a link. They get the codes. `apps/web` may not import `@docket/ui` beyond its styles, so the route takes the function through `@docket/surfaces/src/item/ui/` (the segment `lib` may not import `@docket/ui`). The request to the API keeps the raw values.

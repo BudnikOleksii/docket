@@ -4,6 +4,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useTranslations } from 'use-intl';
 
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
+import { getShownAddress } from '@docket/surfaces/src/item/ui/get-shown-address';
 import { ItemScreen } from '@docket/surfaces/src/item/ui/ItemScreen';
 
 import { ItemLink } from '../navigation/ItemLink';
@@ -16,7 +17,7 @@ const ItemPage: FC = () => {
 
   return (
     <>
-      <title>{translate('documentTitle', { repository: repo, number })}</title>
+      <title>{translate('documentTitle', getShownAddress({ repo, number }))}</title>
       <ItemScreen
         ItemLink={ItemLink}
         QueueLink={QueueLink}

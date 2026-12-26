@@ -3,6 +3,7 @@ import type { FC } from 'react';
 import { WAITING_REASON_CODE } from '@docket/config/src/queue/waiting-reason-code';
 import type { WaitingItemDto } from '@docket/core/src/api-contract/types.gen';
 import { Badge, BADGE_TONE } from '@docket/ui/src/badge/Badge';
+import { MarkedText } from '@docket/ui/src/hidden-characters/MarkedText';
 import { MarkdownLine } from '@docket/ui/src/markdown-line/MarkdownLine';
 import { Typography } from '@docket/ui/src/typography/Typography';
 
@@ -40,7 +41,9 @@ export const WaitingCard: FC<WaitingCardProps> = ({
           <WaitingReasonText reason={reason} />
         </ItemLink>
         <Typography className={classes['detail']} variant="text">
-          <span lang={GITHUB_LANGUAGE}>{title}</span>
+          <span lang={GITHUB_LANGUAGE}>
+            <MarkedText text={title} />
+          </span>
           {reportSentence !== null && (
             <>
               {PART_SEPARATOR}

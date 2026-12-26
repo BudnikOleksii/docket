@@ -47,6 +47,7 @@
 
 @media (min-width: 600px) {
   .item {
-    grid-template-columns: var(--space-40) minmax(0, 1fr);
+    // Only the mark of a hidden character makes the column of the id wider: it does not wrap.
+    grid-template-columns: minmax(var(--space-40), min-content) minmax(0, 1fr);
   }
 }

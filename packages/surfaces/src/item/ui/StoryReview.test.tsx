@@ -6,8 +6,10 @@ import type { ItemResponseDto, ReviewItemDto } from '@docket/core/src/api-contra
 
 import { ItemLink } from '../../../test/ItemLink';
 import {
+  MARKED_PLACE_COUNT,
   PLACE_URL,
   prepareItem,
+  prepareMarkedReviewItem,
   prepareProof,
   prepareReviewItem,
   prepareStoryReview,
@@ -399,5 +401,18 @@ describe('a page without a list', () => {
       Node.DOCUMENT_POSITION_PRECEDING,
     );
     expect(screen.getByRole('link', { name: WHOLE_REVIEW })).toHaveAttribute('href', REVIEW_URL);
+  });
+});
+
+describe('a hidden character in an item', () => {
+  it('is a mark in each of its texts, and the place keeps its address', async () => {
+    await openList([prepareMarkedReviewItem({ group: 'OPEN' })]);
+
+    expect(screen.getAllByText('U+200B')).toHaveLength(MARKED_PLACE_COUNT);
+    expect(screen.getByRole('link', { name: 'src/aU+200B.ts:4-9' })).toHaveAttribute(
+      'href',
+      PLACE_URL,
+    );
+    expect(screen.getByRole('main').innerHTML).not.toContain('\u200B');
   });
 });

@@ -3,6 +3,12 @@ import { describe, expect, it } from 'vitest';
 
 import { MarkdownLine } from './MarkdownLine';
 
+const ONE_MARK = 1;
+const MARKDOWN_ELEMENTS = 'strong, em, code, a, br, img, b';
+
+const getMarkList = () =>
+  screen.queryAllByText(/^U\+[\dA-F]{4,6}$/u).map(({ textContent }) => textContent);
+
 const renderLine = (text: string): HTMLElement => {
   const { container } = render(<MarkdownLine text={text} />);
 
@@ -111,5 +117,98 @@ describe('MarkdownLine', () => {
     render(<MarkdownLine isWithoutLinks text="[**a** b](https://a.example/x)" />);
 
     expect(screen.getByText('a').tagName).toBe('STRONG');
+  });
+});
+
+describe('MarkdownLine with a hidden character', () => {
+  describe('in the line', () => {
+    it.each([
+      '**c** a\u200Bb',
+      '**c\u200B**',
+      '**c** *a\u200Bb*',
+      '**c** `a\u200Bb`',
+      '**c** [a\u200Bb](https://a.example/x)',
+      '**c** [b](https://a.example/x\u200By)',
+      '**c** [a](https://a.example "t\u200B")',
+      '**c** https://a.example/x\u200By',
+      '**c** [a](javascript:x\u200B)',
+      '**c** ![a\u200Bb](https://a.example/a.png)',
+      '**c** <b title="\u200B">x</b>',
+      '**c**  a\nb\u200B',
+    ])('is %j as it is written, with a mark', (line) => {
+      [false, true].forEach((isWithoutLinks) => {
+        const { container, unmount } = render(
+          <MarkdownLine isWithoutLinks={isWithoutLinks} text={line} />,
+        );
+
+        expect(container.textContent).toBe(line.replace('\u200B', 'U+200B'));
+        expect(container.querySelector(MARKDOWN_ELEMENTS)).toBeNull();
+        expect(getMarkList()).toEqual(['U+200B']);
+        unmount();
+      });
+    });
+
+    it.each([
+      { line: 'a\rb **c**', text: 'aU+000Db **c**' },
+      { line: '\uFEFF', text: 'U+FEFF' },
+      { line: '*\uFE0F\u20E3 a* x\u200By', text: '*\uFE0F\u20E3 a* xU+200By' },
+      { line: '**a**\r\nb\u200B', text: '**a**\nbU+200B' },
+    ])('reads $text', ({ line, text }) => {
+      const container = renderLine(line);
+
+      expect(container.textContent).toBe(text);
+      expect(getMarkList()).toHaveLength(ONE_MARK);
+      expect(container.querySelector(MARKDOWN_ELEMENTS)).toBeNull();
+    });
+  });
+
+  it.each(['a&#x200b;b', '**a&#x200b;b**', '[a&#x200b;b](https://a.example/x)'])(
+    'marks the character reference in %j and keeps the element',
+    (line) => {
+      const container = renderLine(line);
+      const markedHtml = container.innerHTML.replace(
+        /<span class="[^"]*mark[^"]*">U\+200B<\/span>/u,
+        '',
+      );
+
+      expect(container.textContent).toBe('aU+200Bb');
+      expect(getMarkList()).toEqual(['U+200B']);
+      expect(markedHtml).toBe(renderLine(line.replace('&#x200b;', '')).innerHTML);
+    },
+  );
+
+  it('shows a character reference in code as it is written', () => {
+    const container = renderLine('`a&#x200b;b`');
+
+    expect(container.querySelector('code')?.textContent).toBe('a&#x200b;b');
+    expect(getMarkList()).toEqual([]);
+  });
+
+  it('marks the character reference in the words of a link that it leaves out', () => {
+    // Not as a string in the attribute, because JSX would decode the reference itself.
+    const line = '[a&#x202e;b](https://a.example/x)';
+    const { container } = render(<MarkdownLine isWithoutLinks text={line} />);
+
+    expect(container.textContent).toBe('aU+202Eb');
+    expect(getMarkList()).toEqual(['U+202E']);
+    expect(container.querySelector('a')).toBeNull();
+  });
+
+  it('marks the rest of an emoji that Markdown splits', () => {
+    const container = renderLine('*\uFE0F\u20E3 a*');
+
+    expect(container.querySelector('em')?.textContent).toBe('U+FE0F\u20E3 a');
+    expect(getMarkList()).toEqual(['U+FE0F']);
+  });
+
+  it('stays Markdown without a mark when it has only whole emoji', () => {
+    const container = renderLine(
+      '**\u26A0\uFE0F** \u{1F469}\u200D\u{1F4BB} [a](https://a.example/x "\u26A0\uFE0F")',
+    );
+
+    expect(container.textContent).toBe('\u26A0\uFE0F \u{1F469}\u200D\u{1F4BB} a');
+    expect(screen.getByText('\u26A0\uFE0F').tagName).toBe('STRONG');
+    expect(getLinkList()).toEqual([{ text: 'a', href: 'https://a.example/x' }]);
+    expect(getMarkList()).toEqual([]);
   });
 });

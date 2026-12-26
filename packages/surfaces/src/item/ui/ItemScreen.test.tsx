@@ -514,3 +514,67 @@ describe('the refresh', () => {
     expect(fetchItem).toHaveBeenCalledTimes(TWO_REQUESTS);
   });
 });
+
+describe('a hidden character outside the diff', () => {
+  it.each<{ name: string; reason: ItemResponseDto['reason'] }>([
+    { name: 'with a reason', reason: { code: 'QUESTION_TO_ANSWER' } },
+    { name: 'without a reason', reason: null },
+  ])('is a mark in the title $name', async ({ reason }) => {
+    await openItem({ answer: prepareItem({ title: 'a\u202Eb', reason }), locale: 'uk' });
+    const mark = screen.getByText('U+202E');
+
+    expect(mark.closest('[lang]')).toHaveAttribute('lang', 'en');
+    expect(mark.closest('[lang]')?.textContent).toBe('aU+202Eb');
+    expect(document.body.innerHTML).not.toContain('\u202E');
+  });
+
+  it.each<{ locale: LocaleCode; heading: string }>([
+    { locale: 'en', heading: 'Approval needed: 3 lines of aU+200Bb' },
+    { locale: 'uk', heading: 'Потрібне схвалення: 3 рядки aU+200Bb' },
+  ])('is a mark in the reason "$heading"', async ({ locale, heading }) => {
+    const reason = {
+      code: 'APPROVAL_NEEDED',
+      riskyLineCount: 3,
+      riskyKindList: [],
+      riskyDirectoryList: ['a\u200Bb'],
+    } satisfies ItemResponseDto['reason'];
+    await openItem({ answer: prepareItem({ reason }), locale });
+
+    expect(getMainHeading()).toBe(heading);
+    expect(screen.getByText('U+200B')).toBeVisible();
+  });
+
+  it('is a mark in the name of the address, and the API gets the address as it is', async () => {
+    const fetchItem = await openItem({
+      answer: prepareNotKnown(null),
+      repo: 'super\u202Etool',
+      number: '22\u200B9',
+    });
+
+    expect(getMainHeading()).toBe('Docket does not know superU+202Etool #22U+200B9');
+    expect(screen.getByText('U+202E')).toBeVisible();
+    expect(screen.getByText('U+200B')).toBeVisible();
+    expect(fetchItem).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ repo: 'super\u202Etool', number: '22\u200B9' }),
+    );
+  });
+
+  it('is a code in the label of the skeleton, and a mark in the heading above it', async () => {
+    await renderScreen({
+      screenElement: (
+        <ItemScreen
+          ItemLink={ItemLink}
+          QueueLink={QueueLink}
+          backendApi={{ fetchItem: async () => new Promise(() => undefined) }}
+          number={'22\u200B9'}
+          owner="owner"
+          repo="supertool"
+        />
+      ),
+    });
+
+    expect(screen.getByRole('status', { name: 'Loading #22U+200B9' })).toBeVisible();
+    expect(getMainHeading()).toBe('supertool #22U+200B9');
+    expect(screen.getByText('U+200B')).toBeVisible();
+  });
+});

@@ -213,6 +213,13 @@ describe('a hidden character', () => {
     expect(getHeadText()).toContain(note);
   });
 
+  it('is also a part of an emoji', () => {
+    renderFile({ addedCount: 1, deletedCount: 0, diff: '@@ -0,0 +1 @@\n+\u26A0\uFE0F' });
+
+    expect(getMarkList()).toEqual(['U+FE0F']);
+    expect(getHeadText()).toContain('exactly 1 hidden');
+  });
+
   it('is not a tab, a no-break space, an accent or a letter of another alphabet', () => {
     const text = 'a\tb\u00A0c e\u0301 \u0441\u043B\u043E\u0432\u043E \u05E9\u05DC\u05D5\u05DD';
     renderFile({ addedCount: 1, deletedCount: 0, diff: `@@ -0,0 +1 @@\n+${text}` });

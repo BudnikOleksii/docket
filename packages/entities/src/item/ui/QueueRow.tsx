@@ -4,6 +4,7 @@ import { Fragment } from 'react';
 
 import { REASON_CODE } from '@docket/config/src/queue/reason-code';
 import type { QueueRowDto } from '@docket/core/src/api-contract/types.gen';
+import { MarkedText } from '@docket/ui/src/hidden-characters/MarkedText';
 import { MarkdownLine } from '@docket/ui/src/markdown-line/MarkdownLine';
 import { Typography } from '@docket/ui/src/typography/Typography';
 
@@ -37,7 +38,7 @@ export const QueueRow: FC<QueueRowProps> = ({ row, isRepositoryShown, ItemLink }
               “<MarkdownLine text={firstReason.firstQuestion} />”
             </>
           ) : (
-            row.title
+            <MarkedText text={row.title} />
           )}
         </span>
         {otherReasonList.map((reason) => (

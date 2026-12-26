@@ -16,6 +16,7 @@ const URL = 'https://github.com/owner/demo/blob/abc/src/a.ts#L4-L9';
 const NAMED_PROOF = 'Показує CI';
 const OTHER_PROOF = 'see the PR body';
 const TWICE = 2;
+const MARKED_PLACE_COUNT = 5;
 
 const LINKED = { id: '1', text: PATH, url: URL, isInListLanguage: true };
 const NAMED = { id: '2', text: NAMED_PROOF, url: null, isInListLanguage: false };
@@ -85,5 +86,23 @@ describe('ItemList', () => {
     [STATUS, CLAIM, NAMED_PROOF].forEach((text) => {
       expect(screen.getByText(text).closest('[lang]')).toBeNull();
     });
+  });
+
+  it('marks a hidden character in each text of an item, and keeps the address', () => {
+    renderList({
+      ...BASE,
+      id: 'B\u200B1',
+      text: 'text\u200B',
+      note: 'note\u200B',
+      proofList: [
+        { ...LINKED, text: 'place\u200B' },
+        { ...OTHER, text: 'proof\u200B' },
+      ],
+    });
+    const [item] = screen.getAllByRole('listitem');
+
+    expect(item?.textContent).toBe(`BU+200B1textU+200BnoteU+200BplaceU+200BproofU+200B${STATUS}`);
+    expect(screen.getAllByText('U+200B')).toHaveLength(MARKED_PLACE_COUNT);
+    expect(screen.getByRole('link', { name: 'placeU+200B' })).toHaveAttribute('href', URL);
   });
 });

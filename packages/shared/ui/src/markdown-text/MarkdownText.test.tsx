@@ -12,6 +12,13 @@ const PAIR = 2;
 const DANGEROUS_LINE =
   '[c](javascript:alert(1)) <script>alert(1)</script> <img src="x" onerror="alert(1)">';
 
+const ONE = 1;
+const MARKDOWN_ELEMENTS =
+  'strong, em, code, a, br, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre, table, hr, input';
+
+const getMarkList = () =>
+  screen.queryAllByText(/^U\+[\dA-F]{4,6}$/u).map(({ textContent }) => textContent);
+
 const renderText = (
   text: string,
   startHeadingLevel: MarkdownTextProps['startHeadingLevel'] = START_LEVEL,
@@ -251,5 +258,99 @@ describe('MarkdownText', () => {
 
   it.each(['', '  \n \n\t\n', '#'])('shows nothing for %j', (text) => {
     expect(renderText(text)).toBeEmptyDOMElement();
+  });
+});
+
+describe('MarkdownText with a hidden character', () => {
+  describe('in the text', () => {
+    it.each([
+      { place: 'a paragraph', block: 'a\u202Eb' },
+      { place: 'a heading', block: '## a\u202Eb' },
+      { place: 'an underlined heading', block: 'a\u202Eb\n---' },
+      { place: 'an item', block: '- a\u202Eb\n- c' },
+      { place: 'an item with a box', block: '- [x] a\u202Eb' },
+      { place: 'a quote', block: '> a\u202Eb' },
+      { place: 'a code block', block: '```\n  a\u202Eb\n```' },
+      { place: 'the language of a code block', block: '```t\u202Es\na\n```' },
+      { place: 'a head cell', block: '| a\u202E | b |\n|---|---|\n| c | d |' },
+      { place: 'a body cell', block: '| a | b |\n|---|---|\n| c | d\u202E |' },
+      { place: 'a cell without a head', block: '| a |\n|---|\n| c | d\u202E |' },
+      { place: 'HTML', block: '<div>\n  a\u202Eb\n</div>' },
+    ])('is shown as it is written when it stands in $place', ({ block }) => {
+      const text = `**x**\n\n${block}\n`;
+      const container = renderText(text);
+
+      expect(container.textContent).toBe(text.replace('\u202E', 'U+202E'));
+      expect(getMarkList()).toEqual(['U+202E']);
+      expect(container.querySelector(MARKDOWN_ELEMENTS)).toBeNull();
+      expect(container.querySelectorAll('p')).toHaveLength(ONE);
+      expect(container.innerHTML).not.toContain('\u202E');
+    });
+
+    it.each([
+      { text: 'a\rb **c**', shown: 'aU+000Db **c**' },
+      { text: '\uFEFF', shown: 'U+FEFF' },
+      { text: '*\uFE0F\u20E3 a* x\u200By', shown: '*\uFE0F\u20E3 a* xU+200By' },
+      { text: '**a**\r\n\r\nb\u200B', shown: '**a**\n\nbU+200B' },
+    ])('reads $shown', ({ text, shown }) => {
+      const container = renderText(text);
+
+      expect(container.textContent).toBe(shown);
+      expect(getMarkList()).toHaveLength(ONE);
+      expect(container.querySelector(MARKDOWN_ELEMENTS)).toBeNull();
+    });
+  });
+
+  describe('a character reference', () => {
+    it.each([
+      { text: 'a&#x200b;b', selector: 'p' },
+      { text: '**a&#x200b;b**', selector: 'p > strong' },
+      { text: '# a&#x200b;b', selector: 'h3' },
+      { text: '| a&#x200b;b |\n|---|\n| c |', selector: 'th' },
+      { text: '| c |\n|---|\n| a&#x200b;b |', selector: 'tbody td' },
+      { text: '[a&#x200b;b](https://a.example/x)', selector: 'a[href="https://a.example/x"]' },
+    ])('is a mark in $selector', ({ text, selector }) => {
+      const container = renderText(text);
+
+      expect(container.querySelector(selector)?.textContent).toBe('aU+200Bb');
+      expect(getMarkList()).toEqual(['U+200B']);
+      expect(container.innerHTML).not.toContain('\u200B');
+    });
+
+    it('stays as it is written in code and in a code block', () => {
+      const container = renderText('`&#x200b;`\n\n```\n&#x200b;\n```');
+
+      expect([...container.querySelectorAll('code')].map(({ textContent }) => textContent)).toEqual(
+        ['&#x200b;', '&#x200b;'],
+      );
+      expect(getMarkList()).toEqual([]);
+    });
+  });
+
+  it('marks the rest of an emoji that Markdown splits', () => {
+    const container = renderText('*\uFE0F\u20E3 a*');
+
+    expect(container.querySelector('em')?.textContent).toBe('U+FE0F\u20E3 a');
+    expect(getMarkList()).toEqual(['U+FE0F']);
+  });
+
+  it('stays Markdown without a mark when it has only whole emoji', () => {
+    const container = renderText(
+      '# \u26A0\uFE0F\n\n- \u{1F469}\u200D\u{1F4BB} [a](https://a.example/x "\u26A0\uFE0F")',
+    );
+
+    expect(getHeadingList()).toEqual(['H3 \u26A0\uFE0F']);
+    expect(container.querySelector('li')?.textContent).toBe('\u{1F469}\u200D\u{1F4BB} a');
+    expect(screen.getByRole('link')).toHaveAttribute('href', 'https://a.example/x');
+    expect(getMarkList()).toEqual([]);
+  });
+
+  it('is the same with both kinds of line break', () => {
+    const text = 'one\ntwo\n\nthree\n\n- a\n- b\n\n```\nc\nd\n```\n\n| e |\n|---|\n| f |\n';
+    const expected = renderText(text).innerHTML;
+    const actual = renderText(text.replaceAll('\n', '\r\n')).innerHTML;
+
+    expect(actual).toBe(expected);
+    expect(getMarkList()).toEqual([]);
   });
 });
