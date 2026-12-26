@@ -15,7 +15,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-26 | D18 (#68) | The story stopped for a deviation from `B4`: a mark on a part of an emoji that Markdown itself splits. The owner accepted it, and rare cases of the same kind. | the same | product decision | 22, all waiting | Nothing |
 | 2026-12-26 | D18 (#68) | The spec review reached its limit again: the check whether something is lost had one more gap. The session set `.afk/STOP`. The owner dropped the check: a text with a hidden character is always shown as written. | the same | product decision; the rule of the first row was too complicated | 2, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53) and in D17 (#40).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40) and in D10 (#30).
 
 ## Trial story
 
@@ -558,6 +558,43 @@ What it showed:
 Candidates for a story: the API cuts some hidden characters off before the page gets them; the title of a link, the language of a code block and extra cells of a table are not shown at all; a numeric character reference changes a bare `&` in the same text.
 
 The median cost of the team lead over the fifteen stories D1 to D9c, D17 and D18 is 9.23 USD, with the review 12.40. The median of its ticks is 31.3 minutes. The nine small stories have a median of 7.86 USD.
+
+## Story D10
+
+#30, the API approves exactly the commit that was shown. Merged by the runner in #74 on 2026-12-26. It holds the first writes of Docket to GitHub, so the pull request waited for `approved`.
+
+| What | D10 (#30) |
+|---|---|
+| Cost of the team lead, USD | 14.31 |
+| Cost of the code reviewer, USD | 4.12 |
+| Cost together, USD | 18.43 |
+| Minutes from the claim to the merge | 91, 11 of them waiting for the owner |
+| Minutes of model ticks, team lead | 46.7 |
+| Rounds: spec review / local review / code review / fix | 1 / 1 / 2 / 1 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D10 (#30) | 0.16 | 2.47 | 1.59 | 7.08 | 1.89 | 0.27 | 0.84 |
+
+Counted separately: the owner set `approved` for the risky paths, and with the consent of the owner the session added one note to #31 about the time limit of the client.
+
+It has 78 files and 4,266 new lines of code and tests, counted as for D6; 2,680 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| role | The code reviewer found a guard without a test: GitHub sets the label, but its answer 200 cannot be read. The code was right, and the local review had passed. The fix changed one test file; with the second review it cost 2.67 USD. |
+| script | The runner merged 14 minutes after `approved`, because its pauses grow while it waits for a human. The code reviewer looked at the queue seconds before the fix was pushed and came back ten minutes later. |
+| permission | `git worktree remove --force` in one call with other commands was refused again, and the stale registration stayed, as in D9b and D18. The session removed it after the merge. |
+| role | Two reports disagreed about who deleted the scratch worktree `old`. The logs of the sessions settle it: the implementer did, and it held only the deliberate breaks for a check of the tests. |
+
+Not proven: nobody has tried the writes with a real token. It needs the right Pull requests: write. With the first one, check that a missing right is not reported as a label that is gone.
+
+Candidates for a story: the service `live` needs a `stop_grace_period` that covers a running approval; a limit of GitHub that cannot be stored has no test.
+
+The median cost of the team lead over the sixteen stories D1 to D9c, D10, D17 and D18 is 10.49 USD, with the review 12.89. The median of its ticks is 32.8 minutes.
 
 ## Carried over with changes
 
