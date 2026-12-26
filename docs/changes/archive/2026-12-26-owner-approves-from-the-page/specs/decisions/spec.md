@@ -50,7 +50,7 @@ While an approval runs, the button SHALL be disabled and say so, and the page SH
 
 ### Requirement: After a success
 
-When GitHub has confirmed the approval and its page is open, the queue SHALL open at its top without the card. Below the main heading a message with the role `status` SHALL name the repository, the number and the commit. The focus SHALL be on the title of the card that followed the approved one; on the first card when the queue was not loaded before; and on the main heading when there is no such card, or when the queue was not loaded before and cannot be loaded now. A loaded queue that cannot be loaded again SHALL keep the rule of the following card. The focus SHALL be set once. The message SHALL be gone when the user leaves the queue and comes back. When the user has left the page before the answer, no page SHALL open by itself, and the card SHALL be gone from the queue.
+When GitHub has confirmed the approval and its page is open, the queue SHALL open at its top without the card. This SHALL hold also when the tab was reloaded since an earlier approval, and a reload SHALL keep the place of the queue. Below the main heading a message with the role `status` SHALL name the repository, the number and the commit. The focus SHALL be on the title of the card that followed the approved one; on the first card when the queue was not loaded before; and on the main heading when there is no such card, or when the queue was not loaded before and cannot be loaded now. A loaded queue that cannot be loaded again SHALL keep the rule of the following card. The focus SHALL be set once. The message SHALL be gone when the user leaves the queue and comes back. When the user has left the page before the answer, no page SHALL open by itself, and the card SHALL be gone from the queue.
 
 #### Scenario: The recorded pull request
 
@@ -58,6 +58,13 @@ When GitHub has confirmed the approval and its page is open, the queue SHALL ope
 - WHEN the user opens #229 and approves it
 - THEN the queue is open at its top with the heading "1 waits for you" and only the card of #230, whose title has the focus
 - AND it says "Approved: supertool #229, commit 0bf46d3.", and in Ukrainian "Схвалено: supertool #229, коміт 0bf46d3."
+
+#### Scenario: Reloaded between two approvals
+
+- GIVEN a queue that opened after an approval and was then scrolled down
+- WHEN the user reloads it, and then opens #229, reloads its page and goes back with the link
+- THEN the queue is at the same scroll position both times, without the message
+- AND when the user then opens #229 and approves it, the queue opens at its top with the message
 
 #### Scenario: With the keyboard only
 

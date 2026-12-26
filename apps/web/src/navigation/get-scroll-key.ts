@@ -1,6 +1,6 @@
 import type { ParsedLocation } from '@tanstack/react-router';
 
-import { getApprovalCount } from './last-approval';
+import { getQueuePlace } from './queue-place';
 
 const QUEUE_PATH = '/';
 
@@ -14,4 +14,4 @@ export const getScrollKey = ({
   href,
   state: { __TSR_key: entryKey },
 }: ParsedLocation): string =>
-  pathname === QUEUE_PATH ? `${pathname}#${getApprovalCount()}` : (entryKey ?? href);
+  pathname === QUEUE_PATH ? `${pathname}#${getQueuePlace() ?? ''}` : (entryKey ?? href);

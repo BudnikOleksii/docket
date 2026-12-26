@@ -10,6 +10,7 @@ import { ItemScreen } from '@docket/surfaces/src/item/ui/ItemScreen';
 
 import { ItemLink } from '../navigation/ItemLink';
 import { setLastApproval } from '../navigation/last-approval';
+import { prepareHistoryState } from '../navigation/queue-place';
 import { QueueLink } from '../navigation/QueueLink';
 
 const ItemPage: FC = () => {
@@ -20,7 +21,7 @@ const ItemPage: FC = () => {
 
   const handleApproved: ItemScreenProps['onApproved'] = (approval) => {
     setLastApproval(approval);
-    void navigate({ to: '/' });
+    void navigate({ to: '/', state: prepareHistoryState });
   };
 
   return (

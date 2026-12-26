@@ -16,6 +16,7 @@ const NEW_SHA = '3b279fed0b6ebc22c2717bf536ba5bdfdfe17382';
 const LOW_WINDOW = { width: 1440, height: 400 };
 const QUEUE_SCROLL = 60;
 const TOP = 0;
+const OK = 200;
 const CONFLICT = 409;
 const BAD_GATEWAY = 502;
 const ONCE = 1;
@@ -42,8 +43,8 @@ const tabTo = async (page: Page, name: string): Promise<void> => {
   }).toPass({ intervals: [NO_DELAY] });
 };
 
-/** The answer of an approval that GitHub did not confirm, for the first attempts. */
-const refuse = async (
+/** The answer to the first attempts, which do not reach the API. */
+const answerApproval = async (
   page: Page,
   { status, times, body }: { status: number; times: number; body: object },
 ): Promise<void> => {
@@ -56,6 +57,26 @@ const refuse = async (
   );
 };
 
+const scrollQueue = async (page: Page): Promise<void> => {
+  await page.mouse.wheel(TOP, QUEUE_SCROLL);
+  await expect.poll(async () => getScroll(page)).toBe(QUEUE_SCROLL);
+};
+
+/**
+ * The queue after an approval, scrolled down. The API knows nothing of this approval, so its card
+ * comes back and can be approved again.
+ */
+const openScrolledQueueAfterApproval = async (page: Page): Promise<void> => {
+  await answerApproval(page, { status: OK, times: ONCE, body: { headSha: READ_SHA } });
+  await page.setViewportSize(LOW_WINDOW);
+  await page.goto(ITEM_PATH);
+  await page.getByRole('button', { name: APPROVE }).click();
+  await expect(page.getByText(MESSAGE)).toBeVisible();
+  await expect(page.getByRole('link', { name: CARD_NAME })).toBeVisible();
+  await expect.poll(async () => getScroll(page)).toBe(TOP);
+  await scrollQueue(page);
+};
+
 test.use({ locale: 'en-US', timezoneId: RECORDED_TIME_ZONE });
 
 test.beforeEach(async ({ page }) => {
@@ -66,13 +87,45 @@ test('approves #229 from the scrolled queue, which opens at its top', async ({ p
   await page.setViewportSize(LOW_WINDOW);
   await page.goto('/');
   await expect(page.getByRole('link', { name: CARD_NAME })).toBeVisible();
-  await page.mouse.wheel(TOP, QUEUE_SCROLL);
-  await expect.poll(async () => getScroll(page)).toBe(QUEUE_SCROLL);
+  await scrollQueue(page);
   await page.getByRole('link', { name: CARD_NAME }).click();
 
   await page.getByRole('button', { name: APPROVE }).click();
 
   await expectApproved(page);
+});
+
+test('opens the queue at its top also when the tab was reloaded since the last approval', async ({
+  page,
+}) => {
+  await openScrolledQueueAfterApproval(page);
+  await page.reload();
+  await page.getByRole('link', { name: CARD_NAME }).click();
+
+  await page.getByRole('button', { name: APPROVE }).click();
+
+  await expectApproved(page);
+});
+
+test('keeps the place of the queue when it is reloaded after an approval', async ({ page }) => {
+  await openScrolledQueueAfterApproval(page);
+
+  await page.reload();
+
+  await expect(page.getByRole('link', { name: CARD_NAME })).toBeVisible();
+  await expect.poll(async () => getScroll(page)).toBe(QUEUE_SCROLL);
+  await expect(page.getByText(MESSAGE)).toBeHidden();
+});
+
+test('keeps the place of the queue also when the page of an item is reloaded', async ({ page }) => {
+  await openScrolledQueueAfterApproval(page);
+  await page.getByRole('link', { name: CARD_NAME }).click();
+  await expect(page.getByRole('button', { name: APPROVE })).toBeVisible();
+  await page.reload();
+  await page.getByRole('link', { name: 'Back to the queue' }).click();
+
+  await expect(page.getByRole('link', { name: CARD_NAME })).toBeVisible();
+  await expect.poll(async () => getScroll(page)).toBe(QUEUE_SCROLL);
 });
 
 test('approves #229 with the keyboard only', async ({ page }) => {
@@ -130,7 +183,7 @@ test('has no button on the page of #229 when "back" leads to it after the approv
 });
 
 test('names the new commit when the head has moved', async ({ page }) => {
-  await refuse(page, {
+  await answerApproval(page, {
     status: CONFLICT,
     times: ONCE,
     body: {
@@ -155,7 +208,7 @@ test('names the new commit when the head has moved', async ({ page }) => {
 });
 
 test('says why GitHub refused, and approves with another try', async ({ page }) => {
-  await refuse(page, {
+  await answerApproval(page, {
     status: BAD_GATEWAY,
     times: ONCE,
     body: {

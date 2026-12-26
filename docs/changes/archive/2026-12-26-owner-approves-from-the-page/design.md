@@ -33,7 +33,7 @@ After a success, before the queue opens:
 
 After anything else: mark the item as old, so that the page asks again.
 
-The message and the noted card are for one opening of the queue. `apps/web` holds them in memory like `openDays`; in the history of the browser they would come back with "back" and a reload. The effect that consumes them has to survive the double run of `StrictMode`. The scroll restoration would lead to the old place of the queue; after an approval the queue starts at its top.
+The message and the noted card are for one opening of the queue. `apps/web` holds them in memory like `openDays`; in the history of the browser they would come back with "back" and a reload. The effect that consumes them has to survive the double run of `StrictMode`. The scroll restoration would lead to the old place of the queue; after an approval the queue starts at its top. So each approval gives its place a new random name. The router keeps the places over a reload, so the name must not come again as a count in memory would, and it has to outlive the reload: it is in the state of each entry of the history, because web storage has no port (`adapter-boundaries/web-storage`).
 
 ## Two commits
 
