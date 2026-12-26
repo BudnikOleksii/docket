@@ -6,10 +6,11 @@
 |---|---|
 | `approveItem({ owner, repo, number, headSha })` | port `BackendApi`, adapter `backend-api` |
 | Mutation and what it does to the stored answers | new package `@docket/features`, slice `item-approve`, segment `api` |
-| Which state the button has | the same slice, `lib`: a pure function |
+| Which state the button has | the same slice, `lib`: a pure function with plain inputs (strings, booleans, codes of `@docket/config`), because `lib` may import only `@docket/core/src/primitives` and `@docket/config`; `ui` takes them out of the answer |
 | Button, notice and alert, with the texts | the same slice, `ui`; namespace `itemApprove` |
 | `DecisionPanel`: column or bar, no text | `@docket/ui` |
-| Message and focus in the queue | `surfaces/queue`, namespace `queue` |
+| Message after a success: `ApprovedMessage`, with its text | the same slice, `ui`; namespace `itemApprove`. Storybook may not import a surface, so its story needs it here |
+| Place of the message and the focus in the queue | `surfaces/queue`: `QueueScreen` renders `ApprovedMessage` below the heading |
 | Opening the queue | the route in `apps/web`, through a callback prop, because a surface may not use the router |
 
 A refusal is an answer of the port, like `ITEM_NOT_KNOWN` of `fetchItem`: `approveItem` returns `ApprovalResponseDto | ApprovalRefusalDto` and rejects only when there is no readable answer. Each rejection means "not known whether the label is set", also a 500 or 403: a wrong "nothing happened" is the worse mistake.
@@ -46,10 +47,13 @@ The API may answer with its stored reading for up to a minute after `HEAD_MOVED`
 | First that fits | Button |
 |---|---|
 | an attempt runs | disabled, "Approving commit …" |
+| the answer is not an open pull request (merged, or `ITEM_NOT_KNOWN`) | none, and no notice or alert either |
 | the answer has no "approval needed", and the head has not moved or its review has passed | none |
 | the repository has a failure | disabled, "Approving waits for GitHub" |
 | the head moved, and the answer does not have the new one or does not need approval | disabled, new commit, "Wait for the review" |
 | otherwise | "Approve commit …" with the head of the answer |
+
+The first row is before the second one on purpose: a running attempt keeps its button until it ends, also when a refresh brings the merged pull request in between. The page that then follows has none. The other rows are only for an open pull request.
 
 A push that puts the old commit back after `HEAD_MOVED` keeps the button disabled until the page is loaded again. This is rare and safe.
 
@@ -65,6 +69,19 @@ Every failure of the repository disables the button, not only `GITHUB_NOT_ANSWER
 
 A native `disabled` takes the focus from the button that was just pressed, and a keyboard user starts at the top again. So these states use `aria-disabled`, and the component `Button` ignores the click.
 
+## Focus in the queue
+
+Nothing in the queue can take the focus from outside today. React passes `ref` as a normal prop, so:
+
+- `ItemLinkProps` (`packages/entities/src/item/ui/item-link-props.ts`) gets an optional `ref` to the anchor, and `ItemLink` of `apps/web/src/navigation` hands it to the `Link` of the router;
+- `WaitingCard` gets an optional `titleRef` and hands it to its `ItemLink`; `QueueContent` and `WaitingList` pass it to the one card;
+- `Typography` accepts `ref`, and the `h1` of `WaitingHeading` gets it with `tabIndex={-1}`.
+
 ## e2e with an approval
 
-An approval on recorded data stays in the memory of the API until it ends. In the shared API of the suite it would break every spec that counts on #229, and it works only once. So each approving test gets its own API process (the same build, the same database, another port) and sends the requests of `/api` of its page there. The process ends with the test. No route or variable for tests is added to the API.
+An approval on recorded data stays in the memory of the API until it ends. In the shared API of the suite it would break every spec that counts on #229, and it works only once. So each approving test gets its own API process (the same build, the same database, another port) and sends the requests of `/api` of its page there. The process ends with the test.
+
+- **Port:** `4300 + testInfo.parallelIndex`. The suite is `fullyParallel`, and two workers that run at the same time never have the same index. This stays clear of 4000, 4001, 4100, 4200 and 5443. The fixture waits for `/api/health` of the process, and for its end before the next test takes the port.
+- **Origin:** the forwarded request keeps the method, the body and the headers of the page, `Origin: http://localhost:4000` included. The API answers a write without it with 403, and with recorded data it accepts this origin on every port.
+
+No route or variable for tests is added to the API.

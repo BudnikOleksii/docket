@@ -2,7 +2,7 @@
 
 ### Requirement: Button for the shown commit
 
-The page of an open pull request with the reason "approval needed" SHALL have the button "Approve commit <the first seven characters of the head>". It SHALL send the full SHA of the commit whose lines the page shows, and no other one. Next to it, from 1024 px on, the page SHALL say what the button does. A page without that reason SHALL have no such button, except while a moved head waits for its review.
+The page of an open pull request with the reason "approval needed" SHALL have the button "Approve commit <the first seven characters of the head>". It SHALL send the full SHA of the commit whose lines the page shows, and no other one. Next to it, from 1024 px on, the page SHALL say what the button does. A page without that reason SHALL have no such button, with two exceptions: while an approval of this pull request runs, and while the moved head of a pull request that is still open waits for its review.
 
 #### Scenario: The recorded pull request
 
@@ -50,7 +50,7 @@ While an approval runs, the button SHALL be disabled and say so, and the page SH
 
 ### Requirement: After a success
 
-When GitHub has confirmed the approval and its page is open, the queue SHALL open at its top without the card. Below the main heading a message with the role `status` SHALL name the repository, the number and the commit. The focus SHALL be on the title of the card that followed the approved one; on the first card when the queue was not loaded before; and on the main heading when there is no such card or the queue cannot be loaded. The focus SHALL be set once. The message SHALL be gone when the user leaves the queue and comes back. When the user has left the page before the answer, no page SHALL open by itself, and the card SHALL be gone from the queue.
+When GitHub has confirmed the approval and its page is open, the queue SHALL open at its top without the card. Below the main heading a message with the role `status` SHALL name the repository, the number and the commit. The focus SHALL be on the title of the card that followed the approved one; on the first card when the queue was not loaded before; and on the main heading when there is no such card, or when the queue was not loaded before and cannot be loaded now. A loaded queue that cannot be loaded again SHALL keep the rule of the following card. The focus SHALL be set once. The message SHALL be gone when the user leaves the queue and comes back. When the user has left the page before the answer, no page SHALL open by itself, and the card SHALL be gone from the queue.
 
 #### Scenario: The recorded pull request
 
@@ -88,6 +88,14 @@ When GitHub has confirmed the approval and its page is open, the queue SHALL ope
 - GIVEN a loaded queue, and an API that stops answering right after the approval
 - WHEN the queue opens
 - THEN it says that the API does not answer, and the card is not there
+- AND the title of the card that followed it has the focus
+
+#### Scenario: The queue was never loaded and cannot be loaded
+
+- GIVEN a new tab with the page of a pull request, and an API that stops answering right after the approval
+- WHEN the queue opens
+- THEN it has the message of the approval and says that the API does not answer, and the main heading has the focus
+- AND the focus stays there when a later refresh brings cards
 
 #### Scenario: Message and page afterwards
 
@@ -104,7 +112,9 @@ When GitHub has confirmed the approval and its page is open, the queue SHALL ope
 
 ### Requirement: The head has moved
 
-When the page learns that the head is another commit than the one that was read, from a refusal `HEAD_MOVED` or from a refresh of the page, it SHALL name both commits and link to their difference on GitHub. The commit that was read is the one of the last attempt that was refused with `HEAD_MOVED`, otherwise the first one that this page showed with the reason "approval needed" since it was opened. The button SHALL name the new commit and stay disabled until the page shows the lines of a commit whose review has passed and that needs approval. When the review of the new commit has passed and it needs no approval, the button SHALL go and the notice SHALL stay.
+When the page learns that the head is another commit than the one that was read, from a refusal `HEAD_MOVED` or from a refresh of the page, it SHALL name both commits and link to their difference on GitHub. The commit that was read is the one of the last attempt that was refused with `HEAD_MOVED`, otherwise the first one that this page showed with the reason "approval needed" since it was opened. The button SHALL name the new commit and stay disabled until the page shows the lines of a commit whose review has passed and that needs approval. When the review of the new commit has passed and it needs no approval, the button SHALL go and the notice SHALL stay. When the answer is no longer an open pull request, because it was merged or closed or Docket does not know it any more, the button and the notice SHALL both go, whatever the review of the new commit is.
+
+After a refusal `HEAD_MOVED` the notice SHALL also say when the approval label is on the pull request, and when it is not known whether it is set, each with a link to the pull request on GitHub. While the repository has a failure, the text of the button is the one of "Approving waits for GitHub", and the notice SHALL stay.
 
 #### Scenario: Refused
 
@@ -137,7 +147,27 @@ When the page learns that the head is another commit than the one that was read,
 
 - GIVEN an API that answers `HEAD_MOVED` with `ACCESS_DENIED` and the label state `SET`
 - WHEN the user presses the button
-- THEN the notice also says that the approval label is on the pull request, with a link to it on GitHub
+- THEN the notice also says "The approval label is on the pull request.", and "Мітка схвалення є на pull request.", with the link "Check on GitHub", and "Перевірити на GitHub", to the pull request
+
+#### Scenario: Moved, and the label is not known
+
+- GIVEN an API that answers `HEAD_MOVED` with the head `3b279fe`, `GITHUB_NOT_ANSWERING` and the label state `NOT_KNOWN`
+- WHEN the user presses the button
+- THEN the notice names both commits and also says "It is not known whether the approval label is set.", and "Невідомо, чи поставлено мітку схвалення.", with the link "Check on GitHub", and "Перевірити на GitHub", to the pull request
+- AND the button "Approve commit 3b279fe" is disabled, and there is no "Try again"
+
+#### Scenario: Moved, and then merged or closed
+
+- GIVEN a page with the notice of the moved head and the disabled button "Approve commit 3b279fe"
+- WHEN a refresh brings the merged pull request with the head `3b279fe` and no review of it, and in another case the answer `ITEM_NOT_KNOWN`
+- THEN the page is the one of a merged pull request, and the one of an item that is not known
+- AND neither has a button to approve or the notice
+
+#### Scenario: Moved while GitHub does not answer
+
+- GIVEN a page with the notice of the moved head
+- WHEN a refresh brings the failure `GITHUB_NOT_ANSWERING` of the repository
+- THEN the button is disabled and says "Approving waits for GitHub", and the notice stays
 
 ### Requirement: Why it was not approved
 
