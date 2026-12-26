@@ -5,6 +5,8 @@ import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props
 import { useWaitingTimeText } from '@docket/entities/src/item/ui/use-waiting-time-text';
 import { WaitingCard } from '@docket/entities/src/item/ui/WaitingCard';
 
+import type { FocusedCard } from './use-approval-focus';
+
 import classes from './WaitingList.module.scss';
 
 export interface WaitingListProps {
@@ -12,6 +14,7 @@ export interface WaitingListProps {
   now: Date;
   isRepositoryShown: boolean;
   ItemLink: FC<ItemLinkProps>;
+  focusedCard: FocusedCard;
 }
 
 export const WaitingList: FC<WaitingListProps> = ({
@@ -19,6 +22,7 @@ export const WaitingList: FC<WaitingListProps> = ({
   now,
   isRepositoryShown,
   ItemLink,
+  focusedCard,
 }) => {
   const getWaitingTimeText = useWaitingTimeText();
 
@@ -30,6 +34,7 @@ export const WaitingList: FC<WaitingListProps> = ({
             ItemLink={ItemLink}
             isRepositoryShown={isRepositoryShown}
             item={item}
+            titleRef={item.url === focusedCard.url ? focusedCard.ref : undefined}
             waitingTime={getWaitingTimeText({ since: new Date(item.waitingSince), now })}
           />
         </li>

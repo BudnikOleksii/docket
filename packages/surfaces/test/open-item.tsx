@@ -1,11 +1,16 @@
 import { cleanup, screen } from '@testing-library/react';
 
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
-import type { ItemAnswer } from '@docket/core/src/ports/backend-api';
+import type { BackendApi, ItemAnswer } from '@docket/core/src/ports/backend-api';
 
 import { ItemScreen } from '../src/item/ui/ItemScreen';
 import { ItemLink } from './ItemLink';
 import { renderScreen } from './render-screen';
+
+/** For a page on which nobody approves. */
+export const neverApprove: BackendApi['approveItem'] = async () => {
+  throw new Error('nobody approves here');
+};
 
 /** Shows the page of this answer instead of the one that was shown before. */
 export const openItem = async (answer: ItemAnswer, locale: LocaleCode = 'en'): Promise<void> => {
@@ -16,10 +21,11 @@ export const openItem = async (answer: ItemAnswer, locale: LocaleCode = 'en'): P
       <ItemScreen
         ItemLink={ItemLink}
         QueueLink={({ children }) => <a href="/">{children}</a>}
-        backendApi={{ fetchItem: async () => answer }}
+        backendApi={{ fetchItem: async () => answer, approveItem: neverApprove }}
         number="230"
         owner="owner"
         repo="supertool"
+        onApproved={() => undefined}
       />
     ),
   });

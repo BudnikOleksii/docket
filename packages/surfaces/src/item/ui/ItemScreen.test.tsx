@@ -10,6 +10,7 @@ import type { BackendApi, ItemAnswer } from '@docket/core/src/ports/backend-api'
 import type { QueueLinkProps } from './ItemScreen';
 
 import { ItemLink } from '../../../test/ItemLink';
+import { neverApprove } from '../../../test/open-item';
 import {
   prepareFile,
   prepareItem,
@@ -41,6 +42,7 @@ interface OpenOptions {
   locale?: LocaleCode;
   number?: string;
   repo?: string;
+  approveItem?: BackendApi['approveItem'];
 }
 
 const openItem = async ({
@@ -48,6 +50,7 @@ const openItem = async ({
   locale = 'en',
   number = '229',
   repo = 'supertool',
+  approveItem = neverApprove,
 }: OpenOptions = {}) => {
   const fetchItem = vi.fn<BackendApi['fetchItem']>(async () => answer);
   await renderScreen({
@@ -56,10 +59,11 @@ const openItem = async ({
       <ItemScreen
         ItemLink={ItemLink}
         QueueLink={QueueLink}
-        backendApi={{ fetchItem }}
+        backendApi={{ fetchItem, approveItem }}
         number={number}
         owner="owner"
         repo={repo}
+        onApproved={() => undefined}
       />
     ),
   });
@@ -182,7 +186,7 @@ describe('the lines on risky paths', () => {
     expect(screen.getByText('Line 4:', { exact: false })).toHaveTextContent('Line 4: # Title');
     expect(screen.getByText(FIRST_LINE)).toBeVisible();
     expect(screen.getByText('test line')).not.toBeVisible();
-    expect(getMainText()).toMatch(/2 other files, 22 linesDiff on GitHub$/u);
+    expect(getMainText()).toMatch(/2 other files, 22 linesDiff on GitHubApprove commit/u);
     expect(screen.getByRole('link', { name: 'Diff on GitHub' })).toHaveAttribute('href', DIFF_URL);
 
     fireEvent.click(screen.getByRole('button', { name: 'Tests 2 files, 2 lines' }));
@@ -368,10 +372,14 @@ describe('the states', () => {
         <ItemScreen
           ItemLink={ItemLink}
           QueueLink={QueueLink}
-          backendApi={{ fetchItem: async () => new Promise(() => undefined) }}
+          backendApi={{
+            fetchItem: async () => new Promise(() => undefined),
+            approveItem: neverApprove,
+          }}
           number="229"
           owner="owner"
           repo="supertool"
+          onApproved={() => undefined}
         />
       ),
     });
@@ -390,10 +398,11 @@ describe('the states', () => {
         <ItemScreen
           ItemLink={ItemLink}
           QueueLink={QueueLink}
-          backendApi={{ fetchItem }}
+          backendApi={{ fetchItem, approveItem: neverApprove }}
           number="229"
           owner="owner"
           repo="supertool"
+          onApproved={() => undefined}
         />
       ),
     });
@@ -565,10 +574,14 @@ describe('a hidden character outside the diff', () => {
         <ItemScreen
           ItemLink={ItemLink}
           QueueLink={QueueLink}
-          backendApi={{ fetchItem: async () => new Promise(() => undefined) }}
+          backendApi={{
+            fetchItem: async () => new Promise(() => undefined),
+            approveItem: neverApprove,
+          }}
           number={'22\u200B9'}
           owner="owner"
           repo="supertool"
+          onApproved={() => undefined}
         />
       ),
     });

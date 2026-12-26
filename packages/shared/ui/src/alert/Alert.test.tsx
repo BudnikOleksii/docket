@@ -8,6 +8,7 @@ const TEXT = 'The API does not answer.';
 
 describe('Alert', () => {
   it.each([
+    { tone: 'success', role: 'status', otherRole: 'alert' },
     { tone: 'warning', role: 'status', otherRole: 'alert' },
     { tone: 'error', role: 'alert', otherRole: 'status' },
   ] as const)('tells assistive technology about the tone $tone as $role', (testCase) => {

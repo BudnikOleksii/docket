@@ -5,6 +5,7 @@ import { expect, fn } from 'storybook/test';
 import { Alert } from '@docket/ui/src/alert/Alert';
 
 const ACTION_LABEL = 'Try again';
+const TONE_COUNT = 3;
 
 const meta = {
   title: 'UI/Alert',
@@ -20,15 +21,18 @@ export const TonesLight: Story = {
   globals: { theme: 'light' },
   render: () => (
     <div style={{ display: 'grid', gap: 'var(--space-8)' }}>
+      <Alert tone="success">Approved.</Alert>
       <Alert tone="warning">The API does not answer. This is older data.</Alert>
       <Alert tone="error">The API does not answer.</Alert>
     </div>
   ),
   play: async ({ canvas }) => {
-    const warning = getComputedStyle(canvas.getByRole('status'));
-    const error = getComputedStyle(canvas.getByRole('alert'));
+    const colorList = [...canvas.getAllByRole('status'), canvas.getByRole('alert')].map(
+      (alert) => getComputedStyle(alert).backgroundColor,
+    );
 
-    await expect(warning.backgroundColor).not.toBe(error.backgroundColor);
+    await expect(colorList).toHaveLength(TONE_COUNT);
+    await expect(new Set(colorList).size).toBe(TONE_COUNT);
   },
 };
 

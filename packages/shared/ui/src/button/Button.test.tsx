@@ -50,4 +50,40 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Comment' })).toHaveAttribute('type', 'button');
     expect(screen.getByRole('button', { name: 'Approve' })).toHaveAttribute('type', 'submit');
   });
+
+  it.each([
+    { way: 'a click', act: (user: UserEvent) => user.click(screen.getByRole('button')) },
+    { way: 'Enter', act: (user: UserEvent) => user.keyboard('{Enter}') },
+    { way: 'Space', act: (user: UserEvent) => user.keyboard(' ') },
+  ])('does nothing for $way and keeps the focus with aria-disabled', async ({ act }) => {
+    const handleClick = vi.fn<() => void>();
+    const handleSubmit = vi.fn<() => void>();
+    render(
+      <form onSubmit={handleSubmit}>
+        <Button aria-disabled type="submit" variant="primary" onClick={handleClick}>
+          Approve
+        </Button>
+      </form>,
+    );
+    const button = screen.getByRole('button', { name: 'Approve' });
+    button.focus();
+    await act(userEvent.setup());
+
+    expect(handleClick).not.toHaveBeenCalled();
+    expect(handleSubmit).not.toHaveBeenCalled();
+    expect(button).toHaveFocus();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('does nothing for a click with aria-disabled as a text, which has the same look', async () => {
+    const handleClick = vi.fn<() => void>();
+    render(
+      <Button aria-disabled="true" variant="primary" onClick={handleClick}>
+        Approve
+      </Button>,
+    );
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Approve' }));
+
+    expect(handleClick).not.toHaveBeenCalled();
+  });
 });

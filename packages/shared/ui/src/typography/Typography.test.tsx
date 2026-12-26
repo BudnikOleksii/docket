@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { Typography } from './Typography';
 import classes from './Typography.module.scss';
@@ -29,5 +29,19 @@ describe('Typography', () => {
     render(<Typography variant={variant}>Docket</Typography>);
 
     expect(screen.getByText('Docket').tagName).toBe(tagName);
+  });
+
+  it('gives its element to a ref, so that it can take the focus', () => {
+    const handleRef = vi.fn<(element: HTMLElement | null) => void>();
+    render(
+      <Typography ref={handleRef} tabIndex={-1} variant="title">
+        Queue
+      </Typography>,
+    );
+    const heading = screen.getByRole('heading', { name: 'Queue' });
+    heading.focus();
+
+    expect(handleRef).toHaveBeenCalledExactlyOnceWith(heading);
+    expect(heading).toHaveFocus();
   });
 });

@@ -15,6 +15,7 @@
     "@docket/config": "workspace:*",
     "@docket/core": "workspace:*",
     "@docket/entities": "workspace:*",
+    "@docket/features": "workspace:*",
     "@docket/ui": "workspace:*",
     "@tanstack/react-query": "5.108.9",
     "react": "catalog:",

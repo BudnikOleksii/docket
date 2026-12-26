@@ -19,6 +19,13 @@ const OPTION_LIST = [
   /^Keep the first part as written:/u,
   /^Neither:/u,
 ];
+const APPROVE = 'Approve commit 0bf46d3';
+const DIFF = 'Diff on GitHub';
+const EXPLANATION = 'Marks this commit as approved on GitHub.';
+const WHOLE = 1;
+const WIDE = 1440;
+const PHONE = 412;
+const PAST_THE_END = 100_000;
 const BACK = 'Back to the queue';
 const LOW_WINDOW = { width: 1440, height: 400 };
 const QUEUE_SCROLL = 60;
@@ -74,6 +81,8 @@ const expectQueueAsBefore = async (page: Page): Promise<void> => {
   await expect.poll(async () => getScroll(page)).toBe(QUEUE_SCROLL);
   await expect(page.locator('html')).toHaveAttribute('data-skeletons', '0');
 };
+
+const getApproveButton = (page: Page): Locator => page.getByRole('button', { name: APPROVE });
 
 const getSection = (page: Page, name: string): Locator =>
   page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name }) });
@@ -297,4 +306,32 @@ WIDTH_LIST.forEach(({ width, contentWidth }) => {
 
     expect(box?.width).toBe(contentWidth);
   });
+});
+
+/** The page of #229, scrolled to its last text. */
+const openAtItsEnd = async (page: Page, width: number): Promise<void> => {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto(ITEM_PATH);
+  await expect(getApproveButton(page)).toBeInViewport({ ratio: WHOLE });
+
+  await page.getByRole('link', { name: DIFF }).scrollIntoViewIfNeeded();
+  await page.mouse.wheel(TOP, PAST_THE_END);
+  await expect(page.getByRole('link', { name: DIFF })).toBeInViewport({ ratio: WHOLE });
+};
+
+test('keeps the panel in view beside the diff until the end of #229', async ({ page }) => {
+  await openAtItsEnd(page, WIDE);
+
+  await expect(getApproveButton(page)).toBeInViewport({ ratio: WHOLE });
+  await expect(page.getByText(EXPLANATION)).toBeInViewport({ ratio: WHOLE });
+});
+
+test('has the last text of #229 above the bar on a phone', async ({ page }) => {
+  await openAtItsEnd(page, PHONE);
+  const link = await page.getByRole('link', { name: DIFF }).boundingBox();
+  const bar = await getApproveButton(page).locator('..').boundingBox();
+
+  expect((link?.y ?? NaN) + (link?.height ?? NaN)).toBeLessThanOrEqual(bar?.y ?? NaN);
+  await expect(getApproveButton(page)).toBeInViewport({ ratio: WHOLE });
+  await expect(page.getByText(EXPLANATION)).toBeHidden();
 });

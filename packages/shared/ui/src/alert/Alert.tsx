@@ -7,6 +7,7 @@ import { joinClassNames } from '../class-names/join-class-names';
 import classes from './Alert.module.scss';
 
 export const ALERT_TONE = {
+  Success: 'success',
   Warning: 'warning',
   Error: 'error',
 } as const;
@@ -19,6 +20,7 @@ export type AlertProps = PropsWithChildren<{
 }>;
 
 const ROLE_BY_TONE = {
+  [ALERT_TONE.Success]: 'status',
   [ALERT_TONE.Warning]: 'status',
   [ALERT_TONE.Error]: 'alert',
 } as const;

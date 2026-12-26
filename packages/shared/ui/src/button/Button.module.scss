@@ -18,7 +18,8 @@
   border: 1px solid;
   border-radius: var(--radius-medium);
 
-  &:disabled {
+  &:disabled,
+  &[aria-disabled="true"] {
     cursor: not-allowed;
 
     opacity: 0.5;
@@ -38,7 +39,7 @@
   background: transparent;
   border-color: var(--outline);
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled, [aria-disabled="true"]) {
     background: var(--surface-container);
   }
 }

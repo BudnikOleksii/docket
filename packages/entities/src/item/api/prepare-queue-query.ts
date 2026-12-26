@@ -11,9 +11,12 @@ interface PrepareQueueQueryOptions {
 
 const QUEUE_KEY = 'queue';
 
+/** Of the stored queue of every time zone. */
+export const QUEUE_KEY_START = [QUEUE_KEY];
+
 export const prepareQueueQuery = ({ backendApi, timeZone }: PrepareQueueQueryOptions) =>
   queryOptions({
-    queryKey: [QUEUE_KEY, timeZone],
+    queryKey: [...QUEUE_KEY_START, timeZone],
     queryFn: async ({ signal }) => backendApi.fetchQueue({ timeZone, signal }),
     // A queue that loads again has no height, so "back" could not lead to the same place.
     gcTime: Number.POSITIVE_INFINITY,

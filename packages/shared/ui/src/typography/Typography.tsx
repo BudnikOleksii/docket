@@ -1,4 +1,4 @@
-import type { FC, HTMLAttributes } from 'react';
+import type { FC, HTMLAttributes, RefCallback } from 'react';
 
 import { joinClassNames } from '../class-names/join-class-names';
 import classes from './Typography.module.scss';
@@ -19,6 +19,8 @@ export type TypographyElement = 'h1' | 'h2' | 'h3' | 'h4' | 'p' | 'span' | 'div'
 export interface TypographyProps extends HTMLAttributes<HTMLElement> {
   variant: TypographyVariant;
   as?: TypographyElement;
+  /** A function, because the element is not known here. */
+  ref?: RefCallback<HTMLElement>;
 }
 
 export const Typography: FC<TypographyProps> = ({ variant, as, className, ...props }) => {

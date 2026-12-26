@@ -2,7 +2,9 @@ import type { RequestListener, Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 import { createServer } from 'node:http';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { ApprovalRefusalDto } from '@docket/core/src/api-contract/types.gen';
 
 import { createBackendApi } from './create-backend-api';
 
@@ -151,5 +153,126 @@ describe('fetchItem', () => {
     await expect(
       createBackendApi({ baseUrl, timeLimitMs: SHORT_LIMIT_MS }).fetchItem(ITEM),
     ).rejects.toMatchObject({ name: 'TimeoutError' });
+  });
+});
+
+const HEAD_SHA = '0bf46d3116ff4eeddbb121e3c4e491e8f0200156';
+const REQUEST = { owner: 'owner', repo: 'demo', number: '5', headSha: HEAD_SHA };
+
+const prepareRefusal = (refusal: Partial<ApprovalRefusalDto>): ApprovalRefusalDto => ({
+  code: 'GITHUB_FAILED',
+  headSha: null,
+  labelState: 'NOT_SET',
+  gitHubFailureCode: null,
+  ...refusal,
+});
+
+const approveAt = async (statusCode: number, answer: string) => {
+  const requestList: unknown[] = [];
+  const baseUrl = await startServer((request, response) => {
+    const { method, url, headers } = request;
+    let body = '';
+    request.on('data', (chunk) => {
+      body += String(chunk);
+    });
+    request.on('end', () => {
+      requestList.push({
+        method,
+        url,
+        contentType: headers['content-type'],
+        mark: headers['x-docket-request'],
+        body: JSON.parse(body),
+      });
+      response.writeHead(statusCode, { 'Content-Type': 'application/json' });
+      response.end(answer);
+    });
+  });
+
+  return { requestList, promise: createBackendApi({ baseUrl }).approveItem(REQUEST) };
+};
+
+describe('approveItem', () => {
+  it('sends the full SHA once and returns the confirmation', async () => {
+    const { requestList, promise } = await approveAt(OK, JSON.stringify({ headSha: HEAD_SHA }));
+
+    expect(await promise).toEqual({ headSha: HEAD_SHA });
+    expect(requestList).toEqual([
+      {
+        method: 'POST',
+        url: '/api/items/owner/demo/5/approvals',
+        contentType: 'application/json',
+        mark: '1',
+        body: { headSha: HEAD_SHA },
+      },
+    ]);
+  });
+
+  it.each<{ statusCode: number; refusal: ApprovalRefusalDto }>([
+    {
+      statusCode: 404,
+      refusal: prepareRefusal({ code: 'ITEM_NOT_KNOWN', labelState: 'NOT_KNOWN' }),
+    },
+    { statusCode: 409, refusal: prepareRefusal({ code: 'HEAD_MOVED', headSha: 'abc' }) },
+    { statusCode: 409, refusal: prepareRefusal({ code: 'CLOSED' }) },
+    { statusCode: 409, refusal: prepareRefusal({ code: 'NOT_REVIEWED' }) },
+    { statusCode: 409, refusal: prepareRefusal({ code: 'NOTHING_TO_APPROVE' }) },
+    { statusCode: 409, refusal: prepareRefusal({ code: 'APPROVAL_NOT_VALID' }) },
+    { statusCode: 502, refusal: prepareRefusal({ gitHubFailureCode: 'TOKEN_REFUSED' }) },
+  ])('returns the refusal $refusal.code', async ({ statusCode, refusal }) => {
+    const { promise } = await approveAt(statusCode, JSON.stringify(refusal));
+
+    expect(await promise).toEqual(refusal);
+  });
+
+  it.each([
+    { statusCode: 400, answer: '{"statusCode":400}' },
+    { statusCode: 403, answer: '{"statusCode":403}' },
+    { statusCode: 500, answer: '{"statusCode":500}' },
+    { statusCode: 409, answer: '{"code":"SOMETHING_ELSE","labelState":"SET"}' },
+    { statusCode: 409, answer: '{"code":"CLOSED"}' },
+    { statusCode: 200, answer: '{}' },
+  ])('rejects for $statusCode with $answer', async ({ statusCode, answer }) => {
+    const { promise } = await approveAt(statusCode, answer);
+
+    await expect(promise).rejects.toBeDefined();
+  });
+
+  it('rejects when the connection breaks', async () => {
+    const baseUrl = await startServer((request) => {
+      request.socket.destroy();
+    });
+
+    await expect(createBackendApi({ baseUrl }).approveItem(REQUEST)).rejects.toBeDefined();
+  });
+});
+
+describe('the time limit of an approval', () => {
+  const DEFAULT_LIMIT_MS = 10_000;
+  const APPROVAL_LIMIT_MS = 60_000;
+
+  it('has a limit of its own', async () => {
+    const baseUrl = await startServer(() => undefined);
+    const backendApi = createBackendApi({ baseUrl, approvalTimeLimitMs: SHORT_LIMIT_MS });
+
+    await expect(backendApi.approveItem(REQUEST)).rejects.toMatchObject({ name: 'TimeoutError' });
+  });
+
+  it('waits 60 seconds, and every other request 10', async () => {
+    const setLimit = vi.spyOn(AbortSignal, 'timeout');
+    const baseUrl = await startServer((_request, response) => {
+      response.writeHead(OK, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify({ headSha: HEAD_SHA }));
+    });
+    const backendApi = createBackendApi({ baseUrl });
+    await backendApi.approveItem(REQUEST);
+    await backendApi.fetchItem(REQUEST);
+    await backendApi.fetchQueue({ timeZone: TIME_ZONE });
+
+    expect(setLimit.mock.calls).toEqual([
+      [APPROVAL_LIMIT_MS],
+      [DEFAULT_LIMIT_MS],
+      [DEFAULT_LIMIT_MS],
+    ]);
+    setLimit.mockRestore();
   });
 });

@@ -1,19 +1,33 @@
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
 
 import enHomePage from '../../messages/en/home-page.json';
+import enItemApprove from '../../messages/en/item-approve.json';
 import enItemPage from '../../messages/en/item-page.json';
 import enItem from '../../messages/en/item.json';
 import enQueue from '../../messages/en/queue.json';
 import ukHomePage from '../../messages/uk/home-page.json';
+import ukItemApprove from '../../messages/uk/item-approve.json';
 import ukItemPage from '../../messages/uk/item-page.json';
 import ukItem from '../../messages/uk/item.json';
 import ukQueue from '../../messages/uk/queue.json';
 
-const EN_MESSAGES = { homePage: enHomePage, item: enItem, itemPage: enItemPage, queue: enQueue };
+const EN_MESSAGES = {
+  homePage: enHomePage,
+  item: enItem,
+  itemApprove: enItemApprove,
+  itemPage: enItemPage,
+  queue: enQueue,
+};
 
 export type Messages = typeof EN_MESSAGES;
 
 export const MESSAGES_BY_LOCALE: Record<LocaleCode, Messages> = {
   en: EN_MESSAGES,
-  uk: { homePage: ukHomePage, item: ukItem, itemPage: ukItemPage, queue: ukQueue },
+  uk: {
+    homePage: ukHomePage,
+    item: ukItem,
+    itemApprove: ukItemApprove,
+    itemPage: ukItemPage,
+    queue: ukQueue,
+  },
 };

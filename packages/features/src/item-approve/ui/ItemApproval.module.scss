@@ -1,0 +1,24 @@
+.button.button {
+  width: 100%;
+}
+
+.sha {
+  font-family: var(--font-mono);
+  font-size: var(--code-size-in-text);
+}
+
+.muted {
+  color: var(--on-surface-variant);
+}
+
+.lines {
+  display: grid;
+
+  gap: var(--space-4);
+
+  overflow-wrap: anywhere;
+
+  a {
+    color: inherit;
+  }
+}

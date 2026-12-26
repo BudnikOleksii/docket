@@ -1,4 +1,4 @@
-import type { ComponentProps, FC } from 'react';
+import type { ComponentProps, FC, MouseEventHandler } from 'react';
 
 import type { ObjectValuesUnion } from '@docket/core/src/primitives/utility-types/object-values-union';
 
@@ -17,11 +17,25 @@ type LinkElementProps = ComponentProps<'a'> & { href: string };
 
 export type ButtonProps = { variant: ButtonVariant } & (ButtonElementProps | LinkElementProps);
 
+const handleDisabledClick: MouseEventHandler = (event) => {
+  event.preventDefault();
+};
+
+/** With `aria-disabled` it does nothing and keeps the focus, which `disabled` would take from it. */
 export const Button: FC<ButtonProps> = ({ variant, className, ...props }) => {
   const buttonClassName = joinClassNames(classes['button'], classes[variant], className);
 
   if (props.href === undefined) {
-    return <button {...props} className={buttonClassName} type={props.type ?? 'button'} />;
+    const isDisabledWithFocus = `${props['aria-disabled']}` === 'true';
+
+    return (
+      <button
+        {...props}
+        className={buttonClassName}
+        type={props.type ?? 'button'}
+        onClick={isDisabledWithFocus ? handleDisabledClick : props.onClick}
+      />
+    );
   }
 
   return <a {...props} className={buttonClassName} />;

@@ -10,6 +10,7 @@ import { getSupportedLocale } from '@docket/config/src/i18n/locales';
 
 import { MESSAGES_BY_LOCALE } from './i18n/messages';
 import { getScrollKey } from './navigation/get-scroll-key';
+import { setQueuePlace } from './navigation/queue-place';
 import { routeTree } from './routeTree.gen';
 
 const router = createRouter({
@@ -18,6 +19,8 @@ const router = createRouter({
   scrollRestoration: true,
   getScrollRestorationKey: getScrollKey,
 });
+
+setQueuePlace(router.history.location.state.queuePlace);
 
 declare module '@tanstack/react-router' {
   interface Register {
