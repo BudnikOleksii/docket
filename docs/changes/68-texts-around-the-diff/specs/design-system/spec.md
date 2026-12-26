@@ -51,7 +51,9 @@ A text that did not come from Docket itself, outside a diff, SHALL show each hid
 
 ### Requirement: Hidden characters in Markdown
 
-A line and a text of Markdown SHALL show the marks of "Hidden characters in a text" in every part of the text that they show: paragraphs, items, quotes, bold, italic, code, code blocks, head and body cells of tables, headings, the words of a link, the description of an image, HTML that is shown as text, and an address that is refused and shown as text. The address that a link opens SHALL NOT change. A hidden character SHALL count as something to show also where Markdown leaves out white space: at the edges of a heading, also of one that is underlined, and in a text, a heading, a head cell or the words of a link that has nothing else. U+000D without U+000A SHALL be a mark and not a line break. A table in which a hidden character would be left out, because it stands before the head row or in a cell that the head does not have, SHALL be shown as lines of a paragraph, with its pipes and the marks, and not as a table.
+A line and a text of Markdown SHALL show the marks of "Hidden characters in a text" in every part of the text that they show: paragraphs, items, quotes, bold, italic, code, code blocks, head and body cells of tables, headings, the words of a link, the description of an image, HTML that is shown as text, and an address that is refused and shown as text. The address that a link opens SHALL NOT change. A text, a head cell and the words of a link that have only a hidden character SHALL count as something to show.
+
+When reading as Markdown would not show every hidden character of a line or a text, for example one in the title of a link, in an address behind other words, in the language of a code block, at the edge of a heading, in a cell that the head of the table does not have, or a U+000D without U+000A, the whole line or text SHALL be shown as it is written instead: without Markdown and without a link, with its spaces and line breaks, and with a mark for each hidden character. Long words in it SHALL wrap.
 
 #### Scenario: Every place in a text
 
@@ -62,11 +64,17 @@ A line and a text of Markdown SHALL show the marks of "Hidden characters in a te
 
 #### Scenario: Addresses with a hidden character
 
-- GIVEN the lines `[a](docs/`, U+202E, `f.md)`; `https://a.example/x`, U+200B, `y`; and `[b](https://a.example/x`, U+200B, `y)`
+- GIVEN the lines `[a](docs/`, U+202E, `f.md)` and `https://a.example/x`, U+200B, `y`
 - WHEN they are shown
 - THEN the first is text as it is written, with the mark "U+202E"
-- AND the second is a link whose words have the mark "U+200B", and the third a link "b"
-- AND both links open `https://a.example/x%E2%80%8By`
+- AND the second is a link to `https://a.example/x%E2%80%8By`, whose words have the mark "U+200B"
+
+#### Scenario: Line that would lose a hidden character
+
+- GIVEN the lines `**c** [b](https://a.example/x`, U+200B, `y)`; `**c** [](https://a.example/x`, U+200B, `y)`; and `**c** [a](https://a.example "t`, U+200B, `")`
+- WHEN each is shown, with links and without links
+- THEN each is text exactly as it is written, also its asterisks and brackets, with the mark "U+200B" in the place of the character
+- AND there is no link and nothing is bold
 
 #### Scenario: Line without links and with marks
 
@@ -76,43 +84,46 @@ A line and a text of Markdown SHALL show the marks of "Hidden characters in a te
 
 #### Scenario: Line breaks of a report
 
-- GIVEN a text of two paragraphs, the first with two lines, a list and a code block, once with U+000A and once with U+000D and U+000A as the line break
+- GIVEN a text of two paragraphs, the first with two lines, a list, a code block and a table, once with U+000A and once with U+000D and U+000A as the line break
 - WHEN both are shown
 - THEN both have the same elements and texts, and no mark
 
 #### Scenario: A lone U+000D
 
-- GIVEN the line and the text `a`, U+000D, `b`
+- GIVEN the line and the text `a`, U+000D, `b **c**`
 - WHEN each is shown
-- THEN each reads "aU+000Db" with the code in a mark, on one line
+- THEN each reads "aU+000Db **c**" with the code in a mark, on one line, and nothing is bold
 
 #### Scenario: Only a hidden character
 
-- GIVEN the texts U+FEFF, `# ` with U+FEFF, and U+FEFF with a next line `---`, a table whose head cell has only U+FEFF, and the link `[`, U+FEFF, `](https://a.example/x)`
+- GIVEN the text U+FEFF, a table whose head cell has only U+FEFF, and the link `[`, U+FEFF, `](https://a.example/x)`
 - WHEN each is shown
-- THEN each has the mark "U+FEFF": in a paragraph, in a heading, in an underlined heading, in a head cell and as the words of the link
+- THEN each has the mark "U+FEFF": in a paragraph, in a head cell and as the words of the link
 
-#### Scenario: Edges of a heading
+#### Scenario: Heading that would lose a hidden character
 
-- GIVEN the heading `# `, U+FEFF, `a`, U+000B, and the heading U+FEFF, `a`, U+000B with a next line `===`
+- GIVEN the texts `# ` with U+FEFF; U+FEFF with a next line `---`; `# `, U+FEFF, `a`, U+000B; and U+FEFF, `a`, U+000B with a next line `===`
 - WHEN each is shown
-- THEN each is a heading that reads "U+FEFFaU+000B", each code in a mark
+- THEN each is text as it is written, with its `# ` or its next line, and a mark in the place of each hidden character
+- AND there is no heading and no dividing line
 
 #### Scenario: Table that would lose a hidden character
 
-- GIVEN three texts: U+000D, `| a | b |` with a next line `|---|---|`; U+000D, `a | b` with a next line `---|---`; and a table with two columns whose body row is `| 1 | 2 |` with U+FEFF behind it
+- GIVEN a text with the line `**x**`, directly below it a table with two columns whose body row is `| 1 | 2 |` with U+FEFF behind it; and a text with `**x**`, an empty line, and U+000D before the head row of such a table
 - WHEN each is shown
-- THEN each is a paragraph with all its lines and pipes, with the mark "U+000D" at its start or the mark "U+FEFF" at its end, and there is no table
+- THEN the whole text is as it is written, with its asterisks, pipes and line breaks, and with the mark "U+FEFF" or "U+000D" in its place
+- AND there is no table, and nothing is bold
 
-#### Scenario: Table with the line breaks of a report
+#### Scenario: Address, title and language with a hidden character
 
-- GIVEN a table with two columns and one body row, whose lines end with U+000D and U+000A
-- WHEN it is shown
-- THEN it is a table without a mark
+- GIVEN three texts, each with a first paragraph `**x**`: one with `[b](https://a.example/x`, U+200B, `y)`, one with `[a](https://a.example "t`, U+200B, `")`, and one with a code block whose language is `js` with U+200B
+- WHEN each is shown
+- THEN each whole text is as it is written, with the mark "U+200B" and its line breaks
+- AND there is no link and no code block
 
 #### Scenario: Look of the marks in Markdown
 
-- GIVEN a line and a text with marks in each place, next to a word of 200 characters with a mark in it, in a container 380 px wide
+- GIVEN a line and a text with marks in each place, and a line and a text that are shown as they are written, each next to a word of 200 characters with a mark in it, in a container 380 px wide
 - WHEN they are shown in each theme
 - THEN each mark has a visible border, and nothing but the content of a code block or a table is wider than the container
 
@@ -143,7 +154,7 @@ An item list SHALL show each item with its id, its text, a badge with its status
 
 ### Requirement: Line of Markdown
 
-A line of Markdown SHALL show bold, italic and code as such, also inside each other and inside the text of a link. A link and a bare address SHALL be a link only when the address is an absolute `http` or `https` one. An image SHALL be a link to its address with its description as the text, under the same rule, and SHALL NOT be loaded. An image inside a link SHALL be only its description. A link or an image without a text SHALL show its address. Everything else, also HTML and a link with another address, SHALL be shown as text exactly as it is written, except that a backslash before a mark of Markdown is left out and that a hidden character is shown as "Hidden characters in Markdown" says. A long word or address SHALL wrap. The caller MAY ask for a line without links, for a place that is a link itself: what would be a link SHALL then be the same words as plain text, with their marks, and everything else SHALL stay as it is.
+A line of Markdown SHALL show bold, italic and code as such, also inside each other and inside the text of a link. A link and a bare address SHALL be a link only when the address is an absolute `http` or `https` one. An image SHALL be a link to its address with its description as the text, under the same rule, and SHALL NOT be loaded. An image inside a link SHALL be only its description. A link or an image without a text SHALL show its address. Everything else, also HTML and a link with another address, SHALL be shown as text exactly as it is written, except that a backslash before a mark of Markdown is left out and that a hidden character is shown as "Hidden characters in Markdown" says. A line that would lose a hidden character SHALL be shown as it is written, as the same requirement says. A long word or address SHALL wrap. The caller MAY ask for a line without links, for a place that is a link itself: what would be a link SHALL then be the same words as plain text, with their marks, and everything else SHALL stay as it is.
 
 #### Scenario: Marks in a line
 
@@ -192,7 +203,7 @@ A line of Markdown SHALL show bold, italic and code as such, also inside each ot
 
 ### Requirement: Text of Markdown
 
-A whole Markdown text SHALL show its paragraphs, bullet and numbered lists, nested lists, quotes, code blocks, tables, dividing lines and headings as such, except a table that "Hidden characters in Markdown" shows as a paragraph. A numbered list SHALL start with its own first number. A new line inside a paragraph SHALL be a line break, as in a comment on GitHub. Inside a paragraph, an item, a heading and a cell the rules of "Line of Markdown" SHALL hold. HTML and every other construct without a rule SHALL be shown as text as it is written, with the marks of "Hidden characters in Markdown", and an image SHALL NOT be loaded. A text that is empty or has only white space that is not a hidden character SHALL show nothing.
+A whole Markdown text SHALL show its paragraphs, bullet and numbered lists, nested lists, quotes, code blocks, tables, dividing lines and headings as such. A text that would lose a hidden character SHALL be shown as it is written instead, as "Hidden characters in Markdown" says. A numbered list SHALL start with its own first number. A new line inside a paragraph SHALL be a line break, as in a comment on GitHub. Inside a paragraph, an item, a heading and a cell the rules of "Line of Markdown" SHALL hold. HTML and every other construct without a rule SHALL be shown as text as it is written, with the marks of "Hidden characters in Markdown", and an image SHALL NOT be loaded. A text that is empty or has only white space that is not a hidden character SHALL show nothing.
 
 #### Scenario: Recorded report
 

@@ -13,12 +13,15 @@ Rule and mark (`packages/shared/ui/src/hidden-characters/`)
 
 Markdown (`packages/shared/ui/src/markdown-line/`, `markdown-text/`)
 
-- [ ] Test first (`MarkdownLine.test.tsx`): marks in text, bold, italic, code, words of a link, description of an image, HTML and a refused address; the two links with U+200B and their unchanged `href`; the line without links. Then `MarkdownTokens` and `MarkdownLink`.
+- [ ] Test first (`MarkdownLine.test.tsx`): marks in text, bold, italic, code, words of a link, description of an image, HTML and a refused address; the bare address with U+200B and its unchanged `href`; the line without links. Then `MarkdownTokens` and `MarkdownLink`.
 - [ ] Test first (`MarkdownText.test.tsx`): the scenario "Every place in a text". Then `MarkdownBlocks`.
-- [ ] Test first, for the line and for the text: a lone U+000D is a mark; a text with U+000D and U+000A gives the same HTML as the one with U+000A. Then the function that reads Markdown without the replacement of `marked`.
-- [ ] Test first: the scenarios "Only a hidden character" and "Edges of a heading", for a heading with `#` and for an underlined one, with the level of such a heading. Then the tokenizer methods `heading` and `lheading` and the checks that use `trim()`. The existing tests of an empty text, an empty heading and an empty head cell stay green unchanged.
-- [ ] Test first: the scenarios "Table that would lose a hidden character" and "Table with the line breaks of a report". Then the tokenizer method `table`.
-- [ ] A table-driven test for the function that reads Markdown: the forms of blocks that `design.md` counts (paragraph, both headings, items, quote, code, head and body rows and cells, HTML), each with U+FEFF, U+000B, U+000C and U+000D at both edges, alone, in a quote and in a list. No hidden character is lost. A U+000D before a line break is written as U+000D and U+000A there, so it is a line break and not counted.
+- [ ] Test first: the scenario "Only a hidden character", for the text, the head cell and the words of a link. Then `check-has-text.ts`, `check-is-shown.ts`, `MarkdownTable` and the `trimEnd()` in `MarkdownBlocks` ask the shared rule. The existing tests of an empty text, an empty heading and an empty head cell stay green unchanged.
+- [ ] Test first, for the tokens of a line: the check of `design.md`, "Markdown that would lose a hidden character". Lost: a lone U+000D, and U+202E in the title of a link, in the address behind other words and in the address of a link without a text. Not lost: U+200B in a bare address, in the words of a link, in a refused address and in code; "⚠️" in a title. Then the function.
+- [ ] Test first (`MarkdownLine.test.tsx`): the scenarios "Line that would lose a hidden character" and "A lone U+000D", also with `isWithoutLinks`. Then the text as written in `MarkdownLine`, with its style.
+- [ ] Test first, for the blocks: lost are U+FEFF at the edge of both kinds of heading, U+FEFF in a cell that the head does not have, U+200B in the language of a code block. Then the function, which uses the one for a line.
+- [ ] Test first (`MarkdownText.test.tsx`): the scenarios "Heading that would lose a hidden character", "Table that would lose a hidden character", "Address, title and language with a hidden character" and "A lone U+000D". Then the text as written in `MarkdownText`.
+- [ ] Test (`MarkdownText.test.tsx`): the scenario "Line breaks of a report", with a table: U+000D with U+000A gives the same HTML as U+000A and never the text as written.
+- [ ] A table-driven test of both components: paragraph, both headings, item, quote, code, code block, head and body cell, HTML and bold, each with U+FEFF, U+000B, U+000C, U+000D, U+2028, U+2029 and U+200B at both edges and in the middle. The marks on the page are the hidden characters of the text, in its order. A U+000D before U+000A is a line break and not counted.
 
 List of items (`packages/shared/ui/src/item-list/`)
 
@@ -41,16 +44,16 @@ Pages (`packages/surfaces/src/item/`)
 
 Stories (`apps/storybook/src/stories/`)
 
-- [ ] `MarkdownLine.stories.tsx` and `MarkdownText.stories.tsx`: a story with marks in each place, light and dark. In `play`: each mark has a visible border; Hebrew words around a U+202E stand from left to right in their stored order (compare the rectangles, as in `DiffFile.stories.tsx`); with a long word that has marks nothing gets wider than the container. No axe violation.
+- [ ] `MarkdownLine.stories.tsx` and `MarkdownText.stories.tsx`: a story with marks in each place, light and dark. One more story of each shows a text as written, with a line break, a long word and marks. In `play`: each mark has a visible border; Hebrew words around a U+202E stand from left to right in their stored order (compare the rectangles, as in `DiffFile.stories.tsx`); with a long word that has marks nothing gets wider than the container. No axe violation.
 
 Browser (`apps/e2e`)
 
 - [ ] `item.spec.ts`: the title of the tab for `/owner/super%E2%80%AEtool/229`. Then the route in `apps/web` with the function from `surfaces`. Run this spec by itself.
 - [ ] Run `queue-look.spec.ts` and `item-look.spec.ts`, each by itself: no picture changes. The only hidden character in the recorded files is in the body of #165, which no screen shows.
-- [ ] Visual QA (`docs/ai/knowledge/visual-qa.md`) in both themes, both languages and at 1440 and 412 px, with mocked answers: the queue with marks in a card, a row, a question and an open quiet line; the page of a stopped story with marks in the title, a deviation and a report with a code block and a table. In each: axe has no violation and nothing scrolls sideways, also with a title of many marks in a row. Hand the result over for the PR body.
+- [ ] Visual QA (`docs/ai/knowledge/visual-qa.md`) in both themes, both languages and at 1440 and 412 px, with mocked answers: the queue with marks in a card, a row, a question and an open quiet line; the page of a stopped story with marks in the title, a deviation and a report with a code block and a table; and the same page with a report that is shown as written, with a table and a long word. In each: axe has no violation and nothing scrolls sideways, also with a title of many marks in a row. Hand the result over for the PR body.
 
 Documents and proof
 
-- [ ] Update `packages/shared/ui/AGENTS.md` (where the rule and `MarkedText` are, the two readers, how Markdown is read), `packages/entities/AGENTS.md` (a text from GitHub goes through `MarkedText`) and `packages/surfaces/AGENTS.md` if it says something that is no longer true. Name them in the `Knowledge delta:` line of the PR body.
+- [ ] Update `packages/shared/ui/AGENTS.md` (where the rule and `MarkedText` are, the two readers, when a line or a text of Markdown is shown as it is written, and that the lexer of `marked` stays unchanged), `packages/entities/AGENTS.md` (a text from GitHub goes through `MarkedText`) and `packages/surfaces/AGENTS.md` if it says something that is no longer true. Name them in the `Knowledge delta:` line of the PR body.
 - [ ] Archive (`docs/sdd/spec.md` §9.3): apply the deltas to `design-system`, `item` and `queue`, then move this folder to `docs/changes/archive/<YYYY-MM-DD>-texts-around-the-diff/`.
 - [ ] Gates: `pnpm turbo run test --filter=@docket/ui --force` and the same for `entities`, `surfaces` and `storybook`; `pnpm i18n:parity`; then `pnpm gates` green on the last commit; hand its last line over for the PR body.

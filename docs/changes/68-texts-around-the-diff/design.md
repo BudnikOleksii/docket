@@ -16,21 +16,29 @@ The property needs the flag `v`. The browsers of today have it, but the compiler
 
 The marks are made after Markdown is read, on the texts of the tokens. Replacing characters before that would change where a bare address ends and what a link opens. Every place that returns `token.text` or `token.raw` goes through `MarkedText`: `MarkdownTokens` (text, escape, codespan, image, the default), `MarkdownLink` (`raw`), and `MarkdownBlocks` (code, the default).
 
-`marked` 18.4.4 loses hidden characters in three places:
+`marked` stays as it is: Docket calls `Lexer.lexInline` and `Lexer.lex` as today and replaces no part of them (owner comment `C1`).
 
-- `Lexer.lex` and `Lexer.lexInline` turn a lone U+000D into a line break. Its public methods `blockTokens` and `inlineTokens` do not. So Docket replaces U+000D with U+000A by U+000A itself, calls `blockTokens` and then `inlineTokens` for each entry of `inlineQueue`, with `state.inRawBlock` set to `false` before each, which is what `lex` does. One function in `markdown-line` or next to it does it for the line and for the text.
-- Both tokenizers of a heading, `heading` (`# a`) and `lheading` (underlined with `===` or `---`), call `trim()`, and for JavaScript U+FEFF, U+000B and U+000C are white space. A `Tokenizer` of its own takes only spaces, tabs and line breaks off in both. The rest of the two methods stays: the closing `#` of the first, the indentation of the next lines in the second.
-- `table` takes a U+000D off that stands before the head row, and drops the cells of a row that are more than the head has. In `| 1 | 2 |` with U+FEFF behind it, this character is such a cell. The same `Tokenizer` compares the hidden characters of the token's `raw` with those of its cells, by the rule for a text. If one is missing, it returns `undefined`, and `marked` reads the lines as a paragraph. So the reader sees the mark and every cell. Any other table stays as it is, also one with too many cells and no hidden character in them.
+## Markdown that would lose a hidden character
 
-A prototype with these three corrections lost no hidden character in 2,000,000 random texts and in 252 fixed ones (21 forms of blocks, each alone, in a quote and in a list, with U+FEFF, U+000B, U+000C and U+000D at both edges). Texts without a hidden character gave the same tokens as `Lexer.lex`. The fixed ones become a test of the package, so that an update of `marked` cannot bring a loss back.
+`marked` 18.4.4 loses some hidden characters: it turns a lone U+000D into a line break, takes U+FEFF, U+000B and U+000C off the edges of a heading, and drops the cells of a row that are more than the head has. Others are read but not shown by Docket: in the title of a link, in the address behind other words, in the language of a code block, in the label of a reference. For all of them there is one rule and no list of cases: the whole text is shown as it is written.
 
-A replaced `lheading` or `table` turns off a shortcut of `marked` for long items: one list item with 16,000 lines took 0.8 seconds instead of 0.02. Other texts of 60,000 characters took as long as before. This is accepted.
+1. Take the hidden characters of the original text, by the rule for a text. If there are none, show Markdown as today; nothing else is checked.
+2. Read the text with the unchanged lexer. Collect the hidden characters of the strings that the components would show, by the same rule, in their order.
+3. If the two lists are equal, show Markdown with marks. If not, show the original text through `MarkedText`.
 
-U+000D followed by U+000A behind the head row is a line break as everywhere else (behaviour 3 of the story): the table stays a table and has no mark.
+Step 1 takes the original text and not `token.raw`: there `marked` has already replaced U+000D. Step 2 takes only what is shown, and not every field of a token: `href`, `title` and `lang` hold characters that nobody sees. The lists are compared in their order and not by their length, so a character that is shown twice cannot hide a loss.
 
-The same `trim()` stands in Docket: `check-has-text.ts`, `check-is-shown.ts`, the empty head cell in `MarkdownTable`, and `trimEnd()` in `MarkdownBlocks`. There a hidden character is something to show. Ask the shared rule and do not write a second list.
+Step 2 is a function next to each component (`markdown-line` for the tokens of a line, `markdown-text` for the blocks, which uses the first one). It decides with the helpers that the components use (`getWebAddress`, `checkHasText`, `checkIsShown`), and the two must agree. A table-driven test renders each form of block with a hidden character at both edges and in the middle, and compares the marks on the page with the hidden characters of the text. So neither a change of a component nor an update of `marked` can bring a silent loss.
 
-What is not shown today stays so and needs no mark: the title of a link, the address behind the words of a link, the language of a code block, and the cells that a row has more than the head, as long as they have no hidden character.
+**Addresses.** `[b](https://a.example/x`, U+200B, `y)` shows only "b", and `[](…)` with this address shows it with `%E2%80%8B`. In both the character would not be seen, so the text is shown as written and has no link. `C1` makes no exception for an address. A bare address keeps its link, because its words show the mark; the address that it opens does not change.
+
+**White space of Docket.** `check-has-text.ts`, `check-is-shown.ts` and the empty head cell in `MarkdownTable` use `trim()`, and `MarkdownBlocks` uses `trimEnd()`. For JavaScript U+FEFF, U+000B, U+000C, U+2028 and U+2029 are white space. These places ask the shared rule: a hidden character is something to show and is not cut off. So a text, a head cell or the words of a link that have only U+FEFF stay Markdown with a mark. Only what `marked` itself drops leads to the text as written.
+
+**Look of the text as written.** It keeps spaces and line breaks (`white-space: pre-wrap`, as `.raw`; the `pre-line` of `.text` would collapse spaces) and wraps long words. U+000D with U+000A is written as U+000A, so no U+000D reaches the page. In `MarkdownLine` it is a `span`, because the element around a line belongs to the caller; in `MarkdownText` it is one paragraph inside the element with the class `text`. It has no link, no heading and no other element of Markdown, also with `isWithoutLinks`.
+
+**Accepted.** Markdown can split a whole emoji: `*`, U+FE0F, U+20E3, ` a*` is italic, and its U+FE0F then gets a mark. If such a text also has another hidden character, the lists differ and it is shown as written. Nothing is lost in either case.
+
+Without a hidden character in it, what is not shown today stays so: the title of a link, the address behind its words, the language of a code block, and the cells that a row has more than the head.
 
 ## Values inside a message
 
