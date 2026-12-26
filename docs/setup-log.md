@@ -401,7 +401,7 @@ What it showed:
 | Category | Finding |
 |---|---|
 | story | The list of deviations is also empty when Docket did not read the comments: an issue with neither a waiting label nor an open pull request. The answer does not tell the two apart. The code review found it; #53 now asks for a text that does not claim more than Docket knows. |
-| role | The code reviewer notes that about 20 new comments in the code go against `.claude/rules/javascript.md`, and that `main` has about 90 of the same kind in the API. In D1 to D5 forbidden comments were must-fix findings, here a nit. The owner has to settle the rule. |
+| role | The code reviewer notes that about 20 new comments in the code go against `.claude/rules/javascript.md`, and that `main` has about 90 of the same kind in the API. In D1 to D5 forbidden comments were must-fix findings, here a nit. The owner settled it on 2026-12-26 ([D-06](decisions.md)). |
 | environment | One integration test of the live queue failed once under load and passed 8 of 8 runs alone. The role names it in the PR body, and that its first push went out before the rerun. |
 
 Candidates for a story: the integration tests of the API can fail on a loaded machine, probably through the connection timeout of two seconds, and the log hides the cause.
@@ -493,6 +493,7 @@ What had to be edited in a file taken from supertool while the skeleton was buil
 | 2026-12-25 | `e2e-run.test.mjs` | An own file with the tests that were in `pre-push.test.mjs`. | supertool moved them out of that file, and its new file tests options that Docket does not have. |
 | 2026-12-25 | `afk.config.json` | `envExamplePaths` is `apps/api/.env.example`; `.mcp.json` is a risky path. | afk no longer needs the root `.env.example`. The finding of 2026-12-24 is closed. The file stays until the owner removes it. |
 | 2026-12-25 | `playwright-cli` | `pnpm playwright-cli` runs the CLI of the pinned Playwright. | Closes the finding of the trial story: the command was not installed. |
+| 2026-12-26 | `.claude/rules/javascript.md` | A comment may give a reason, a limit, the meaning of a value or a guarantee; one that says what the code does stays forbidden. | The owner decided it ([D-06](decisions.md)); supertool still forbids every comment. |
 
 ## Stack notes
 
