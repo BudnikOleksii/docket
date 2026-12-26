@@ -1,4 +1,5 @@
 import type {
+  AgentCommentDto,
   CheckedRepositoryDto,
   ItemNotKnownDto,
   ItemResponseDto,
@@ -104,7 +105,18 @@ export const prepareMergedItem = (
   ...item,
 });
 
-export const prepareOpenIssue = (): OpenIssueResponseDto => ({
+export const COMMENT_URL = 'https://github.com/owner/supertool/issues/230#issuecomment-2';
+
+export const prepareAgentComment = (text = 'The whole comment.'): AgentCommentDto => ({
+  text,
+  createdAt: '2026-12-24T12:41:38Z',
+  url: COMMENT_URL,
+});
+
+/** It does not wait, and nothing was found for it. */
+export const prepareOpenIssue = (
+  issue: Partial<OpenIssueResponseDto> = {},
+): OpenIssueResponseDto => ({
   state: 'OPEN_ISSUE',
   repository: prepareRepository(),
   number: 230,
@@ -115,6 +127,7 @@ export const prepareOpenIssue = (): OpenIssueResponseDto => ({
   pullRequest: null,
   deviationList: [],
   agentComment: null,
+  ...issue,
 });
 
 export const prepareNotKnown = (repository: CheckedRepositoryDto | null): ItemNotKnownDto => ({

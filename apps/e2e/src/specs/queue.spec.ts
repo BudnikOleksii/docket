@@ -8,7 +8,7 @@ const QUIET_LINE_NAME = '2 quiet merges';
 const FIRST_QUIET_TITLE = 'docs(sdd): add stories 15 to 19 to the pilot backlog';
 const SECOND_QUIET_TITLE = 'test(api): check the seed data files in the build output';
 const STOPPED_DETAIL =
-  "The import screen reads well on a phone · “This story waits for the owner's decision on `A2`.”";
+  "The import screen reads well on a phone · “This story waits for the owner's decision on A2.”";
 const FALLBACK_TIME_ZONE = 'UTC';
 const NO_ANIMATION = 0;
 const REFRESH_INTERVAL_MS = 60_000;
@@ -49,7 +49,9 @@ test('shows the recorded items that wait, above the merged ones', async ({ page 
   ).toHaveAttribute('href', '/owner/supertool/229');
   await expect(
     cardList.getByRole('link', { name: 'The agent stopped: A2 differs from the story' }),
-  ).toHaveAttribute('href', 'https://github.com/owner/supertool/issues/230');
+  ).toHaveAttribute('href', '/owner/supertool/230');
+  await expect(cardList.last().locator('code')).toHaveText('A2');
+  await expect(cardList.last()).not.toContainText('`');
 });
 
 test('shows the recorded days', async ({ page }) => {

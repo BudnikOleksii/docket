@@ -11,6 +11,8 @@ export type MarkdownLinkProps = PropsWithChildren<{
   tokenList: readonly Token[];
   /** There is no link in a link. */
   isInLink: boolean;
+  /** Only the words of the link are shown. */
+  isWithoutLinks: boolean;
 }>;
 
 export const MarkdownLink: FC<MarkdownLinkProps> = ({
@@ -18,6 +20,7 @@ export const MarkdownLink: FC<MarkdownLinkProps> = ({
   raw,
   tokenList,
   isInLink,
+  isWithoutLinks,
   children,
 }) => {
   if (isInLink) {
@@ -26,9 +29,11 @@ export const MarkdownLink: FC<MarkdownLinkProps> = ({
 
   const webAddress = getWebAddress(address);
 
-  return webAddress === undefined ? (
-    raw
-  ) : (
-    <a href={webAddress}>{checkHasText(tokenList) ? children : webAddress}</a>
-  );
+  if (webAddress === undefined) {
+    return raw;
+  }
+
+  const words = checkHasText(tokenList) ? children : webAddress;
+
+  return isWithoutLinks ? words : <a href={webAddress}>{words}</a>;
 };

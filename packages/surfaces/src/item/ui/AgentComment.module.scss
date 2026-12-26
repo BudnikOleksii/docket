@@ -1,0 +1,27 @@
+.section {
+  margin-top: var(--space-32);
+}
+
+.line {
+  display: flex;
+
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-16);
+
+  color: var(--on-surface-variant);
+
+  h2 {
+    color: var(--on-surface);
+  }
+
+  a {
+    color: inherit;
+  }
+}
+
+.text {
+  max-width: var(--text-width);
+
+  margin-top: var(--space-8);
+}

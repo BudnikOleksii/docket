@@ -6,6 +6,7 @@ import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
 import { AgeBar } from '@docket/entities/src/item/ui/AgeBar';
 import { ApiFailure } from '@docket/entities/src/item/ui/ApiFailure';
+import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
 import { RepositoryFailure } from '@docket/entities/src/item/ui/RepositoryFailure';
 import { useAgeText } from '@docket/entities/src/item/ui/use-age-text';
 
@@ -21,9 +22,17 @@ export interface ItemScreenProps {
   repo: string;
   number: string;
   QueueLink: FC<QueueLinkProps>;
+  ItemLink: FC<ItemLinkProps>;
 }
 
-export const ItemScreen: FC<ItemScreenProps> = ({ backendApi, owner, repo, number, QueueLink }) => {
+export const ItemScreen: FC<ItemScreenProps> = ({
+  backendApi,
+  owner,
+  repo,
+  number,
+  QueueLink,
+  ItemLink,
+}) => {
   const translate = useTranslations(I18N_NAMESPACE.itemPage);
   const { answer, repository, readAt, isError, now, tryAgain } = useItem({
     backendApi,
@@ -47,7 +56,14 @@ export const ItemScreen: FC<ItemScreenProps> = ({ backendApi, owner, repo, numbe
             <RepositoryFailure failure={failure} repository={repository} />
           )}
         </div>
-        <ItemContent answer={answer} isError={isError} name={repo} now={now} number={number} />
+        <ItemContent
+          ItemLink={ItemLink}
+          answer={answer}
+          isError={isError}
+          name={repo}
+          now={now}
+          number={number}
+        />
       </main>
     </>
   );

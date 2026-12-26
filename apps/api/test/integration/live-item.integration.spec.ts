@@ -591,6 +591,18 @@ describe('an open issue', () => {
     });
   });
 
+  it('that has no waiting label and no pull request is answered without its comments', async () => {
+    setIssueList({ ...STOPPED_ISSUE, labelNameList: [], labelEventList: [] });
+    const app = await start();
+
+    expect(await app.fetchIssue(ISSUE_PATH)).toMatchObject({
+      status: OK,
+      item: { state: 'OPEN_ISSUE', reason: null, deviationList: [], agentComment: null },
+    });
+    expect(github.pathList).toContain(ISSUE_LIST_PATH);
+    expect(github.pathList.filter((path) => path.includes('/6/comments'))).toEqual([]);
+  });
+
   it('that was stored without its text stays readable while GitHub does not answer', async () => {
     const { app } = await startWithoutTexts();
     github.intercept = () => ({ status: 502 });

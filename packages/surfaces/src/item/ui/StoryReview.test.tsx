@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { ItemResponseDto, ReviewItemDto } from '@docket/core/src/api-contract/types.gen';
 
+import { ItemLink } from '../../../test/ItemLink';
 import {
   PLACE_URL,
   prepareItem,
@@ -45,6 +46,7 @@ const openItem = async ({ locale = 'en', ...item }: OpenOptions) => {
     locale,
     screenElement: (
       <ItemScreen
+        ItemLink={ItemLink}
         QueueLink={({ children }) => <a href="/">{children}</a>}
         backendApi={{ fetchItem: async () => prepareItem(item) }}
         number="229"

@@ -716,7 +716,7 @@ In live mode the open pull requests and issues SHALL be a part of the same readi
 
 ### Requirement: Cards of waiting items
 
-The page `/` SHALL start with the waiting items, above the merged pull requests. The main heading SHALL give their number, and "Merged without you" SHALL be a section heading below them with the days as headings under it. Each item SHALL be one card in the order of the answer, with its number, its reason as the title, its title on GitHub in the detail line, and the time it waits. The title of the card SHALL be a link: to the page of the pull request in Docket with the reasons "approval needed" and "deviation to accept", and with "agent stopped" when the item is a pull request; every other card leads to GitHub. For "agent stopped" the sentence of the report SHALL follow in quotes. When the answer names two or more repositories, the name of the repository SHALL stand before the number. A card SHALL offer no other action.
+The page `/` SHALL start with the waiting items, above the merged pull requests. The main heading SHALL give their number, and "Merged without you" SHALL be a section heading below them with the days as headings under it. Each item SHALL be one card in the order of the answer, with its number, its reason as the title, its title on GitHub in the detail line, and the time it waits. The title of the card SHALL be a link to the page of the pull request or the issue in Docket, whatever the reason is. For "agent stopped" the sentence of the report SHALL follow in quotes, as a line of Markdown without links, because the whole card is a link. When the answer names two or more repositories, the name of the repository SHALL stand before the number. A card SHALL offer no other action.
 
 #### Scenario: The recorded cards
 
@@ -724,7 +724,7 @@ The page `/` SHALL start with the waiting items, above the merged pull requests.
 - WHEN the user opens `/`
 - THEN the main heading is "2 wait for you"
 - AND the first card has #229, "Approval needed: 325 lines of agent rules and scripts", linked to `/owner/supertool/229`, and "44 min"
-- AND the second card has #230, "The agent stopped: A2 differs from the story", linked to its page on GitHub, the title of the issue, the sentence of the report in quotes, and "20 min"
+- AND the second card has #230, "The agent stopped: A2 differs from the story", linked to `/owner/supertool/230`, the title of the issue, the sentence of the report in quotes with `A2` as code and without a backtick, and "20 min"
 - AND "Merged without you" with its days stands below
 
 #### Scenario: Number in the heading
@@ -768,8 +768,14 @@ The page `/` SHALL start with the waiting items, above the merged pull requests.
 
 - GIVEN a pull request with each of the four reasons, and an issue with "agent stopped" and one with "question to answer"
 - WHEN their cards are shown
-- THEN the pull requests with "approval needed", "deviation to accept" and "agent stopped" link to `/<owner>/<repository>/<number>` in Docket
-- AND the pull request with "question to answer" and both issues link to GitHub
+- THEN each links to `/<owner>/<repository>/<number>` in Docket
+
+#### Scenario: Markdown in the sentence of a report
+
+- GIVEN a stopped item with the report sentence ``**Stop:** *read* [the plan](https://a.example/x) for `A2`.``
+- WHEN its card is shown
+- THEN the sentence reads "Stop: read the plan for A2.", with "Stop:" bold, "read" italic and "A2" as code
+- AND the only link of the card is its title
 
 ### Requirement: Nothing waits
 
@@ -1009,7 +1015,7 @@ The top bar SHALL show how old the data is, counted from the time when it was re
 
 ### Requirement: Texts from GitHub on the screen
 
-Titles, questions and names of specs SHALL be shown in their own language and marked with `lang="en"`, whatever the language of the screen. A question SHALL be a line of Markdown, as the design system describes it. Everything else SHALL be plain text, in which nothing interprets HTML or Markdown.
+Titles, questions, sentences of reports and names of specs SHALL be shown in their own language and marked with `lang="en"`, whatever the language of the screen. A question and the sentence of a report SHALL be a line of Markdown, as the design system describes it. Everything else SHALL be plain text, in which nothing interprets HTML or Markdown.
 
 #### Scenario: Ukrainian screen
 

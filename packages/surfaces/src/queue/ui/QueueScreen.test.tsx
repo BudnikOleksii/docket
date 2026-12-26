@@ -1,15 +1,13 @@
-import type { FC } from 'react';
-
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { QueueResponseDto } from '@docket/core/src/api-contract/types.gen';
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
-import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
 
 import type { OpenDays } from '../lib/open-days';
 
+import { ItemLink } from '../../../test/ItemLink';
 import {
   prepareAnswer,
   prepareDay,
@@ -28,10 +26,6 @@ const LAST = -1;
 const ONE_LINK = 1;
 const TWO_REQUESTS = 2;
 const TRY_AGAIN = 'Try again';
-
-const ItemLink: FC<ItemLinkProps> = ({ repository: { owner, name }, number, children }) => (
-  <a href={`/${owner}/${name}/${number}`}>{children}</a>
-);
 
 const openQueue = async (
   answer: QueueResponseDto = prepareAnswer(),

@@ -66,5 +66,18 @@
       "changesRequested": "Рев’ю змердженого коміту попросило змін.",
       "verdictNotReadable": "Висновок рев’ю не вдалося прочитати."
     }
+  },
+  "openIssue": {
+    "waitingSince": "Чекає з {time}",
+    "pullRequest": "Pull request #{number}",
+    "deviations": "Що просила story",
+    "textNotKnown": "Docket не знає тексту цієї вимоги.",
+    "agentReason": "Пояснення агента",
+    "nothingFound": "Docket не знайшов ні відкритого відхилення, ні звіту чи питання агента.",
+    "onGitHub": "Issue на GitHub"
+  },
+  "agentComment": {
+    "title": "Що каже агент",
+    "onGitHub": "Коментар на GitHub"
   }
 }

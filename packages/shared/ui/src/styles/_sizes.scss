@@ -35,6 +35,9 @@
   --bar-height: 56px;
   --page-width: 880px;
   --page-width-wide: 1200px;
+
+  // 68ch of the mockup. With our font files, split by alphabet, the browser takes 0.5em for 1ch.
+  --text-width: 572px;
   --number-column: 56px;
   --diff-number-column: 34px;
   --diff-sign-column: 20px;

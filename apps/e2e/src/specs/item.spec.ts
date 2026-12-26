@@ -8,10 +8,17 @@ import {
   QUIET_PATH,
   REQUIREMENTS_PATH,
   REQUIREMENTS_TITLE,
+  STOPPED_PATH,
 } from '../constants/item-page';
 import { RECORDED_NOW, RECORDED_TIME_ZONE } from '../constants/queue-page';
 
 const CARD_NAME = 'Approval needed: 325 lines of agent rules and scripts';
+const STOPPED_NAME = 'The agent stopped: A2 differs from the story';
+const OPTION_LIST = [
+  /^Accept both differences:/u,
+  /^Keep the first part as written:/u,
+  /^Neither:/u,
+];
 const BACK = 'Back to the queue';
 const LOW_WINDOW = { width: 1440, height: 400 };
 const QUEUE_SCROLL = 60;
@@ -52,10 +59,13 @@ const openScrolledQueue = async (page: Page): Promise<void> => {
   await expect.poll(async () => getScroll(page)).toBe(QUEUE_SCROLL);
 };
 
-const openFromQueue = async (page: Page): Promise<void> => {
-  await page.getByRole('link', { name: CARD_NAME }).click();
-  await expect(page.getByRole('heading', { level: 1, name: CARD_NAME })).toBeVisible();
-  await expect(page).toHaveURL(ITEM_PATH);
+const openFromQueue = async (
+  page: Page,
+  { name, path }: { name: string; path: string },
+): Promise<void> => {
+  await page.getByRole('link', { name }).click();
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+  await expect(page).toHaveURL(path);
   await expect.poll(async () => getScroll(page)).toBe(TOP);
 };
 
@@ -64,6 +74,9 @@ const expectQueueAsBefore = async (page: Page): Promise<void> => {
   await expect.poll(async () => getScroll(page)).toBe(QUEUE_SCROLL);
   await expect(page.locator('html')).toHaveAttribute('data-skeletons', '0');
 };
+
+const getSection = (page: Page, name: string): Locator =>
+  page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name }) });
 
 const getQuietLine = (page: Page): Locator =>
   page
@@ -110,16 +123,21 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(RECORDED_NOW);
 });
 
-test('opens #229 from the queue and goes back to the same place', async ({ page }) => {
-  await openScrolledQueue(page);
+[
+  { number: 229, name: CARD_NAME, path: ITEM_PATH },
+  { number: 230, name: STOPPED_NAME, path: STOPPED_PATH },
+].forEach(({ number, ...card }) => {
+  test(`opens #${number} from the queue and goes back to the same place`, async ({ page }) => {
+    await openScrolledQueue(page);
 
-  await openFromQueue(page);
-  await page.getByRole('link', { name: BACK }).click();
-  await expectQueueAsBefore(page);
+    await openFromQueue(page, card);
+    await page.getByRole('link', { name: BACK }).click();
+    await expectQueueAsBefore(page);
 
-  await openFromQueue(page);
-  await page.goBack();
-  await expectQueueAsBefore(page);
+    await openFromQueue(page, card);
+    await page.goBack();
+    await expectQueueAsBefore(page);
+  });
 });
 
 test('opens by its address, shows the recorded groups and leads to the queue', async ({ page }) => {
@@ -164,6 +182,46 @@ test('shows the recorded requirements of #231 and folds those without open point
     'href',
     'https://github.com/owner/supertool/blob/3b279fed0b6ebc22c2717bf536ba5bdfdfe17382/packages/features/src/transactions-import/ui/import-flow/format-file-size.ts#L8-L11',
   );
+});
+
+test('shows the requirement of #230 that is not met and why', async ({ page }) => {
+  await page.goto(STOPPED_PATH);
+  const section = getSection(page, 'What the story asked for');
+
+  await expect(page).toHaveTitle('Docket: supertool #230');
+  await expect(section.getByText('A2', { exact: true })).toBeVisible();
+  await expect(section).toContainText(
+    'Visual QA through docs/ai/knowledge/visual-qa.md in both themes',
+  );
+  await expect(section.locator('code').filter({ hasText: 'visual-qa.md' }).first()).toBeVisible();
+  await expect(section).toContainText('A2 is met with two differences.');
+});
+
+test('shows the whole report of #230 with its three options', async ({ page }) => {
+  await page.goto(STOPPED_PATH);
+  const section = getSection(page, 'What the agent says');
+
+  await expect(section).toContainText("This story waits for the owner's decision on A2.");
+  await expect(section.locator('ul').getByRole('listitem')).toHaveText(OPTION_LIST);
+  await expect(section).toContainText('State of #231 (after the first code review).');
+  await expect(section.getByRole('link', { name: 'Comment on GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/owner/supertool/issues/230#issuecomment-8033233308',
+  );
+});
+
+test('leads from #230 to the top of the page of its pull request', async ({ page }) => {
+  await page.setViewportSize(LOW_WINDOW);
+  await page.goto(STOPPED_PATH);
+  await expect(page.getByRole('heading', { level: 1, name: STOPPED_NAME })).toBeVisible();
+  await page.mouse.wheel(TOP, QUEUE_SCROLL);
+  await expect.poll(async () => getScroll(page)).toBe(QUEUE_SCROLL);
+
+  await page.getByRole('link', { name: 'Pull request #231' }).click();
+
+  await expect(page).toHaveURL(REQUIREMENTS_PATH);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(REQUIREMENTS_TITLE);
+  await expect.poll(async () => getScroll(page)).toBe(TOP);
 });
 
 test('shows no requirements on #229, whose review has no story', async ({ page }) => {
