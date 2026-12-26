@@ -38,6 +38,9 @@ export const MarkdownTokens: FC<MarkdownTokensProps> = ({
       case 'codespan': {
         return <code>{token.text}</code>;
       }
+      case 'br': {
+        return <br />;
+      }
       case 'escape':
       case 'text': {
         return token.text;

@@ -1,0 +1,18 @@
+@mixin marks {
+  overflow-wrap: anywhere;
+
+  strong {
+    font-weight: var(--font-weight-strong);
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: var(--code-size-in-text);
+    line-height: 1;
+  }
+
+  a {
+    text-decoration: underline;
+    color: inherit;
+  }
+}
