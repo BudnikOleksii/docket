@@ -16,14 +16,21 @@ The property needs the flag `v`. The browsers of today have it, but the compiler
 
 The marks are made after Markdown is read, on the texts of the tokens. Replacing characters before that would change where a bare address ends and what a link opens. Every place that returns `token.text` or `token.raw` goes through `MarkedText`: `MarkdownTokens` (text, escape, codespan, image, the default), `MarkdownLink` (`raw`), and `MarkdownBlocks` (code, the default).
 
-`marked` 18.4.4 loses characters in two places. Both were tried with 60,000 random texts:
+`marked` 18.4.4 loses hidden characters in three places:
 
-- `Lexer.lex` and `Lexer.lexInline` turn a lone U+000D into a line break. Its public methods `blockTokens` and `inlineTokens` do not. So Docket replaces U+000D with U+000A by U+000A itself, calls `blockTokens` and then `inlineTokens` for each entry of `inlineQueue`, which is what `lex` does. With this only the next point was lost. One function in `markdown-line` or next to it does it for the line and for the text.
-- The tokenizer trims a heading with `trim()`, and for JavaScript U+FEFF, U+000B and U+000C are white space. A `Tokenizer` of its own for `heading` takes only spaces and tabs off.
+- `Lexer.lex` and `Lexer.lexInline` turn a lone U+000D into a line break. Its public methods `blockTokens` and `inlineTokens` do not. So Docket replaces U+000D with U+000A by U+000A itself, calls `blockTokens` and then `inlineTokens` for each entry of `inlineQueue`, with `state.inRawBlock` set to `false` before each, which is what `lex` does. One function in `markdown-line` or next to it does it for the line and for the text.
+- Both tokenizers of a heading, `heading` (`# a`) and `lheading` (underlined with `===` or `---`), call `trim()`, and for JavaScript U+FEFF, U+000B and U+000C are white space. A `Tokenizer` of its own takes only spaces, tabs and line breaks off in both. The rest of the two methods stays: the closing `#` of the first, the indentation of the next lines in the second.
+- `table` takes a U+000D off that stands before the head row, and drops the cells of a row that are more than the head has. In `| 1 | 2 |` with U+FEFF behind it, this character is such a cell. The same `Tokenizer` compares the hidden characters of the token's `raw` with those of its cells, by the rule for a text. If one is missing, it returns `undefined`, and `marked` reads the lines as a paragraph. So the reader sees the mark and every cell. Any other table stays as it is, also one with too many cells and no hidden character in them.
+
+A prototype with these three corrections lost no hidden character in 2,000,000 random texts and in 252 fixed ones (21 forms of blocks, each alone, in a quote and in a list, with U+FEFF, U+000B, U+000C and U+000D at both edges). Texts without a hidden character gave the same tokens as `Lexer.lex`. The fixed ones become a test of the package, so that an update of `marked` cannot bring a loss back.
+
+A replaced `lheading` or `table` turns off a shortcut of `marked` for long items: one list item with 16,000 lines took 0.8 seconds instead of 0.02. Other texts of 60,000 characters took as long as before. This is accepted.
+
+U+000D followed by U+000A behind the head row is a line break as everywhere else (behaviour 3 of the story): the table stays a table and has no mark.
 
 The same `trim()` stands in Docket: `check-has-text.ts`, `check-is-shown.ts`, the empty head cell in `MarkdownTable`, and `trimEnd()` in `MarkdownBlocks`. There a hidden character is something to show. Ask the shared rule and do not write a second list.
 
-What is not shown today stays so and needs no mark: the title of a link, the address behind the words of a link, the language of a code block.
+What is not shown today stays so and needs no mark: the title of a link, the address behind the words of a link, the language of a code block, and the cells that a row has more than the head, as long as they have no hidden character.
 
 ## Values inside a message
 

@@ -51,7 +51,7 @@ A text that did not come from Docket itself, outside a diff, SHALL show each hid
 
 ### Requirement: Hidden characters in Markdown
 
-A line and a text of Markdown SHALL show the marks of "Hidden characters in a text" in every part of the text that they show: paragraphs, items, quotes, bold, italic, code, code blocks, head and body cells of tables, headings, the words of a link, the description of an image, HTML that is shown as text, and an address that is refused and shown as text. The address that a link opens SHALL NOT change. A hidden character SHALL count as something to show also where Markdown leaves out white space: at the edges of a heading, and in a text, a heading, a head cell or the words of a link that has nothing else. U+000D without U+000A SHALL be a mark and not a line break.
+A line and a text of Markdown SHALL show the marks of "Hidden characters in a text" in every part of the text that they show: paragraphs, items, quotes, bold, italic, code, code blocks, head and body cells of tables, headings, the words of a link, the description of an image, HTML that is shown as text, and an address that is refused and shown as text. The address that a link opens SHALL NOT change. A hidden character SHALL count as something to show also where Markdown leaves out white space: at the edges of a heading, also of one that is underlined, and in a text, a heading, a head cell or the words of a link that has nothing else. U+000D without U+000A SHALL be a mark and not a line break. A table in which a hidden character would be left out, because it stands before the head row or in a cell that the head does not have, SHALL be shown as lines of a paragraph, with its pipes and the marks, and not as a table.
 
 #### Scenario: Every place in a text
 
@@ -88,15 +88,27 @@ A line and a text of Markdown SHALL show the marks of "Hidden characters in a te
 
 #### Scenario: Only a hidden character
 
-- GIVEN the texts U+FEFF and `# ` with U+FEFF, a table whose head cell has only U+FEFF, and the link `[`, U+FEFF, `](https://a.example/x)`
+- GIVEN the texts U+FEFF, `# ` with U+FEFF, and U+FEFF with a next line `---`, a table whose head cell has only U+FEFF, and the link `[`, U+FEFF, `](https://a.example/x)`
 - WHEN each is shown
-- THEN each has the mark "U+FEFF": in a paragraph, in a heading, in a head cell and as the words of the link
+- THEN each has the mark "U+FEFF": in a paragraph, in a heading, in an underlined heading, in a head cell and as the words of the link
 
 #### Scenario: Edges of a heading
 
-- GIVEN the heading `# `, U+FEFF, `a`, U+000B
+- GIVEN the heading `# `, U+FEFF, `a`, U+000B, and the heading U+FEFF, `a`, U+000B with a next line `===`
+- WHEN each is shown
+- THEN each is a heading that reads "U+FEFFaU+000B", each code in a mark
+
+#### Scenario: Table that would lose a hidden character
+
+- GIVEN three texts: U+000D, `| a | b |` with a next line `|---|---|`; U+000D, `a | b` with a next line `---|---`; and a table with two columns whose body row is `| 1 | 2 |` with U+FEFF behind it
+- WHEN each is shown
+- THEN each is a paragraph with all its lines and pipes, with the mark "U+000D" at its start or the mark "U+FEFF" at its end, and there is no table
+
+#### Scenario: Table with the line breaks of a report
+
+- GIVEN a table with two columns and one body row, whose lines end with U+000D and U+000A
 - WHEN it is shown
-- THEN it is a heading that reads "U+FEFFaU+000B", each code in a mark
+- THEN it is a table without a mark
 
 #### Scenario: Look of the marks in Markdown
 
@@ -180,7 +192,7 @@ A line of Markdown SHALL show bold, italic and code as such, also inside each ot
 
 ### Requirement: Text of Markdown
 
-A whole Markdown text SHALL show its paragraphs, bullet and numbered lists, nested lists, quotes, code blocks, tables, dividing lines and headings as such. A numbered list SHALL start with its own first number. A new line inside a paragraph SHALL be a line break, as in a comment on GitHub. Inside a paragraph, an item, a heading and a cell the rules of "Line of Markdown" SHALL hold. HTML and every other construct without a rule SHALL be shown as text as it is written, with the marks of "Hidden characters in Markdown", and an image SHALL NOT be loaded. A text that is empty or has only white space that is not a hidden character SHALL show nothing.
+A whole Markdown text SHALL show its paragraphs, bullet and numbered lists, nested lists, quotes, code blocks, tables, dividing lines and headings as such, except a table that "Hidden characters in Markdown" shows as a paragraph. A numbered list SHALL start with its own first number. A new line inside a paragraph SHALL be a line break, as in a comment on GitHub. Inside a paragraph, an item, a heading and a cell the rules of "Line of Markdown" SHALL hold. HTML and every other construct without a rule SHALL be shown as text as it is written, with the marks of "Hidden characters in Markdown", and an image SHALL NOT be loaded. A text that is empty or has only white space that is not a hidden character SHALL show nothing.
 
 #### Scenario: Recorded report
 

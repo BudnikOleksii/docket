@@ -71,7 +71,7 @@ The API SHALL return titles, paths and lines of a diff as they are, with one exc
 
 ### Requirement: Texts of the review
 
-The page SHALL show the text and the note of an item and a proof of another form exactly as the answer has them, also a text that the review cut, except that each hidden character is a mark, as "Hidden characters in a text" of the design system says. The same SHALL hold for the id of an item and the path of a proof. They SHALL be plain text inside an element with `lang="en"`. Nothing SHALL interpret the HTML or Markdown in them.
+The page SHALL show the text and the note of an item and a proof of another form exactly as the answer has them, also a text that the review cut, except that each hidden character is a mark, as "Hidden characters in a text" of the design system says. They SHALL be plain text inside an element with `lang="en"`. The id of an item and the path of a proof SHALL have the same marks. Nothing SHALL interpret the HTML or Markdown in them.
 
 #### Scenario: A cut text
 

@@ -16,7 +16,9 @@ Markdown (`packages/shared/ui/src/markdown-line/`, `markdown-text/`)
 - [ ] Test first (`MarkdownLine.test.tsx`): marks in text, bold, italic, code, words of a link, description of an image, HTML and a refused address; the two links with U+200B and their unchanged `href`; the line without links. Then `MarkdownTokens` and `MarkdownLink`.
 - [ ] Test first (`MarkdownText.test.tsx`): the scenario "Every place in a text". Then `MarkdownBlocks`.
 - [ ] Test first, for the line and for the text: a lone U+000D is a mark; a text with U+000D and U+000A gives the same HTML as the one with U+000A. Then the function that reads Markdown without the replacement of `marked`.
-- [ ] Test first: the scenarios "Only a hidden character" and "Edges of a heading", with the level of such a heading. Then the tokenizer of the heading and the checks that use `trim()`. The existing tests of an empty text, an empty heading and an empty head cell stay green unchanged.
+- [ ] Test first: the scenarios "Only a hidden character" and "Edges of a heading", for a heading with `#` and for an underlined one, with the level of such a heading. Then the tokenizer methods `heading` and `lheading` and the checks that use `trim()`. The existing tests of an empty text, an empty heading and an empty head cell stay green unchanged.
+- [ ] Test first: the scenarios "Table that would lose a hidden character" and "Table with the line breaks of a report". Then the tokenizer method `table`.
+- [ ] A table-driven test for the function that reads Markdown: the forms of blocks that `design.md` counts (paragraph, both headings, items, quote, code, head and body rows and cells, HTML), each with U+FEFF, U+000B, U+000C and U+000D at both edges, alone, in a quote and in a list. No hidden character is lost. A U+000D before a line break is written as U+000D and U+000A there, so it is a line break and not counted.
 
 List of items (`packages/shared/ui/src/item-list/`)
 
