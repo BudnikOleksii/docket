@@ -51,7 +51,7 @@ A whole Markdown text SHALL show its paragraphs, bullet and numbered lists, nest
 
 ### Requirement: Headings of a Markdown text
 
-The caller SHALL say at which heading level a Markdown text may start. The highest heading of the text SHALL have this level. A heading below another one SHALL be one level deeper than it, whatever the distance in the text, so that no level is skipped, and no level SHALL go beyond 6. A heading without a text SHALL be left out.
+The caller SHALL say at which heading level a Markdown text may start. The highest heading of the text SHALL have this level. A heading that is deeper in the text than the open heading before it SHALL be one level deeper than that one, whatever the distance between them, so that no level is skipped. A heading is open until one follows that is as high or higher. No level SHALL go beyond 6. A heading without a text SHALL be left out.
 
 #### Scenario: Headings that start low and skip one
 
@@ -119,4 +119,4 @@ A Markdown text SHALL NOT be wider than its container. A long word or address SH
 
 - GIVEN a wide code block and a wide table
 - WHEN the user moves with Tab
-- THEN each of the two gets the focus, and the arrow keys scroll it
+- THEN each of the two gets the focus, and the arrow keys scroll it and not the page

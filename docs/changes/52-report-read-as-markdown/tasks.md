@@ -20,9 +20,10 @@ The component (`packages/shared/ui/src/markdown-text/`, tests in `MarkdownText.t
 
 Stories (`apps/storybook/src/stories/MarkdownText.stories.tsx`)
 
-- [ ] `RecordedReportLight` and `RecordedReportDark`: the last report of #230, copied from `apps/api/fixtures/github/supertool/items/230/comments.json` (comment 8033233308) without its marker line, as the API returns it. The text stands in a file next to the story; the storybook does not import from `apps/api`. The `play` function finds the numbered list of two, the list of three options and `A2` as code.
+- [ ] `RecordedReportLight` and `RecordedReportDark`: the last report of #230, copied from `apps/api/fixtures/github/supertool/items/230/comments.json` (comment 8033233308) without its marker line, as the API returns it. The text is a constant in a `.ts` file next to the story, a list of single-quoted lines joined with a line break: the formatter leaves the content of a string alone, and it would rewrite an `.md` file. The storybook does not import from `apps/api`. The `play` function finds the numbered list of two, the list of three options and `A2` as code.
 - [ ] `EveryElementLight` and `EveryElementDark`: every element of behaviour 1, boxes and a nested list included.
-- [ ] `LongTexts` at the viewport `phone`: a long word, a long address, a long line of code and a wide table, also in a list and in a quote. The `play` function measures: the component is not wider than its container, the page does not scroll sideways, the code block and the table have `scrollWidth` above `clientWidth`, and Tab reaches both.
+- [ ] `LongTexts` at the viewport `phone`: a long word, a long address, a long line of code and a wide table, also in a list and in a quote. The `play` function measures: the component is not wider than its container, the page does not scroll sideways, the code block and the table have `scrollWidth` above `clientWidth`.
+- [ ] `KeyboardScroll` at the viewport `phone`, with a wide code block and a wide table. The `play` function moves with Tab to each of the two and expects the focus there. Then it presses the right arrow key and waits until the `scrollLeft` of the element is above 0, while the `scrollLeft` of the page stays 0. The key comes from `userEvent` of `vitest/browser`, not of `storybook/test`: why, and the condition around this step, is in `design.md`, "Test of the arrow keys". See the story fail once with a wrong expected value after the key press, so that it is certain that the step runs.
 
 Documents and proof
 
