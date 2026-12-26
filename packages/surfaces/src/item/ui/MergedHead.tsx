@@ -8,6 +8,7 @@ import type { MergedItemResponseDto } from '@docket/core/src/api-contract/types.
 import { DATA_TIME_FORMAT } from '@docket/entities/src/item/ui/data-time-format';
 import { GITHUB_LANGUAGE } from '@docket/entities/src/item/ui/github-language';
 import { ReasonText } from '@docket/entities/src/item/ui/ReasonText';
+import { MarkedText } from '@docket/ui/src/hidden-characters/MarkedText';
 import { Typography } from '@docket/ui/src/typography/Typography';
 
 import classes from './ItemHead.module.scss';
@@ -28,7 +29,11 @@ export const MergedHead: FC<MergedHeadProps> = ({ item }) => {
   const { repository, number, title, url, mergedAt, headReview, fileCount, lineCount } = item;
   const [firstReason, ...otherReasonList] = item.reasonList;
   const reviewKey = headReview === null ? 'none' : MESSAGE_KEY_BY_REVIEW_STATE[headReview.state];
-  const titleText = <span lang={GITHUB_LANGUAGE}>{title}</span>;
+  const titleText = (
+    <span lang={GITHUB_LANGUAGE}>
+      <MarkedText text={title} />
+    </span>
+  );
 
   return (
     <div className={classes['head']}>

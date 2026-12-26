@@ -4,6 +4,7 @@ import { useTranslations } from 'use-intl';
 
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import type { ItemNotKnownDto } from '@docket/core/src/api-contract/types.gen';
+import { MarkedText } from '@docket/ui/src/hidden-characters/MarkedText';
 import { Typography } from '@docket/ui/src/typography/Typography';
 
 export interface ItemNotKnownProps {
@@ -20,11 +21,11 @@ export const ItemNotKnown: FC<ItemNotKnownProps> = ({ name, number, repository }
   return (
     <>
       <Typography variant="title">
-        {translate('notKnown', { repository: repositoryName, number })}
+        <MarkedText text={translate('notKnown', { repository: repositoryName, number })} />
       </Typography>
       {isNotReadYet && (
         <Typography variant="text">
-          {translate('notRead', { repository: repositoryName })}
+          <MarkedText text={translate('notRead', { repository: repositoryName })} />
         </Typography>
       )}
     </>

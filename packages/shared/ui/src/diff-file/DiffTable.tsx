@@ -3,8 +3,8 @@ import type { FC, ReactNode } from 'react';
 import type { DiffHunk } from './parse-diff';
 
 import { joinClassNames } from '../class-names/join-class-names';
+import { MarkedText } from '../hidden-characters/MarkedText';
 import classes from './DiffTable.module.scss';
-import { MarkedText } from './MarkedText';
 import { DIFF_LINE_KIND } from './parse-diff';
 
 export interface HunkTitle {
@@ -39,7 +39,10 @@ export const DiffTable: FC<DiffTableProps> = ({ hunkList, language, renderHunkTi
           <td className={classes['hunk']} colSpan={COLUMN_COUNT}>
             {renderHunkTitle({
               firstLine: hunk.firstLine,
-              context: hunk.context === '' ? null : <MarkedText text={hunk.context} />,
+              context:
+                hunk.context === '' ? null : (
+                  <MarkedText isEveryCharacterMarked text={hunk.context} />
+                ),
             })}
           </td>
         </tr>
@@ -48,7 +51,7 @@ export const DiffTable: FC<DiffTableProps> = ({ hunkList, language, renderHunkTi
             <td className={joinClassNames(classes['gutter'], classes['number'])}>{number}</td>
             <td className={classes['gutter']}>{SIGN_BY_KIND[kind]}</td>
             <td className={classes['text']} lang={language}>
-              <MarkedText text={text} />
+              <MarkedText isEveryCharacterMarked text={text} />
             </td>
           </tr>
         ))}

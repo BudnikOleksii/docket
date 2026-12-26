@@ -18,6 +18,7 @@ type ApprovalReason = Extract<Reason, { code: 'APPROVAL_NEEDED' }>;
 const TITLE = 'The import screen reads well on a phone';
 const SENTENCE = 'This story waits for `A2`.';
 const HTML_TEXT = '<img src=x onerror=alert(1)>';
+const EMOJI_TITLE = '\u26A0\uFE0F \u{1F469}\u200D\u{1F4BB}';
 const WAITING_TIME = '20 min';
 const ISSUE_URL = 'https://github.com/owner/supertool/issues/230';
 const PULL_REQUEST_URL = 'https://github.com/owner/supertool/pull/230';
@@ -202,5 +203,65 @@ describe('WaitingCard', () => {
     renderCard({ locale: 'uk', item: prepareItem({ reason: prepareApproval() }) });
 
     expect(screen.getByText('.github/workflows')).toHaveAttribute('lang', 'en');
+  });
+});
+
+describe('a hidden character in a card', () => {
+  it('is a mark in the title, in the language of GitHub', () => {
+    const { container } = renderCard({
+      locale: 'uk',
+      item: prepareItem({ title: 'a\u202Eb', reason: prepareStopped([]) }),
+    });
+
+    expect(screen.getByRole('paragraph').textContent).toBe('aU+202Eb');
+    expect(screen.getByText('U+202E').closest('[lang]')).toHaveAttribute('lang', 'en');
+    expect(container.textContent).not.toContain('\u202E');
+  });
+
+  it('is not a part of an emoji', () => {
+    renderCard({ item: prepareItem({ title: EMOJI_TITLE, reason: prepareStopped([]) }) });
+
+    expect(screen.getByRole('paragraph').textContent).toBe(EMOJI_TITLE);
+  });
+
+  it.each<{ reason: Reason; en: string; uk: string }>([
+    {
+      reason: prepareApproval({ riskyKindList: [], riskyDirectoryList: ['a\u200Bb', 'docs'] }),
+      en: 'Approval needed: 104 lines of aU+200Bb, docs',
+      uk: 'Потрібне схвалення: 104 рядки aU+200Bb, docs',
+    },
+    {
+      reason: { code: 'DEVIATION_TO_ACCEPT', itemIdList: ['A\u200B2'] },
+      en: 'Deviation to accept: AU+200B2',
+      uk: 'Відхилення, яке треба прийняти: AU+200B2',
+    },
+    {
+      reason: prepareStopped(['A\u200B2']),
+      en: 'The agent stopped: AU+200B2 differs from the story',
+      uk: 'Агент зупинився: AU+200B2 відрізняється від story',
+    },
+  ])('is a mark in the reason "$en" and "$uk"', ({ reason, en, uk }) => {
+    const item = prepareItem({ reason });
+    renderCard({ item });
+
+    expect(screen.getByRole('link').textContent).toBe(en);
+    expect(screen.getByText('U+200B')).toBeVisible();
+    cleanup();
+
+    renderCard({ item, locale: 'uk' });
+    expect(screen.getByRole('link').textContent).toBe(uk);
+    expect(screen.getByText('U+200B')).toBeVisible();
+  });
+
+  it('shows the sentence of the report as it is written, with a mark', () => {
+    renderCard({
+      item: prepareItem({ reason: prepareStopped([], 'See [x\u200By](https://a.example/x)') }),
+    });
+
+    expect(screen.getByRole('paragraph').textContent).toBe(
+      `${TITLE} · “See [xU+200By](https://a.example/x)”`,
+    );
+    expect(screen.getByText('U+200B')).toBeVisible();
+    expect(screen.getByRole('link')).toHaveTextContent('The agent stopped');
   });
 });

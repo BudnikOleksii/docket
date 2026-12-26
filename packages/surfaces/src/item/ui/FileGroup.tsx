@@ -7,8 +7,8 @@ import type { RiskyFileGroup } from '@docket/config/src/item/risky-file-group';
 import { RISKY_FILE_GROUP } from '@docket/config/src/item/risky-file-group';
 import type { RiskyFileDto } from '@docket/core/src/api-contract/types.gen';
 import { Badge, BADGE_TONE } from '@docket/ui/src/badge/Badge';
-import { getHiddenCharacterCount } from '@docket/ui/src/diff-file/hidden-characters';
 import { Disclosure } from '@docket/ui/src/disclosure/Disclosure';
+import { getHiddenCharacterCount } from '@docket/ui/src/hidden-characters/hidden-characters';
 
 import { getLineCount } from '../lib/get-line-count';
 import classes from './FileGroup.module.scss';

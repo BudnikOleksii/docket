@@ -17,6 +17,7 @@ const TITLE = 'The import screen reads well on a phone';
 const PULL_REQUEST_TITLE = 'fix(features): make the import screen read well on a phone';
 const ISSUE_URL = 'https://github.com/owner/supertool/issues/230';
 const ONCE = 1;
+const MARKED_PLACE_COUNT = 4;
 const WAITING_SINCE = '2026-12-24T12:41:38Z';
 const STOPPED: Partial<OpenIssueResponseDto> = {
   reason: { code: 'AGENT_STOPPED', itemIdList: ['A2'], reportSentence: 'It waits.' },
@@ -231,4 +232,55 @@ describe('an open issue for which nothing was found', () => {
       expect(screen.getByRole('link', { name: link })).toHaveAttribute('href', ISSUE_URL);
     },
   );
+});
+
+describe('a hidden character on the page of an open issue', () => {
+  it.each<{ name: string; reason: OpenIssueResponseDto['reason'] }>([
+    { name: 'with a reason', reason: { code: 'QUESTION_TO_ANSWER' } },
+    { name: 'without a reason', reason: null },
+  ])('is a mark in both titles $name', async ({ reason }) => {
+    await openItem(
+      prepareOpenIssue({
+        title: 'a\u202Eb',
+        reason,
+        pullRequest: { number: 231, title: 'c\u202Ed' },
+      }),
+      'uk',
+    );
+    const titleList = screen.getAllByText('U+202E').map((mark) => mark.closest('[lang]'));
+
+    expect(titleList.map((title) => title?.textContent)).toEqual(['aU+202Eb', 'cU+202Ed']);
+    expect(titleList.map((title) => title?.getAttribute('lang'))).toEqual(['en', 'en']);
+    expect(document.body.innerHTML).not.toContain('\u202E');
+  });
+
+  it.each<{ locale: LocaleCode; heading: string }>([
+    { locale: 'en', heading: 'The agent stopped: AU+200B2 differs from the story' },
+    { locale: 'uk', heading: 'Агент зупинився: AU+200B2 відрізняється від story' },
+  ])('is a mark in the reason "$heading"', async ({ locale, heading }) => {
+    await openItem(
+      prepareOpenIssue({
+        reason: { code: 'AGENT_STOPPED', itemIdList: ['A\u200B2'], reportSentence: null },
+        waitingSince: WAITING_SINCE,
+      }),
+      locale,
+    );
+
+    expect(getMainHeading()).toBe(heading);
+    expect(screen.getByText('U+200B')).toBeVisible();
+  });
+
+  it('is a mark in a deviation and in the title of the pull request', async () => {
+    await openItem(
+      prepareOpenIssue({
+        pullRequest: { number: 231, title: 'title\u200B' },
+        deviationList: [{ id: 'A\u200B2', text: '**text\u200B**', reason: '- why\u200B' }],
+      }),
+    );
+
+    expect(getMainText()).toContain('titleU+200B');
+    expect(getMainText()).toContain('AU+200B2**textU+200B**Reason of the agent- whyU+200B');
+    expect(screen.getAllByText('U+200B')).toHaveLength(MARKED_PLACE_COUNT);
+    expect(document.body.innerHTML).not.toContain('\u200B');
+  });
 });

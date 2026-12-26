@@ -4,9 +4,21 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { MarkdownText } from '@docket/ui/src/markdown-text/MarkdownText';
 
+import {
+  checkHasBorder,
+  checkIsInStoredOrder,
+  FIRST_HEBREW_WORD,
+  getMarkList,
+  getTextRectangle,
+  getWidestRight,
+  SECOND_HEBREW_WORD,
+} from './mark-checks';
 import { RECORDED_REPORT } from './recorded-report';
 
 const START = 0;
+const CONTAINER_WIDTH = 380;
+const WRITTEN_MARK_COUNT = 2;
+const REFERENCE_MARK_COUNT = 4;
 const LONG_TEXT_LENGTH = 200;
 const LONG_TEXT = 'x'.repeat(LONG_TEXT_LENGTH);
 const NUMBERED_ITEM_COUNT = 2;
@@ -214,3 +226,72 @@ export const KeyboardScroll: Story = {
     await checkScrollsByKeyboard(table);
   },
 };
+
+const narrowDecoratorList: Story['decorators'] = [
+  (Story) => (
+    <div data-testid="narrow" style={{ width: CONTAINER_WIDTH }}>
+      <Story />
+    </div>
+  ),
+];
+
+export const AsWrittenLight: Story = {
+  args: {
+    text: [
+      '# State',
+      '',
+      '| Gate | Result |',
+      '|---|---|',
+      '| `lint` | **green** |',
+      '',
+      `${FIRST_HEBREW_WORD}\u202E${SECOND_HEBREW_WORD}`,
+      '',
+      `- ${LONG_TEXT}\u200B${LONG_TEXT}`,
+    ].join('\n'),
+  },
+  decorators: narrowDecoratorList,
+  globals: { theme: 'light' },
+  play: async ({ canvas }) => {
+    const container = canvas.getByTestId('narrow');
+
+    await expect(getMarkList(container)).toHaveLength(WRITTEN_MARK_COUNT);
+    await expect(getMarkList(container).every(checkHasBorder)).toBe(true);
+    await expect(checkIsInStoredOrder(container)).toBe(true);
+    await expect(getTextRectangle(container, '| Gate').bottom).toBeLessThanOrEqual(
+      getTextRectangle(container, '| `lint`').top,
+    );
+    await expect(container.scrollWidth).toBeLessThanOrEqual(CONTAINER_WIDTH);
+    await expect(getWidestRight(container)).toBeLessThanOrEqual(
+      container.getBoundingClientRect().right,
+    );
+  },
+};
+
+export const AsWrittenDark: Story = { ...AsWrittenLight, globals: { theme: 'dark' } };
+
+export const ReferencesLight: Story = {
+  args: {
+    text: [
+      '# The&#x200b;state',
+      '',
+      `A **bold&#x202e;word** and ${LONG_TEXT}&#x200b;${LONG_TEXT}`,
+      '',
+      '| Gate | Result |',
+      '|---|---|',
+      '| lint | gr&#x200b;een |',
+    ].join('\n'),
+  },
+  decorators: narrowDecoratorList,
+  globals: { theme: 'light' },
+  play: async ({ canvas }) => {
+    const container = canvas.getByTestId('narrow');
+
+    await expect(getMarkList(container)).toHaveLength(REFERENCE_MARK_COUNT);
+    await expect(getMarkList(container).every(checkHasBorder)).toBe(true);
+    await expect(canvas.getByRole('heading', { name: 'TheU+200Bstate' })).toBeVisible();
+    await expect(canvas.getByRole('cell', { name: 'grU+200Been' })).toBeVisible();
+    await expect(container.scrollWidth).toBeLessThanOrEqual(CONTAINER_WIDTH);
+  },
+};
+
+export const ReferencesDark: Story = { ...ReferencesLight, globals: { theme: 'dark' } };

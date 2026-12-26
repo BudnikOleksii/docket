@@ -19,6 +19,7 @@ import {
   prepareStoryReview,
 } from '../../../test/prepare-item';
 
+const FIRST = 0;
 const HEADING = 'What the agent says';
 const REPORT =
   'It waits for `A2`.\n\nOptions:\n\n- **One:** a\n- **Two:** b\n- **Three:** c\n\nThe end.';
@@ -161,5 +162,30 @@ describe('the comment of the agent on the page of an open pull request', () => {
     await openItem(prepareStoppedPull({ agentComment: null }));
 
     expect(getSectionHeadingList()).toEqual([RISKY_GROUP, REQUIREMENTS]);
+  });
+});
+
+describe('a hidden character in the comment of the agent', () => {
+  const LINE_LIST = [
+    '**State** \u26A0\uFE0F \u{1F469}\u200D\u{1F4BB}',
+    '',
+    '- one\u200B',
+    '- a\u200Db',
+  ];
+  const comment = prepareAgentComment(LINE_LIST.join('\r\n'));
+
+  it.each([
+    { page: 'an open issue', answer: prepareOpenIssue({ agentComment: comment }) },
+    { page: 'an open pull request', answer: prepareItem({ agentComment: comment }) },
+  ])('shows it as it is written on the page of $page', async ({ answer }) => {
+    await openItem(answer);
+    const markList = getSection().getAllByText(/^U\+[\dA-F]{4}$/u);
+    const text = markList[FIRST]?.closest('[lang]');
+
+    expect(markList.map(({ textContent }) => textContent)).toEqual(['U+200B', 'U+200D']);
+    expect(text?.textContent).toBe(
+      LINE_LIST.join('\n').replace('e\u200B', 'eU+200B').replace('a\u200Db', 'aU+200Db'),
+    );
+    expect(text?.querySelector('strong, ul')).toBeNull();
   });
 });

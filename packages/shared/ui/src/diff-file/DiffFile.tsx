@@ -5,10 +5,10 @@ import type { ParsedDiff } from './parse-diff';
 
 import { Badge, BADGE_TONE } from '../badge/Badge';
 import { Disclosure } from '../disclosure/Disclosure';
+import { getHiddenCharacterCount } from '../hidden-characters/hidden-characters';
+import { MarkedText } from '../hidden-characters/MarkedText';
 import classes from './DiffFile.module.scss';
 import { DiffTable } from './DiffTable';
-import { getHiddenCharacterCount } from './hidden-characters';
-import { MarkedText } from './MarkedText';
 import { DIFF_STATE, parseDiff } from './parse-diff';
 
 /** The children are shown when there is no diff. */
@@ -67,13 +67,13 @@ export const DiffFile: FC<DiffFileProps> = ({
               {previousPath !== null && (
                 <>
                   <span>
-                    <MarkedText text={previousPath} />
+                    <MarkedText isEveryCharacterMarked text={previousPath} />
                   </span>
                   {PATH_SEPARATOR}
                 </>
               )}
               <span>
-                <MarkedText text={path} />
+                <MarkedText isEveryCharacterMarked text={path} />
               </span>
             </span>{' '}
             <span className={classes['counts']}>{`+${addedCount} −${deletedCount}`}</span>

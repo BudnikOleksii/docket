@@ -4,9 +4,13 @@ import { expect } from 'storybook/test';
 
 import { ItemList } from '@docket/ui/src/item-list/ItemList';
 
+import { checkHasBorder, getMarkList } from './mark-checks';
+
 const CONTAINER_WIDTH = 380;
 const LONG_TEXT_LENGTH = 200;
 const LONG_TEXT = 'x'.repeat(LONG_TEXT_LENGTH);
+const MARKED_TEXT = 'Its text has a mark\u200B.';
+const MARK_COUNT = 5;
 const CLAIM = 'Claim';
 const DASHED = 'dashed';
 const PLACE = {
@@ -105,3 +109,34 @@ export const LongTexts: Story = {
     await expect(Math.max(...rightList)).toBeLessThanOrEqual(right ?? CONTAINER_WIDTH);
   },
 };
+
+export const MarksLight: Story = {
+  args: {
+    itemList: [
+      {
+        id: 'A\u200B2',
+        text: MARKED_TEXT,
+        status: { label: 'Done', tone: 'good' },
+        note: 'A note\u200B',
+        proofList: [
+          { ...PLACE, text: 'src/a\u200B.ts:8-11' },
+          { id: '2', text: 'see the PR\u200B body', url: null, isInListLanguage: true },
+        ],
+      },
+    ],
+  },
+  globals: { theme: 'light' },
+  play: async ({ canvas, canvasElement }) => {
+    const markList = getMarkList(canvasElement);
+    const [idMark] = markList;
+    const text = canvas.getByText(/^Its text has a mark/u);
+
+    await expect(markList).toHaveLength(MARK_COUNT);
+    await expect(markList.every(checkHasBorder)).toBe(true);
+    await expect(idMark?.getBoundingClientRect().right).toBeLessThanOrEqual(
+      text.getBoundingClientRect().left,
+    );
+  },
+};
+
+export const MarksDark: Story = { ...MarksLight, globals: { theme: 'dark' } };

@@ -3,6 +3,7 @@ import type { FC } from 'react';
 import type { BadgeTone } from '../badge/Badge';
 
 import { Badge } from '../badge/Badge';
+import { MarkedText } from '../hidden-characters/MarkedText';
 import { Typography } from '../typography/Typography';
 import classes from './ItemList.module.scss';
 
@@ -38,10 +39,12 @@ export const ItemList: FC<ItemListProps> = ({ itemList, language }) => {
     const proofLanguage = isInListLanguage ? language : undefined;
 
     return url === null ? (
-      <span lang={proofLanguage}>{text}</span>
+      <span lang={proofLanguage}>
+        <MarkedText text={text} />
+      </span>
     ) : (
       <a className={classes['place']} href={url} lang={proofLanguage}>
-        {text}
+        <MarkedText text={text} />
       </a>
     );
   };
@@ -51,15 +54,15 @@ export const ItemList: FC<ItemListProps> = ({ itemList, language }) => {
       {itemList.map(({ id, text, status, note, proofList = [], claimLabel }) => (
         <li key={id} className={classes['item']}>
           <Typography as="span" className={classes['id']} variant="code">
-            {id}
+            <MarkedText text={id} />
           </Typography>
           <div className={classes['content']}>
             <Typography lang={language} variant="text">
-              {text}
+              <MarkedText text={text} />
             </Typography>
             {note !== null && (
               <Typography className={classes['note']} lang={language} variant="note">
-                {note}
+                <MarkedText text={note} />
               </Typography>
             )}
             {proofList.length > EMPTY_LENGTH && (

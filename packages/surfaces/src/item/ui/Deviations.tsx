@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl';
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import type { OpenIssueResponseDto } from '@docket/core/src/api-contract/types.gen';
 import { GITHUB_LANGUAGE } from '@docket/entities/src/item/ui/github-language';
+import { MarkedText } from '@docket/ui/src/hidden-characters/MarkedText';
 import { MarkdownLine } from '@docket/ui/src/markdown-line/MarkdownLine';
 import { MarkdownText } from '@docket/ui/src/markdown-text/MarkdownText';
 import { Typography } from '@docket/ui/src/typography/Typography';
@@ -27,7 +28,7 @@ export const Deviations: FC<DeviationsProps> = ({ deviationList, issueUrl }) => 
         {deviationList.map(({ id, text, reason }) => (
           <li key={id} className={classes['item']}>
             <Typography as="span" className={classes['id']} variant="code">
-              {id}
+              <MarkedText text={id} />
             </Typography>
             <div className={classes['content']}>
               {text === null ? (

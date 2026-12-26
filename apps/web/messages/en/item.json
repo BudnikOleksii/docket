@@ -4,10 +4,10 @@
     "differsFromStory": "Differs from the story: {itemIds}",
     "reviewNotReadable": "The review cannot be read",
     "mergedPastReview": "Merged past the review",
-    "userCanNotice": "A user can notice it: <names>{specNames}</names>"
+    "userCanNotice": "A user can notice it: <names></names>"
   },
   "waitingReason": {
-    "approvalNeeded": "Approval needed: {count, plural, one {# line} other {# lines}} of {kinds}<paths>{directories}</paths>",
+    "approvalNeeded": "Approval needed: {count, plural, one {# line} other {# lines}} of {kinds}<paths></paths>",
     "deviationToAccept": "{count, plural, =0 {Deviation to accept} other {Deviation to accept: {itemIds}}}",
     "agentStopped": "{count, plural, =0 {The agent stopped} =1 {The agent stopped: {itemIds} differs from the story} other {The agent stopped: {itemIds} differ from the story}}",
     "questionToAnswer": "Question to answer",

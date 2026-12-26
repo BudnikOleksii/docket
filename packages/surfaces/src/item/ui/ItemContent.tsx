@@ -6,6 +6,7 @@ import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import { ITEM_STATE } from '@docket/config/src/item/item-state';
 import type { ItemAnswer } from '@docket/core/src/ports/backend-api';
 import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
+import { MarkedText } from '@docket/ui/src/hidden-characters/MarkedText';
 import { Typography } from '@docket/ui/src/typography/Typography';
 
 import { AgentComment } from './AgentComment';
@@ -40,7 +41,9 @@ export const ItemContent: FC<ItemContentProps> = ({
   if (answer === undefined) {
     return (
       <>
-        <Typography variant="title">{translate('name', { repository: name, number })}</Typography>
+        <Typography variant="title">
+          <MarkedText text={translate('name', { repository: name, number })} />
+        </Typography>
         {!isError && <ItemSkeleton number={number} />}
       </>
     );

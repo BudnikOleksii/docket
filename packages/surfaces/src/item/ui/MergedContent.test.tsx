@@ -9,6 +9,9 @@ import type {
 
 import { ItemLink } from '../../../test/ItemLink';
 import {
+  MARKED_PLACE_COUNT,
+  PLACE_URL,
+  prepareMarkedReviewItem,
   prepareMergedItem,
   prepareReviewItem,
   prepareStoryReview,
@@ -23,6 +26,8 @@ const TITLE = 'Move the categories into slices (ARCH-08)';
 const URL = 'https://github.com/owner/supertool/pull/196';
 const SPEC_URL = `${URL}/files#diff-665b`;
 const ONCE = 1;
+const REASON_PLACE_COUNT = 3;
+const QUESTION_PLACE_COUNT = 2;
 const NOTICE: Reason = { code: 'USER_CAN_NOTICE', capabilityList: ['categories', 'settings'] };
 const PAST_REVIEW: Reason = { code: 'MERGED_PAST_REVIEW' };
 const NOT_READABLE: Reason = { code: 'REVIEW_NOT_READABLE' };
@@ -362,5 +367,70 @@ describe('what is wrong with the review', () => {
 
     expect(getMainText()).toContain(`${DATA_BROKEN}${ASKED}Whole review on GitHub`);
     expect(getReviewLinkList()).toEqual([REVIEW_URL]);
+  });
+});
+
+describe('a hidden character on the page of a merged pull request', () => {
+  it.each<{ name: string; reasonList: Reason[] }>([
+    { name: 'with a reason', reasonList: [PAST_REVIEW] },
+    { name: 'without a reason', reasonList: [] },
+  ])('is a mark in the title $name', async ({ reasonList }) => {
+    await openMerged({ title: 'a\u202Eb', reasonList, locale: 'uk' });
+    const mark = screen.getByText('U+202E');
+
+    expect(mark.closest('[lang]')).toHaveAttribute('lang', 'en');
+    expect(mark.closest('[lang]')?.textContent).toBe('aU+202Eb');
+    expect(document.body.innerHTML).not.toContain('\u202E');
+  });
+
+  it.each<{ locale: LocaleCode; heading: string; notice: string }>([
+    {
+      locale: 'en',
+      heading: 'Differs from the story: AU+200B2',
+      notice: 'A user can notice it: cU+200Bd',
+    },
+    {
+      locale: 'uk',
+      heading: 'Відрізняється від story: AU+200B2',
+      notice: 'Користувач це помітить: cU+200Bd',
+    },
+  ])('is a mark in the reasons and the changed specs in $locale', async (expected) => {
+    await openMerged({
+      locale: expected.locale,
+      reasonList: [
+        { code: 'DIFFERS_FROM_STORY', itemIdList: ['A\u200B2'] },
+        { code: 'USER_CAN_NOTICE', capabilityList: ['c\u200Bd'] },
+      ],
+      changedSpecList: [{ capability: 'c\u200Bd', url: SPEC_URL }],
+    });
+
+    expect(getMainHeading()).toBe(expected.heading);
+    expect(getMainText()).toContain(expected.notice);
+    expect(screen.getByRole('link', { name: 'cU+200Bd' })).toHaveAttribute('href', SPEC_URL);
+    expect(screen.getAllByText('U+200B')).toHaveLength(REASON_PLACE_COUNT);
+  });
+
+  it('is a mark in a question and in its heading', async () => {
+    await openMerged(prepareQuestions([{ text: 'Q\u200B1', heading: 'In **a\u200Bb**' }]));
+
+    expect(getHeadingList()).toEqual(['In **aU+200Bb**']);
+    expect(screen.getByRole('listitem').textContent).toBe('QU+200B1');
+    expect(screen.getAllByText('U+200B')).toHaveLength(QUESTION_PLACE_COUNT);
+  });
+
+  it('is a mark in each text of a deviated item', async () => {
+    await openMerged({
+      reasonList: [{ code: 'DIFFERS_FROM_STORY', itemIdList: [] }],
+      storyReview: prepareStoryReview([
+        prepareMarkedReviewItem({ status: 'deviated', group: 'DEVIATED' }),
+      ]),
+    });
+
+    expect(screen.getAllByText('U+200B')).toHaveLength(MARKED_PLACE_COUNT);
+    expect(screen.getByRole('link', { name: 'src/aU+200B.ts:4-9' })).toHaveAttribute(
+      'href',
+      PLACE_URL,
+    );
+    expect(getMain().innerHTML).not.toContain('\u200B');
   });
 });

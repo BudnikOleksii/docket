@@ -3,6 +3,7 @@ import type { FC, ReactNode } from 'react';
 
 import { Fragment } from 'react';
 
+import { MarkedText } from '../hidden-characters/MarkedText';
 import { getTokenOffsets } from './get-token-offsets';
 import { MarkdownLink } from './MarkdownLink';
 
@@ -51,9 +52,12 @@ export const MarkdownTokens: FC<MarkdownTokensProps> = ({
       case 'br': {
         return <br />;
       }
-      case 'escape':
-      case 'text': {
+      case 'escape': {
         return token.text;
+      }
+      // `marked` decodes a character reference here, and here ends an emoji that it splits.
+      case 'text': {
+        return <MarkedText text={token.text} />;
       }
       case 'link':
       case 'image': {

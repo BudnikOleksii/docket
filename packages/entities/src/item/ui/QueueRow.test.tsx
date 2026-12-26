@@ -17,6 +17,7 @@ type Reason = QueueRowDto['reasonList'][number];
 const TITLE = 'refactor(features): move the dashboard analytics';
 const FIRST_QUESTION = 'Clearing one date resets only that date.';
 const HTML_QUESTION = '<img src=x onerror=alert(1)> **bold**';
+const EMOJI_TITLE = '\u26A0\uFE0F \u{1F469}\u200D\u{1F4BB}';
 const NOTICE: Reason = { code: 'USER_CAN_NOTICE', capabilityList: ['dashboard'] };
 
 const QUESTION_COUNT = 8;
@@ -164,5 +165,60 @@ describe('QueueRow', () => {
 
     expect(screen.getByRole('paragraph').textContent).toBe(title);
     expect(screen.getByText(title)).toHaveAttribute('lang', 'en');
+  });
+});
+
+describe('a hidden character in a row', () => {
+  it('is a mark in the title, in the language of GitHub', () => {
+    const { container } = renderRow({
+      locale: 'uk',
+      row: prepareRow({ title: 'a\u202Eb', reasonList: [NOTICE] }),
+    });
+
+    expect(screen.getByRole('paragraph').textContent).toBe('aU+202Eb');
+    expect(screen.getByText('U+202E').closest('[lang]')).toHaveAttribute('lang', 'en');
+    expect(container.textContent).not.toContain('\u202E');
+  });
+
+  it('is not a part of an emoji', () => {
+    renderRow({ row: prepareRow({ title: EMOJI_TITLE, reasonList: [NOTICE] }) });
+
+    expect(screen.getByRole('paragraph').textContent).toBe(EMOJI_TITLE);
+  });
+
+  it.each<{ reason: Reason; en: string; uk: string }>([
+    {
+      reason: { code: 'DIFFERS_FROM_STORY', itemIdList: ['A\u200B2', 'B3'] },
+      en: 'Differs from the story: AU+200B2, B3',
+      uk: 'Відрізняється від story: AU+200B2, B3',
+    },
+    {
+      reason: { code: 'USER_CAN_NOTICE', capabilityList: ['c\u200Bd', 'settings'] },
+      en: 'A user can notice it: cU+200Bd, settings',
+      uk: 'Користувач це помітить: cU+200Bd, settings',
+    },
+  ])('is a mark in the reason "$en" and "$uk"', ({ reason, en, uk }) => {
+    const row = prepareRow({ reasonList: [reason] });
+    const { unmount } = renderRow({ row });
+
+    expect(screen.getByRole('link').textContent).toBe(en);
+    expect(screen.getByText('U+200B')).toBeVisible();
+    unmount();
+
+    renderRow({ row, locale: 'uk' });
+    expect(screen.getByRole('link').textContent).toBe(uk);
+    expect(screen.getByText('U+200B')).toBeVisible();
+  });
+
+  it('shows the question as it is written, with a mark', () => {
+    renderRow({
+      row: prepareRow({
+        reasonList: [prepareQuestionReason({ firstQuestion: '**a\u200Bb** c' })],
+      }),
+    });
+
+    expect(screen.getByRole('paragraph').textContent).toBe('“**aU+200Bb** c”');
+    expect(screen.getByText('U+200B')).toBeVisible();
+    expect(screen.getByRole('paragraph').querySelector('strong')).toBeNull();
   });
 });

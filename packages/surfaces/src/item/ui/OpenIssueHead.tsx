@@ -8,6 +8,7 @@ import { DATA_TIME_FORMAT } from '@docket/entities/src/item/ui/data-time-format'
 import { GITHUB_LANGUAGE } from '@docket/entities/src/item/ui/github-language';
 import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
 import { WaitingReasonText } from '@docket/entities/src/item/ui/WaitingReasonText';
+import { MarkedText } from '@docket/ui/src/hidden-characters/MarkedText';
 import { Typography } from '@docket/ui/src/typography/Typography';
 
 import classes from './ItemHead.module.scss';
@@ -21,7 +22,11 @@ export const OpenIssueHead: FC<OpenIssueHeadProps> = ({ issue, ItemLink }) => {
   const translate = useTranslations(I18N_NAMESPACE.itemPage);
   const format = useFormatter();
   const { repository, number, title, url, reason, waitingSince, pullRequest } = issue;
-  const titleText = <span lang={GITHUB_LANGUAGE}>{title}</span>;
+  const titleText = (
+    <span lang={GITHUB_LANGUAGE}>
+      <MarkedText text={title} />
+    </span>
+  );
 
   return (
     <div className={classes['head']}>
@@ -49,7 +54,9 @@ export const OpenIssueHead: FC<OpenIssueHeadProps> = ({ issue, ItemLink }) => {
             <ItemLink number={pullRequest.number} repository={repository}>
               {translate('openIssue.pullRequest', { number: `${pullRequest.number}` })}
             </ItemLink>{' '}
-            <span lang={GITHUB_LANGUAGE}>{pullRequest.title}</span>
+            <span lang={GITHUB_LANGUAGE}>
+              <MarkedText text={pullRequest.title} />
+            </span>
           </span>
         )}
         <a href={url}>{translate('file.open')}</a>

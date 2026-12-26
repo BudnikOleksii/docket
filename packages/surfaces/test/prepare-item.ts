@@ -51,6 +51,21 @@ export const prepareReviewItem = (item: Partial<ReviewItemDto> = {}): ReviewItem
   ...item,
 });
 
+export const MARKED_PLACE_COUNT = 5;
+
+/** It has a hidden character in each of its texts. */
+export const prepareMarkedReviewItem = (item: Partial<ReviewItemDto> = {}): ReviewItemDto =>
+  prepareReviewItem({
+    id: 'B\u200B1',
+    text: 'text\u200B',
+    note: 'note\u200B',
+    proofList: [
+      { ...preparePlace(), text: 'src/a\u200B.ts:4-9' },
+      prepareProof('OTHER', 'proof\u200B'),
+    ],
+    ...item,
+  });
+
 export const prepareStoryReview = (itemList: ReviewItemDto[]): StoryReviewDto => ({
   state: 'LISTED',
   url: REVIEW_URL,

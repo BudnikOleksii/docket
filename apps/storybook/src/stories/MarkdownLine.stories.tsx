@@ -5,9 +5,22 @@ import { expect } from 'storybook/test';
 import { MarkdownLine } from '@docket/ui/src/markdown-line/MarkdownLine';
 import { Typography } from '@docket/ui/src/typography/Typography';
 
+import {
+  checkHasBorder,
+  checkIsInStoredOrder,
+  DIRECTION_CODE,
+  FIRST_HEBREW_WORD,
+  getMarkList,
+  getTextRectangle,
+  getWidestRight,
+  SECOND_HEBREW_WORD,
+} from './mark-checks';
+
 const CONTAINER_WIDTH = 380;
 const LONG_TEXT_LENGTH = 200;
 const LONG_TEXT = 'x'.repeat(LONG_TEXT_LENGTH);
+const WRITTEN_MARK_COUNT = 2;
+const REFERENCE_MARK_COUNT = 3;
 const UNDERLINE = 'underline';
 const STRONG_WEIGHT = '600';
 
@@ -55,13 +68,11 @@ export const LongTexts: Story = {
   args: { text: `${LONG_TEXT} [${LONG_TEXT}](https://a.example/x) \`${LONG_TEXT}\`` },
   play: async ({ canvas }) => {
     const container = canvas.getByTestId('container');
-    const { right } = container.getBoundingClientRect();
-    const rightList = [...container.querySelectorAll('*')].map(
-      (element) => element.getBoundingClientRect().right,
-    );
 
     await expect(container.scrollWidth).toBeLessThanOrEqual(CONTAINER_WIDTH);
-    await expect(Math.max(...rightList)).toBeLessThanOrEqual(right);
+    await expect(getWidestRight(container)).toBeLessThanOrEqual(
+      container.getBoundingClientRect().right,
+    );
   },
 };
 
@@ -72,3 +83,43 @@ export const WithoutLinks: Story = {
     await expect(canvas.getByTestId('container')).toHaveTextContent('see the story and a shot');
   },
 };
+
+export const AsWrittenLight: Story = {
+  args: {
+    text: `**Form:** see [the story](https://a.example/x)\n${FIRST_HEBREW_WORD}\u202E${SECOND_HEBREW_WORD}\n${LONG_TEXT}\u200B${LONG_TEXT}`,
+  },
+  globals: { theme: 'light' },
+  play: async ({ canvas }) => {
+    const container = canvas.getByTestId('container');
+
+    await expect(getMarkList(container)).toHaveLength(WRITTEN_MARK_COUNT);
+    await expect(getMarkList(container).every(checkHasBorder)).toBe(true);
+    await expect(checkIsInStoredOrder(container)).toBe(true);
+    await expect(getTextRectangle(container, '**Form:**').bottom).toBeLessThanOrEqual(
+      getTextRectangle(container, DIRECTION_CODE).top,
+    );
+    await expect(container.scrollWidth).toBeLessThanOrEqual(CONTAINER_WIDTH);
+    await expect(getWidestRight(container)).toBeLessThanOrEqual(
+      container.getBoundingClientRect().right,
+    );
+  },
+};
+
+export const AsWrittenDark: Story = { ...AsWrittenLight, globals: { theme: 'dark' } };
+
+export const ReferencesLight: Story = {
+  args: {
+    text: `**Form&#x200b;:** see [the&#x202e;story](https://a.example/x) and ${LONG_TEXT}&#x200b;${LONG_TEXT}`,
+  },
+  globals: { theme: 'light' },
+  play: async ({ canvas }) => {
+    const container = canvas.getByTestId('container');
+
+    await expect(getMarkList(container)).toHaveLength(REFERENCE_MARK_COUNT);
+    await expect(getMarkList(container).every(checkHasBorder)).toBe(true);
+    await expect(canvas.getByRole('link', { name: 'theU+202Estory' })).toBeVisible();
+    await expect(container.scrollWidth).toBeLessThanOrEqual(CONTAINER_WIDTH);
+  },
+};
+
+export const ReferencesDark: Story = { ...ReferencesLight, globals: { theme: 'dark' } };

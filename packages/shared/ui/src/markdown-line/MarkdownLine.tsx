@@ -2,6 +2,9 @@ import type { FC } from 'react';
 
 import { Lexer } from 'marked';
 
+import { joinClassNames } from '../class-names/join-class-names';
+import { checkHasHiddenCharacter } from '../hidden-characters/hidden-characters';
+import { MarkedText } from '../hidden-characters/MarkedText';
 import classes from './MarkdownLine.module.scss';
 import { MarkdownTokens } from './MarkdownTokens';
 
@@ -11,9 +14,17 @@ export interface MarkdownLineProps {
   isWithoutLinks?: boolean;
 }
 
-/** The content of one line of Markdown. The element around it and its language belong to the caller. */
-export const MarkdownLine: FC<MarkdownLineProps> = ({ text, isWithoutLinks = false }) => (
-  <span className={classes['line']}>
-    <MarkdownTokens isWithoutLinks={isWithoutLinks} tokenList={Lexer.lexInline(text)} />
-  </span>
-);
+/**
+ * The content of one line of Markdown, or the line as it is written when it hides a character.
+ * The element around it and its language belong to the caller.
+ */
+export const MarkdownLine: FC<MarkdownLineProps> = ({ text, isWithoutLinks = false }) =>
+  checkHasHiddenCharacter(text) ? (
+    <span className={joinClassNames(classes['line'], classes['raw'])}>
+      <MarkedText text={text} />
+    </span>
+  ) : (
+    <span className={classes['line']}>
+      <MarkdownTokens isWithoutLinks={isWithoutLinks} tokenList={Lexer.lexInline(text)} />
+    </span>
+  );

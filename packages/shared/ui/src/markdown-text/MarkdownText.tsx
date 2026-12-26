@@ -4,6 +4,8 @@ import { Lexer } from 'marked';
 
 import type { HeadingLevel } from './heading-list';
 
+import { checkHasHiddenCharacter } from '../hidden-characters/hidden-characters';
+import { MarkedText } from '../hidden-characters/MarkedText';
 import { checkIsShown } from './check-is-shown';
 import { getLevelByHeading } from './get-level-by-heading';
 import { MarkdownBlocks } from './MarkdownBlocks';
@@ -17,8 +19,21 @@ export interface MarkdownTextProps {
   startHeadingLevel: HeadingLevel;
 }
 
-/** A whole Markdown text from GitHub. The element around it and its language belong to the caller. */
+/**
+ * A whole Markdown text from GitHub, or the text as it is written when it hides a character.
+ * The element around it and its language belong to the caller.
+ */
 export const MarkdownText: FC<MarkdownTextProps> = ({ text, startHeadingLevel }) => {
+  if (checkHasHiddenCharacter(text)) {
+    return (
+      <div className={classes['text']}>
+        <p className={classes['raw']}>
+          <MarkedText text={text} />
+        </p>
+      </div>
+    );
+  }
+
   const tokenList = Lexer.lex(text, LEXER_OPTIONS);
 
   return (

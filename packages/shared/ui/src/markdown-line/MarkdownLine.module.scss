@@ -3,3 +3,7 @@
 .line {
   @include marks.marks;
 }
+
+.raw {
+  white-space: pre-wrap;
+}

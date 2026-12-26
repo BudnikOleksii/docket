@@ -5,6 +5,14 @@ import { expect } from 'storybook/test';
 import { DiffFile } from '@docket/ui/src/diff-file/DiffFile';
 import { Typography } from '@docket/ui/src/typography/Typography';
 
+import {
+  checkHasBorder,
+  checkIsInStoredOrder,
+  DIRECTION_CODE,
+  FIRST_HEBREW_WORD,
+  SECOND_HEBREW_WORD,
+} from './mark-checks';
+
 const CONTAINER_WIDTH = 380;
 const LONG_TEXT_LENGTH = 400;
 const LONG_TEXT = 'x'.repeat(LONG_TEXT_LENGTH);
@@ -15,11 +23,7 @@ const NO_DIFF = 'There is no diff of this file here.';
 const NOT_COMPLETE = 'The diff of this file is not complete here.';
 const TWO_LINES = 2;
 const MARK_PATTERN = /^U\+[\dA-F]{4,6}$/u;
-const NO_BORDER = 0;
 const MARK_TOTAL = 8;
-const FIRST_HEBREW_WORD = '\u05E9\u05DC\u05D5\u05DD';
-const SECOND_HEBREW_WORD = '\u05E2\u05D5\u05DC\u05DD';
-const DIRECTION_CODE = 'U+202E';
 const MARK_COUNT = 100;
 const LONG_MARKED_TEXT = `${LONG_TEXT}\u202E${'\u200B'.repeat(MARK_COUNT)}${LONG_TEXT}`;
 
@@ -125,30 +129,6 @@ export const LongLine: Story = {
   },
 };
 
-const getTextRectangle = (container: HTMLElement, text: string): DOMRect => {
-  const node = [...container.childNodes].find(({ textContent }) => textContent === text);
-
-  if (node === undefined) {
-    throw new Error(`There is no text "${text}"`);
-  }
-
-  const range = document.createRange();
-  range.selectNode(node);
-
-  return range.getBoundingClientRect();
-};
-
-const checkHasBorder = (mark: HTMLElement): boolean => {
-  const { borderTopWidth, borderTopStyle, borderTopColor, backgroundColor } =
-    getComputedStyle(mark);
-
-  return (
-    Number.parseFloat(borderTopWidth) > NO_BORDER &&
-    borderTopStyle === 'solid' &&
-    borderTopColor !== backgroundColor
-  );
-};
-
 export const MarksLight: Story = {
   args: {
     path: 'scripts/afk/require\u200Bments.mjs',
@@ -170,14 +150,10 @@ export const MarksLight: Story = {
       canvas.getAllByRole('cell'),
       `${FIRST_HEBREW_WORD}${DIRECTION_CODE}${SECOND_HEBREW_WORD}`,
     );
-    const mark = getTextRectangle(line, DIRECTION_CODE);
 
     await expect(markList.length).toBe(MARK_TOTAL);
     await expect(markList.every(checkHasBorder)).toBe(true);
-    await expect(getTextRectangle(line, FIRST_HEBREW_WORD).right).toBeLessThanOrEqual(mark.left);
-    await expect(getTextRectangle(line, SECOND_HEBREW_WORD).left).toBeGreaterThanOrEqual(
-      mark.right,
-    );
+    await expect(checkIsInStoredOrder(line)).toBe(true);
   },
 };
 
