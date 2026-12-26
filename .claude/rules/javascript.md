@@ -12,7 +12,7 @@ Mostly what lint does not check; where a rule exists, the line names it. File na
 
 - Never re-export variables, types or functions — import from the defining file (barrel files are linted).
 - Do NOT leave a comment that says what the code does. Write self-documenting code with clear variable and function names — if a block needs explaining, extract it into a well-named function instead.
-- A short comment is allowed only for what the code cannot say: the reason for a choice, a limit of an outside system, or what a value such as `null` means.
+- A short comment is allowed only for what the code cannot say: the reason for a choice, a limit of an outside system, what a value such as `null` means, or a guarantee that the signature does not show.
 - Follow-up work belongs in GitHub issues; `no-warning-comments` rejects TODO and FIXME comments.
 
 ## Variables
