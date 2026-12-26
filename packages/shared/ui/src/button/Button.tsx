@@ -26,7 +26,7 @@ export const Button: FC<ButtonProps> = ({ variant, className, ...props }) => {
   const buttonClassName = joinClassNames(classes['button'], classes[variant], className);
 
   if (props.href === undefined) {
-    const isDisabledWithFocus = props['aria-disabled'] === true;
+    const isDisabledWithFocus = `${props['aria-disabled']}` === 'true';
 
     return (
       <button

@@ -74,4 +74,16 @@ describe('Button', () => {
     expect(button).toHaveFocus();
     expect(button).toHaveAttribute('aria-disabled', 'true');
   });
+
+  it('does nothing for a click with aria-disabled as a text, which has the same look', async () => {
+    const handleClick = vi.fn<() => void>();
+    render(
+      <Button aria-disabled="true" variant="primary" onClick={handleClick}>
+        Approve
+      </Button>,
+    );
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Approve' }));
+
+    expect(handleClick).not.toHaveBeenCalled();
+  });
 });

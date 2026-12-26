@@ -298,7 +298,9 @@ While an approval runs, the button SHALL be disabled and say so, and the page SH
 
 ### Requirement: After a success
 
-When GitHub has confirmed the approval and its page is open, the queue SHALL open at its top without the card. This SHALL hold also when the tab was reloaded since an earlier approval, and a reload SHALL keep the place of the queue. Below the main heading a message with the role `status` SHALL name the repository, the number and the commit. The focus SHALL be on the title of the card that followed the approved one; on the first card when the queue was not loaded before; and on the main heading when there is no such card, or when the queue was not loaded before and cannot be loaded now. A loaded queue that cannot be loaded again SHALL keep the rule of the following card. The focus SHALL be set once. The message SHALL be gone when the user leaves the queue and comes back. When the user has left the page before the answer, no page SHALL open by itself, and the card SHALL be gone from the queue.
+When GitHub has confirmed the approval and its page is open, the queue SHALL open at its top without the card. This SHALL hold also when the tab was reloaded since an earlier approval. Below the main heading a message with the role `status` SHALL name the repository, the number and the commit. The focus SHALL be on the title of the card that followed the approved one; on the first card when the queue was not loaded before; and on the main heading when there is no such card, or when the queue was not loaded before and cannot be loaded now. A loaded queue that cannot be loaded again SHALL keep the rule of the following card. The focus SHALL be set once. The message SHALL be gone when the user leaves the queue and comes back. When the user has left the page before the answer, no page SHALL open by itself, and the card SHALL be gone from the queue.
+
+After a reload of the queue, or of a page opened from it since the last approval, the queue SHALL use the place where the user left it after that approval, not one from before it. The place is applied once, while the queue still loads and its page is short. So a queue that loads again MAY open higher than the user left it, in a high window at its top. A page from before the approval that the user reaches with the back button and then reloads MAY lead to the place from before the approval.
 
 #### Scenario: The recorded pull request
 
@@ -309,7 +311,7 @@ When GitHub has confirmed the approval and its page is open, the queue SHALL ope
 
 #### Scenario: Reloaded between two approvals
 
-- GIVEN a queue that opened after an approval and was then scrolled down
+- GIVEN a queue in a window 400 px high that opened after an approval and was then scrolled down by 60 px
 - WHEN the user reloads it, and then opens #229, reloads its page and goes back with the link
 - THEN the queue is at the same scroll position both times, without the message
 - AND when the user then opens #229 and approves it, the queue opens at its top with the message
