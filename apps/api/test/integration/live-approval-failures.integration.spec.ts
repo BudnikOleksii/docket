@@ -91,24 +91,33 @@ describe('a step that GitHub does not do', () => {
     expect(github.writeList).toEqual([ADDITION, REMOVAL]);
   });
 
-  it('is an addition whose answer is lost: the label is there, so it is removed', async () => {
-    setApprovablePull(github);
-    github.intercept = ({ method }) => {
-      if (method !== 'POST') {
-        return undefined;
-      }
+  it.each([
+    { name: 'is lost', answer: { isBroken: true }, code: 'GITHUB_NOT_ANSWERING' },
+    {
+      name: 'is a 200 without a list of labels',
+      answer: { status: 200, body: { message: 'fine' } },
+      code: 'ANSWER_NOT_READABLE',
+    },
+  ])(
+    'is an addition whose answer $name: the label is there, so it is removed',
+    async ({ answer, code }) => {
+      setApprovablePull(github);
+      github.intercept = ({ method }) => {
+        if (method !== 'POST') {
+          return undefined;
+        }
 
-      github.getPull(PULL_NUMBER).labelNameList = ['approved'];
+        github.getPull(PULL_NUMBER).labelNameList = ['approved'];
 
-      return { isBroken: true };
-    };
-    const app = await start();
+        return answer;
+      };
+      const app = await start();
 
-    expect(await app.approve({ headSha: HEAD })).toEqual(
-      prepareFailure('GITHUB_NOT_ANSWERING', 'NOT_SET'),
-    );
-    expect(github.getPull(PULL_NUMBER).labelNameList).toEqual([]);
-  });
+      expect(await app.approve({ headSha: HEAD })).toEqual(prepareFailure(code, 'NOT_SET'));
+      expect(github.writeList).toEqual([ADDITION, REMOVAL]);
+      expect(github.getPull(PULL_NUMBER).labelNameList).toEqual([]);
+    },
+  );
 
   it('is the check of the head after the label: it is removed again', async () => {
     setApprovablePull(github);
