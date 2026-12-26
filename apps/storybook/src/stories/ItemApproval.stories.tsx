@@ -16,7 +16,7 @@ type Refusal = Extract<Awaited<ReturnType<ApproveItem>>, { code: string }>;
 
 const READ_SHA = '0bf46d3116ff4eeddbb121e3c4e491e8f0200156';
 const NEW_SHA = '3b279fed0b6ebc22c2717bf536ba5bdfdfe17382';
-const URL = 'https://github.com/owner/supertool/pull/229';
+const PULL_REQUEST_URL = 'https://github.com/owner/supertool/pull/229';
 const LINE_LIST = [...Array.from({ length: 40 }).keys()].map((index) => `Line ${index}`);
 const HALF = 2;
 const MESSAGES_BY_LOCALE = { en: { itemApprove: EN }, uk: { itemApprove: UK } };
@@ -33,7 +33,7 @@ const PULL_REQUEST: PullRequest = {
   repository: REPOSITORY,
   number: 229,
   title: 'fix(afk): carry out the comments',
-  url: URL,
+  url: PULL_REQUEST_URL,
   headSha: READ_SHA,
   headReview: { state: 'PASSED', createdAt: '2026-12-24T12:17:17Z' },
   storyReview: { state: 'NO_STORY', url: null, itemList: [] },

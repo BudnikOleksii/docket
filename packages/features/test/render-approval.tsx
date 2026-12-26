@@ -87,7 +87,7 @@ export const openPage = ({
 export const getApproveButton = (): HTMLElement =>
   screen.getByRole('button', { name: /commit|коміт|GitHub/iu });
 
-/** The cache tells its readers in the next task. */
+/** The cache tells its readers in a microtask (`vitest.setup.ts`), so before the next task. */
 export const waitForCache = async (): Promise<void> => {
   await act(async () => {
     await new Promise((resolve) => {
