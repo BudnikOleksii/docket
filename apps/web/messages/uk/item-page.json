@@ -17,12 +17,16 @@
   "group": {
     "rules": "Правила",
     "code": "Код",
-    "tests": "Тести"
+    "tests": "Тести",
+    "hiddenCharacters": "{fileCount, plural, one {# файл} few {# файли} many {# файлів} other {# файлу}} із прихованими символами"
   },
   "file": {
     "line": "Рядок {line}",
-    "lineWithContext": "Рядок {line}: <context>{text}</context>",
+    "lineWithContext": "Рядок {line}: <context></context>",
     "noDiff": "Тут немає diff цього файлу.",
+    "notComplete": "Diff цього файлу тут неповний.",
+    "hiddenCharacters": "{count, plural, one {# прихований символ} few {# приховані символи} many {# прихованих символів} other {# прихованого символу}}",
+    "hiddenCharactersAtLeast": "Щонайменше {count, plural, one {# прихований символ} few {# приховані символи} many {# прихованих символів} other {# прихованого символу}}",
     "open": "Відкрити на GitHub"
   },
   "noRiskyLine": "Жоден рядок не на ризиковому шляху.",

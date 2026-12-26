@@ -1,0 +1,10 @@
+.mark {
+  padding: 0 var(--space-2);
+
+  color: var(--on-warning-container);
+  white-space: nowrap;
+
+  background: var(--warning-container);
+  border: 1px solid;
+  border-radius: var(--radius-small);
+}

@@ -11,6 +11,11 @@
   color: var(--on-surface);
 }
 
+// On a narrow window it is a line of its own, right above the first file.
+.note {
+  margin-block: var(--space-4);
+}
+
 .files {
   display: grid;
 

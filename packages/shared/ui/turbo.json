@@ -1,0 +1,13 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/api/fixtures/github/supertool/items/229/files.json",
+        "$TURBO_ROOT$/apps/api/fixtures/github/supertool/items/231/files.json"
+      ]
+    }
+  }
+}

@@ -7,6 +7,9 @@
 }
 
 .head.head {
+  flex-wrap: wrap;
+  row-gap: var(--space-4);
+
   padding: var(--space-8) var(--space-12);
 
   font: var(--type-code);
@@ -26,6 +29,14 @@
 .counts {
   color: var(--on-surface-variant);
   white-space: nowrap;
+}
+
+// A line of its own below the path, which keeps its width.
+.note {
+  flex-basis: 100%;
+
+  // The width of the mark of the fold and the gap behind it.
+  padding-inline-start: var(--space-20);
 }
 
 .fallback {

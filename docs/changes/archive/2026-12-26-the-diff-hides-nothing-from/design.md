@@ -4,7 +4,7 @@
 
 One pattern in `packages/shared/ui/src/diff-file/`, by Unicode property and not by a list of codes, so that nothing is forgotten:
 
-- `Cc` without the tab: control characters, also a carriage return. The line break separates the lines and never counts.
+- `Cc` without the tab: control characters, also a carriage return. In a diff the line break separates the lines and never counts. In a path it is a control character like the others and gets a mark.
 - `Cf`: the characters that control the direction (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069), U+200B to U+200D, U+2060, U+FEFF, the soft hyphen, the tag characters.
 - `Default_Ignorable_Code_Point`: what a browser draws as nothing although it is a letter or a mark, for example U+3164 and the variation selectors.
 - U+2028 and U+2029: they end a line for JavaScript, and nobody sees them.
