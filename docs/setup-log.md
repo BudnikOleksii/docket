@@ -12,7 +12,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-25 | D2 (#4) | The must-fix `A3` was fixed outside afk, in #16: the contract test now takes the marker from the scripts of afk. | orchestrator session | product decision, it follows from the row above | about 10 | Nothing |
 | 2026-12-25 | D4 (#6) | The spec review stopped with `needs human`: the story allows only `127.0.0.1`, and a process in a container has to listen on `0.0.0.0` inside it. The owner accepted it, because the port is published on `127.0.0.1` only. | owner; an orchestrator session posted the answer | product decision | 94, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46) and in D9 (#29).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29) and in D9b (#52).
 
 ## Trial story
 
@@ -407,6 +407,41 @@ What it showed:
 Candidates for a story: the integration tests of the API can fail on a loaded machine, probably through the connection timeout of two seconds, and the log hides the cause.
 
 The median cost of the team lead over the eleven stories D1 to D9 is 11.75 USD, with the review 13.38. The median of its ticks is 34.3 minutes. The five small stories have a median of 7.86 USD.
+
+## Story D9b
+
+#52, `@docket/ui` shows a whole Markdown text. Merged by the runner in #62 on 2026-12-26. The second third of the old D9; the page (D9c, #53) follows.
+
+| What | D9b (#52) |
+|---|---|
+| Cost of the team lead, USD | 7.60 |
+| Cost of the code reviewer, USD | 1.17 |
+| Cost together, USD | 8.77 |
+| Minutes from the claim to the merge | 41 |
+| Minutes of model ticks, team lead | 31.3 |
+| Rounds: spec review / local review / code review / fix | 2 / 1 / 1 / 0 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D9b (#52) | 0.17 | 1.85 | 1.86 | 2.13 | 1.38 | 0.21 | 0 |
+
+Counted separately: the session took `ready` from #30 and #40 for the time of this story and gave it back after the merge. The reviewer also read #61, the rule about comments, for 0.57 USD. No risky path.
+
+It has 25 files and 1,063 new lines of code and tests, counted as for D6; 528 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| role | The first spec review found that no planned test pressed an arrow key in a wide block, although the story asks that it can be scrolled with the keyboard. The second round of the spec and of its review cost 1.41 USD. |
+| permission | `git worktree remove --force .afk/scratch/old` was refused twice. The first call had a `cd` in front of it, and the guard allows the removal only as a call with nothing else in it. The role sent `rm -r .afk/scratch` in the same batch, so the directory went and only the registration stayed. Then the guard refused to remove that one too, because the directory was gone. By the report of the role, only a deliberate wrong value of a test was lost. |
+| script | The runner removed the worktree of the story, but the stale registration of the scratch worktree inside it stays. A later `git worktree add` with the same path can fail. |
+| story | The test of the arrow keys depends on an internal global of Vitest. When a new version renames it, the step is skipped and the story stays green (a nit of the code review). |
+
+Candidates for supertool: the runner prunes stale registrations when it removes a worktree; the role sends `rm -r .afk/scratch` only after the removal has succeeded.
+
+The median cost of the team lead over the twelve stories D1 to D9b is 10.49 USD, with the review 12.89. The median of its ticks is 32.8 minutes. The six small stories have a median of 7.77 USD.
 
 ## Carried over with changes
 
