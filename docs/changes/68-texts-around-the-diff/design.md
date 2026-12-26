@@ -1,10 +1,10 @@
 # Design
 
-## One rule, two readers
+## One pattern, three readers
 
 `hidden-characters.ts` and `MarkedText` move from `packages/shared/ui/src/diff-file/` to `packages/shared/ui/src/hidden-characters/`, because they no longer belong to a diff. The pattern of a hidden character stays there once. A diff asks for every one of them, as today, so its marks and its counts do not change. A text around the diff uses the same pattern, but first steps over a line break (U+000A, or U+000D with U+000A) and a whole emoji. This is the default of `MarkedText`; the diff says that it wants all, so a new place cannot forget the rule for texts.
 
-A third function gives plain text with the codes, from the same parts. `MarkedText` and it must not have a second pattern.
+The check below needs a third reader: every character of the pattern, also inside a whole emoji, but no line break. It is used only to compare, never to make a mark. One more function gives plain text with the codes, from the parts of the rule for a text. None of them has a second pattern.
 
 ## What a whole emoji is
 
@@ -22,11 +22,13 @@ The marks are made after Markdown is read, on the texts of the tokens. Replacing
 
 `marked` 18.4.4 loses some hidden characters: it turns a lone U+000D into a line break, takes U+FEFF, U+000B and U+000C off the edges of a heading, and drops the cells of a row that are more than the head has. Others are read but not shown by Docket: in the title of a link, in the address behind other words, in the language of a code block, in the label of a reference. For all of them there is one rule and no list of cases: the whole text is shown as it is written.
 
-1. Take the hidden characters of the original text, by the rule for a text. If there are none, show Markdown as today; nothing else is checked.
-2. Read the text with the unchanged lexer. Collect the hidden characters of the strings that the components would show, by the same rule, in their order.
+1. Take the hidden characters of the original text, by the rule for a text. If there are none, show Markdown; nothing else is checked. So an emoji alone never leads to the text as written.
+2. Read the text with the unchanged lexer. Make two lists with the third reader, which also takes the characters inside a whole emoji: one of the original text, one of the strings that the components would show, each in its order.
 3. If the two lists are equal, show Markdown with marks. If not, show the original text through `MarkedText`.
 
-Step 1 takes the original text and not `token.raw`: there `marked` has already replaced U+000D. Step 2 takes only what is shown, and not every field of a token: `href`, `title` and `lang` hold characters that nobody sees. The lists are compared in their order and not by their length, so a character that is shown twice cannot hide a loss.
+Step 1 takes the original text and not `token.raw`: there `marked` has already replaced U+000D. Step 2 takes only what is shown, and not every field of a token: `href`, `title` and `lang` hold characters that nobody sees. The lists are compared in their order and not by their length.
+
+The lists of step 2 must not come from the rule for a text. Markdown can split an emoji, and then that rule skips its U+FE0F in the original but finds it in what is shown, where it can stand in for a lost one. In `*`, U+FE0F, U+20E3, ` a* [b](https://a.example "t`, U+FE0F, `")` both lists would be `[U+FE0F]`, and the one in the title would disappear. With the third reader the original has two and the shown strings one, so the line is shown as written.
 
 Step 2 is a function next to each component (`markdown-line` for the tokens of a line, `markdown-text` for the blocks, which uses the first one). It decides with the helpers that the components use (`getWebAddress`, `checkHasText`, `checkIsShown`), and the two must agree. A table-driven test renders each form of block with a hidden character at both edges and in the middle, and compares the marks on the page with the hidden characters of the text. So neither a change of a component nor an update of `marked` can bring a silent loss.
 
@@ -36,7 +38,7 @@ Step 2 is a function next to each component (`markdown-line` for the tokens of a
 
 **Look of the text as written.** It keeps spaces and line breaks (`white-space: pre-wrap`, as `.raw`; the `pre-line` of `.text` would collapse spaces) and wraps long words. U+000D with U+000A is written as U+000A, so no U+000D reaches the page. In `MarkdownLine` it is a `span`, because the element around a line belongs to the caller; in `MarkdownText` it is one paragraph inside the element with the class `text`. It has no link, no heading and no other element of Markdown, also with `isWithoutLinks`.
 
-**Accepted.** Markdown can split a whole emoji: `*`, U+FE0F, U+20E3, ` a*` is italic, and its U+FE0F then gets a mark. If such a text also has another hidden character, the lists differ and it is shown as written. Nothing is lost in either case.
+**Accepted.** Markdown can split a whole emoji: `*`, U+FE0F, U+20E3, ` a*` is italic, and its U+FE0F then gets a mark. Another hidden character that is shown changes nothing: the text stays Markdown. An emoji in a place that is not shown, for example "⚠️" in the title of a link, leads to the text as written when there is also a hidden character anywhere in the text, although only a part of an emoji would be missing. Both are a mark too many or a text without Markdown, which `C2` allows; neither loses a hidden character.
 
 Without a hidden character in it, what is not shown today stays so: the title of a link, the address behind its words, the language of a code block, and the cells that a row has more than the head.
 

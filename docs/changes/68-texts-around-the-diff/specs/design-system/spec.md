@@ -55,6 +55,8 @@ A line and a text of Markdown SHALL show the marks of "Hidden characters in a te
 
 When reading as Markdown would not show every hidden character of a line or a text, for example one in the title of a link, in an address behind other words, in the language of a code block, at the edge of a heading, in a cell that the head of the table does not have, or a U+000D without U+000A, the whole line or text SHALL be shown as it is written instead: without Markdown and without a link, with its spaces and line breaks, and with a mark for each hidden character. Long words in it SHALL wrap.
 
+An emoji that Markdown itself splits is not whole in what is shown, so its characters SHALL have marks there. A line or a text without a hidden character SHALL be read as Markdown, also when an emoji is in a place that is not shown. When it has a hidden character anywhere, a character of such an emoji SHALL count as one that Markdown would not show.
+
 #### Scenario: Every place in a text
 
 - GIVEN a text with U+202E in bold, in italic, in code, in a code block, in a head cell and a body cell of a table, in a heading, in a quote, in an item with a box, in the words of a link, in the description of an image and in HTML
@@ -75,6 +77,27 @@ When reading as Markdown would not show every hidden character of a line or a te
 - WHEN each is shown, with links and without links
 - THEN each is text exactly as it is written, also its asterisks and brackets, with the mark "U+200B" in the place of the character
 - AND there is no link and nothing is bold
+
+#### Scenario: An emoji that Markdown splits
+
+- GIVEN the lines `*`, U+FE0F, U+20E3, ` a*`; and the same with ` x`, U+200B, `y` behind it
+- WHEN each is shown
+- THEN each has " a" in italic behind the mark "U+FE0F"
+- AND the second also has the mark "U+200B"
+
+#### Scenario: An emoji that Markdown splits next to a lost character
+
+- GIVEN the line `*`, U+FE0F, U+20E3, ` a* [b](https://a.example "t`, U+FE0F, `")`, and the same with U+200B in the place of the second U+FE0F
+- WHEN each is shown, as a line and as a text
+- THEN each is exactly as it is written, with one mark, for the character in the title, and the whole emoji has none
+- AND there is no link and nothing is italic
+
+#### Scenario: An emoji in a place that is not shown
+
+- GIVEN the line `[b](https://a.example "⚠️")`, and the same with `x`, U+200B, `y ` before it
+- WHEN each is shown
+- THEN the first is a link "b" without a mark
+- AND the second is as it is written, with the mark "U+200B" and no link
 
 #### Scenario: Line without links and with marks
 
