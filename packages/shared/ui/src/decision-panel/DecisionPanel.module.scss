@@ -1,0 +1,72 @@
+.layout {
+  display: flex;
+
+  flex: 1;
+  flex-direction: column;
+}
+
+// The bar is at most half as high as the window, so what gets the focus is never behind it.
+.content :where(a, button, [tabindex]) {
+  scroll-margin-bottom: 50dvh;
+}
+
+.panel {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr);
+
+  gap: var(--space-8);
+
+  max-height: 50dvh;
+
+  // Over the padding of the page.
+  margin: auto calc(-1 * var(--space-16)) calc(-1 * var(--space-64));
+  padding: var(--space-12) var(--space-16);
+
+  overflow-y: auto;
+
+  background: var(--surface);
+  border-top: 1px solid var(--outline-variant);
+}
+
+.explanation {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr) var(--panel-width);
+
+    align-items: start;
+    gap: var(--space-40);
+  }
+
+  .content :where(a, button, [tabindex]) {
+    scroll-margin-bottom: 0;
+  }
+
+  .panel {
+    top: calc(var(--bar-height) + var(--space-32));
+    bottom: auto;
+
+    gap: var(--space-12);
+
+    max-height: calc(100dvh - var(--bar-height) - var(--space-48));
+
+    margin: 0;
+    padding: var(--space-16);
+
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-large);
+  }
+
+  .explanation {
+    display: block;
+  }
+}

@@ -1,5 +1,12 @@
 .page {
+  display: flex;
+
+  flex-direction: column;
+
   max-width: var(--page-width-wide);
+
+  // So that the bar of an approval is at the bottom of the window on a short page too.
+  min-height: calc(100dvh - var(--bar-height) - 1px);
 
   margin: 0 auto;
   padding: var(--space-16) var(--space-16) var(--space-64);
@@ -9,6 +16,7 @@
   display: inline-flex;
 
   align-items: center;
+  align-self: start;
 
   min-height: var(--control-height);
 

@@ -9,6 +9,8 @@ import { ApiFailure } from '@docket/entities/src/item/ui/ApiFailure';
 import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
 import { RepositoryFailure } from '@docket/entities/src/item/ui/RepositoryFailure';
 import { useAgeText } from '@docket/entities/src/item/ui/use-age-text';
+import { ItemApproval } from '@docket/features/src/item-approve/ui/ItemApproval';
+import type { Approval } from '@docket/features/src/item-approve/ui/use-approval';
 
 import { ItemContent } from './ItemContent';
 import classes from './ItemScreen.module.scss';
@@ -17,12 +19,14 @@ import { useItem } from './use-item';
 export type QueueLinkProps = PropsWithChildren<{ className?: string | undefined }>;
 
 export interface ItemScreenProps {
-  backendApi: Pick<BackendApi, 'fetchItem'>;
+  backendApi: Pick<BackendApi, 'approveItem' | 'fetchItem'>;
   owner: string;
   repo: string;
   number: string;
   QueueLink: FC<QueueLinkProps>;
   ItemLink: FC<ItemLinkProps>;
+  /** GitHub has confirmed the approval, so there is nothing left to do here. */
+  onApproved: (approval: Approval) => void;
 }
 
 export const ItemScreen: FC<ItemScreenProps> = ({
@@ -32,6 +36,7 @@ export const ItemScreen: FC<ItemScreenProps> = ({
   number,
   QueueLink,
   ItemLink,
+  onApproved,
 }) => {
   const translate = useTranslations(I18N_NAMESPACE.itemPage);
   const { answer, repository, readAt, isError, now, tryAgain } = useItem({
@@ -56,14 +61,24 @@ export const ItemScreen: FC<ItemScreenProps> = ({
             <RepositoryFailure failure={failure} repository={repository} />
           )}
         </div>
-        <ItemContent
-          ItemLink={ItemLink}
+        <ItemApproval
+          key={`${owner}/${repo}/${number}`}
           answer={answer}
-          isError={isError}
-          name={repo}
-          now={now}
+          backendApi={backendApi}
           number={number}
-        />
+          owner={owner}
+          repo={repo}
+          onApproved={onApproved}
+        >
+          <ItemContent
+            ItemLink={ItemLink}
+            answer={answer}
+            isError={isError}
+            name={repo}
+            now={now}
+            number={number}
+          />
+        </ItemApproval>
       </main>
     </>
   );

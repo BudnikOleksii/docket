@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 
 import { cleanup, render, screen } from '@testing-library/react';
+import { createRef } from 'react';
 import { IntlProvider } from 'use-intl';
 import { describe, expect, it } from 'vitest';
 
@@ -173,6 +174,14 @@ describe('WaitingCard', () => {
     expect(container.querySelector('em')).toHaveTextContent('read');
     expect(screen.getByText('A2').tagName).toBe('CODE');
     expect(screen.getByRole('link')).toHaveTextContent('The agent stopped');
+  });
+
+  it('gives its title to a ref, so that it can take the focus', () => {
+    const titleRef = createRef<HTMLAnchorElement>();
+    renderCard({ titleRef });
+    titleRef.current?.focus();
+
+    expect(screen.getByRole('link')).toHaveFocus();
   });
 
   it('puts the name of the repository before the number when it is asked to', () => {

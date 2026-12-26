@@ -1,0 +1,34 @@
+{
+  "approve": "Approve commit <code>{sha}</code>",
+  "running": "Approving commit <code>{sha}</code>…",
+  "waitsForGitHub": "Approving waits for GitHub",
+  "waitsForReview": "Wait for the review of this commit.",
+  "explanation": "Marks this commit as approved on GitHub. A new commit needs a new approval. Docket does not merge.",
+  "approved": "Approved: {repository} #{number}, commit {sha}.",
+  "moved": "There is a new commit, <code>{newSha}</code>. The page showed <code>{readSha}</code>.",
+  "difference": "What changed on GitHub",
+  "tryAgain": "Try again",
+  "checkOnGitHub": "Check on GitHub",
+  "label": {
+    "set": "The approval label is on the pull request.",
+    "notConfirmed": "The approval label is on the pull request, but Docket could not confirm it.",
+    "notSet": "The approval label is not set.",
+    "notKnown": "It is not known whether the approval label is set."
+  },
+  "refusal": {
+    "noAnswer": "The API does not answer.",
+    "itemNotKnown": "Docket does not know this pull request.",
+    "closed": "The pull request is closed.",
+    "notReviewed": "The review of this commit has not passed.",
+    "nothingToApprove": "This pull request needs no approval now.",
+    "approvalNotValid": "The label would not count as your approval. Check that the token belongs to a login in “humans” of afk.config.json."
+  },
+  "gitHubFailure": {
+    "gitHubNotAnswering": "GitHub does not answer.",
+    "tokenRefused": "GitHub refuses the token.",
+    "limitReached": "The limit of requests to GitHub is reached.",
+    "accessDenied": "The token may not do this.",
+    "configNotReadable": "The afk.config.json of the repository is missing or not valid.",
+    "answerNotReadable": "An answer of GitHub cannot be read."
+  }
+}

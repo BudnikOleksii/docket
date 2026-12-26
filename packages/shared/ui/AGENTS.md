@@ -16,7 +16,9 @@
 - A component holds no text: the caller passes it, already translated.
 - `Typography` separates the look (`variant`) from the element (`as`).
 
-- `Alert`: the tone decides the role, `status` for a warning and `alert` for an error. Its button takes the text colour of the tone.
+- `Alert`: the tone decides the role, `status` for a success and a warning and `alert` for an error. Its button takes the text colour of the tone.
+- `Button` with `aria-disabled` does nothing, looks disabled and keeps the focus. Use it for a button that is disabled by its own press; `disabled` would take the focus away.
+- `DecisionPanel` stands around the content of a page: a column beside it from 1024 px on, below that a bar at the bottom. The bar goes over the padding of the page, `--space-16` at the sides and `--space-64` below, and is at most half as high as the window; the scroll margin of the content relies on that.
 - `Disclosure` forgets its state when it goes away. A page that needs it again takes it from `onToggle` and gives it back as `defaultOpen`.
 - `DiffFile` reads the hunks of a unified diff itself. It shows the lines only when they match the counts in the head of each hunk and of the file, because a part of a diff would look like all of it. Otherwise it shows its children (no diff) or `notCompleteContent` (a part, or something else).
 - **What is hidden stands once, in `src/hidden-characters/hidden-characters.ts`, with two readers.** `MarkedText` takes the one for a text: a line break and a part of a whole emoji (the list `RGI_Emoji` of Unicode) are not hidden. `DiffFile` passes `isEveryCharacterMarked` and marks them too. Where only plain text is possible, as in a label, `formatHiddenCharacters` puts the code there.

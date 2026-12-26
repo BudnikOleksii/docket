@@ -29,12 +29,12 @@ The layers, segments and import rules of supertool stay. A package is created by
 | `packages/shared/core` | `AppError`, port interfaces, API contract types |
 | `packages/shared/config` | routes, locales, limits, reason codes |
 | `packages/shared/ui`, `packages/shared/lib` | design system; strict context |
-| `packages/adapters/backend-api` | the generated client behind the `BackendApi` port; gives up a request after 10 seconds |
+| `packages/adapters/backend-api` | the generated client behind the `BackendApi` port; gives up a request after 10 seconds, and an approval, which is many requests to GitHub, after 60 |
 | `packages/adapters/preferences` | theme and language in `localStorage`, behind a port |
 | `packages/adapters/error-reporter` | the only user of `console` |
 | `packages/app-shell` | composition root, query client, `IntlProvider`; the ports reach a surface as a prop, through the context of the router. A link to another screen is a prop too: the route passes a component of `apps/web/src/navigation` |
 | `packages/entities` | `item` (reasons, proofs), `repository` |
-| `packages/features` | `item-approve`, `item-answer`, `item-mark-seen`, `issue-create`, `repository-manage` |
+| `packages/features` | `item-approve` today; later `item-answer`, `item-mark-seen`, `issue-create`, `repository-manage` |
 | `packages/surfaces` | `queue`, `item`, `settings` |
 
 No `widgets`, no `env` adapter: the web app has one origin and no environment.
@@ -67,7 +67,7 @@ The behaviour of the product is written down per capability in `docs/specs/<capa
 |---|---|
 | `GET /api/queue?timeZone=` | waiting items, days with rows and quiet lists, the state of each repository. Today the items that wait (`waitingList`, the oldest first, one reason each), the days with what was merged, and each checked repository with the time its data was read and what is wrong with it (`readAt` and `failure`, both may be `null`). `timeZone` is required and decides what a day is |
 | `GET /api/items/:owner/:repo/:number` | everything the page shows, with the head SHA. `state` says which form it has. An open pull request (`OPEN`): its reason, the review of its head, what that review says about each requirement of the story (`storyReview`, with the group and the proofs of each), the counts and the risky files with their diffs (`patch`, `null` when GitHub sends none). A merged one (`MERGED`) that Docket still keeps: the time of the merge, the reasons of its row in the queue, every open question with its heading, the changed specs with the address of their diffs, the same review parts and the counts (`lineCount` is `null` for data stored before line counts). It asks for the repository of the item only. An open issue (`OPEN_ISSUE`): its reason and since when it waits, its open pull request, and each open deviation with the text it was written for (`null` when that text is not known) and the reason of the agent; the list is also empty when the comments were not read, because the issue has neither a waiting label nor an open pull request. An open issue and an open pull request have `agentComment`: the last report when an agent stopped, the last comment before the label when there is a question. Anything else gets 404 with `ITEM_NOT_KNOWN` and, when Docket reads the repository, its state |
-| `POST …/approvals` `{ headSha }` | sets `approved` for exactly this commit and answers 200 only after GitHub confirmed it. A refusal is 404 (`ITEM_NOT_KNOWN`), 409 (`HEAD_MOVED`, `CLOSED`, `NOT_REVIEWED`, `NOTHING_TO_APPROVE`, `APPROVAL_NOT_VALID`) or 502 (`GITHUB_FAILED`), with the head that GitHub named last, whether the label is on the pull request now (`labelState`) and what GitHub refused (`gitHubFailureCode`). No screen uses it yet |
+| `POST …/approvals` `{ headSha }` | sets `approved` for exactly this commit and answers 200 only after GitHub confirmed it. A refusal is 404 (`ITEM_NOT_KNOWN`), 409 (`HEAD_MOVED`, `CLOSED`, `NOT_REVIEWED`, `NOTHING_TO_APPROVE`, `APPROVAL_NOT_VALID`) or 502 (`GITHUB_FAILED`), with the head that GitHub named last, whether the label is on the pull request now (`labelState`) and what GitHub refused (`gitHubFailureCode`). The page of the pull request sends it; without a readable answer it says that the label is not known |
 | `POST …/comments` `{ body, resume }` | posts the comment; `resume` also removes `needs human` |
 | `PUT`, `DELETE …/seen/:itemKey` | marks one question or the whole row |
 | `POST …/issues` `{ itemKey, title, body }` | creates an issue and marks the question |

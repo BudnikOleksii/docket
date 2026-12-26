@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "extends": ["../lint-config/configs/library.json"],
+  "env": { "browser": true },
+  "rules": {
+    "import/no-unassigned-import": ["error", { "allow": ["@testing-library/jest-dom/vitest"] }]
+  },
+  "overrides": [{ "files": ["test/**"], "rules": { "import/no-nodejs-modules": "off" } }]
+}

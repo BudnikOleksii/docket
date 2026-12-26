@@ -30,23 +30,26 @@ export const advanceTime = async ({
 interface RenderScreenOptions {
   screenElement: ReactElement;
   locale?: LocaleCode;
+  queryClient?: QueryClient;
 }
 
 export const renderScreen = async ({
   screenElement,
   locale = 'en',
+  queryClient = new QueryClient(),
 }: RenderScreenOptions): Promise<void> => {
   render(
     <IntlProvider
       locale={locale}
       messages={{
         ...readMessages(locale, I18N_NAMESPACE.item),
+        ...readMessages(locale, I18N_NAMESPACE.itemApprove),
         ...readMessages(locale, I18N_NAMESPACE.itemPage),
         ...readMessages(locale, I18N_NAMESPACE.queue),
       }}
       timeZone="Europe/Kyiv"
     >
-      <QueryClientProvider client={new QueryClient()}>{screenElement}</QueryClientProvider>
+      <QueryClientProvider client={queryClient}>{screenElement}</QueryClientProvider>
     </IntlProvider>,
   );
   await advanceTime();

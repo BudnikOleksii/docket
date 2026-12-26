@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import type { FC, RefCallback } from 'react';
 
 import { useTranslations } from 'use-intl';
 
@@ -10,11 +10,12 @@ import { checkIsNothingWaiting } from '../lib/repository-state';
 
 export interface WaitingHeadingProps {
   queue: QueueResponseDto | undefined;
+  headingRef: RefCallback<HTMLElement>;
 }
 
 const EMPTY_LENGTH = 0;
 
-export const WaitingHeading: FC<WaitingHeadingProps> = ({ queue }) => {
+export const WaitingHeading: FC<WaitingHeadingProps> = ({ queue, headingRef }) => {
   const translate = useTranslations(I18N_NAMESPACE.queue);
 
   const getText = (): string => {
@@ -29,5 +30,9 @@ export const WaitingHeading: FC<WaitingHeadingProps> = ({ queue }) => {
     return translate(checkIsNothingWaiting(queue) ? 'waiting.nothing' : 'waiting.notKnown');
   };
 
-  return <Typography variant="title">{getText()}</Typography>;
+  return (
+    <Typography ref={headingRef} tabIndex={-1} variant="title">
+      {getText()}
+    </Typography>
+  );
 };

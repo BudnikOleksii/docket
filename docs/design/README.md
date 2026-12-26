@@ -45,7 +45,7 @@ One layout, three variants. The page opens on what needs the owner. The rest is 
 | Then | what the author says and nobody checked | the agent's report with its options | specs that changed; differences from the story |
 | Action | **Approve commit `0bf46d3`**, or a comment | **Send and let the agent continue** | tick, "Issue" or "Seen" |
 
-- **Approve names the commit it approves.** When the head has moved, the page shows the new commit and "Show what changed", and "Approve" waits until the review has passed for it.
+- **Approve names the commit it approves.** When the head has moved, the page shows the new commit and a link to the difference on GitHub (in the mockup "Show what changed"), and "Approve" waits until the review has passed for it.
 - **"Claim" and "In the diff" look different.** An item that rests on the author's word has a dashed outline and the word "Claim". An item with a line of code links to it.
 - **There is no "Mark all as fine".** It would bring back the habit the tool is meant to end.
 - **The diff is read only.** Sign column, line numbers, wrapped long lines, no syntax highlighting, no comments on lines. A file GitHub sends no diff for has its line counts and a link.

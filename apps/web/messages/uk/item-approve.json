@@ -1,0 +1,34 @@
+{
+  "approve": "Схвалити коміт <code>{sha}</code>",
+  "running": "Коміт <code>{sha}</code> схвалюється…",
+  "waitsForGitHub": "Схвалення чекає на GitHub",
+  "waitsForReview": "Зачекай на рев’ю цього коміту.",
+  "explanation": "Позначає цей коміт на GitHub як схвалений. Новий коміт потребує нового схвалення. Docket не мерджить.",
+  "approved": "Схвалено: {repository} #{number}, коміт {sha}.",
+  "moved": "Є новий коміт, <code>{newSha}</code>. На сторінці був <code>{readSha}</code>.",
+  "difference": "Що змінилося, на GitHub",
+  "tryAgain": "Спробувати ще раз",
+  "checkOnGitHub": "Перевірити на GitHub",
+  "label": {
+    "set": "Мітка схвалення є на pull request.",
+    "notConfirmed": "Мітка схвалення є на pull request, але Docket не зміг її підтвердити.",
+    "notSet": "Мітку схвалення не поставлено.",
+    "notKnown": "Невідомо, чи поставлено мітку схвалення."
+  },
+  "refusal": {
+    "noAnswer": "API не відповідає.",
+    "itemNotKnown": "Docket не знає цього pull request.",
+    "closed": "Pull request закрито.",
+    "notReviewed": "Рев’ю цього коміту не пройдено.",
+    "nothingToApprove": "Цей pull request зараз не потребує схвалення.",
+    "approvalNotValid": "Мітка не вважалася б твоїм схваленням. Перевір, чи токен належить логіну з «humans» у afk.config.json."
+  },
+  "gitHubFailure": {
+    "gitHubNotAnswering": "GitHub не відповідає.",
+    "tokenRefused": "GitHub відхиляє токен.",
+    "limitReached": "Ліміт запитів до GitHub вичерпано.",
+    "accessDenied": "Токен не має на це права.",
+    "configNotReadable": "Файл afk.config.json у репозиторії відсутній або неправильний.",
+    "answerNotReadable": "Відповідь GitHub не вдалося прочитати."
+  }
+}

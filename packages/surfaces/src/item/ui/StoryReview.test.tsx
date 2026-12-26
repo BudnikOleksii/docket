@@ -5,6 +5,7 @@ import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { ItemResponseDto, ReviewItemDto } from '@docket/core/src/api-contract/types.gen';
 
 import { ItemLink } from '../../../test/ItemLink';
+import { neverApprove } from '../../../test/open-item';
 import {
   MARKED_PLACE_COUNT,
   PLACE_URL,
@@ -50,10 +51,11 @@ const openItem = async ({ locale = 'en', ...item }: OpenOptions) => {
       <ItemScreen
         ItemLink={ItemLink}
         QueueLink={({ children }) => <a href="/">{children}</a>}
-        backendApi={{ fetchItem: async () => prepareItem(item) }}
+        backendApi={{ fetchItem: async () => prepareItem(item), approveItem: neverApprove }}
         number="229"
         owner="owner"
         repo="supertool"
+        onApproved={() => undefined}
       />
     ),
   });

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { expect } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 
 import { Button } from '@docket/ui/src/button/Button';
 
@@ -83,6 +83,36 @@ export const Disabled: Story = {
     ]);
     await expect(styleList.map(({ cursor }) => cursor)).toEqual(['not-allowed', 'not-allowed']);
   },
+};
+
+export const DisabledWithFocusLight: Story = {
+  args: { onClick: fn(), children: 'Approve', 'aria-disabled': true },
+  globals: { theme: 'light' },
+  render: (args) => <Button {...args} />,
+  play: async ({ args, canvas, userEvent }) => {
+    const button = canvas.getByRole('button');
+
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    button.click();
+
+    await expect(args.onClick).not.toHaveBeenCalled();
+    await expect(button).toHaveFocus();
+    await expect(button).toHaveStyle({ ...FOCUS_RING, opacity: DISABLED_OPACITY });
+    await expect(button).toHaveStyle({ cursor: 'not-allowed' });
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+  },
+};
+
+export const DisabledWithFocusOutline: Story = {
+  ...DisabledWithFocusLight,
+  args: { ...DisabledWithFocusLight.args, onClick: fn(), variant: 'outline' },
+};
+
+export const DisabledWithFocusDark: Story = {
+  ...DisabledWithFocusLight,
+  globals: { theme: 'dark' },
 };
 
 export const FocusedLight: Story = {

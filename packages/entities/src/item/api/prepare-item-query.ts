@@ -4,18 +4,29 @@ import type { BackendApi } from '@docket/core/src/ports/backend-api';
 
 import { REFRESH_OPTIONS } from './refresh-options';
 
-interface PrepareItemQueryOptions {
-  backendApi: Pick<BackendApi, 'fetchItem'>;
+/** As it is in the address of the page. */
+export interface ItemAddress {
   owner: string;
   repo: string;
   number: string;
 }
 
+interface PrepareItemQueryOptions extends ItemAddress {
+  backendApi: Pick<BackendApi, 'fetchItem'>;
+}
+
 const ITEM_KEY = 'item';
+
+export const prepareItemKey = ({ owner, repo, number }: ItemAddress): string[] => [
+  ITEM_KEY,
+  owner,
+  repo,
+  number,
+];
 
 export const prepareItemQuery = ({ backendApi, owner, repo, number }: PrepareItemQueryOptions) =>
   queryOptions({
-    queryKey: [ITEM_KEY, owner, repo, number],
+    queryKey: prepareItemKey({ owner, repo, number }),
     queryFn: async ({ signal }) => backendApi.fetchItem({ owner, repo, number, signal }),
     ...REFRESH_OPTIONS,
   });

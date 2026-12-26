@@ -11,6 +11,7 @@ The facts of this repository that the afk roles need. The roles name a section o
 | Storybook | 4006 |
 | Live mode, started by the owner only | 4100 |
 | e2e browser | 4200 |
+| APIs of the e2e tests that approve | from 4300 |
 | Development database | 5442 |
 | e2e database | 5443 |
 

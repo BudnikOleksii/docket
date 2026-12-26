@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import type { FC, Ref } from 'react';
 
 import { WAITING_REASON_CODE } from '@docket/config/src/queue/waiting-reason-code';
 import type { WaitingItemDto } from '@docket/core/src/api-contract/types.gen';
@@ -18,6 +18,7 @@ export interface WaitingCardProps {
   waitingTime: string;
   isRepositoryShown: boolean;
   ItemLink: FC<ItemLinkProps>;
+  titleRef?: Ref<HTMLAnchorElement> | undefined;
 }
 
 const PART_SEPARATOR = ' · ';
@@ -27,6 +28,7 @@ export const WaitingCard: FC<WaitingCardProps> = ({
   waitingTime,
   isRepositoryShown,
   ItemLink,
+  titleRef,
 }) => {
   const reportSentence =
     reason.code === WAITING_REASON_CODE.AgentStopped ? reason.reportSentence : null;
@@ -37,7 +39,12 @@ export const WaitingCard: FC<WaitingCardProps> = ({
         {isRepositoryShown ? `${repository.name} #${number}` : `#${number}`}
       </Typography>
       <div className={classes['content']}>
-        <ItemLink className={classes['title']} number={number} repository={repository}>
+        <ItemLink
+          ref={titleRef}
+          className={classes['title']}
+          number={number}
+          repository={repository}
+        >
           <WaitingReasonText reason={reason} />
         </ItemLink>
         <Typography className={classes['detail']} variant="text">

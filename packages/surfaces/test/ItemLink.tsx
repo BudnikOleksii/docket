@@ -7,9 +7,10 @@ export const ItemLink: FC<ItemLinkProps> = ({
   repository: { owner, name },
   number,
   className,
+  ref,
   children,
 }) => (
-  <a className={className} href={`/${owner}/${name}/${number}`}>
+  <a ref={ref} className={className} href={`/${owner}/${name}/${number}`}>
     {children}
   </a>
 );

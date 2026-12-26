@@ -7,6 +7,7 @@ import type { QueueResponseDto } from '@docket/core/src/api-contract/types.gen';
 import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
 
 import type { OpenDays } from '../lib/open-days';
+import type { FocusedCard } from './use-approval-focus';
 
 import { checkIsNothingWaiting, getRepositoryNames } from '../lib/repository-state';
 import { MergedSection } from './MergedSection';
@@ -20,6 +21,7 @@ export interface QueueContentProps {
   timeZone: string;
   ItemLink: FC<ItemLinkProps>;
   openDays: OpenDays;
+  focusedCard: FocusedCard;
 }
 
 const EMPTY_LENGTH = 0;
@@ -32,6 +34,7 @@ export const QueueContent: FC<QueueContentProps> = ({
   timeZone,
   ItemLink,
   openDays,
+  focusedCard,
 }) => {
   const translate = useTranslations(I18N_NAMESPACE.queue);
   const format = useFormatter();
@@ -52,6 +55,7 @@ export const QueueContent: FC<QueueContentProps> = ({
       {waitingList.length > EMPTY_LENGTH && (
         <WaitingList
           ItemLink={ItemLink}
+          focusedCard={focusedCard}
           isRepositoryShown={isRepositoryShown}
           now={now}
           waitingList={waitingList}

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The page of one pull request or open issue and the answer of the API behind it. For an open pull request: what it is, whether its head commit was reviewed, what that review says about each requirement of the story, and the lines on risky paths, which the owner has to look at before approving. For a merged one: why it has a row in the queue, the questions that nobody answered, the changed specs, and what is wrong with its review. For an open issue: why it waits, which requirement is not met and why, and what the agent wrote last. It only reads.
+The page of one pull request or open issue and the answer of the API behind it. For an open pull request: what it is, whether its head commit was reviewed, what that review says about each requirement of the story, and the lines on risky paths, which the owner has to look at before approving. For a merged one: why it has a row in the queue, the questions that nobody answered, the changed specs, and what is wrong with its review. For an open issue: why it waits, which requirement is not met and why, and what the agent wrote last. What the owner can do on it is in `decisions`.
 
 ## Requirements
 

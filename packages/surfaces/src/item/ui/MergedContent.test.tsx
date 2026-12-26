@@ -8,6 +8,7 @@ import type {
 } from '@docket/core/src/api-contract/types.gen';
 
 import { ItemLink } from '../../../test/ItemLink';
+import { neverApprove } from '../../../test/open-item';
 import {
   MARKED_PLACE_COUNT,
   PLACE_URL,
@@ -77,10 +78,11 @@ const openMerged = async ({ locale = 'en', ...item }: OpenOptions = {}) => {
       <ItemScreen
         ItemLink={ItemLink}
         QueueLink={({ children }) => <a href="/">{children}</a>}
-        backendApi={{ fetchItem: async () => answer }}
+        backendApi={{ fetchItem: async () => answer, approveItem: neverApprove }}
         number="196"
         owner="owner"
         repo="supertool"
+        onApproved={() => undefined}
       />
     ),
   });

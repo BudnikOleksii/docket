@@ -8,20 +8,30 @@ import { prepareOpenDays } from '@docket/surfaces/src/queue/lib/open-days';
 import { QueueScreen } from '@docket/surfaces/src/queue/ui/QueueScreen';
 
 import { ItemLink } from '../navigation/ItemLink';
+import { takeLastApproval } from '../navigation/last-approval';
 
 /** Kept for as long as the tab is open, because the page goes away when the user opens an item. */
 const openDays = prepareOpenDays();
 
 const HomePage: FC = () => {
   const translate = useTranslations(I18N_NAMESPACE.homePage);
-  const { backendApi } = Route.useRouteContext();
+  const { backendApi, approval } = Route.useRouteContext();
 
   return (
     <>
       <title>{translate('documentTitle')}</title>
-      <QueueScreen ItemLink={ItemLink} backendApi={backendApi} openDays={openDays} />
+      <QueueScreen
+        ItemLink={ItemLink}
+        approval={approval}
+        backendApi={backendApi}
+        openDays={openDays}
+      />
     </>
   );
 };
 
-export const Route = createFileRoute('/')({ component: HomePage });
+export const Route = createFileRoute('/')({
+  // Runs once for each opening of the queue.
+  beforeLoad: () => ({ approval: takeLastApproval() }),
+  component: HomePage,
+});

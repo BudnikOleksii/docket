@@ -11,6 +11,12 @@
   border-radius: var(--radius-large);
 }
 
+.success {
+  color: var(--on-success-container);
+
+  background: var(--success-container);
+}
+
 .warning {
   color: var(--on-warning-container);
 
