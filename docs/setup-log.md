@@ -15,8 +15,9 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-26 | D18 (#68) | The story stopped for a deviation from `B4`: a mark on a part of an emoji that Markdown itself splits. The owner accepted it, and rare cases of the same kind. | the same | product decision | 22, all waiting | Nothing |
 | 2026-12-26 | D18 (#68) | The spec review reached its limit again: the check whether something is lost had one more gap. The session set `.afk/STOP`. The owner dropped the check: a text with a hidden character is always shown as written. | the same | product decision; the rule of the first row was too complicated | 2, all waiting | Nothing |
 | 2026-12-27 | D12 (#32) | The story stopped for a deviation from `B7`: the card comes back when the issue got `needs human` after the page was loaded, because the agent is still stopped. The owner accepted it. | owner; an orchestrator session proposed the text | product decision | 5, all waiting: the answer took 1 | Nothing |
+| 2026-12-27 | D12 (#32) | CI on `main` was red after the merge: `own-api.ts` stopped the API of an e2e test while its page still waited for an answer. Fixed outside afk in #80, and the failed job was run again before that. | orchestrator session, with the consent of the owner | environment | about 20 | The fixture waits for the open requests first |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30) and in D11 (#31).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31) and in D20 (#81).
 
 ## Trial story
 
@@ -652,7 +653,7 @@ The median cost of the team lead over the seventeen stories D1 to D9c, D10, D11,
 | Minutes from the claim to the merge | 101, 6 of them waiting for the owner |
 | Minutes of model ticks, team lead | 84.0 |
 | Rounds: spec review / local review / code review / fix | 2 / 2 / 2 / 1 |
-| Interventions | 1 |
+| Interventions | 2 |
 
 | Story | claim | spec | spec-review | implement | review | pr | fix |
 |---|---|---|---|---|---|---|---|
@@ -672,17 +673,52 @@ What it showed:
 | role | The code reviewer again found a guard without a test, as in D10: the comments of a story have to stay when its label is gone. The code was right, and the local review had passed twice. The fix and the second review cost 3.09 USD. |
 | environment | `pnpm gates` of the local reviewer was red once: a test of `guard-bash` reached its limit of 5 seconds at a load near 98. The second full run was green. The load is the likely cause, not proven. |
 | permission | `git worktree remove --force` was refused twice again, once in one call with other commands and once alone, after the directory was gone. The stale registration stayed until the session pruned it. |
-| environment | CI on `main` was red after the merge, although the same suite had passed in the pull request. The e2e test "removes only the label with another try" had passed all its checks, but `own-api.ts` stopped the API of the test while the page still waited for the queue. The trace shows that request without an answer. The fixture came with D11, and each test that ends right after an answer or an approval can fail like this. |
+| environment | CI on `main` was red after the merge, although the same suite had passed in the pull request. The e2e test "removes only the label with another try" had passed all its checks, but `own-api.ts` stopped the API of the test while the page still waited for the queue. The trace shows that request without an answer. The fixture came with D11, and each test that ends right after an answer or an approval can fail like this. Fixed in #80. |
 
 Not proven: nobody has tried the two writes with a real token. By the documentation of GitHub it needs Issues: write, in addition to the Pull requests: write of D10.
 
 Candidates for a story:
 
-- `own-api.ts` has to wait for the open requests of the page before it stops the API of the test.
 - When "Try again" is refused because the issue is closed, the page says that nobody knows whether the label is gone, although the API knows it.
 - A pull request without a story stays out of the queue after a comment of the owner until an agent answers, and that can take long. The rule has no row in `docs/decisions.md`.
 
 The median cost of the team lead over the eighteen stories D1 to D9c, D10, D11, D12, D17 and D18 is 11.92 USD, with the review 14.19. The median of its ticks is 35.3 minutes.
+
+## Story D20
+
+#81, the live instance has time to end an approval or an answer. Merged by the runner in #82 on 2026-12-27. It is the smallest story and the cheapest one. Its text was written from the candidates of D10.
+
+| What | D20 (#81) |
+|---|---|
+| Cost of the team lead, USD | 3.60 |
+| Cost of the code reviewer, USD | 0.84 |
+| Cost together, USD | 4.45 |
+| Minutes from the claim to the merge | 14 |
+| Minutes of model ticks, team lead | 10.6 |
+| Rounds: spec review / local review / code review / fix | 1 / 1 / 1 / 0 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D20 (#81) | 0.16 | 1.14 | 0.76 | 0.60 | 0.77 | 0.18 | 0 |
+
+Counted separately: the session took `ready` from #33, #35 and #72 for the time of this story and gave it back after the merge. No risky path.
+
+It has 12 files and 22 new lines of code and tests, counted as for D6; 19 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| story | Before the session wrote the story, it measured that an idle container stops in less than a second. So nobody had to answer a question, and each review passed in its first round. |
+| story | About 4 USD is the price of the steps of afk for a change of one line. Such a change is cheaper together with other small ones. |
+| role | A note of the session in the story was wrong: the two integration tests it named do not show that the API ends only after a running change. The local reviewer took the waiting out and they still passed. Two tests in `live-github-gateway.spec.ts` show it. |
+
+Not proven: no real container was stopped during an approval. A live container that was created before #82 still has 10 seconds when it is stopped or replaced for the first time.
+
+Candidate for a story: the two integration tests have to stop the API first and let GitHub answer after it.
+
+The median cost of the team lead over the nineteen stories D1 to D9c, D10, D11, D12, D17, D18 and D20 is 11.75 USD, with the review 13.38. The median of its ticks is 34.3 minutes.
 
 ## Carried over with changes
 
