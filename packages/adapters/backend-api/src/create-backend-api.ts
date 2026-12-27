@@ -19,7 +19,7 @@ interface CreateBackendApiOptions {
 }
 
 const DEFAULT_TIME_LIMIT_MS = 10_000;
-const DEFAULT_DECISION_TIME_LIMIT_MS = 60_000;
+export const DEFAULT_DECISION_TIME_LIMIT_MS = 60_000;
 const WRITING_HEADERS: DecisionApproveData['headers'] = { 'X-Docket-Request': '1' };
 const ITEM_NOT_KNOWN: ItemNotKnownDto['code'] = 'ITEM_NOT_KNOWN';
 // Objects and not lists, so that the compiler misses none.
