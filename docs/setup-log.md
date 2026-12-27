@@ -17,7 +17,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-27 | D12 (#32) | The story stopped for a deviation from `B7`: the card comes back when the issue got `needs human` after the page was loaded, because the agent is still stopped. The owner accepted it. | owner; an orchestrator session proposed the text | product decision | 5, all waiting: the answer took 1 | Nothing |
 | 2026-12-27 | D12 (#32) | CI on `main` was red after the merge: `own-api.ts` stopped the API of an e2e test while its page still waited for an answer. Fixed outside afk in #80, and the failed job was run again before that. | orchestrator session, with the consent of the owner | environment | about 20 | The fixture waits for the open requests first |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31) and in D20 (#81).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81) and in D13 (#33).
 
 ## Trial story
 
@@ -719,6 +719,40 @@ Not proven: no real container was stopped during an approval. A live container t
 Candidate for a story: the two integration tests have to stop the API first and let GitHub answer after it.
 
 The median cost of the team lead over the nineteen stories D1 to D9c, D10, D11, D12, D17, D18 and D20 is 11.75 USD, with the review 13.38. The median of its ticks is 34.3 minutes.
+
+## Story D13
+
+#33, the API keeps what the owner has looked at. Merged by the runner in #85 on 2026-12-27. The page and the queue are D13b (#84).
+
+| What | D13 (#33) |
+|---|---|
+| Cost of the team lead, USD | 9.46 |
+| Cost of the code reviewer, USD | 1.72 |
+| Cost together, USD | 11.18 |
+| Minutes from the claim to the merge | 44, 9 of them waiting for the owner |
+| Minutes of model ticks, team lead | 25.8 |
+| Rounds: spec review / local review / code review / fix | 1 / 1 / 1 / 0 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D13 (#33) | 0.16 | 1.91 | 1.18 | 4.57 | 1.42 | 0.22 | 0 |
+
+Counted separately: before the start the session split the story into the API and the page with the consent of the owner, and added the page to the line "Blocked by" of #34. The owner set `approved` for the risky paths and asked not to wait for the pause of the runner, so the session ended the runners with `.afk/STOP` and started them again.
+
+It has 72 files and 2,091 new lines of code and tests, counted as for D6; 1,462 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| story | The split helped. The story is like the API half of D12, which was not split and cost 32.48 USD. Each review passed in its first round. How much the page costs is not known yet. |
+| story | When the session split the story, it wrote down cases that the first text left open: the same mark twice, a new question on a row that was marked as a whole, and what cannot be marked. The spec raised no question for the owner. |
+| script | The code reviewer looked at the queue two seconds after the pull request was opened, found nothing and paused for five minutes. |
+| script | After `approved` the team lead was in a pause of up to 20 minutes. The new start took two minutes and the merge followed at once. |
+| environment | With recorded data the queue and the page of a merged pull request need PostgreSQL now. Without it the queue answers 500. |
+
+The median cost of the team lead over the twenty stories D1 to D9c, D10 to D13, D17, D18 and D20 is 10.61 USD, with the review 12.89. The median of its ticks is 32.8 minutes.
 
 ## Carried over with changes
 
