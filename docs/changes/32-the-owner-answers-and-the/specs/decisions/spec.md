@@ -359,7 +359,7 @@ The text in the field SHALL survive a refresh of the data, the way to the queue 
 
 ### Requirement: After an answer
 
-When GitHub has confirmed everything that was asked for and the page is open, the queue SHALL open as after an approval: at its top, without the card, with the focus on the title of the card that followed, by the same rules when there is none. A message with the role `status` SHALL name the repository and the number, and say that the agent can continue only when the label was removed. It SHALL be gone when the user leaves the queue and comes back. When the user has left the page before the answer, no page SHALL open by itself, and the card SHALL be gone from the queue.
+When GitHub has confirmed everything that was asked for and the page is open, the queue SHALL open as after an approval: at its top, without the card, with the focus on the title of the card that followed, by the same rules when there is none. The card comes back only in the exception of "An answered item leaves the queue at once". A message with the role `status` SHALL name the repository and the number, and say that the agent can continue only when the label was removed. It SHALL be gone when the user leaves the queue and comes back. When the user has left the page before the answer, no page SHALL open by itself, and the card SHALL be gone from the queue.
 
 #### Scenario: The recorded story is answered
 
