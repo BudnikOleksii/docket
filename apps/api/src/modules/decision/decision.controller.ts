@@ -1,4 +1,14 @@
-import { Body, Controller, HttpCode, HttpStatus, Inject, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  Inject,
+  Param,
+  Post,
+  Put,
+} from '@nestjs/common';
 import {
   ApiBadGatewayResponse,
   ApiBadRequestResponse,
@@ -6,11 +16,14 @@ import {
   ApiConflictResponse,
   ApiForbiddenResponse,
   ApiHeader,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
+
+import { WHOLE_ROW_KEY } from '@docket/config/src/decision/whole-row-key';
 
 import { ApproveRequestPipe } from './approve-request.pipe';
 import { CommentRequestPipe } from './comment-request.pipe';
@@ -22,12 +35,30 @@ import { ApproveRequestDto } from './dtos/approve-request.dto';
 import { CommentRefusalDto } from './dtos/comment-refusal.dto';
 import { CommentRequestDto } from './dtos/comment-request.dto';
 import { CommentResponseDto } from './dtos/comment-response.dto';
+import { SeenRefusalDto } from './dtos/seen-refusal.dto';
+import { MarkService } from './mark.service';
 
 interface ItemAddress {
   owner: string;
   repo: string;
   number: string;
 }
+
+interface MarkAddress extends ItemAddress {
+  itemKey: string;
+}
+
+/** The generated client sends the media type of a writing request only together with a body. */
+const EMPTY_BODY = {
+  description: 'An empty object; the API ignores what is in it',
+  schema: { type: 'object', additionalProperties: false },
+};
+
+const ITEM_KEY_PARAM = {
+  name: 'itemKey',
+  type: String,
+  description: `The key of a question, or \`${WHOLE_ROW_KEY}\` for the whole row`,
+};
 
 const REQUEST_HEADER = {
   name: 'X-Docket-Request',
@@ -42,6 +73,7 @@ export class DecisionController {
   constructor(
     @Inject(DecisionService) private readonly decisionService: DecisionService,
     @Inject(CommentService) private readonly commentService: CommentService,
+    @Inject(MarkService) private readonly markService: MarkService,
   ) {}
 
   /** 200, because nothing with an address of its own is created. */
@@ -103,5 +135,52 @@ export class DecisionController {
     @Body(CommentRequestPipe) { body, resume }: CommentRequestDto,
   ): Promise<CommentResponseDto> {
     return this.commentService.comment({ owner, repo, number, body, isResuming: resume });
+  }
+
+  /** Ticks one question, or marks a row without questions. */
+  @Put(':owner/:repo/:number/seen/:itemKey')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiParam({ name: 'owner', type: String })
+  @ApiParam({ name: 'repo', type: String })
+  @ApiParam({ name: 'number', type: String })
+  @ApiParam(ITEM_KEY_PARAM)
+  @ApiBody(EMPTY_BODY)
+  @ApiHeader(REQUEST_HEADER)
+  @ApiNoContentResponse({ description: 'It is marked, also when it was before' })
+  @ApiForbiddenResponse({
+    description: 'Not JSON, without the header, or not from the web app of Docket',
+  })
+  @ApiNotFoundResponse({
+    type: SeenRefusalDto,
+    description: 'Docket keeps no such pull request, or it has no such key',
+  })
+  @ApiConflictResponse({
+    type: SeenRefusalDto,
+    description: 'It is not a row, or a whole row with questions',
+  })
+  async markSeen(@Param() { owner, repo, number, itemKey }: MarkAddress): Promise<void> {
+    await this.markService.mark({ owner, repo, number, itemKey });
+  }
+
+  /** Takes one tick back, or brings the whole row back with none of its marks. */
+  @Delete(':owner/:repo/:number/seen/:itemKey')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiParam({ name: 'owner', type: String })
+  @ApiParam({ name: 'repo', type: String })
+  @ApiParam({ name: 'number', type: String })
+  @ApiParam(ITEM_KEY_PARAM)
+  @ApiBody(EMPTY_BODY)
+  @ApiHeader(REQUEST_HEADER)
+  @ApiNoContentResponse({ description: 'It is not marked, also when it was not before' })
+  @ApiForbiddenResponse({
+    description: 'Not JSON, without the header, or not from the web app of Docket',
+  })
+  @ApiNotFoundResponse({
+    type: SeenRefusalDto,
+    description: 'Docket keeps no such pull request, or it has no such key',
+  })
+  @ApiConflictResponse({ type: SeenRefusalDto, description: 'It is not a row' })
+  async unmarkSeen(@Param() { owner, repo, number, itemKey }: MarkAddress): Promise<void> {
+    await this.markService.unmark({ owner, repo, number, itemKey });
   }
 }

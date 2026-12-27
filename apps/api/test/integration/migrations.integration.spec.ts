@@ -14,14 +14,26 @@ import {
   startPostgresContainer,
 } from '../helpers/postgres-container';
 
-const TABLE_LIST = [{ name: 'decision' }, { name: 'item_snapshot' }, { name: 'repository' }];
+const TABLE_LIST = [
+  { name: 'decision' },
+  { name: 'item_snapshot' },
+  { name: 'repository' },
+  { name: 'seen_mark' },
+];
 const TABLE_QUERY =
   "select table_name as name from information_schema.tables where table_schema = 'public' order by 1";
 const APPLIED_QUERY = 'select * from drizzle.__drizzle_migrations order by id';
 const EMPTY_QUERY =
   'drop schema if exists drizzle cascade; drop schema public cascade; create schema public';
-const MIGRATION_LIST = ['0000_repository_snapshot', '0001_open_items', '0002_decision'];
+const MIGRATION_LIST = [
+  '0000_repository_snapshot',
+  '0001_open_items',
+  '0002_decision',
+  '0003_comment',
+];
 const COUNT_BEFORE_DECISIONS = 2;
+const COUNT_BEFORE_COMMENTS = 3;
+const COUNT_BEFORE_MARKS = 4;
 const SKELETON_JOURNAL = JSON.stringify({ version: '7', dialect: 'postgresql', entries: [] });
 
 let container: StartedTestContainer | undefined = undefined;
@@ -190,7 +202,7 @@ describe('the migrations on a database that has only approvals', () => {
   let earlierFolder = '';
 
   beforeAll(async () => {
-    earlierFolder = await prepareEarlierFolder(MIGRATION_LIST.length);
+    earlierFolder = await prepareEarlierFolder(COUNT_BEFORE_COMMENTS);
   });
 
   afterAll(async () => {
@@ -212,5 +224,43 @@ describe('the migrations on a database that has only approvals', () => {
     expect(await queryRows("select head_sha from decision where kind = 'COMMENT'")).toEqual([
       { head_sha: null },
     ]);
+  });
+});
+
+const readEarlierTables = async () => [
+  await queryRows('select * from repository'),
+  await queryRows('select * from item_snapshot'),
+  await queryRows('select * from decision'),
+];
+
+describe('the migrations on a database without marks', () => {
+  let earlierFolder = '';
+
+  beforeAll(async () => {
+    earlierFolder = await prepareEarlierFolder(COUNT_BEFORE_MARKS);
+  });
+
+  afterAll(async () => {
+    await rm(earlierFolder, { recursive: true, force: true });
+  });
+
+  it('add the table of the marks and keep everything that is stored', async () => {
+    await runMigrations({ databaseUrl, migrationsFolder: earlierFolder });
+    await queryRows("insert into repository (owner, name) values ('owner', 'demo')");
+    await queryRows(
+      `insert into item_snapshot select id, 1, 'sha', now(), now(), now(), '{"pull": 1}' from repository`,
+    );
+    await queryRows(
+      "insert into decision (kind, owner, name, number, started_at, result) values ('COMMENT', 'owner', 'demo', 6, now(), 'POSTED')",
+    );
+    const storedList = await readEarlierTables();
+
+    expect(storedList).toMatchObject([{ length: 1 }, { length: 1 }, { length: 1 }]);
+
+    await runMigrations({ databaseUrl, migrationsFolder: MIGRATIONS_FOLDER });
+
+    expect(await queryRows(TABLE_QUERY)).toEqual(TABLE_LIST);
+    expect(await readEarlierTables()).toEqual(storedList);
+    expect(await queryRows('select * from seen_mark')).toEqual([]);
   });
 });

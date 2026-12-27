@@ -126,6 +126,15 @@ export class LiveGitHubGateway implements GitHubGateway, BeforeApplicationShutdo
     return repository === undefined ? undefined : this.fetchItems(repository, mergedSince);
   }
 
+  async findStoredRepository({
+    mergedSince,
+    ...key
+  }: FetchRepositoryOptions): Promise<RepositoryItems | undefined> {
+    const repository = this.findRepository(key);
+
+    return repository === undefined ? undefined : this.findStoredItems(repository, mergedSince);
+  }
+
   async changePullRequest<T>(
     key: ItemKey,
     change: (pullRequest: PullRequestChange) => Promise<T>,
@@ -179,12 +188,18 @@ export class LiveGitHubGateway implements GitHubGateway, BeforeApplicationShutdo
   }
 
   private async fetchItems(repository: RepositoryKey, mergedSince: Date): Promise<RepositoryItems> {
-    const { gitHubRepository, maxWaitMs } = this.options;
-    await waitAtMost(this.refresh(repository, mergedSince), maxWaitMs);
+    await waitAtMost(this.refresh(repository, mergedSince), this.options.maxWaitMs);
 
+    return this.findStoredItems(repository, mergedSince);
+  }
+
+  private async findStoredItems(
+    repository: RepositoryKey,
+    mergedSince: Date,
+  ): Promise<RepositoryItems> {
     return prepareRepositoryItems(
       repository,
-      await gitHubRepository.findOrCreate(repository),
+      await this.options.gitHubRepository.findOrCreate(repository),
       mergedSince,
     );
   }

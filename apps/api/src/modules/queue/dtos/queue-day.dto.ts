@@ -1,8 +1,11 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiExtraModels, ApiProperty } from '@nestjs/swagger';
 
 import { QueuePullRequestDto } from './queue-pull-request.dto';
 import { QueueRowDto } from './queue-row.dto';
+import { QuietPullRequestDto } from './quiet-pull-request.dto';
 
+// The web app shows a row and a quiet one with the same component, which takes what they share.
+@ApiExtraModels(QueuePullRequestDto)
 export class QueueDayDto {
   @ApiProperty({ type: String, format: 'date' })
   date!: string;
@@ -13,6 +16,6 @@ export class QueueDayDto {
   @ApiProperty({ type: [QueueRowDto] })
   rowList!: QueueRowDto[];
 
-  @ApiProperty({ type: [QueuePullRequestDto] })
-  quietList!: QueuePullRequestDto[];
+  @ApiProperty({ type: [QuietPullRequestDto] })
+  quietList!: QuietPullRequestDto[];
 }

@@ -168,6 +168,12 @@ export class FixtureGitHubGateway implements GitHubGateway {
     return checkIsSameRepository(key, REPOSITORY) ? this.readRepository(mergedSince) : undefined;
   }
 
+  async findStoredRepository(
+    options: FetchRepositoryOptions,
+  ): Promise<RepositoryItems | undefined> {
+    return this.fetchRepository(options);
+  }
+
   async changePullRequest<T>(
     { number, ...key }: ItemKey,
     change: (pullRequest: PullRequestChange) => Promise<T>,

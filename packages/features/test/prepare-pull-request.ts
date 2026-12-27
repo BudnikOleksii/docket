@@ -61,6 +61,7 @@ export const prepareMerged = (): MergedItemResponseDto => ({
   reasonList: [],
   questionList: [],
   changedSpecList: [],
+  isSeen: false,
   headReview: null,
   storyReview: { ...NO_STORY, itemList: [] },
 });

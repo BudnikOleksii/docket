@@ -31,6 +31,12 @@ export class GitHubService {
     return this.gateway.fetchRepository(options);
   }
 
+  async findStoredRepository(
+    options: FetchRepositoryOptions,
+  ): Promise<RepositoryItems | undefined> {
+    return this.gateway.findStoredRepository(options);
+  }
+
   async changePullRequest<T>(
     key: ItemKey,
     change: (pullRequest: PullRequestChange) => Promise<T>,

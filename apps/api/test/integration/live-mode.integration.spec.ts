@@ -99,7 +99,8 @@ describe('the live mode', () => {
 describe('the mode without DOCKET_GITHUB', () => {
   it('answers with the recorded data to every host and serves no web app', async () => {
     const app = await startApp(undefined);
-    const path = '/api/queue?timeZone=UTC';
+    // Unlike the queue, an open item needs no database.
+    const path = '/api/items/owner/supertool/229';
 
     expect(await app.fetchPath({ path: '/' })).toMatchObject({ status: 404 });
     expect(await app.fetchPath({ path, host: 'localhost:4001' })).toMatchObject({

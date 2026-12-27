@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { MergedPullRequest, PullRequestComment } from './queue-input.types';
 
+import { prepareKeyedQuestionList } from './question-keys';
 import { prepareQueueDayList } from './queue-days';
 
 const HEAD_SHA = '98b3f4cbbbeb24f8336597e57186ec8e37f265f7';
@@ -13,7 +14,12 @@ const USER_CAN_NOTICE_FILE_LIST = [
   { path: 'docs/specs/auth/spec.md', status: 'modified', lineCount: 1 },
   { path: 'src/index.ts', status: 'modified', lineCount: 1 },
 ];
-const QUESTION = { code: 'QUESTION_NOT_ANSWERED', questionCount: 1, firstQuestion: 'Right?' };
+const QUESTION = {
+  code: 'QUESTION_NOT_ANSWERED',
+  questionCount: 1,
+  tickedCount: 0,
+  firstQuestion: 'Right?',
+};
 const DIFFERS = { code: 'DIFFERS_FROM_STORY', itemIdList: ['A2'] };
 const NOT_READABLE = { code: 'REVIEW_NOT_READABLE' };
 const PAST_REVIEW = { code: 'MERGED_PAST_REVIEW' };
@@ -24,6 +30,11 @@ interface ReviewOptions extends Partial<PullRequestComment> {
   verdict?: string;
   statusList?: string[];
   data?: string;
+}
+
+interface DayListOptions {
+  timeZone?: string;
+  findSeenKeys?: Parameters<typeof prepareQueueDayList>[0]['findSeenKeys'];
 }
 
 const prepareReview = ({
@@ -71,7 +82,12 @@ const preparePullRequest = (overrides: Partial<MergedPullRequest> = {}): MergedP
   ...overrides,
 });
 
-const prepareDayList = (pullRequestList: MergedPullRequest[], timeZone = 'Europe/Kyiv') =>
+const findNoKeys = () => new Set<string>();
+
+const prepareDayList = (
+  pullRequestList: MergedPullRequest[],
+  { timeZone = 'Europe/Kyiv', findSeenKeys = findNoKeys }: DayListOptions = {},
+) =>
   prepareQueueDayList({
     repositoryList: [
       {
@@ -84,6 +100,7 @@ const prepareDayList = (pullRequestList: MergedPullRequest[], timeZone = 'Europe
     ],
     now: NOW,
     timeZone,
+    findSeenKeys,
   });
 
 const getReasonList = (overrides: Partial<MergedPullRequest>) => {
@@ -186,7 +203,7 @@ describe('rows and quiet pull requests', () => {
       date: '2026-12-23',
       mergedCount: 2,
       rowList: [{ ...shared, number: 1, reasonList: [QUESTION] }],
-      quietList: [{ ...shared, number: 2 }],
+      quietList: [{ ...shared, number: 2, isSeen: false }],
     });
   });
 
@@ -225,6 +242,37 @@ describe('rows and quiet pull requests', () => {
     ]);
 
     expect(formatNumbers(day?.quietList)).toBe('3 12');
+  });
+
+  it('has the seen rows among the quiet ones, marked as seen', () => {
+    const questionKeyList = prepareKeyedQuestionList([{ text: 'Right?' }]).map(({ key }) => key);
+    const keyListByNumber: Record<number, string[]> = {
+      3: questionKeyList,
+      5: ['row'],
+      6: ['row'],
+    };
+    const [day] = prepareDayList(
+      [
+        preparePullRequest({ number: 6, commentList: [], body: '- [ ] Right?' }),
+        preparePullRequest({ number: 5, commentList: [] }),
+        preparePullRequest({ number: 4 }),
+        preparePullRequest({ number: 3, body: '- [ ] Right?' }),
+      ],
+      {
+        findSeenKeys: ({ owner, name }, number) =>
+          new Set(`${owner}/${name}` === 'owner/demo' ? keyListByNumber[number] : []),
+      },
+    );
+
+    expect(day).toMatchObject({ mergedCount: 4 });
+    expect(formatNumbers(day?.rowList)).toBe('6');
+    expect(day?.rowList[0]).not.toHaveProperty('isSeen');
+    expect(day?.quietList.map(({ number, isSeen }) => ({ number, isSeen }))).toEqual([
+      { number: 3, isSeen: true },
+      { number: 4, isSeen: false },
+      { number: 5, isSeen: true },
+    ]);
+    expect(day?.quietList[0]).not.toHaveProperty('reasonList');
   });
 
   it.each(['dependabot[bot]', 'renovate[bot]'])('keeps %s always quiet', (authorLogin) => {
@@ -273,6 +321,7 @@ describe('days', () => {
       ],
       now: new Date('2026-10-28T12:00:00Z'),
       timeZone: 'Europe/Kyiv',
+      findSeenKeys: findNoKeys,
     });
 
     expect(dayList).toMatchObject([{ date: '2026-10-22', quietList: [{ number: 1 }] }]);
@@ -289,6 +338,7 @@ describe('days', () => {
       })),
       now: NOW,
       timeZone: 'UTC',
+      findSeenKeys: findNoKeys,
     });
 
     expect(dayList).toMatchObject([

@@ -119,7 +119,14 @@ describe('the days', () => {
       rowList: [
         {
           ...prepareRow({ number: 1 }),
-          reasonList: [{ code: 'QUESTION_NOT_ANSWERED', questionCount: 10, firstQuestion: 'Ok?' }],
+          reasonList: [
+            {
+              code: 'QUESTION_NOT_ANSWERED',
+              questionCount: 10,
+              tickedCount: 0,
+              firstQuestion: 'Ok?',
+            },
+          ],
         },
       ],
       quietList: [preparePullRequest({ number: 2 })],

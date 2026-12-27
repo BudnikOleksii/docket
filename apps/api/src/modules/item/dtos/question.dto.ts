@@ -10,4 +10,13 @@ export class QuestionDto {
     description: 'The nearest heading above it, raw Markdown without the # marks',
   })
   heading!: string | null;
+
+  @ApiProperty({
+    type: String,
+    description: 'From its text; no other question of the pull request has it',
+  })
+  key!: string;
+
+  @ApiProperty({ type: Boolean, description: 'Ticked in Docket' })
+  isTicked!: boolean;
 }

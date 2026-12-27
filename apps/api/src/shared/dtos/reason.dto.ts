@@ -9,6 +9,9 @@ export class QuestionNotAnsweredReasonDto {
   @ApiProperty({ type: 'integer' })
   questionCount!: number;
 
+  @ApiProperty({ type: 'integer', description: 'How many of them are ticked in Docket' })
+  tickedCount!: number;
+
   @ApiProperty({ type: String, description: 'Raw Markdown of the pull request' })
   firstQuestion!: string;
 }

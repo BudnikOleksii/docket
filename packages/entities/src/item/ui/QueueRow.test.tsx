@@ -25,7 +25,12 @@ const QUESTION_COUNT = 8;
 const prepareQuestionReason = ({
   questionCount = QUESTION_COUNT,
   firstQuestion = FIRST_QUESTION,
-} = {}): Reason => ({ code: 'QUESTION_NOT_ANSWERED', questionCount, firstQuestion });
+} = {}): Reason => ({
+  code: 'QUESTION_NOT_ANSWERED',
+  questionCount,
+  tickedCount: 0,
+  firstQuestion,
+});
 
 const prepareRow = (overrides: Partial<QueueRowDto> = {}): QueueRowDto => ({
   repository: { owner: 'owner', name: 'supertool' },

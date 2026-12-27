@@ -130,6 +130,16 @@ describe('FixtureGitHubGateway', () => {
     ).toBeUndefined();
   });
 
+  it('has the same data without a reading', async () => {
+    const gateway = new FixtureGitHubGateway();
+    const options = { owner: 'Owner', name: 'SuperTool', mergedSince: LONG_AGO };
+
+    expect(await gateway.findStoredRepository(options)).toEqual(
+      await gateway.fetchRepository(options),
+    );
+    expect(await gateway.findStoredRepository({ ...options, name: 'other' })).toBeUndefined();
+  });
+
   it('returns what the rules read of a pull request', async () => {
     const { pullRequestList } = await fetchRepository(LONG_AGO);
     const pullRequest = pullRequestList.find(({ url }) => url.endsWith('/190'));

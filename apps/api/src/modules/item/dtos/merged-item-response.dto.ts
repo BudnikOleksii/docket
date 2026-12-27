@@ -26,7 +26,7 @@ export class MergedItemResponseDto extends PullRequestItemDto {
 
   @ApiProperty({
     ...REASON_LIST_SCHEMA,
-    description: 'The ones of the queue; empty for a quiet pull request',
+    description: 'The ones of the queue, also when it is seen; empty when it never was a row',
   })
   reasonList!: ReasonDto[];
 
@@ -41,4 +41,10 @@ export class MergedItemResponseDto extends PullRequestItemDto {
     description: 'The ones that "a user can notice it" names, in the same order',
   })
   changedSpecList!: ChangedSpecDto[];
+
+  @ApiProperty({
+    type: Boolean,
+    description: 'It has a reason and the owner has looked at it, by the rule of the queue',
+  })
+  isSeen!: boolean;
 }

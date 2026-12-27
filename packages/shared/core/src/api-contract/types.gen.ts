@@ -99,9 +99,24 @@ export type WaitingItemDto = {
     } & QuestionToAnswerReasonDto);
 };
 
+export type QueuePullRequestDto = {
+    repository: QueueRepositoryDto;
+    number: number;
+    title: string;
+    /**
+     * The address on GitHub
+     */
+    url: string;
+    mergedAt: string;
+};
+
 export type QuestionNotAnsweredReasonDto = {
     code: 'QUESTION_NOT_ANSWERED';
     questionCount: number;
+    /**
+     * How many of them are ticked in Docket
+     */
+    tickedCount: number;
     /**
      * Raw Markdown of the pull request
      */
@@ -138,7 +153,7 @@ export type QueueRowDto = {
     reasonList: Array<QuestionNotAnsweredReasonDto | DiffersFromStoryReasonDto | ReviewNotReadableReasonDto | MergedPastReviewReasonDto | UserCanNoticeReasonDto>;
 };
 
-export type QueuePullRequestDto = {
+export type QuietPullRequestDto = {
     repository: QueueRepositoryDto;
     number: number;
     title: string;
@@ -147,13 +162,17 @@ export type QueuePullRequestDto = {
      */
     url: string;
     mergedAt: string;
+    /**
+     * It has a reason and the owner has looked at it; false when it never was a row
+     */
+    isSeen: boolean;
 };
 
 export type QueueDayDto = {
     date: string;
     mergedCount: number;
     rowList: Array<QueueRowDto>;
-    quietList: Array<QueuePullRequestDto>;
+    quietList: Array<QuietPullRequestDto>;
 };
 
 export type QueueResponseDto = {
@@ -312,6 +331,14 @@ export type QuestionDto = {
      * The nearest heading above it, raw Markdown without the # marks
      */
     heading: string | null;
+    /**
+     * From its text; no other question of the pull request has it
+     */
+    key: string;
+    /**
+     * Ticked in Docket
+     */
+    isTicked: boolean;
 };
 
 export type ChangedSpecDto = {
@@ -356,7 +383,7 @@ export type MergedItemResponseDto = {
      */
     lineCount: number | null;
     /**
-     * The ones of the queue; empty for a quiet pull request
+     * The ones of the queue, also when it is seen; empty when it never was a row
      */
     reasonList: Array<QuestionNotAnsweredReasonDto | DiffersFromStoryReasonDto | ReviewNotReadableReasonDto | MergedPastReviewReasonDto | UserCanNoticeReasonDto>;
     /**
@@ -367,6 +394,10 @@ export type MergedItemResponseDto = {
      * The ones that "a user can notice it" names, in the same order
      */
     changedSpecList: Array<ChangedSpecDto>;
+    /**
+     * It has a reason and the owner has looked at it, by the rule of the queue
+     */
+    isSeen: boolean;
 };
 
 export type IssuePullRequestDto = {
@@ -490,6 +521,10 @@ export type CommentRefusalDto = {
      * Why GitHub did not do a step, with the code GITHUB_FAILED
      */
     gitHubFailureCode: 'GITHUB_NOT_ANSWERING' | 'TOKEN_REFUSED' | 'LIMIT_REACHED' | 'ACCESS_DENIED' | 'CONFIG_NOT_READABLE' | 'ANSWER_NOT_READABLE' | null;
+};
+
+export type SeenRefusalDto = {
+    code: 'ITEM_NOT_KNOWN' | 'NOT_MERGED' | 'NOT_A_ROW' | 'KEY_NOT_KNOWN' | 'HAS_QUESTIONS';
 };
 
 export type HealthCheckData = {
@@ -669,3 +704,107 @@ export type DecisionCommentResponses = {
 };
 
 export type DecisionCommentResponse = DecisionCommentResponses[keyof DecisionCommentResponses];
+
+export type DecisionUnmarkSeenData = {
+    /**
+     * An empty object; the API ignores what is in it
+     */
+    body: {
+        [key: string]: never;
+    };
+    headers: {
+        /**
+         * A page of another origin cannot send it
+         */
+        'X-Docket-Request': '1';
+    };
+    path: {
+        /**
+         * The key of a question, or `row` for the whole row
+         */
+        itemKey: string;
+        number: string;
+        repo: string;
+        owner: string;
+    };
+    query?: never;
+    url: '/api/items/{owner}/{repo}/{number}/seen/{itemKey}';
+};
+
+export type DecisionUnmarkSeenErrors = {
+    /**
+     * Not JSON, without the header, or not from the web app of Docket
+     */
+    403: unknown;
+    /**
+     * Docket keeps no such pull request, or it has no such key
+     */
+    404: SeenRefusalDto;
+    /**
+     * It is not a row
+     */
+    409: SeenRefusalDto;
+};
+
+export type DecisionUnmarkSeenError = DecisionUnmarkSeenErrors[keyof DecisionUnmarkSeenErrors];
+
+export type DecisionUnmarkSeenResponses = {
+    /**
+     * It is not marked, also when it was not before
+     */
+    204: void;
+};
+
+export type DecisionUnmarkSeenResponse = DecisionUnmarkSeenResponses[keyof DecisionUnmarkSeenResponses];
+
+export type DecisionMarkSeenData = {
+    /**
+     * An empty object; the API ignores what is in it
+     */
+    body: {
+        [key: string]: never;
+    };
+    headers: {
+        /**
+         * A page of another origin cannot send it
+         */
+        'X-Docket-Request': '1';
+    };
+    path: {
+        /**
+         * The key of a question, or `row` for the whole row
+         */
+        itemKey: string;
+        number: string;
+        repo: string;
+        owner: string;
+    };
+    query?: never;
+    url: '/api/items/{owner}/{repo}/{number}/seen/{itemKey}';
+};
+
+export type DecisionMarkSeenErrors = {
+    /**
+     * Not JSON, without the header, or not from the web app of Docket
+     */
+    403: unknown;
+    /**
+     * Docket keeps no such pull request, or it has no such key
+     */
+    404: SeenRefusalDto;
+    /**
+     * It is not a row, or a whole row with questions
+     */
+    409: SeenRefusalDto;
+};
+
+export type DecisionMarkSeenError = DecisionMarkSeenErrors[keyof DecisionMarkSeenErrors];
+
+export type DecisionMarkSeenResponses = {
+    /**
+     * It is marked, also when it was before
+     */
+    204: void;
+};
+
+export type DecisionMarkSeenResponse = DecisionMarkSeenResponses[keyof DecisionMarkSeenResponses];
