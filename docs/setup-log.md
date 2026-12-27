@@ -14,6 +14,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-26 | D18 (#68) | The spec review asked for changes in its last round: the spec corrected the parser of `marked`, and a correction dropped visible text. The owner replaced it by a rule: a text that would lose a hidden character is shown as written. | owner; an orchestrator session proposed the text and restarted the runner | product decision | 2, all waiting | Nothing |
 | 2026-12-26 | D18 (#68) | The story stopped for a deviation from `B4`: a mark on a part of an emoji that Markdown itself splits. The owner accepted it, and rare cases of the same kind. | the same | product decision | 22, all waiting | Nothing |
 | 2026-12-26 | D18 (#68) | The spec review reached its limit again: the check whether something is lost had one more gap. The session set `.afk/STOP`. The owner dropped the check: a text with a hidden character is always shown as written. | the same | product decision; the rule of the first row was too complicated | 2, all waiting | Nothing |
+| 2026-12-27 | D12 (#32) | The story stopped for a deviation from `B7`: the card comes back when the issue got `needs human` after the page was loaded, because the agent is still stopped. The owner accepted it. | owner; an orchestrator session proposed the text | product decision | 5, all waiting: the answer took 1 | Nothing |
 
 None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30) and in D11 (#31).
 
@@ -638,6 +639,50 @@ Candidates for a story:
 - The compose project `afk-<agent-id>` is not unique between repositories, so two runners on one machine can replace each other's database container.
 
 The median cost of the team lead over the seventeen stories D1 to D9c, D10, D11, D17 and D18 is 11.75 USD, with the review 13.38. The median of its ticks is 34.3 minutes.
+
+## Story D12
+
+#32, the owner answers and the agent goes on. Merged by the runner in #78 on 2026-12-27. It is the first story over 30 USD and the most expensive so far.
+
+| What | D12 (#32) |
+|---|---|
+| Cost of the team lead, USD | 27.11 |
+| Cost of the code reviewer, USD | 5.37 |
+| Cost together, USD | 32.48 |
+| Minutes from the claim to the merge | 101, 6 of them waiting for the owner |
+| Minutes of model ticks, team lead | 84.0 |
+| Rounds: spec review / local review / code review / fix | 2 / 2 / 2 / 1 |
+| Interventions | 1 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D12 (#32) | 0.32 | 3.55 | 3.48 | 12.19 | 5.99 | 0.27 | 1.30 |
+
+Counted separately: at 29.39 USD the session set `.afk/STOP` while the fix round ran, because 30 USD is the signal to stop. The step ended, the owner allowed the story to go on, and the session started the runners again. The owner set `approved` for the risky paths.
+
+It has 190 files and 7,657 new lines of code and tests, counted as for D6; 4,736 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| story | The first implementation alone cost 11.03 USD and 41 minutes. The story held two writes to GitHub, a migration, a rule of the queue and a new form with a dialog. It has almost twice the new lines of D10 or D11. The two together cost 43.98 USD, so a split is not cheaper by itself, but each part stays under the limit. |
+| role | The first spec review found that "Try again" would give a wrong answer when the label is gone already. No code was written yet. |
+| role | The first local review found the reason of a failure above the whole form and not next to the button, at 1440 px. |
+| role | The code reviewer again found a guard without a test, as in D10: the comments of a story have to stay when its label is gone. The code was right, and the local review had passed twice. The fix and the second review cost 3.09 USD. |
+| environment | `pnpm gates` of the local reviewer was red once: a test of `guard-bash` reached its limit of 5 seconds at a load near 98. The second full run was green. The load is the likely cause, not proven. |
+| permission | `git worktree remove --force` was refused twice again, once in one call with other commands and once alone, after the directory was gone. The stale registration stayed until the session pruned it. |
+| environment | CI on `main` was red after the merge, although the same suite had passed in the pull request. The e2e test "removes only the label with another try" had passed all its checks, but `own-api.ts` stopped the API of the test while the page still waited for the queue. The trace shows that request without an answer. The fixture came with D11, and each test that ends right after an answer or an approval can fail like this. |
+
+Not proven: nobody has tried the two writes with a real token. By the documentation of GitHub it needs Issues: write, in addition to the Pull requests: write of D10.
+
+Candidates for a story:
+
+- `own-api.ts` has to wait for the open requests of the page before it stops the API of the test.
+- When "Try again" is refused because the issue is closed, the page says that nobody knows whether the label is gone, although the API knows it.
+- A pull request without a story stays out of the queue after a comment of the owner until an agent answers, and that can take long. The rule has no row in `docs/decisions.md`.
+
+The median cost of the team lead over the eighteen stories D1 to D9c, D10, D11, D12, D17 and D18 is 11.92 USD, with the review 14.19. The median of its ticks is 35.3 minutes.
 
 ## Carried over with changes
 
