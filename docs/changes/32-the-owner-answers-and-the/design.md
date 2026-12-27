@@ -27,16 +27,17 @@ Behaviour 7 wants the card gone after every success. For an issue that follows f
 - `commentState` is about this request: with `body: null` it is `NOT_POSTED`. The page knows from the request that an earlier one posted the comment.
 - `labelState` is about `needs human`: `NOT_KNOWN` when GitHub could not be read.
 - The start of a marker and the largest length are constants in `@docket/config`, used by the pipe and by the page. A contract test compares the first with `scripts/afk/markers.mjs`. The spaces before it count too (`trimStart`), because nobody knows whether GitHub keeps them. The text itself is never trimmed.
+- Whether a text is empty, begins with a marker or is too long is one function next to these constants. Empty means `/^[\p{White_Space}\p{Cc}\p{Cf}]*$/u`: `trim()` alone would let U+200B through. The length is `String.length`, never less than a count of code points, so it is the stricter of the two counts.
 - 65,536 characters of JSON are more than the 100 kB that the parser of Nest takes. Its limit is raised in `configureApplication`, so the tests have it too; the check on writing requests stays before the parser.
 
 ## The steps
 
 1. Write the row in `decision`.
-2. Read the item and the config from GitHub, whatever the age of the stored data. `GET …/issues/{n}` tells an issue from a pull request and an open item from a closed one. Refuse, or go on. The parts come from `ItemReader`, for a pull request like in an approval.
-3. Post the comment. Only 201 with a readable comment is a confirmation. 3xx and 4xx mean not posted; no answer, 5xx and any other 2xx mean not known. A 404 is `ACCESS_DENIED`, because the item was just read.
+2. Read the item and the config from GitHub, whatever the age of the stored data. `GET …/issues/{n}` tells an issue from a pull request and an open item from a closed one. Refuse, or go on. The parts come from `ItemReader`, for a pull request like in an approval. With `body: null` the order is: closed or not an issue is refused; then an issue without `needs human` now is a success (`isResumed: true`), with no write, and goes on with step 6; only while the label is set are the times of the comment and the label compared, for `NOT_ANSWERED`. This order is needed: `fetchIssue` reads the events only for an issue that has a stop label now, and often no comments either, so without the label there is nothing to compare.
+3. With a text, post the comment. Only 201 with a readable comment is a confirmation. 3xx and 4xx mean not posted; no answer, 5xx and any other 2xx mean not known. A 404 is `ACCESS_DENIED`, because the item was just read.
 4. The author must be in `humans`, else stop with `COMMENT_NOT_VALID`.
-5. With `resume`, remove the label; 404 means that it is gone. A limit that a step meets is stored as the failure of the repository, as in an approval.
-6. Store the item: the reading of step 2 with the confirmed comment and the labels as they are now. No further request, so a GitHub that stops answering cannot bring the card back. Its `readAt` is the time after the last write, so a reading of the queue that began before does not replace it (`setWhere` in `github.repository.ts`), and its `updated_at` stays the old one, so the next reading asks for the item again. Store after a partial success too. If storing fails, the answer stays and a log line names the item, as after an approval.
+5. With `resume`, remove the label; 404 means that it is gone. When step 2 saw no label, no removal is sent, after a text too: there is nothing to remove, and a label set since then may be a new stop. A limit that a step meets is stored as the failure of the repository, as in an approval.
+6. Store the item: the reading of step 2 with the confirmed comment and the labels as they are now: without `needs human` only when its removal is confirmed or step 2 saw none. When the label is `NOT_KNOWN`, it is stored as step 2 read it, so the issue still waits until a reading says otherwise. No further request, so a GitHub that stops answering cannot bring the card back. Its `readAt` is the time after the last write, so a reading of the queue that began before does not replace it (`setWhere` in `github.repository.ts`), and its `updated_at` stays the old one, so the next reading asks for the item again. Store after a partial success too. If storing fails, the answer stays and a log line names the item, as after an approval.
 
 Comments and approvals of one item share the queue of `changePullRequest`, and the shutdown waits for them. The names of the new methods of the port are free.
 
@@ -48,7 +49,7 @@ The client is made for one request, like the one of an approval, in `create-octo
 
 ## Table `decision`
 
-The kind `COMMENT`, the result `POSTED`, and `head_sha` may be null: a generated migration. The text is not in it.
+The kind `COMMENT`, the results `POSTED` and `RESUMED` (a success with `body: null`), and `head_sha` may be null: a generated migration. The text is not in it.
 
 ## The page
 

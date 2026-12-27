@@ -10,8 +10,8 @@ Queue
 
 Codes, table, limits
 
-- [ ] `packages/shared/config/src/decision/`: the codes and states of `design.md`, "The answer of the API", the start of a marker and the largest length of a comment.
-- [ ] The kind, the result and the nullable `head_sha`, then `pnpm --filter @docket/api db:generate`. Extend `migrations.integration.spec.ts`: rows of approvals from before stay.
+- [ ] `packages/shared/config/src/decision/`: the codes and states of `design.md`, "The answer of the API", the start of a marker and the largest length of a comment. Test first: the one function that says whether a text can be sent (empty, U+200B, marker, length with emoji); the pipe and the page both use it.
+- [ ] The kind, the two results and the nullable `head_sha`, then `pnpm --filter @docket/api db:generate`. Extend `migrations.integration.spec.ts`: rows of approvals from before stay.
 - [ ] Test first (`writing-requests.integration.spec.ts`): 65,536 Cyrillic letters pass the parser, and a refused origin still gets 403 before the body is read. Then the limit in `configureApplication`.
 
 Test helpers (`apps/api/test/helpers/`)
@@ -26,9 +26,9 @@ Gateway (`apps/api/src/modules/github/`, a risky path)
 
 Module `decision` (a risky path)
 
-- [ ] Test first: the service with the steps against a gateway made by hand: every refusal, every state of the comment and the label, `body: null`, the row of the attempt.
+- [ ] Test first: the service with the steps against a gateway made by hand: every refusal, every state of the comment and the label, `body: null` with the label set and answered, set and not answered, and gone already (a success without a write, also when comments and events were not read), the row of the attempt.
 - [ ] Test first: the pipe for the body and the controller with its statuses and DTOs in OpenAPI.
-- [ ] Integration specs with PostgreSQL: live mode against the local GitHub for every scenario of the delta that names GitHub, and recorded data (#230, #229, a new application). Extend `token.integration.spec.ts`: neither the token nor the text of the comment is in an output or in a row of `decision`.
+- [ ] Integration specs with PostgreSQL: live mode against the local GitHub for every scenario of the delta that names GitHub, among them "The label is gone before the second attempt" with a `DELETE` that removes the label and breaks the connection, and recorded data (#230, #229, a new application). Extend `token.integration.spec.ts`: neither the token nor the text of the comment is in an output or in a row of `decision`.
 - [ ] Contract test: after a comment through the API `listHumanCommentList` and `checkIsInputAnswered` of `scripts/afk` count it as the owner's; the start of a marker is the one of `markers.mjs`.
 - [ ] `pnpm generate:client`; commit both generated directories. A second run changes nothing.
 
@@ -45,7 +45,7 @@ Features and entities
 
 - [ ] Move the shared helpers of the stored queue and item to `@docket/entities` with their tests; the approval stays green without a change of its tests of behaviour.
 - [ ] Namespace `itemAnswer` in `I18N_NAMESPACE`, both locales and `apps/web/src/i18n/messages.ts`.
-- [ ] Test first (`lib`): the drafts (one per item, address in any case), whether a text can be sent, and the state of the panel from plain inputs.
+- [ ] Test first (`lib`): the drafts (one per item, address in any case), and the state of the panel from plain inputs.
 - [ ] Test first (`api`): the mutation: one request for two calls in the same tick, sent while offline, no retry; the card, the draft and the stored item after a success, a partial success and a failure, also when the page is gone.
 - [ ] Test first (`ui`): form, running, every message of the delta in both languages, "Try again" with `body: null`, the dialog, `AnsweredMessage`. Then the components.
 - [ ] Stories (`Features/…`, both themes, phone and wide): stopped, question, pull request beside the approval, running, partial success, not posted, not known, the dialog, and the longest Ukrainian message in the bar at 412 × 915 px.

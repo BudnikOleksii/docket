@@ -40,7 +40,7 @@ An item that is closed or merged SHALL be refused with `CLOSED`, one that Docket
 
 ### Requirement: The word of the owner
 
-afk SHALL count the comment as one of the owner. So a text that begins with the start of a marker, `<!-- afk:`, also after spaces or empty lines, SHALL get 400, and so SHALL a text without any visible character and one of more than 65,536 characters. When GitHub names an author who is not in `humans`, the answer SHALL be `COMMENT_NOT_VALID`, and the label SHALL stay.
+afk SHALL count the comment as one of the owner. So a text that begins with the start of a marker, `<!-- afk:`, also after spaces or empty lines, SHALL get 400, and so SHALL an empty text and one of more than 65,536 characters. A text is empty when it has nothing but white space, control characters and invisible format characters such as U+200B. The length is counted in UTF-16 code units, so an emoji counts as two or more. The API and the page SHALL use the same rules. When GitHub names an author who is not in `humans`, the answer SHALL be `COMMENT_NOT_VALID`, and the label SHALL stay.
 
 #### Scenario: Counted by the scripts of afk
 
@@ -51,7 +51,7 @@ afk SHALL count the comment as one of the owner. So a text that begins with the 
 #### Scenario: Refused texts
 
 - GIVEN an issue with `needs human`
-- WHEN the texts `<!-- afk:role=x -->`, `<!-- afk:` after an empty line and two spaces, an empty one, one of spaces and line breaks, and one of 65,537 characters are posted, and a request without `resume`
+- WHEN the texts `<!-- afk:role=x -->`, `<!-- afk:` after an empty line and two spaces, an empty one, one of spaces and line breaks, one of only U+200B, one of 65,537 characters and one of 32,769 times U+1F44D are posted, and a request without `resume`
 - THEN every answer is 400, and GitHub gets no request
 
 #### Scenario: Allowed texts
@@ -102,13 +102,20 @@ A failure of GitHub SHALL be answered with `GITHUB_FAILED`, the code of what Git
 
 ### Requirement: Remove only the label
 
-With `body: null` and `resume` the API SHALL post nothing and only remove `needs human` from the issue. It SHALL do this only when an unmarked comment by a login in `humans` is newer than the last time the label was set, and otherwise answer `NOT_ANSWERED` without a write. `body: null` without `resume` SHALL get 400.
+With `body: null` and `resume` the API SHALL post nothing and only remove `needs human` from the issue. While the label is set, it SHALL do this only when an unmarked comment by a login in `humans` is newer than the last time the label was set, and otherwise answer `NOT_ANSWERED` without a write. When the open issue does not have the label any more, the answer SHALL be a success that says that the label is gone, without a write and whatever the comments are. `body: null` without `resume` SHALL get 400.
 
 #### Scenario: The second attempt
 
 - GIVEN an issue whose comment was posted and whose label could not be removed
 - WHEN the request is sent with `body: null` and `resume`
 - THEN GitHub gets one write, the removal, and the issue has the comment once
+
+#### Scenario: The label is gone before the second attempt
+
+- GIVEN an issue whose comment was posted and whose `needs human` GitHub removed without an answer, and one where the owner removed it on GitHub after the comment
+- WHEN the request is sent for each with `body: null` and `resume`
+- THEN both answers are a success that says that the label is gone, and GitHub gets no write
+- AND neither has a card in the next answer of the queue
 
 #### Scenario: The agent stopped again
 
@@ -124,7 +131,7 @@ With `body: null` and `resume` the API SHALL post nothing and only remove `needs
 
 ### Requirement: An answered item leaves the queue at once
 
-After a success the next answer of `GET /api/queue` SHALL NOT have a card of this item for a reason from before the comment, whatever the age of the stored data and whether GitHub answers or not. A reading that began before the comment SHALL NOT bring the card back.
+After a success the next answer of `GET /api/queue` SHALL NOT have a card of this item for a reason from before the comment, whatever the age of the stored data and whether GitHub answers or not. The one exception is a comment without `resume` on an issue that has `needs human`, for example from an old page: it is a success, and the card stays, because the agent is still stopped. A reading that began before the comment SHALL NOT bring the card back.
 
 #### Scenario: A stopped issue within the minute
 
@@ -137,6 +144,12 @@ After a success the next answer of `GET /api/queue` SHALL NOT have a card of thi
 - GIVEN an issue with "question to answer" and a pull request with "approval needed"
 - WHEN a comment is posted on each and the queue is requested
 - THEN neither is in the answer
+
+#### Scenario: A comment without `resume` on a stopped issue
+
+- GIVEN an issue with `needs human`
+- WHEN a comment is posted without `resume` and the queue is requested
+- THEN the comment is a success, and the issue still waits with "agent stopped"
 
 #### Scenario: A reading of the queue during the comment
 
@@ -174,7 +187,7 @@ With recorded data a comment SHALL follow the same rules and change only the mem
 
 ### Requirement: Record of the comments
 
-Each attempt to comment on an item of a repository that Docket reads SHALL be one row in the table `decision` with the kind `COMMENT`, the item, the time and the result, and without a SHA. It SHALL be written before anything is sent to GitHub. The text SHALL NOT be stored there and SHALL NOT be logged. A request that got 400 or 403 is no attempt.
+Each attempt to comment on an item of a repository that Docket reads SHALL be one row in the table `decision` with the kind `COMMENT`, the item, the time and the result, and without a SHA. The result of a success SHALL be `POSTED` when a comment was posted and `RESUMED` for a request with `body: null`, also when the label was gone already; otherwise it SHALL be the code of the refusal. It SHALL be written before anything is sent to GitHub. The text SHALL NOT be stored there and SHALL NOT be logged. A request that got 400 or 403 is no attempt.
 
 #### Scenario: Results
 
@@ -182,6 +195,12 @@ Each attempt to comment on an item of a repository that Docket reads SHALL be on
 - WHEN one is answered with `resume`, and the comment on the other is refused by GitHub
 - THEN there are two rows of the kind `COMMENT` with the results `POSTED` and `GITHUB_FAILED`
 - AND no row and no line of the log has the text
+
+#### Scenario: Result of the second attempt
+
+- GIVEN an issue whose comment was posted and whose label could not be removed
+- WHEN the request is sent with `body: null` and `resume`, and GitHub confirms
+- THEN the rows of the issue have the results `GITHUB_FAILED` and `RESUMED`
 
 #### Scenario: The database cannot be reached
 
@@ -230,7 +249,7 @@ The page of an open issue with a reason SHALL have a text field "Your answer" an
 #### Scenario: Texts that cannot be sent
 
 - GIVEN the page of a stopped issue
-- WHEN the field is empty, has only spaces and line breaks, begins with `<!-- afk:` after an empty line, or has 65,537 characters
+- WHEN the field is empty, has only spaces, line breaks and U+200B, begins with `<!-- afk:` after an empty line, or has 65,537 characters
 - THEN the button is disabled and a click sends nothing
 - AND in the third case the page says "A text that begins with “<!-- afk:” would count as one of an agent.", and "Текст, що починається з «<!-- afk:», вважався б текстом агента."
 - AND in the fourth "The text has more than 65,536 characters.", and "Текст має понад 65 536 символів."
@@ -244,7 +263,7 @@ The page of an open issue with a reason SHALL have a text field "Your answer" an
 
 ### Requirement: The comment is posted and the label stays
 
-When the comment is posted and the label is not confirmed as removed, the page SHALL say exactly that, with a link to the issue on GitHub and the button "Try again". "Try again" SHALL ask only for the removal of the label. The posted text SHALL no longer be in the field. The message SHALL stay also after a visit to the queue, until an attempt succeeds, the issue is no longer stopped, or a later attempt says something else about the comment.
+When the comment is posted and the label is not confirmed as removed, the page SHALL say exactly that, with a link to the issue on GitHub and the button "Try again". There are two exceptions without "Try again", because removing the label would be wrong: `NOT_ANSWERED`, when the agent has stopped again, and `COMMENT_NOT_VALID`, when the comment does not count. "Try again" SHALL ask only for the removal of the label. The posted text SHALL no longer be in the field. The message SHALL stay also after a visit to the queue, until an attempt succeeds, the issue is no longer stopped, or a later attempt says something else about the comment.
 
 #### Scenario: The label could not be removed
 
@@ -259,6 +278,12 @@ When the comment is posted and the label is not confirmed as removed, the page S
 - WHEN the user presses "Try again" and GitHub confirms
 - THEN the API got the text once, and the second request had `body: null` and `resume`
 - AND the queue opens without the card
+
+#### Scenario: The label was gone after all
+
+- GIVEN the message that it is not known whether the label is gone, and a GitHub where it is gone
+- WHEN the user presses "Try again"
+- THEN the queue opens without the card and says that the agent can continue
 
 #### Scenario: The second attempt fails too
 
