@@ -87,6 +87,8 @@ export const test = base.extend<OwnApiFixtures>({
         await forwardApi(page, origin);
         await use(undefined);
       } finally {
+        // The page may still wait for an answer when the test ends.
+        await page.unrouteAll({ behavior: 'wait' });
         await stopApi(api);
       }
     },
