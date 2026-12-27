@@ -2,7 +2,7 @@
 
 A local attention queue for repositories that a coding agent works in. pnpm + Turborepo monorepo: a React app built by Vite, a NestJS API, PostgreSQL. It runs on one machine for one user, without a sign-in. The GitHub repository is **public**: commit nothing internal, no token and no personal data.
 
-This file says what is where and which file to read for which task. Today it has two screens: the queue (what waits for the owner and what was merged) and the page of an item. An open pull request shows what the review says about the story and the lines on risky paths, a merged one the questions that nobody answered and the changed specs, an open issue which requirement is not met and what the agent asks. It reads GitHub, or recorded files, which is the default. An open pull request that needs it has a button that approves exactly the commit on the page. This is the only thing that Docket writes to GitHub.
+This file says what is where and which file to read for which task. Today it has two screens: the queue (what waits for the owner and what was merged) and the page of an item. An open pull request shows what the review says about the story and the lines on risky paths, a merged one the questions that nobody answered and the changed specs, an open issue which requirement is not met and what the agent asks. It reads GitHub, or recorded files, which is the default. An open pull request that needs it has a button that approves exactly the commit on the page. On an issue that waits, and on every open pull request, the owner can also write a comment; on an issue where the agent stopped, sending it also removes the label that stops the agent. Docket writes nothing else to GitHub.
 
 ## Map
 
@@ -18,7 +18,7 @@ packages/
   shared/ui/       @docket/ui: tokens, fonts, global styles, components  → packages/shared/ui/AGENTS.md
   adapters/backend-api/  @docket/adapter-backend-api: the generated API client behind the port `BackendApi`
   entities/        @docket/entities: the slice `item`                    → packages/entities/AGENTS.md
-  features/        @docket/features: the slice `item-approve`            → packages/features/AGENTS.md
+  features/        @docket/features: the slices `item-approve`, `item-answer` → packages/features/AGENTS.md
   surfaces/        @docket/surfaces: one slice per screen                → packages/surfaces/AGENTS.md
   app-shell/       @docket/app-shell: ports and provider tree            → packages/app-shell/AGENTS.md
   lint-config/     oxlint configs and the architecture rules              → packages/lint-config/AGENTS.md
