@@ -6,7 +6,7 @@ import type { OpenPullRequest, PullRequestChange, RepositoryItems } from './gith
 import { getLabelState } from './get-label-state';
 
 /** What an approval changes. */
-export type ChangedLabels = Pick<OpenPullRequest, 'labelEventList' | 'labelNameList'>;
+type ChangedLabels = Pick<OpenPullRequest, 'labelEventList' | 'labelNameList'>;
 
 type PullRequestHead = Awaited<ReturnType<PullRequestChange['readHead']>>;
 type PullRequestReading = Awaited<ReturnType<PullRequestChange['read']>>;

@@ -1,4 +1,5 @@
 import type { INestApplication, LoggerService } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { IncomingHttpHeaders } from 'node:http';
 import type { StartedTestContainer } from 'testcontainers';
 
@@ -60,7 +61,14 @@ interface ApproveOptions {
   headSha?: string;
 }
 
-interface ApprovalAnswer {
+interface CommentOptions {
+  /** `owner/repo/number` */
+  item?: string;
+  body?: unknown;
+  resume?: unknown;
+}
+
+interface DecisionAnswer {
   status: number | undefined;
   answer: unknown;
 }
@@ -112,12 +120,20 @@ export class LiveApp {
     };
   }
 
-  async approve({ item = 'owner/demo/5', headSha }: ApproveOptions): Promise<ApprovalAnswer> {
+  async approve({ item = 'owner/demo/5', headSha }: ApproveOptions): Promise<DecisionAnswer> {
+    return this.write(`/api/items/${item}/approvals`, { headSha });
+  }
+
+  async comment({ item = 'owner/demo/6', ...fields }: CommentOptions): Promise<DecisionAnswer> {
+    return this.write(`/api/items/${item}/comments`, fields);
+  }
+
+  private async write(path: string, fields: object): Promise<DecisionAnswer> {
     const { status, body } = await this.fetchPath({
-      path: `/api/items/${item}/approvals`,
+      path,
       method: 'POST',
       headers: this.getWritingHeaders(),
-      body: JSON.stringify({ headSha }),
+      body: JSON.stringify(fields),
     });
 
     return { status, answer: JSON.parse(body) as unknown };
@@ -182,7 +198,9 @@ const startLiveApp = async ({
     .overrideProvider(GITHUB_OPTIONS)
     .useValue({ baseUrl: gitHubUrl, requestTimeoutMs, maxWaitMs })
     .compile();
-  const app = moduleRef.createNestApplication(logger === undefined ? {} : { logger });
+  const app = moduleRef.createNestApplication<NestExpressApplication>(
+    logger === undefined ? {} : { logger },
+  );
   configureApplication(app);
   await app.listen(0, LOOPBACK);
 
@@ -195,7 +213,7 @@ const startRecordedApp = async (databaseUrl: string): Promise<LiveApp> => {
     .overrideProvider(ENV)
     .useValue({ DOCKET_GITHUB: 'fixture', PORT: 0, DATABASE_URL: databaseUrl })
     .compile();
-  const app = moduleRef.createNestApplication();
+  const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureApplication(app);
   await app.listen(0, LOOPBACK);
 

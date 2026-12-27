@@ -4,7 +4,10 @@ import type { AddressInfo } from 'node:net';
 import { createServer } from 'node:http';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { ApprovalRefusalDto } from '@docket/core/src/api-contract/types.gen';
+import type {
+  ApprovalRefusalDto,
+  CommentRefusalDto,
+} from '@docket/core/src/api-contract/types.gen';
 
 import { createBackendApi } from './create-backend-api';
 
@@ -167,7 +170,7 @@ const prepareRefusal = (refusal: Partial<ApprovalRefusalDto>): ApprovalRefusalDt
   ...refusal,
 });
 
-const approveAt = async (statusCode: number, answer: string) => {
+const startDecisionServer = async (statusCode: number, answer: string) => {
   const requestList: unknown[] = [];
   const baseUrl = await startServer((request, response) => {
     const { method, url, headers } = request;
@@ -188,7 +191,13 @@ const approveAt = async (statusCode: number, answer: string) => {
     });
   });
 
-  return { requestList, promise: createBackendApi({ baseUrl }).approveItem(REQUEST) };
+  return { requestList, backendApi: createBackendApi({ baseUrl }) };
+};
+
+const approveAt = async (statusCode: number, answer: string) => {
+  const { requestList, backendApi } = await startDecisionServer(statusCode, answer);
+
+  return { requestList, promise: backendApi.approveItem(REQUEST) };
 };
 
 describe('approveItem', () => {
@@ -246,30 +255,113 @@ describe('approveItem', () => {
   });
 });
 
-describe('the time limit of an approval', () => {
+const TEXT = '  Yes,\r\n\n@owner: `a` <b>\u200B\n';
+const COMMENT = { owner: 'owner', repo: 'demo', number: '6', body: TEXT, resume: true };
+
+const prepareCommentRefusal = (refusal: Partial<CommentRefusalDto>): CommentRefusalDto => ({
+  code: 'GITHUB_FAILED',
+  commentState: 'NOT_POSTED',
+  labelState: 'SET',
+  gitHubFailureCode: null,
+  ...refusal,
+});
+
+const commentAt = async (
+  statusCode: number,
+  answer: string,
+  request: Partial<typeof COMMENT | { body: null }> = {},
+) => {
+  const { requestList, backendApi } = await startDecisionServer(statusCode, answer);
+
+  return { requestList, promise: backendApi.commentOnItem({ ...COMMENT, ...request }) };
+};
+
+describe('commentOnItem', () => {
+  it.each([
+    { name: 'the text unchanged', body: TEXT },
+    { name: 'no text', body: null },
+  ])('sends $name once and returns the success', async ({ body }) => {
+    const { requestList, promise } = await commentAt(OK, '{"isResumed":true}', { body });
+
+    expect(await promise).toEqual({ isResumed: true });
+    expect(requestList).toEqual([
+      {
+        method: 'POST',
+        url: '/api/items/owner/demo/6/comments',
+        contentType: 'application/json',
+        mark: '1',
+        body: { body, resume: true },
+      },
+    ]);
+  });
+
+  it.each<{ statusCode: number; refusal: CommentRefusalDto }>([
+    {
+      statusCode: 404,
+      refusal: prepareCommentRefusal({ code: 'ITEM_NOT_KNOWN', labelState: 'NOT_KNOWN' }),
+    },
+    { statusCode: 409, refusal: prepareCommentRefusal({ code: 'CLOSED', labelState: 'NOT_SET' }) },
+    { statusCode: 409, refusal: prepareCommentRefusal({ code: 'NOT_AN_ISSUE' }) },
+    { statusCode: 409, refusal: prepareCommentRefusal({ code: 'NOT_ANSWERED' }) },
+    {
+      statusCode: 409,
+      refusal: prepareCommentRefusal({ code: 'COMMENT_NOT_VALID', commentState: 'POSTED' }),
+    },
+    {
+      statusCode: 502,
+      refusal: prepareCommentRefusal({
+        commentState: 'NOT_KNOWN',
+        gitHubFailureCode: 'GITHUB_NOT_ANSWERING',
+      }),
+    },
+  ])('returns the refusal $refusal.code', async ({ statusCode, refusal }) => {
+    const { promise } = await commentAt(statusCode, JSON.stringify(refusal));
+
+    expect(await promise).toEqual(refusal);
+  });
+
+  it.each([
+    { statusCode: 400, answer: '{"statusCode":400}' },
+    { statusCode: 413, answer: '{"statusCode":413}' },
+    { statusCode: 500, answer: '{"statusCode":500}' },
+    { statusCode: 409, answer: '{"code":"HEAD_MOVED","commentState":"POSTED","labelState":"SET"}' },
+    { statusCode: 409, answer: '{"code":"CLOSED","labelState":"SET"}' },
+    { statusCode: 409, answer: '{"code":"CLOSED","commentState":"POSTED"}' },
+    { statusCode: 200, answer: '{}' },
+  ])('rejects for $statusCode with $answer', async ({ statusCode, answer }) => {
+    const { promise } = await commentAt(statusCode, answer);
+
+    await expect(promise).rejects.toBeDefined();
+  });
+});
+
+describe('the time limit of a decision', () => {
   const DEFAULT_LIMIT_MS = 10_000;
-  const APPROVAL_LIMIT_MS = 60_000;
+  const DECISION_LIMIT_MS = 60_000;
 
   it('has a limit of its own', async () => {
     const baseUrl = await startServer(() => undefined);
-    const backendApi = createBackendApi({ baseUrl, approvalTimeLimitMs: SHORT_LIMIT_MS });
+    const backendApi = createBackendApi({ baseUrl, decisionTimeLimitMs: SHORT_LIMIT_MS });
 
     await expect(backendApi.approveItem(REQUEST)).rejects.toMatchObject({ name: 'TimeoutError' });
+    await expect(backendApi.commentOnItem(COMMENT)).rejects.toMatchObject({ name: 'TimeoutError' });
   });
 
   it('waits 60 seconds, and every other request 10', async () => {
     const setLimit = vi.spyOn(AbortSignal, 'timeout');
     const baseUrl = await startServer((_request, response) => {
       response.writeHead(OK, { 'Content-Type': 'application/json' });
-      response.end(JSON.stringify({ headSha: HEAD_SHA }));
+      response.end(JSON.stringify({ headSha: HEAD_SHA, isResumed: false }));
     });
     const backendApi = createBackendApi({ baseUrl });
     await backendApi.approveItem(REQUEST);
+    await backendApi.commentOnItem(COMMENT);
     await backendApi.fetchItem(REQUEST);
     await backendApi.fetchQueue({ timeZone: TIME_ZONE });
 
     expect(setLimit.mock.calls).toEqual([
-      [APPROVAL_LIMIT_MS],
+      [DECISION_LIMIT_MS],
+      [DECISION_LIMIT_MS],
       [DEFAULT_LIMIT_MS],
       [DEFAULT_LIMIT_MS],
     ]);

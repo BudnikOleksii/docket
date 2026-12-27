@@ -34,12 +34,18 @@ export interface LocalIssue {
   body?: string;
   labelNameList?: string[];
   labelEventList?: { labelName: string; createdAt: string; actorLogin?: string }[];
-  commentList?: { body: string; createdAt: string }[];
+  commentList?: LocalComment[];
+  /** An issue is open without it, a pull request is then closed, merged or not. */
+  isOpen?: boolean;
+}
+
+interface LocalComment {
+  body: string;
+  createdAt: string;
+  authorLogin?: string;
 }
 
 export interface LocalPull extends LocalIssue {
-  /** Without it the pull request is closed, merged or not. */
-  isOpen?: boolean;
   isDraft?: boolean;
   /** The repository of the branch: another one is a fork, null a deleted fork. */
   headRepository?: string | null;
@@ -89,16 +95,25 @@ interface PushOptions {
 
 const OK = 200;
 const NOT_MODIFIED = 304;
+const CREATED = 201;
 const NOT_FOUND = 404;
 const DEFAULT_PAGE_SIZE = 30;
 const DEFAULT_ADDED_COUNT = 2;
 const LOOPBACK = '127.0.0.1';
 const REPOSITORY_PATH = /^\/repos\/(?<fullName>[^/]+\/[^/]+)\/(?<rest>.+)$/u;
 const PULL_PATH = /^pulls\/(?<number>\d+)$/u;
+const ISSUE_PATH = /^issues\/(?<number>\d+)$/u;
+const COMMENT_LIST_PATH = /^issues\/(?<number>\d+)\/comments$/u;
 const ITEM_PATH = /^(?:pulls|issues)\/(?<number>\d+)\/(?<kind>files|comments|events)$/u;
 
 const LABEL_LIST_PATH = /^issues\/(?<number>\d+)\/labels$/u;
 const LABEL_PATH = /^issues\/(?<number>\d+)\/labels\/(?<name>[^/]+)$/u;
+
+const WRITE_LIST = [
+  { method: 'POST', pattern: LABEL_LIST_PATH },
+  { method: 'POST', pattern: COMMENT_LIST_PATH },
+  { method: 'DELETE', pattern: LABEL_PATH },
+];
 
 const NOT_FOUND_ANSWER: Answer = { status: NOT_FOUND, body: { message: 'Not Found' } };
 
@@ -168,15 +183,46 @@ const prepareIssueEntry = (issue: LocalIssue, fullName: string) => ({
   html_url: `https://github.com/${fullName}/issues/${issue.number}`,
 });
 
+const preparePullEntry = (pull: LocalPull, fullName: string) => ({
+  ...prepareIssueEntry(pull, fullName),
+  pull_request: {},
+});
+
+/** An issue or a pull request, open or closed. */
+const prepareSingleIssue = (
+  { pullList, issueList = [] }: LocalRepository,
+  fullName: string,
+  number: number,
+): Answer => {
+  const checkHasNumber = (item: LocalIssue): boolean => item.number === number;
+  const issue = issueList.find(checkHasNumber);
+  const pull = pullList.find(checkHasNumber);
+
+  if (issue !== undefined) {
+    const state = issue.isOpen === false ? 'closed' : 'open';
+
+    return { body: { ...prepareIssueEntry(issue, fullName), state } };
+  }
+
+  return pull === undefined
+    ? NOT_FOUND_ANSWER
+    : {
+        body: {
+          ...preparePullEntry(pull, fullName),
+          state: pull.isOpen === true ? 'open' : 'closed',
+        },
+      };
+};
+
 /** GitHub lists open pull requests as issues too. */
 const prepareIssueList = (
   { pullList, issueList = [] }: LocalRepository,
   fullName: string,
 ): unknown[] => [
-  ...issueList.map((issue) => prepareIssueEntry(issue, fullName)),
-  ...pullList
-    .filter(({ isOpen }) => isOpen)
-    .map((pull) => Object.assign(prepareIssueEntry(pull, fullName), { pull_request: {} })),
+  ...issueList
+    .filter(({ isOpen }) => isOpen !== false)
+    .map((issue) => prepareIssueEntry(issue, fullName)),
+  ...pullList.filter(({ isOpen }) => isOpen).map((pull) => preparePullEntry(pull, fullName)),
 ];
 
 /** The newest first. */
@@ -213,6 +259,13 @@ const prepareFile = ({
   patch,
 });
 
+const prepareComment = ({ body, createdAt, authorLogin = 'owner' }: LocalComment, id: number) => ({
+  id,
+  user: { login: authorLogin },
+  created_at: createdAt,
+  body,
+});
+
 const prepareItemPart = (
   item: Partial<LocalPull> | undefined,
   kind: string | undefined,
@@ -230,12 +283,7 @@ const prepareItemPart = (
         created_at: createdAt,
         label: { name: labelName },
       }))
-    : (item?.commentList ?? []).map(({ body, createdAt }, index) => ({
-        id: index,
-        user: { login: 'owner' },
-        created_at: createdAt,
-        body,
-      }));
+    : (item?.commentList ?? []).map((comment, index) => prepareComment(comment, index));
 };
 
 const prepareEntryList = (
@@ -313,9 +361,27 @@ const getRest = (path: string): string =>
 /** Whole seconds, as GitHub has them. */
 const formatNow = (): string => new Date().toISOString().replace(/\.\d+Z$/u, 'Z');
 
+const prepareSingleItem = (
+  repository: LocalRepository,
+  fullName: string,
+  rest: string,
+): Answer | undefined => {
+  const pullNumber = PULL_PATH.exec(rest)?.groups?.['number'];
+
+  if (pullNumber !== undefined) {
+    return prepareSinglePull(repository, fullName, Number(pullNumber));
+  }
+
+  const issueNumber = ISSUE_PATH.exec(rest)?.groups?.['number'];
+
+  return issueNumber === undefined
+    ? undefined
+    : prepareSingleIssue(repository, fullName, Number(issueNumber));
+};
+
 /**
  * Plays the part of GitHub that Docket uses: pages, ETags, a 304 without a `Link` header, and the
- * two writes of a label. A label that is there already gets no new event.
+ * writes of a label and of a comment. A label that is there already gets no new event.
  */
 export class LocalGitHub {
   readonly repositoryByName = new Map<string, LocalRepository>();
@@ -427,6 +493,13 @@ export class LocalGitHub {
     return pull;
   }
 
+  /** An issue or a pull request. */
+  findItem(number: number, fullName = 'owner/demo'): LocalIssue | undefined {
+    const { pullList = [], issueList = [] } = this.repositoryByName.get(fullName) ?? {};
+
+    return [...pullList, ...issueList].find((entry) => entry.number === number);
+  }
+
   push(number: number, { headSha, pushedAt }: PushOptions): void {
     const pull = this.getPull(number);
     const olderPushList = getPushList(pull);
@@ -459,45 +532,58 @@ export class LocalGitHub {
 
   private write({ method, path, body = '' }: RecordedRequest): Answer {
     const { fullName = '', rest = '' } = REPOSITORY_PATH.exec(path)?.groups ?? {};
-    const isAddition = method === 'POST';
-    const { number, name = '' } =
-      (isAddition ? LABEL_LIST_PATH : LABEL_PATH).exec(rest)?.groups ?? {};
-    const pull = this.repositoryByName
-      .get(fullName)
-      ?.pullList.find((entry) => entry.number === Number(number));
+    const write = WRITE_LIST.find((entry) => entry.method === method && entry.pattern.test(rest));
+    const { number, name = '' } = write?.pattern.exec(rest)?.groups ?? {};
+    const item = this.findItem(Number(number), fullName);
 
-    if (pull === undefined || !['POST', 'DELETE'].includes(method)) {
+    if (item === undefined) {
       return NOT_FOUND_ANSWER;
     }
 
-    return isAddition
-      ? this.addLabels(pull, (JSON.parse(body) as { labels: string[] }).labels)
-      : LocalGitHub.removeLabel(pull, decodeURIComponent(name));
+    return method === 'DELETE'
+      ? LocalGitHub.removeLabel(item, decodeURIComponent(name))
+      : this.add(item, JSON.parse(body) as { labels: string[] } | { body: string });
   }
 
-  private addLabels(pull: LocalPull, addedNameList: string[]): Answer {
-    const labelNameList = pull.labelNameList ?? [];
+  private add(item: LocalIssue, content: { labels: string[] } | { body: string }): Answer {
+    return 'labels' in content
+      ? this.addLabels(item, content.labels)
+      : this.addComment(item, content.body);
+  }
+
+  private addComment(item: LocalIssue, body: string): Answer {
+    const createdAt = formatNow();
+    const comment = { body, createdAt, authorLogin: this.tokenLogin };
+    const commentList = item.commentList ?? [];
+    item.commentList = [...commentList, comment];
+    item.updatedAt = createdAt;
+
+    return { status: CREATED, body: prepareComment(comment, commentList.length) };
+  }
+
+  private addLabels(item: LocalIssue, addedNameList: string[]): Answer {
+    const labelNameList = item.labelNameList ?? [];
     const newNameList = addedNameList.filter((name) => !labelNameList.includes(name));
     const createdAt = formatNow();
-    pull.labelNameList = [...labelNameList, ...newNameList];
-    pull.labelEventList = [
-      ...(pull.labelEventList ?? []),
+    item.labelNameList = [...labelNameList, ...newNameList];
+    item.labelEventList = [
+      ...(item.labelEventList ?? []),
       ...newNameList.map((labelName) => ({ labelName, createdAt, actorLogin: this.tokenLogin })),
     ];
-    pull.updatedAt = createdAt;
+    item.updatedAt = createdAt;
 
-    return { body: pull.labelNameList.map((name) => ({ name })) };
+    return { body: item.labelNameList.map((name) => ({ name })) };
   }
 
-  private static removeLabel(pull: LocalPull, labelName: string): Answer {
-    if (pull.labelNameList?.includes(labelName) !== true) {
+  private static removeLabel(item: LocalIssue, labelName: string): Answer {
+    if (item.labelNameList?.includes(labelName) !== true) {
       return { status: NOT_FOUND, body: { message: 'Label does not exist' } };
     }
 
-    pull.labelNameList = pull.labelNameList.filter((name) => name !== labelName);
-    pull.updatedAt = formatNow();
+    item.labelNameList = item.labelNameList.filter((name) => name !== labelName);
+    item.updatedAt = formatNow();
 
-    return { body: pull.labelNameList.map((name) => ({ name })) };
+    return { body: item.labelNameList.map((name) => ({ name })) };
   }
 
   private prepareAnswer({ path }: RecordedRequest): Answer {
@@ -509,15 +595,14 @@ export class LocalGitHub {
       return NOT_FOUND_ANSWER;
     }
 
-    const pullNumber = PULL_PATH.exec(rest)?.groups?.['number'];
-
-    if (pullNumber !== undefined) {
-      return prepareSinglePull(repository, fullName, Number(pullNumber));
+    if (rest === 'contents/afk.config.json') {
+      return { body: prepareConfigFile(repository.config ?? DEFAULT_CONFIG) };
     }
 
-    return rest === 'contents/afk.config.json'
-      ? { body: prepareConfigFile(repository.config ?? DEFAULT_CONFIG) }
-      : this.preparePage(url, prepareEntryList(url, repository));
+    return (
+      prepareSingleItem(repository, fullName, rest) ??
+      this.preparePage(url, prepareEntryList(url, repository))
+    );
   }
 
   private preparePage({ searchParams }: URL, entryList: unknown[]): Answer {
@@ -559,7 +644,7 @@ export const useLocalGitHub = (): LocalGitHub =>
     expect(writeList).toEqual([]);
   });
 
-/** The only two writes that Docket may send, here for `owner/demo` #5. */
+/** The only two writes of an approval, here for `owner/demo` #5. */
 export const ADDITION = {
   method: 'POST',
   path: '/repos/owner/demo/issues/5/labels',
@@ -571,12 +656,53 @@ export const REMOVAL = {
   body: '',
 };
 
+const checkIsApprovalWrite = (write: Omit<RecordedRequest, 'headers'>): boolean =>
+  isDeepStrictEqual(write, ADDITION) || isDeepStrictEqual(write, REMOVAL);
+
 /** After every test it checks that each write was exactly one of the two of `owner/demo` #5. */
 export const useWritableGitHub = (): LocalGitHub =>
   useGitHub(({ writeList }) => {
+    expect(writeList.filter((write) => !checkIsApprovalWrite(write))).toEqual([]);
+  });
+
+const COMMENT_PATH = /^\/repos\/owner\/demo\/issues\/[56]\/comments$/u;
+
+const ISSUE_NUMBER = 6;
+
+export const prepareCommentWrite = (body: string, number = ISSUE_NUMBER) => ({
+  method: 'POST',
+  path: `/repos/owner/demo/issues/${number}/comments`,
+  body: JSON.stringify({ body }),
+});
+
+/** The other write of an answer, here for the issue `owner/demo` #6. */
+export const RESUMPTION = {
+  method: 'DELETE',
+  path: '/repos/owner/demo/issues/6/labels/needs%20human',
+  body: '',
+};
+
+const checkIsComment = ({ method, path, body = '' }: Omit<RecordedRequest, 'headers'>): boolean =>
+  method === 'POST' &&
+  COMMENT_PATH.test(path) &&
+  isDeepStrictEqual(Object.keys(JSON.parse(body) as object), ['body']);
+
+const checkIsAnswerWrite = (write: Omit<RecordedRequest, 'headers'>): boolean =>
+  checkIsComment(write) || isDeepStrictEqual(write, RESUMPTION);
+
+/**
+ * After every test it checks that each write was a comment with nothing but a text on `owner/demo`
+ * #5 or #6, or the removal of `needs human` from the issue #6.
+ */
+export const useAnswerableGitHub = (): LocalGitHub =>
+  useGitHub(({ writeList }) => {
+    expect(writeList.filter((write) => !checkIsAnswerWrite(write))).toEqual([]);
+  });
+
+/** For a test that has an approval of #5 and an answer. */
+export const useDecidableGitHub = (): LocalGitHub =>
+  useGitHub(({ writeList }) => {
     expect(
-      writeList.filter(
-        (write) => !isDeepStrictEqual(write, ADDITION) && !isDeepStrictEqual(write, REMOVAL),
-      ),
+      writeList.filter((write) => !checkIsAnswerWrite(write) && !checkIsApprovalWrite(write)),
     ).toEqual([]);
   });

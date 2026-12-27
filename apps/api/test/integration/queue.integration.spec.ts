@@ -1,4 +1,4 @@
-import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -55,7 +55,7 @@ const summarize = ({ dayList }: QueueResponseDto) =>
   }));
 
 describe('GET /api/queue', () => {
-  let app: INestApplication | undefined = undefined;
+  let app: NestExpressApplication | undefined = undefined;
   let url = '';
 
   beforeAll(async () => {
@@ -63,7 +63,7 @@ describe('GET /api/queue', () => {
       .overrideProvider(ENV)
       .useValue({ DOCKET_GITHUB: 'fixture', PORT: 0, DATABASE_URL: CLOSED_PORT_URL })
       .compile();
-    app = moduleRef.createNestApplication();
+    app = moduleRef.createNestApplication<NestExpressApplication>();
     configureApplication(app);
     await app.listen(0, '127.0.0.1');
     url = `${await app.getUrl()}/api/queue`;

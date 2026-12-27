@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PullRequestChange } from './github-gateway';
+import type { ItemAnswer, PullRequestChange } from './github-gateway';
 
 import { FixtureGitHubGateway } from './fixture-github-gateway';
 
@@ -12,6 +12,11 @@ const readState = async (pullRequest: PullRequestChange) => {
 
   return { isOpen: head?.isOpen, labelState: pullRequest.labelState };
 };
+
+const readItem = async (item: ItemAnswer) => ({
+  head: await item.readHead(),
+  labelState: item.labelState,
+});
 
 const fetchRepository = async (mergedSince: Date) => {
   const [repository] = await new FixtureGitHubGateway().fetchRepositoryList(mergedSince);
@@ -269,5 +274,109 @@ describe('FixtureGitHubGateway', () => {
         ),
       ).toBeUndefined();
     });
+  });
+});
+
+describe('an answer on recorded data', () => {
+  const KEY = { owner: 'Owner', name: 'supertool', number: 230 };
+  const REQUEST = { body: ' Yes. ', isResuming: true };
+
+  const fetchItem = async (gateway: FixtureGitHubGateway, number = KEY.number) => {
+    const items = await gateway.fetchRepository({ ...KEY, mergedSince: LONG_AGO });
+
+    return [...(items?.openIssueList ?? []), ...(items?.openPullRequestList ?? [])].find(
+      (item) => item.number === number,
+    );
+  };
+
+  it('writes the comment first and then takes the label off', async () => {
+    const stateList = await new FixtureGitHubGateway().answerItem(KEY, REQUEST, async (item) => {
+      const getState = () => `${item.commentState} ${item.labelState}`;
+      const before = getState();
+      await item.readHead();
+      const read = getState();
+      await item.postComment();
+      const posted = getState();
+      await item.removeNeedsHuman();
+
+      return [before, read, posted, getState()];
+    });
+
+    expect(stateList).toEqual([
+      'NOT_POSTED NOT_KNOWN',
+      'NOT_POSTED SET',
+      'POSTED SET',
+      'POSTED NOT_SET',
+    ]);
+  });
+
+  it('changes the comments and the labels of the issue in memory', async () => {
+    const gateway = new FixtureGitHubGateway();
+    const before = await fetchItem(gateway);
+    const commentList = before?.commentList ?? [];
+    const lastId = Math.max(...commentList.map(({ id }) => id));
+    const comment = {
+      id: lastId + 1,
+      authorLogin: 'owner',
+      createdAt: '2026-12-24T13:00:00.000Z',
+      body: REQUEST.body,
+    };
+
+    await gateway.answerItem(KEY, REQUEST, async (item) => {
+      expect(await item.read()).toMatchObject({
+        item: before,
+        rules: { humanLoginList: ['owner'] },
+      });
+      expect(await item.postComment()).toEqual({ authorLogin: 'owner' });
+
+      await item.removeNeedsHuman();
+      await item.store();
+    });
+
+    expect(await fetchItem(gateway)).toEqual({
+      ...before,
+      labelNameList: ['story', 'ready'],
+      commentList: [...commentList, comment],
+    });
+    expect(await fetchItem(new FixtureGitHubGateway())).toEqual(before);
+  });
+
+  it.each(['approval', 'answer'])(
+    'stays together with an approval of the same pull request, the %s first',
+    async (first) => {
+      const gateway = new FixtureGitHubGateway();
+      const key = { ...KEY, number: 229 };
+      const approve = async () =>
+        gateway.changePullRequest(key, async (pullRequest) => pullRequest.addApproved());
+      const answer = async () =>
+        gateway.answerItem(key, REQUEST, async (item) => item.postComment());
+      const taskList = first === 'approval' ? [approve, answer] : [answer, approve];
+      await Promise.all(taskList.map(async (task) => task()));
+      const item = await fetchItem(gateway, key.number);
+
+      expect(item?.labelNameList).toEqual(['approved']);
+      expect(item?.commentList.filter(({ body }) => body === REQUEST.body)).toHaveLength(1);
+    },
+  );
+
+  it.each([
+    { number: 226, head: { isPullRequest: true, isOpen: false }, labelState: 'NOT_SET' },
+    { number: 229, head: { isPullRequest: true, isOpen: true }, labelState: 'NOT_SET' },
+    { number: 230, head: { isPullRequest: false, isOpen: true }, labelState: 'SET' },
+    { number: 999, head: undefined, labelState: 'NOT_KNOWN' },
+  ])('knows what #$number is', async ({ number, head, labelState }) => {
+    expect(
+      await new FixtureGitHubGateway().answerItem({ ...KEY, number }, REQUEST, readItem),
+    ).toEqual({ head, labelState });
+  });
+
+  it('is nothing in another repository', async () => {
+    expect(
+      await new FixtureGitHubGateway().answerItem(
+        { ...KEY, name: 'other' },
+        REQUEST,
+        async () => 'answered',
+      ),
+    ).toBeUndefined();
   });
 });

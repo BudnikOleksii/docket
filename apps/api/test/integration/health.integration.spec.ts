@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { StartedTestContainer } from 'testcontainers';
 
 import { Test } from '@nestjs/testing';
@@ -23,7 +24,7 @@ const startApp = async (databaseUrl: string): Promise<INestApplication> => {
     .overrideProvider(ENV)
     .useValue({ DOCKET_GITHUB: 'fixture', PORT: 0, DATABASE_URL: databaseUrl })
     .compile();
-  const app = moduleRef.createNestApplication();
+  const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureApplication(app);
   await app.listen(0, '127.0.0.1');
 

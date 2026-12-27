@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DecisionApproveData, DecisionApproveErrors, DecisionApproveResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, ItemFindData, ItemFindErrors, ItemFindResponses, QueueListData, QueueListErrors, QueueListResponses } from '@docket/core/src/api-contract/types.gen';
+import type { DecisionApproveData, DecisionApproveErrors, DecisionApproveResponses, DecisionCommentData, DecisionCommentErrors, DecisionCommentResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, ItemFindData, ItemFindErrors, ItemFindResponses, QueueListData, QueueListErrors, QueueListResponses } from '@docket/core/src/api-contract/types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -40,6 +40,17 @@ export class DecisionApiService {
     public static decisionApprove<ThrowOnError extends boolean = false>(options: Options<DecisionApproveData, ThrowOnError>): RequestResult<DecisionApproveResponses, DecisionApproveErrors, ThrowOnError> {
         return (options.client ?? client).post<DecisionApproveResponses, DecisionApproveErrors, ThrowOnError>({
             url: '/api/items/{owner}/{repo}/{number}/approvals',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    public static decisionComment<ThrowOnError extends boolean = false>(options: Options<DecisionCommentData, ThrowOnError>): RequestResult<DecisionCommentResponses, DecisionCommentErrors, ThrowOnError> {
+        return (options.client ?? client).post<DecisionCommentResponses, DecisionCommentErrors, ThrowOnError>({
+            url: '/api/items/{owner}/{repo}/{number}/comments',
             ...options,
             headers: {
                 'Content-Type': 'application/json',

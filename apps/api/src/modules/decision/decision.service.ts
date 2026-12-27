@@ -12,6 +12,7 @@ import { APPROVAL_CASE } from '../../shared/approval-case';
 import { GitHubService } from '../github/github.service';
 import { QueueService } from '../queue/queue.service';
 import { DecisionRepository } from './decision.repository';
+import { parseItemNumber } from './parse-item-number';
 
 interface ApproveOptions {
   owner: string;
@@ -31,10 +32,6 @@ type PullRequestChange = Parameters<Parameters<GitHubService['changePullRequest'
 type PullRequestHead = Awaited<ReturnType<PullRequestChange['readHead']>>;
 type Refusal = Pick<ApprovalRefusalDto, 'code' | 'gitHubFailureCode'>;
 type RefusalByCase = Partial<Record<ApprovalCase, ApprovalRefusalCode>>;
-
-const NUMBER_PATTERN = /^[1-9]\d{0,9}$/u;
-// The largest number that the column of the table takes.
-const MAX_NUMBER = 2_147_483_647;
 
 const STATUS_BY_CODE: Record<ApprovalRefusalCode, HttpStatus> = {
   [APPROVAL_REFUSAL_CODE.ItemNotKnown]: HttpStatus.NOT_FOUND,
@@ -65,9 +62,6 @@ const NOT_KNOWN: ApprovalRefusalDto = {
   gitHubFailureCode: null,
 };
 
-const parseItemNumber = (text: string): number | undefined =>
-  NUMBER_PATTERN.test(text) && Number(text) <= MAX_NUMBER ? Number(text) : undefined;
-
 const prepareRefusal = (code: ApprovalRefusalCode): Refusal => ({ code, gitHubFailureCode: null });
 
 const getHeadRefusal = (head: PullRequestHead, headSha: string): Refusal | undefined => {
@@ -85,7 +79,7 @@ const getHeadRefusal = (head: PullRequestHead, headSha: string): Refusal | undef
 const getLabel = ({ repository: { owner, name } }: PullRequestChange, number: number): string =>
   `${owner}/${name}#${number}`;
 
-/** What the owner decides. The order of the steps is explained in `docs/architecture.md`. */
+/** The approval of the owner. The order of the steps is explained in `docs/architecture.md`. */
 @Injectable()
 export class DecisionService {
   private readonly logger = new Logger('Decision');

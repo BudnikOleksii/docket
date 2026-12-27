@@ -17,12 +17,14 @@ import type {
 import { GitHubService } from '../github/github.service';
 import { getApprovalCase } from './approval-case';
 import { getHeadReview } from './head-review';
+import { checkIsHuman } from './human-comments';
 import { getMergeFindings } from './merge-reasons';
 import { DAY_COUNT, prepareQueueDayList } from './queue-days';
 import { getRiskyFileList } from './risky-files';
 import { getStoryReview } from './story-review';
 import { getIssueDetails, getPullRequestDetails } from './waiting-details';
 import { prepareWaitingList } from './waiting-list';
+import { checkIsAnsweredSince } from './waiting-reasons';
 
 const DAY_MS = 86_400_000;
 const FETCH_WINDOW_MS = (DAY_COUNT + 1) * DAY_MS;
@@ -150,6 +152,16 @@ export class QueueService {
   /** The rule of the reason "approval needed", for data that was read outside of the queue. */
   getApprovalCase(pullRequest: OpenPullRequest, rules: RepositoryRules): ApprovalCase {
     return getApprovalCase(pullRequest, rules);
+  }
+
+  /** Has the owner written since the agent stopped the last time? */
+  checkIsStopAnswered(issue: OpenIssue, { humanLoginList, labelNames }: RepositoryRules): boolean {
+    return checkIsAnsweredSince(issue, humanLoginList, labelNames.needsHuman);
+  }
+
+  /** Do the scripts of afk count a comment of this login as one of the owner? */
+  checkIsOwner(login: string | null, { humanLoginList }: RepositoryRules): boolean {
+    return checkIsHuman(login, humanLoginList);
   }
 
   /** Gives nothing for a repository that Docket does not read. */

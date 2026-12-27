@@ -5,9 +5,11 @@ import { RequestError } from 'octokit';
 
 import { REPOSITORY_FAILURE_CODE } from '@docket/config/src/repository/repository-failure-code';
 
+import type { AnswerTarget } from './answer-target';
 import type { LabelTarget } from './label-target';
 import type { StoredAnswer } from './stored-answer.schema';
 
+import { AnswerClient } from './answer-client';
 import { createOctokit } from './create-octokit';
 import { convertToGitHubError, GitHubError } from './github-error';
 import { LabelClient } from './label-client';
@@ -70,6 +72,11 @@ export class GitHubClient {
   /** For one approval. Throws a `GitHubError` when the name of the label cannot be in an address. */
   createLabelClient(target: LabelTarget): LabelClient {
     return new LabelClient({ ...this.options, target });
+  }
+
+  /** For one answer; the rest is as for an approval. */
+  createAnswerClient(target: AnswerTarget): AnswerClient {
+    return new AnswerClient({ ...this.options, target });
   }
 
   /** Throws nothing but `GitHubError`. */

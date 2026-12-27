@@ -1,5 +1,9 @@
+import type { NestExpressApplication } from '@nestjs/platform-express';
+
 import { NestFactory } from '@nestjs/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+import { MAX_COMMENT_LENGTH } from '@docket/config/src/decision/comment-text';
 
 import { AppModule } from '../../src/app/app.module';
 import { configureApplication } from '../../src/app/configure-application';
@@ -11,6 +15,11 @@ const FORBIDDEN = {
   contentType: 'application/json; charset=utf-8',
   body: '{"message":"Forbidden","statusCode":403}',
 };
+const LONGEST_BODY = JSON.stringify({ body: 'я'.repeat(MAX_COMMENT_LENGTH) });
+const LONGEST_BODY_LIST = [
+  { name: 'as it is', body: LONGEST_BODY },
+  { name: 'with escapes', body: LONGEST_BODY.replaceAll('я', String.raw`\u044f`) },
+];
 const LIVE_ORIGIN = 'http://127.0.0.1:4100';
 
 const startApp = async (source: 'fixture' | 'live'): Promise<LiveApp> => {
@@ -18,7 +27,7 @@ const startApp = async (source: 'fixture' | 'live'): Promise<LiveApp> => {
   vi.stubEnv('DOCKET_GITHUB', source);
   vi.stubEnv('DOCKET_GITHUB_TOKEN', TOKEN);
   vi.stubEnv('DOCKET_REPOSITORIES', 'owner/demo');
-  const app = await NestFactory.create(AppModule, { logger: false });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: false });
   configureApplication(app);
   await app.listen(0, '127.0.0.1');
   vi.unstubAllEnvs();
@@ -114,6 +123,22 @@ describe('a request that reads', () => {
     const headers = { origin: 'https://example.com' };
 
     expect(await app.fetchPath({ path: '/api/health', headers })).toMatchObject({ status: 503 });
+
+    await app.close();
+  });
+});
+
+describe('the longest comment', () => {
+  it.each(LONGEST_BODY_LIST)('fits into a body, $name', async ({ body }) => {
+    const app = await startApp('live');
+    const request = { path: UNKNOWN_PATH, method: 'POST', body };
+
+    expect(await app.fetchPath({ ...request, headers: prepareHeaders(LIVE_ORIGIN) })).toMatchObject(
+      { status: 404 },
+    );
+    expect(await app.fetchPath({ ...request, headers: prepareHeaders('null') })).toMatchObject(
+      FORBIDDEN,
+    );
 
     await app.close();
   });

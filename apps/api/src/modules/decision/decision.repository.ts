@@ -2,8 +2,10 @@ import { Inject, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 
 import type { ApprovalRefusalCode } from '@docket/config/src/decision/approval-refusal-code';
+import type { ObjectValuesUnion } from '@docket/core/src/primitives/utility-types/object-values-union';
 
 import type { Database } from '../../database/database.types';
+import type { CommentResult, DecisionResult } from '../../database/schemas/decision.schema';
 
 import { DRIZZLE } from '../../database/database.constants';
 import {
@@ -13,6 +15,7 @@ import {
 } from '../../database/schemas/decision.schema';
 
 type StartedDecision = Omit<typeof decisionTable.$inferInsert, 'kind' | 'result'>;
+type DecisionKind = ObjectValuesUnion<typeof DECISION_KIND>;
 
 @Injectable()
 export class DecisionRepository {
@@ -20,13 +23,27 @@ export class DecisionRepository {
 
   /** Gives the id. The row stays unfinished when the API stops before the end. */
   async startApproval(decision: StartedDecision): Promise<number> {
+    return this.start(DECISION_KIND.Approval, decision);
+  }
+
+  /** Without the code of a refusal it is approved. */
+  async finishApproval(id: number, refusalCode?: ApprovalRefusalCode): Promise<void> {
+    await this.finish(id, refusalCode ?? DECISION_RESULT.Approved);
+  }
+
+  /** The text of the comment is not a part of the row. */
+  async startComment(decision: Omit<StartedDecision, 'headSha'>): Promise<number> {
+    return this.start(DECISION_KIND.Comment, decision);
+  }
+
+  async finishComment(id: number, result: CommentResult): Promise<void> {
+    await this.finish(id, result);
+  }
+
+  private async start(kind: DecisionKind, decision: StartedDecision): Promise<number> {
     const [row] = await this.database
       .insert(decisionTable)
-      .values({
-        ...decision,
-        kind: DECISION_KIND.Approval,
-        result: DECISION_RESULT.Unfinished,
-      })
+      .values({ ...decision, kind, result: DECISION_RESULT.Unfinished })
       .returning({ id: decisionTable.id });
 
     if (row === undefined) {
@@ -36,11 +53,7 @@ export class DecisionRepository {
     return row.id;
   }
 
-  /** Without the code of a refusal it is approved. */
-  async finishApproval(id: number, refusalCode?: ApprovalRefusalCode): Promise<void> {
-    await this.database
-      .update(decisionTable)
-      .set({ result: refusalCode ?? DECISION_RESULT.Approved })
-      .where(eq(decisionTable.id, id));
+  private async finish(id: number, result: DecisionResult): Promise<void> {
+    await this.database.update(decisionTable).set({ result }).where(eq(decisionTable.id, id));
   }
 }

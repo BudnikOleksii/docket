@@ -104,11 +104,13 @@ const getStoppedState = ({
       }
     : undefined;
 
-const checkIsAnswered = (
+/** The owner wrote after the label was set the last time. */
+export const checkIsAnsweredSince = (
   item: OpenIssue,
-  { humanLoginList, labelNames: { needsInput } }: RepositoryRules,
+  humanLoginList: readonly string[],
+  labelName: string,
 ): boolean => {
-  const event = getLastLabelEvent(item, needsInput);
+  const event = getLastLabelEvent(item, labelName);
 
   return (
     event !== undefined &&
@@ -119,7 +121,8 @@ const checkIsAnswered = (
 };
 
 const getQuestionState = (item: OpenIssue, rules: RepositoryRules): WaitingState | undefined =>
-  checkHasLabel(item, rules.labelNames.needsInput) && !checkIsAnswered(item, rules)
+  checkHasLabel(item, rules.labelNames.needsInput) &&
+  !checkIsAnsweredSince(item, rules.humanLoginList, rules.labelNames.needsInput)
     ? {
         waitingSince: getLabelledSince(item, rules.labelNames.needsInput),
         reason: { code: WAITING_REASON_CODE.QuestionToAnswer },

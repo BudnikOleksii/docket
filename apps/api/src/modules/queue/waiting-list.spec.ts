@@ -536,6 +536,74 @@ describe('a story and its pull request', () => {
   });
 });
 
+describe('an answered pull request', () => {
+  const ANSWER = prepareComment('12:30', 'Please rename it.');
+  const PASS = prepareReview('12:17', 'verdict=pass');
+  const WAITING_REVIEW = prepareReview(
+    '12:17',
+    'verdict=changes wait=human story=4',
+    prepareData({ B2: 'deviated' }),
+  );
+
+  const prepareAnswered = (...commentList: PullRequestComment[]): OpenPullRequest =>
+    prepareRiskyPull({ commentList: [PASS, ...commentList] });
+
+  it('does not wait until the reviewer has answered', () => {
+    const nextReview = prepareReview('12:50', 'verdict=pass');
+
+    expect(summarizePull(prepareAnswered(ANSWER))).toEqual([]);
+    expect(summarizePull(prepareAnswered(nextReview, ANSWER))).toEqual(['5 APPROVAL_NEEDED 12:50']);
+  });
+
+  it.each([
+    { code: 'DEVIATION_TO_ACCEPT', pull: preparePull({ commentList: [WAITING_REVIEW] }) },
+    { code: 'AGENT_STOPPED', pull: preparePull(prepareStopped({}, '12:17')) },
+    { code: 'QUESTION_TO_ANSWER', pull: preparePull(prepareAsked({}, '12:17')) },
+  ])('waits again with $code after a marked comment', ({ code, pull }) => {
+    const commentList = [...pull.commentList, ANSWER];
+    const agentComment = prepareAgentComment('12:40', 'kind=status');
+    const expected = code === 'QUESTION_TO_ANSWER' ? [] : [`5 ${code} 12:17`];
+
+    expect(summarizePull(pull)).toEqual([`5 ${code} 12:17`]);
+    expect(summarizePull({ ...pull, commentList })).toEqual([]);
+    // A question stays answered, as for the scripts of afk.
+    expect(summarizePull({ ...pull, commentList: [...commentList, agentComment] })).toEqual(
+      expected,
+    );
+  });
+
+  it('waits again when the reason has a newer time', () => {
+    const pull = preparePull(prepareStopped({ commentList: [ANSWER] }, '12:45'));
+
+    expect(summarizePull(pull)).toEqual(['5 AGENT_STOPPED 12:45']);
+  });
+
+  it('is not one with a comment that does not count', () => {
+    const early = prepareComment('12:10', 'Please rename it.');
+    const openPullRequestList = [
+      { ...prepareAnswered(early), number: 1, branch: 'x' },
+      { ...prepareAnswered(convertToForeign(ANSWER)), number: 2, branch: 'y' },
+      prepareAnswered(),
+    ];
+    const openIssueList = [prepareIssue({ commentList: [ANSWER] })];
+
+    expect(summarize(list({ openPullRequestList, openIssueList }))).toEqual([
+      '1 APPROVAL_NEEDED 12:17',
+      '2 APPROVAL_NEEDED 12:17',
+      '5 APPROVAL_NEEDED 12:17',
+    ]);
+  });
+
+  it('leaves the card to its stopped story, which waits whatever the comments are', () => {
+    const openIssueList = [prepareStoppedIssue({ commentList: [ANSWER] })];
+    const openPullRequestList = [prepareAnswered(ANSWER)];
+
+    expect(summarize(list({ openIssueList, openPullRequestList }))).toEqual([
+      '4 AGENT_STOPPED 11:00',
+    ]);
+  });
+});
+
 describe('the waiting list', () => {
   it('gives an issue with two labels only the first reason', () => {
     const issue = prepareIssue({
