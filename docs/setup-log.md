@@ -672,11 +672,13 @@ What it showed:
 | role | The code reviewer again found a guard without a test, as in D10: the comments of a story have to stay when its label is gone. The code was right, and the local review had passed twice. The fix and the second review cost 3.09 USD. |
 | environment | `pnpm gates` of the local reviewer was red once: a test of `guard-bash` reached its limit of 5 seconds at a load near 98. The second full run was green. The load is the likely cause, not proven. |
 | permission | `git worktree remove --force` was refused twice again, once in one call with other commands and once alone, after the directory was gone. The stale registration stayed until the session pruned it. |
+| environment | CI on `main` was red after the merge, although the same suite had passed in the pull request. The e2e test "removes only the label with another try" had passed all its checks, but `own-api.ts` stopped the API of the test while the page still waited for the queue. The trace shows that request without an answer. The fixture came with D11, and each test that ends right after an answer or an approval can fail like this. |
 
 Not proven: nobody has tried the two writes with a real token. By the documentation of GitHub it needs Issues: write, in addition to the Pull requests: write of D10.
 
 Candidates for a story:
 
+- `own-api.ts` has to wait for the open requests of the page before it stops the API of the test.
 - When "Try again" is refused because the issue is closed, the page says that nobody knows whether the label is gone, although the API knows it.
 - A pull request without a story stays out of the queue after a comment of the owner until an agent answers, and that can take long. The rule has no row in `docs/decisions.md`.
 
