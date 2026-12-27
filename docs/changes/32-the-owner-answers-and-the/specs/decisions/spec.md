@@ -2,7 +2,7 @@
 
 ### Requirement: Post a comment of the owner
 
-`POST /api/items/:owner/:repo/:number/comments` with `{ body, resume }` SHALL post `body` as a comment on an open issue or an open pull request, character by character as it was sent and without a marker of afk. With `resume` it SHALL then remove the label `needs human` from an issue, never before GitHub confirmed the comment. A label that is gone already SHALL be no failure. It SHALL send no other write.
+`POST /api/items/:owner/:repo/:number/comments` with `{ body, resume }` SHALL post `body` as a comment on an open issue or an open pull request, character by character as it was sent and without a marker of afk. With `resume` it SHALL then remove the label `needs human` from an issue, never before GitHub confirmed the comment. A label that is gone already SHALL be no failure. What it may send is in `operations`, "What Docket sends to GitHub".
 
 An item that is closed or merged SHALL be refused with `CLOSED`, one that Docket does not know with 404 and `ITEM_NOT_KNOWN`, and `resume` for a pull request with `NOT_AN_ISSUE`, each before anything is written.
 
@@ -37,13 +37,6 @@ An item that is closed or merged SHALL be refused with `CLOSED`, one that Docket
 - GIVEN a closed issue, a merged pull request, a number that does not exist, the number `abc` and an item of a repository that Docket does not read
 - WHEN a comment is posted on each
 - THEN the answers are `CLOSED` twice and `ITEM_NOT_KNOWN` with 404 three times, and GitHub gets no write
-
-#### Scenario: Only these two writes
-
-- GIVEN the client that writes the answer to issue #5
-- WHEN it is asked for a comment on another number or in another repository, a comment with another text or with more fields, the removal of another label or of all labels, the addition of a label, the change of a comment, a merge, GraphQL, another host or a redirect that is followed
-- THEN it refuses each before anything is sent
-- AND the one for a pull request also refuses the removal of `needs human`
 
 ### Requirement: The word of the owner
 

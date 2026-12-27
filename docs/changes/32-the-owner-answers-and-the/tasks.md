@@ -20,7 +20,7 @@ Test helpers (`apps/api/test/helpers/`)
 
 Gateway (`apps/api/src/modules/github/`, a risky path)
 
-- [ ] Test first: the write client for one answer ("Only these two writes"), with every status of `design.md`, "The steps", the time limit, redirects, and a label name that cannot be in an address. The test names the four writes of Docket, two for each client, and nothing else; the reading client still refuses everything but `GET`.
+- [ ] Test first: the write client for one answer (delta of `operations`), with every status of `design.md`, "The steps", the time limit, redirects, and a label name that cannot be in an address. The test names the four writes of Docket, two for each client, and nothing else; the reading client still refuses everything but `GET`.
 - [ ] Test first: the live change of one item: fresh reading of an issue and of a pull request, the two writes, the stored item with its `readAt`, one change at a time together with approvals, no request during a limit, the shutdown waits.
 - [ ] Test first (`fixture-github-gateway.spec.ts`): the same in memory; a comment and an approval of #229 both stay.
 
@@ -64,5 +64,5 @@ Browser (`apps/e2e`)
 Documents and proof
 
 - [ ] Update what is no longer true: root `AGENTS.md` (approving is no longer the only write), `docs/architecture.md` (packages, the route, `decision`, "Writing to GitHub", the rights and the write clients in "Token and safety", "Not verified"), `docs/brief.md` if it says when a pull request waits, `apps/api/AGENTS.md` (route, client, rights of the token, how to call it by hand on port 4001), the `AGENTS.md` of features, entities, surfaces, ui and e2e, `docs/ai/knowledge/testing.md` (helpers). Name them in the `Knowledge delta:` line of the PR body.
-- [ ] Archive (`docs/sdd/spec.md` §9.3): apply the deltas to `decisions`, `queue`, `item` and `design-system`; the purpose of `decisions` also names the comment. Then move this folder to `docs/changes/archive/<YYYY-MM-DD>-the-owner-answers/`.
+- [ ] Archive (`docs/sdd/spec.md` §9.3): apply the deltas to `decisions`, `operations`, `queue`, `item` and `design-system`; the purpose of `decisions` also names the comment. Then move this folder to `docs/changes/archive/<YYYY-MM-DD>-the-owner-answers/`.
 - [ ] Gates: `pnpm turbo run test --filter=@docket/api --filter=@docket/features --force`; `pnpm lint:arch` with `packages/lint-config/architecture-limits.json` unchanged; then `pnpm gates` green on the last commit; hand its last line over for the PR body.
