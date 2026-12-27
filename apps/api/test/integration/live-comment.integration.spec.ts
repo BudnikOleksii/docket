@@ -24,6 +24,11 @@ const STOPPED_LABEL = {
   labelEventList: [{ labelName: 'needs human', createdAt: '2026-12-24T11:00:00Z' }],
 };
 const FORBIDDEN = { status: 403, body: { message: 'Resource not accessible' } };
+// The start of the SHA-256 of "abc", the text of B1.
+const DEVIATION = {
+  body: '<!-- afk:role=team-lead agent=team-lead-1 kind=deviation item=B1 of=ba7816bf8f01 -->\nWhy.',
+  createdAt: '2026-12-24T13:00:05Z',
+};
 const COMMENT_OF_OWNER = { body: 'Accept.', createdAt: '2026-12-24T12:00:00Z' };
 
 const { github, start, queryRows } = useLiveQueue(useDecidableGitHub());
@@ -45,6 +50,26 @@ const removeLabelWithoutAnswer: typeof github.intercept = ({ method }) => {
   getIssue(github).labelNameList = [];
 
   return { isBroken: true };
+};
+
+/** The agent goes on and writes it after the answer of the owner, which closes the ones before. */
+const addDeviation = (): void => {
+  const story = getIssue(github);
+  story.commentList = [...(story.commentList ?? []), DEVIATION];
+  story.updatedAt = DEVIATION.createdAt;
+};
+
+/** The story #6 of the pull request #5 has its answer, but Docket does not know that its label is gone. */
+const startWithAnsweredStory = async () => {
+  setStoppedIssue(github, { body: '## Behaviour\n\n1. abc\n' }, [
+    prepareRiskyPull({ branch: 'DOCKET-6/x', fileNameList: [], ...STOPPED_LABEL }),
+  ]);
+  const app = await start();
+  await app.fetchQueue();
+  github.intercept = removeLabelWithoutAnswer;
+  await app.comment({ body: TEXT, resume: true });
+
+  return app;
 };
 
 describe('an answer to an issue', () => {
@@ -170,6 +195,28 @@ describe('what cannot be answered', () => {
     expect(github.writeList).toEqual([]);
   });
 
+  it.each([
+    { name: 'was deleted', answer: { status: 410, body: { message: 'This issue was deleted' } } },
+    {
+      name: 'moved to another repository',
+      answer: { status: 301, headers: { location: '/repos/owner/other/issues/60' }, body: {} },
+    },
+  ])('is an issue that $name, also without a text', async ({ answer }) => {
+    setStoppedIssue(github);
+    github.repositoryByName.set('owner/other', {
+      pullList: [],
+      issueList: [{ number: 60, updatedAt: '2026-12-24T11:00:00Z' }],
+    });
+    github.intercept = ({ path }) => (path.endsWith('/demo/issues/6') ? answer : undefined);
+    const app = await start();
+
+    expect(await app.comment({ body: null, resume: true })).toMatchObject({
+      status: 404,
+      answer: { code: 'ITEM_NOT_KNOWN' },
+    });
+    expect(github.writeList).toEqual([]);
+  });
+
   it.each<{ name: string; body: unknown; resume?: unknown }>([
     { name: 'a marker', body: '<!-- afk:role=x -->', resume: true },
     { name: 'a marker after an empty line', body: '\n\n  <!-- afk:', resume: true },
@@ -249,6 +296,25 @@ describe('a request without a text', () => {
     expect(await app.comment({ body: null, resume: true })).toEqual(RESUMED);
     expect(github.writeList).toEqual([prepareCommentWrite(TEXT), RESUMPTION]);
     expect(await fetchWaiting(app)).toBe('');
+  });
+
+  it('keeps the comments of a story that has a pull request', async () => {
+    const app = await startWithAnsweredStory();
+    addDeviation();
+    setTime('13:00:10');
+
+    expect(await app.comment({ body: null, resume: true })).toEqual(RESUMED);
+
+    github.requestList = [];
+
+    expect(await app.fetchIssue('owner/demo/6')).toMatchObject({
+      item: { deviationList: [{ id: 'B1', text: 'abc', reason: 'Why.' }] },
+    });
+    expect(await app.fetchItem(PULL)).toMatchObject({
+      item: { reason: { code: 'AGENT_STOPPED', itemIdList: ['B1'] } },
+    });
+    // So both pages show what the attempt stored.
+    expect(github.requestList).toEqual([]);
   });
 
   it.each([{ commentList: [COMMENT_OF_OWNER] }, { commentList: [] }])(
