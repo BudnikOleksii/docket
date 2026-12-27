@@ -112,7 +112,7 @@ A question key is a hash of its text, so editing the PR body does not move ticks
 GitHub has no way to bind a label to a commit, so a gap of about a second remains around 2 and 3. It is harmless: afk also wants a passed review of the new head, and that cannot exist yet.
 
 - When GitHub gives no answer to a write, nobody knows whether it happened. The answer then says `NOT_KNOWN`, also when the removal finds no label, because the addition may still arrive.
-- Approvals and comments of one item run one after the other, a running one is not stopped by the shutdown, and nothing is sent during a limit except the removal of a label that was just added.
+- Approvals and comments of one item run one after the other, a running one is not stopped by the shutdown (Docker gives the live instance 70 seconds for it: the 60 that the page waits, and 10 more), and nothing is sent during a limit except the removal of a label that was just added.
 - `needs human` on an approved pull request is no longer "agent stopped" when the approval is newer: afk removes that label itself.
 - A comment is posted **without** a marker, because only an unmarked comment is the owner's word for afk.
 - `needs input` needs only the comment. `needs human` on an issue needs the comment, then the removal of the label. The two are not one step on GitHub: when the comment is posted and the label stays, the page says exactly that, and another attempt only removes the label. It does so only when the last word on the issue is still the owner's, so it never lifts a newer stop.
