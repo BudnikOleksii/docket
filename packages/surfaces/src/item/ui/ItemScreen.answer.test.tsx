@@ -213,8 +213,10 @@ describe('the page of an item to answer', () => {
     await press(SEND);
 
     expect(fetchItem).toHaveBeenCalledOnce();
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'It is not known whether your comment is posted.',
-    );
+    // One next to the button of the column, and one in the bar.
+    expect(screen.getAllByRole('alert').map(({ textContent }) => textContent)).toEqual([
+      expect.stringContaining('It is not known whether your comment is posted.'),
+      expect.stringContaining('It is not known whether your comment is posted.'),
+    ]);
   });
 });

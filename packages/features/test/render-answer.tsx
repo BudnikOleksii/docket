@@ -85,6 +85,17 @@ export const getField = (): HTMLTextAreaElement => {
   return field;
 };
 
+/** What is said about the last attempt: next to the button of the column, and the same in the bar. */
+export const getAlert = (): HTMLElement => {
+  const [columnAlert, barAlert] = screen.getAllByRole('alert');
+
+  if (columnAlert === undefined || columnAlert.textContent !== barAlert?.textContent) {
+    throw new Error('the column and the bar do not say the same');
+  }
+
+  return columnAlert;
+};
+
 export const type = (text: string, field = getField()): void => {
   fireEvent.change(field, { target: { value: text } });
 };

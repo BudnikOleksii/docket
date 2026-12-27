@@ -1,4 +1,4 @@
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
@@ -13,6 +13,7 @@ import {
   PULL_REQUEST_URL,
 } from '../../../test/prepare-pull-request';
 import {
+  getAlert,
   getField,
   getSendButton,
   openAnswerPage,
@@ -95,14 +96,14 @@ const getAlertText = async (refusal: CommentRefusalDto, locale: LocaleCode): Pro
   cleanup();
   await failWith(refusal, { locale });
 
-  return screen.getByRole('alert').textContent;
+  return getAlert().textContent;
 };
 
 const pressTryAgain = async (): Promise<void> => {
-  await pressSend(screen.getByRole('button', { name: TRY_AGAIN }));
+  await pressSend(within(getAlert()).getByRole('button', { name: TRY_AGAIN }));
 };
 
-const queryTryAgain = () => screen.queryByRole('button', { name: TRY_AGAIN });
+const queryTryAgain = () => within(getAlert()).queryByRole('button', { name: TRY_AGAIN });
 
 describe('the form', () => {
   it.each<{
@@ -337,10 +338,10 @@ describe('when the comment is posted and the label stays', () => {
     },
   ])('says so in $locale: $refusal.code, $refusal.labelState', async (testCase) => {
     await failWith(testCase.refusal, testCase);
-    const alert = screen.getByRole('alert');
+    const alert = getAlert();
 
     expect(alert.textContent).toBe(testCase.text);
-    expect(screen.getByRole('link')).toHaveAttribute('href', ISSUE_URL);
+    expect(within(alert).getByRole('link')).toHaveAttribute('href', ISSUE_URL);
     expect(alert.querySelector('button') !== null).toBe(testCase.hasTryAgain);
     expect(getField()).toHaveValue('');
   });
@@ -362,7 +363,7 @@ describe('when the comment is posted and the label stays', () => {
     await openAnsweringPage(prepareCommentRefusal());
     await pressTryAgain();
 
-    expect(screen.getByRole('alert')).toHaveTextContent(STAYS);
+    expect(getAlert()).toHaveTextContent(STAYS);
     expect(queryTryAgain()).not.toBeInTheDocument();
     expect(getSendButton()).toHaveFocus();
   });
@@ -372,11 +373,11 @@ describe('when the comment is posted and the label stays', () => {
     await openAnsweringPage(prepareCommentRefusal(), stillSet, 'none');
     await pressTryAgain();
 
-    expect(screen.getByRole('alert')).toHaveTextContent(STAYS);
+    expect(getAlert()).toHaveTextContent(STAYS);
 
     await pressTryAgain();
 
-    expect(screen.getByRole('alert')).toHaveTextContent(LABEL_NOT_KNOWN);
+    expect(getAlert()).toHaveTextContent(LABEL_NOT_KNOWN);
     expect(queryTryAgain()).toBeInTheDocument();
   });
 
@@ -401,9 +402,9 @@ describe('when the comment is posted and the label stays', () => {
     });
     type(TEXT);
     await pressSend();
-    await pressSend(screen.getByRole('button', { name: tryAgain }));
+    await pressSend(within(getAlert()).getByRole('button', { name: tryAgain }));
 
-    expect(screen.getByRole('alert')).toHaveTextContent(text);
+    expect(getAlert()).toHaveTextContent(text);
     expect(screen.queryByRole('button', { name: tryAgain })).not.toBeInTheDocument();
   });
 
@@ -412,7 +413,7 @@ describe('when the comment is posted and the label stays', () => {
     leave();
     show(prepareIssue());
 
-    expect(screen.getByRole('alert')).toHaveTextContent(STAYS);
+    expect(getAlert()).toHaveTextContent(STAYS);
 
     show(QUESTION);
 
@@ -427,7 +428,7 @@ describe('when the comment is posted and the label stays', () => {
     const { show } = await failWith(prepareCommentRefusal());
     show(WAITING);
 
-    expect(screen.getByRole('alert')).toHaveTextContent(STAYS);
+    expect(getAlert()).toHaveTextContent(STAYS);
     expect(queryTryAgain()).not.toBeInTheDocument();
   });
 });
@@ -519,8 +520,11 @@ describe('when nothing was posted', () => {
     type(TEXT);
     await pressSend();
 
-    expect(screen.getByRole('alert').textContent).toBe(`${reason}${text}${link}`);
-    expect(screen.getByRole('link', { name: link })).toHaveAttribute('href', PULL_REQUEST_URL);
+    expect(getAlert().textContent).toBe(`${reason}${text}${link}`);
+    expect(within(getAlert()).getByRole('link', { name: link })).toHaveAttribute(
+      'href',
+      PULL_REQUEST_URL,
+    );
     expect(getField()).toHaveValue(TEXT);
   });
 
@@ -532,7 +536,7 @@ describe('when nothing was posted', () => {
       }),
     );
 
-    expect(screen.getByRole('alert').textContent).toBe(
+    expect(getAlert().textContent).toBe(
       `GitHub does not answer.It is not known whether your comment is posted.${CHECK}`,
     );
   });
@@ -547,7 +551,7 @@ describe('when nothing was posted', () => {
     await answerRequest(prepareCommentRefusal({ commentState: 'NOT_POSTED' }));
 
     expect(getField()).toHaveValue(TEXT);
-    expect(screen.getByRole('alert')).toHaveTextContent('Your comment is not posted.');
+    expect(getAlert()).toHaveTextContent('Your comment is not posted.');
   });
 });
 

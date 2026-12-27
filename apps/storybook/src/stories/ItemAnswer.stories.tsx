@@ -21,6 +21,7 @@ type Refusal = Extract<Awaited<ReturnType<CommentOnItem>>, { code: string }>;
 const LINE_LIST = [...Array.from({ length: 40 }).keys()].map((index) => `Line ${index}`);
 const HALF = 2;
 const MIN_TOUCH_SIZE = 44;
+const MAX_GAP = 16;
 const TEXT = 'Yes, take the shorter one.';
 const MESSAGES_BY_LOCALE = { en: EN, uk: UK };
 
@@ -189,6 +190,17 @@ const send = async ({ canvas, userEvent }: Context): Promise<void> => {
   await userEvent.click(canvas.getByRole('button', { name: SEND_NAME }));
 };
 
+/** The field, what is said about the attempt, and right below it the button. */
+const expectAlertAboveSendButton = async ({ canvas }: Context): Promise<void> => {
+  const field = canvas.getByRole('textbox').getBoundingClientRect();
+  const alert = canvas.getByRole('alert').getBoundingClientRect();
+  const button = canvas.getByRole('button', { name: SEND_NAME }).getBoundingClientRect();
+
+  await expect(alert.top).toBeGreaterThanOrEqual(field.bottom);
+  await expect(button.top).toBeGreaterThanOrEqual(alert.bottom);
+  await expect(button.top - alert.bottom).toBeLessThanOrEqual(MAX_GAP);
+};
+
 /** In the dialog of a narrow one. */
 const sendInDialog = async (context: Context): Promise<ReturnType<typeof within>> => {
   const { canvas, userEvent } = context;
@@ -288,6 +300,7 @@ export const LabelStaysLight: Story = {
     );
     await expect(context.canvas.getByRole('button', { name: 'Try again' })).toBeVisible();
     await expect(context.canvas.getByRole('textbox')).toHaveValue('');
+    await expectAlertAboveSendButton(context);
     await expectNoSidewaysScroll();
   },
 };
@@ -304,6 +317,7 @@ export const NotPostedLight: Story = {
       'Your comment is not posted.',
     );
     await expect(context.canvas.getByRole('textbox')).toHaveValue(TEXT);
+    await expectAlertAboveSendButton(context);
   },
 };
 
@@ -350,11 +364,13 @@ export const LongestMessageLight: Story = {
     const { canvas, userEvent } = context;
     await sendInDialog(context);
     await userEvent.click(canvas.getByRole('button', { name: 'Закрити' }));
-    const alert = await canvas.findByRole('alert');
-    const panel = alert.parentElement;
+    const opener = canvas.getByRole('button', { name: 'Відповісти' });
+    const panel = opener.parentElement;
 
-    await expect(alert).toHaveTextContent('Невідомо, чи знято мітку, яка зупиняє агента.');
-    await expect(canvas.getByRole('button', { name: 'Відповісти' })).toHaveFocus();
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      'Невідомо, чи знято мітку, яка зупиняє агента.',
+    );
+    await expect(opener).toHaveFocus();
     await expect(panel?.getBoundingClientRect().height).toBeLessThanOrEqual(
       window.innerHeight / HALF,
     );

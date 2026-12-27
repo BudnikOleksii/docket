@@ -20,7 +20,8 @@ export interface ItemAnswerProps {
 
 /**
  * The parts of a `DecisionPanel`: the form for its column, and for its bar a button that opens the
- * same form in a dialog. Only one of the two is visible.
+ * same form in a dialog. Only one of the two is visible, so each says what happened to the last
+ * attempt next to its button.
  */
 export const ItemAnswer: FC<ItemAnswerProps> = ({ answer }) => {
   const translate = useTranslations(I18N_NAMESPACE.itemAnswer);
@@ -45,10 +46,16 @@ export const ItemAnswer: FC<ItemAnswerProps> = ({ answer }) => {
 
   return (
     <>
-      <AnswerAlert answer={answer} onTryAgain={handleTryAgain} />
       <div className={classes['column']}>
-        <AnswerForm answer={answer} sendRef={sendRef} />
+        <AnswerForm answer={answer} sendRef={sendRef}>
+          <AnswerAlert answer={answer} onTryAgain={handleTryAgain} />
+        </AnswerForm>
       </div>
+      {answer.message !== undefined && (
+        <div className={classes['bar']}>
+          <AnswerAlert answer={answer} onTryAgain={handleTryAgain} />
+        </div>
+      )}
       <Button
         ref={openRef}
         className={classes['bar']}
