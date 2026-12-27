@@ -15,10 +15,9 @@
   bottom: 0;
   z-index: 1;
 
-  display: grid;
+  display: flex;
 
-  grid-template-columns: minmax(0, 1fr);
-
+  flex-wrap: wrap;
   gap: var(--space-8);
 
   max-height: 50dvh;
@@ -31,6 +30,17 @@
 
   background: var(--surface);
   border-top: 1px solid var(--outline-variant);
+}
+
+// Two buttons share a line when it has room for both.
+.panel > * {
+  flex: 1 1 100%;
+
+  min-width: 0;
+}
+
+.panel > button {
+  flex: 1 1 auto;
 }
 
 .explanation {
@@ -54,6 +64,10 @@
   .panel {
     top: calc(var(--bar-height) + var(--space-32));
     bottom: auto;
+
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr);
 
     gap: var(--space-12);
 

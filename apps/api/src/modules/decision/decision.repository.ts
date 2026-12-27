@@ -2,10 +2,11 @@ import { Inject, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 
 import type { ApprovalRefusalCode } from '@docket/config/src/decision/approval-refusal-code';
+import type { CommentRefusalCode } from '@docket/config/src/decision/comment-refusal-code';
 import type { ObjectValuesUnion } from '@docket/core/src/primitives/utility-types/object-values-union';
 
 import type { Database } from '../../database/database.types';
-import type { CommentResult, DecisionResult } from '../../database/schemas/decision.schema';
+import type { DecisionResult } from '../../database/schemas/decision.schema';
 
 import { DRIZZLE } from '../../database/database.constants';
 import {
@@ -16,6 +17,12 @@ import {
 
 type StartedDecision = Omit<typeof decisionTable.$inferInsert, 'kind' | 'result'>;
 type DecisionKind = ObjectValuesUnion<typeof DECISION_KIND>;
+
+interface FinishedComment {
+  id: number;
+  hasText: boolean;
+  refusalCode: CommentRefusalCode | undefined;
+}
 
 @Injectable()
 export class DecisionRepository {
@@ -36,8 +43,12 @@ export class DecisionRepository {
     return this.start(DECISION_KIND.Comment, decision);
   }
 
-  async finishComment(id: number, result: CommentResult): Promise<void> {
-    await this.finish(id, result);
+  /** Without the code of a refusal it is posted, or, without a text, only the label is removed. */
+  async finishComment({ id, hasText, refusalCode }: FinishedComment): Promise<void> {
+    await this.finish(
+      id,
+      refusalCode ?? (hasText ? DECISION_RESULT.Posted : DECISION_RESULT.Resumed),
+    );
   }
 
   private async start(kind: DecisionKind, decision: StartedDecision): Promise<number> {

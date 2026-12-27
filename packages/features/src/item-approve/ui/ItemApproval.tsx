@@ -16,13 +16,18 @@ import classes from './ItemApproval.module.scss';
 import { MovedNotice } from './MovedNotice';
 import { useApproval } from './use-approval';
 
-export type ItemApprovalProps = PropsWithChildren<UseApprovalOptions>;
+export type ItemApprovalProps = PropsWithChildren<
+  UseApprovalOptions & {
+    /** What else the user can do with the item. */
+    otherAction?: ReactNode;
+  }
+>;
 
 /**
  * The content of the page of an item, with the approval beside it when there is something to
  * approve. It remembers what this page showed, so another item needs another `key`.
  */
-export const ItemApproval: FC<ItemApprovalProps> = ({ children, ...options }) => {
+export const ItemApproval: FC<ItemApprovalProps> = ({ otherAction, children, ...options }) => {
   const translate = useTranslations(I18N_NAMESPACE.itemApprove);
   const { button, move, movedLabelState, failure, pullRequest, approve } = useApproval(options);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -61,7 +66,11 @@ export const ItemApproval: FC<ItemApprovalProps> = ({ children, ...options }) =>
     ) : null;
 
   return (
-    <DecisionPanel action={renderAction()} explanation={renderExplanation()}>
+    <DecisionPanel
+      action={renderAction()}
+      explanation={renderExplanation()}
+      otherAction={otherAction}
+    >
       {children}
     </DecisionPanel>
   );

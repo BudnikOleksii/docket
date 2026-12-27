@@ -149,7 +149,10 @@ describe('an answer', () => {
       number: 6,
       startedAt: NOW,
     });
-    expect(decisionRepository.finishComment).toHaveBeenCalledWith(DECISION_ID, 'POSTED');
+    expect(decisionRepository.finishComment).toHaveBeenCalledWith({
+      id: DECISION_ID,
+      hasText: true,
+    });
   });
 
   it('leaves the label when nobody asked for its removal, on a pull request too', async () => {
@@ -186,7 +189,11 @@ describe('a refusal', () => {
       body: { code, commentState: 'NOT_POSTED', labelState, gitHubFailureCode: null },
     });
     expect(stepList).toEqual(['start', 'head', 'finish']);
-    expect(decisionRepository.finishComment).toHaveBeenCalledWith(DECISION_ID, code);
+    expect(decisionRepository.finishComment).toHaveBeenCalledWith({
+      id: DECISION_ID,
+      hasText: true,
+      refusalCode: code,
+    });
   });
 
   it.each([
@@ -276,7 +283,10 @@ describe('a request without a text', () => {
 
     expect(await service.comment(REMOVAL_REQUEST)).toEqual({ isResumed: true });
     expect(stepList).toEqual(['start', 'head', 'read', 'remove', 'store', 'finish']);
-    expect(decisionRepository.finishComment).toHaveBeenCalledWith(DECISION_ID, 'RESUMED');
+    expect(decisionRepository.finishComment).toHaveBeenCalledWith({
+      id: DECISION_ID,
+      hasText: false,
+    });
   });
 
   it('removes nothing when the agent has stopped again', async () => {
@@ -304,7 +314,10 @@ describe('a request without a text', () => {
 
       expect(await service.comment(REMOVAL_REQUEST)).toEqual({ isResumed: true });
       expect(stepList).toEqual(['start', 'head', 'read', 'store', 'finish']);
-      expect(decisionRepository.finishComment).toHaveBeenCalledWith(DECISION_ID, 'RESUMED');
+      expect(decisionRepository.finishComment).toHaveBeenCalledWith({
+        id: DECISION_ID,
+        hasText: false,
+      });
     },
   );
 });

@@ -44,7 +44,6 @@ export const ApproveButton: FC<ApproveButtonProps> = ({ state, ref, onApprove })
       <Button
         ref={ref}
         aria-disabled={state.kind !== APPROVE_BUTTON.Ready}
-        className={classes['button']}
         variant={BUTTON_VARIANT.Primary}
         onClick={handleClick}
       >

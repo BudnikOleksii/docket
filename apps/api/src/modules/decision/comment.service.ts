@@ -8,7 +8,6 @@ import { LABEL_STATE } from '@docket/config/src/decision/label-state';
 import type { CommentRefusalDto } from './dtos/comment-refusal.dto';
 import type { CommentResponseDto } from './dtos/comment-response.dto';
 
-import { DECISION_RESULT } from '../../database/schemas/decision.schema';
 import { GitHubService } from '../github/github.service';
 import { QueueService } from '../queue/queue.service';
 import { DecisionRepository } from './decision.repository';
@@ -115,8 +114,10 @@ export class CommentService {
       await this.store(item, number);
     }
 
-    const success = request.body === null ? DECISION_RESULT.Resumed : DECISION_RESULT.Posted;
-    await this.finish(id, refusal?.code ?? success, getLabel(item, number));
+    await this.finish(
+      { id, hasText: request.body !== null, refusalCode: refusal?.code },
+      getLabel(item, number),
+    );
     const { commentState, labelState } = item;
 
     return { refusal: refusal && { ...refusal, commentState, labelState } };
@@ -182,14 +183,13 @@ export class CommentService {
   }
 
   private async finish(
-    id: number,
-    result: Parameters<DecisionRepository['finishComment']>[1],
+    decision: Parameters<DecisionRepository['finishComment']>[0],
     label: string,
   ): Promise<void> {
     try {
-      await this.decisionRepository.finishComment(id, result);
+      await this.decisionRepository.finishComment(decision);
     } catch {
-      this.logger.error(`${label}: the result of the decision ${id} cannot be stored`);
+      this.logger.error(`${label}: the result of the decision ${decision.id} cannot be stored`);
     }
   }
 }

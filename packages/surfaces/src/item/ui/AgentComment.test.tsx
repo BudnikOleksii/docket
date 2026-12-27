@@ -87,7 +87,7 @@ describe('the comment of the agent on the page of an issue', () => {
     expect(getMainText()).toContain(
       `${expected.heading}${expected.time}${expected.link}It waits for A2.`,
     );
-    expect(getMainText()).toMatch(/One: aTwo: bThree: cThe end\.$/u);
+    expect(getMainText()).toMatch(/One: aTwo: bThree: cThe end\.(?:Your answer|Твоя відповідь)/u);
     expect(screen.getByText('The end.').closest('[lang]')).toHaveAttribute('lang', 'en');
     expect(screen.getByRole('link', { name: expected.link })).toHaveAttribute('href', COMMENT_URL);
   });
@@ -103,7 +103,9 @@ describe('the comment of the agent on the page of an issue', () => {
 
     expect(getMainHeading()).toBe('Question to answer');
     expect(getSectionHeadingList()).toEqual([HEADING]);
-    expect(getMainText()).toMatch(/December 24 at 2:41 PMComment on GitHubWhich one\?A or B\?$/u);
+    expect(getMainText()).toMatch(
+      /December 24 at 2:41 PMComment on GitHubWhich one\?A or B\?Your answer/u,
+    );
     expect(screen.getByRole('link', { name: 'Comment on GitHub' })).toHaveAttribute(
       'href',
       COMMENT_URL,

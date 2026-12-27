@@ -8,10 +8,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import type { ItemResponseDto } from '@docket/core/src/api-contract/types.gen';
 import type { ApprovalAnswer, BackendApi, ItemAnswer } from '@docket/core/src/ports/backend-api';
+import { prepareAnswerDrafts } from '@docket/features/src/item-answer/lib/answer-drafts';
 
 import type { ItemScreenProps, QueueLinkProps } from './ItemScreen';
 
 import { ItemLink } from '../../../test/ItemLink';
+import { neverComment } from '../../../test/open-item';
 import {
   prepareItem,
   prepareMergedItem,
@@ -65,6 +67,7 @@ const openPage = async (
       locale="en"
       messages={{
         ...readMessages('en', I18N_NAMESPACE.item),
+        ...readMessages('en', I18N_NAMESPACE.itemAnswer),
         ...readMessages('en', I18N_NAMESPACE.itemApprove),
         ...readMessages('en', I18N_NAMESPACE.itemPage),
       }}
@@ -75,10 +78,12 @@ const openPage = async (
           <ItemScreen
             ItemLink={ItemLink}
             QueueLink={QueueLink}
-            backendApi={{ fetchItem, approveItem: approve }}
+            backendApi={{ fetchItem, approveItem: approve, commentOnItem: neverComment }}
             number={number}
             owner="owner"
             repo="supertool"
+            drafts={prepareAnswerDrafts()}
+            onAnswered={() => undefined}
             onApproved={handleApproved}
           />
         )}

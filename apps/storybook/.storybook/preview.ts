@@ -16,6 +16,7 @@ const preview: Preview = {
     a11y: { test: 'error' },
     viewport: {
       options: {
+        lowPhone: { name: 'Low phone, 412 × 500 px', styles: { width: '412px', height: '500px' } },
         phone: { name: 'Phone, 412 px', styles: { width: '412px', height: '915px' } },
         belowDesktop: {
           name: 'Below desktop, 1023 px',

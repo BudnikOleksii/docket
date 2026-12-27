@@ -3,10 +3,10 @@ import type { Ref, RefCallback } from 'react';
 import { useCallback, useEffect, useRef } from 'react';
 
 import type { QueueResponseDto } from '@docket/core/src/api-contract/types.gen';
-import type { NextFocus } from '@docket/features/src/item-approve/api/prepare-approve-mutation';
-import { NEXT_FOCUS_KIND } from '@docket/features/src/item-approve/api/prepare-approve-mutation';
+import type { NextFocus } from '@docket/entities/src/item/api/leave-queue';
+import { NEXT_FOCUS_KIND } from '@docket/entities/src/item/api/leave-queue';
 
-interface UseApprovalFocusOptions {
+interface UseDecisionFocusOptions {
   nextFocus: NextFocus | undefined;
   queue: QueueResponseDto | undefined;
   isError: boolean;
@@ -18,7 +18,7 @@ export interface FocusedCard {
   ref: Ref<HTMLAnchorElement>;
 }
 
-interface ApprovalFocus {
+interface DecisionFocus {
   headingRef: RefCallback<HTMLElement>;
   focusedCard: FocusedCard;
 }
@@ -39,11 +39,11 @@ const getCardUrl = (
 };
 
 /** Moves the focus once, as soon as it is known whether there is a card for it. */
-export const useApprovalFocus = ({
+export const useDecisionFocus = ({
   nextFocus,
   queue,
   isError,
-}: UseApprovalFocusOptions): ApprovalFocus => {
+}: UseDecisionFocusOptions): DecisionFocus => {
   const headingElementRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLAnchorElement>(null);
   const isDoneRef = useRef(false);

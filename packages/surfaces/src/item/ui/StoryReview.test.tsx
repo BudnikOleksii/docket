@@ -3,9 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { ItemResponseDto, ReviewItemDto } from '@docket/core/src/api-contract/types.gen';
+import { prepareAnswerDrafts } from '@docket/features/src/item-answer/lib/answer-drafts';
 
 import { ItemLink } from '../../../test/ItemLink';
-import { neverApprove } from '../../../test/open-item';
+import { neverApprove, neverComment } from '../../../test/open-item';
 import {
   MARKED_PLACE_COUNT,
   PLACE_URL,
@@ -51,10 +52,16 @@ const openItem = async ({ locale = 'en', ...item }: OpenOptions) => {
       <ItemScreen
         ItemLink={ItemLink}
         QueueLink={({ children }) => <a href="/">{children}</a>}
-        backendApi={{ fetchItem: async () => prepareItem(item), approveItem: neverApprove }}
+        backendApi={{
+          fetchItem: async () => prepareItem(item),
+          approveItem: neverApprove,
+          commentOnItem: neverComment,
+        }}
         number="229"
         owner="owner"
         repo="supertool"
+        drafts={prepareAnswerDrafts()}
+        onAnswered={() => undefined}
         onApproved={() => undefined}
       />
     ),

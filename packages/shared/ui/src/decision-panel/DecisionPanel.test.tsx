@@ -16,6 +16,24 @@ describe('DecisionPanel', () => {
     expect(container).toHaveTextContent(`${CONTENT}ApproveIt sets a label.`);
   });
 
+  it('has the other action after the explanation, and also without the first one', () => {
+    const { container, rerender } = render(
+      <DecisionPanel action="Approve" explanation="It sets a label." otherAction="Comment">
+        {CONTENT}
+      </DecisionPanel>,
+    );
+
+    expect(container).toHaveTextContent(`${CONTENT}ApproveIt sets a label.Comment`);
+
+    rerender(
+      <DecisionPanel action={null} otherAction="Comment">
+        {CONTENT}
+      </DecisionPanel>,
+    );
+
+    expect(container).toHaveTextContent(`${CONTENT}Comment`);
+  });
+
   it('keeps the element of the content when the action goes', () => {
     const { rerender } = render(
       <DecisionPanel action="Approve">

@@ -4,13 +4,18 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 
 const REPOSITORY_ROOT = new URL('../../../', import.meta.url);
-const MESSAGES_MODULE = 'virtual:item-approve-messages';
+const MESSAGES_MODULE = 'virtual:feature-messages';
 const RESOLVED_MESSAGES_MODULE = `\0${MESSAGES_MODULE}`;
 
 const getPath = (path: string): string => fileURLToPath(new URL(path, REPOSITORY_ROOT));
 
-const readMessages = (locale: string): unknown =>
-  JSON.parse(readFileSync(getPath(`apps/web/messages/${locale}/item-approve.json`), 'utf8'));
+const readNamespace = (locale: string, name: string): unknown =>
+  JSON.parse(readFileSync(getPath(`apps/web/messages/${locale}/${name}.json`), 'utf8'));
+
+const readMessages = (locale: string) => ({
+  itemAnswer: readNamespace(locale, 'item-answer'),
+  itemApprove: readNamespace(locale, 'item-approve'),
+});
 
 const config: StorybookConfig = {
   stories: ['../src/stories/**/*.stories.tsx'],

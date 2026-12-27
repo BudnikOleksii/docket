@@ -80,8 +80,6 @@ describe('the head of an open issue', () => {
     );
     expect(screen.getByText(PULL_REQUEST_TITLE)).toHaveAttribute('lang', 'en');
     expect(screen.getByRole('link', { name: expected.link })).toHaveAttribute('href', ISSUE_URL);
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(document.querySelector('form')).toBeNull();
   });
 
   it('has only the title without a reason and without a pull request', async () => {

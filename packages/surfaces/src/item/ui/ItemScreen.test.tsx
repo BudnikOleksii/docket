@@ -6,11 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { ItemResponseDto } from '@docket/core/src/api-contract/types.gen';
 import type { BackendApi, ItemAnswer } from '@docket/core/src/ports/backend-api';
+import { prepareAnswerDrafts } from '@docket/features/src/item-answer/lib/answer-drafts';
 
 import type { QueueLinkProps } from './ItemScreen';
 
 import { ItemLink } from '../../../test/ItemLink';
-import { neverApprove } from '../../../test/open-item';
+import { neverApprove, neverComment } from '../../../test/open-item';
 import {
   prepareFile,
   prepareItem,
@@ -59,10 +60,12 @@ const openItem = async ({
       <ItemScreen
         ItemLink={ItemLink}
         QueueLink={QueueLink}
-        backendApi={{ fetchItem, approveItem }}
+        backendApi={{ fetchItem, approveItem, commentOnItem: neverComment }}
         number={number}
         owner="owner"
         repo={repo}
+        drafts={prepareAnswerDrafts()}
+        onAnswered={() => undefined}
         onApproved={() => undefined}
       />
     ),
@@ -375,10 +378,13 @@ describe('the states', () => {
           backendApi={{
             fetchItem: async () => new Promise(() => undefined),
             approveItem: neverApprove,
+            commentOnItem: neverComment,
           }}
           number="229"
           owner="owner"
           repo="supertool"
+          drafts={prepareAnswerDrafts()}
+          onAnswered={() => undefined}
           onApproved={() => undefined}
         />
       ),
@@ -398,10 +404,12 @@ describe('the states', () => {
         <ItemScreen
           ItemLink={ItemLink}
           QueueLink={QueueLink}
-          backendApi={{ fetchItem, approveItem: neverApprove }}
+          backendApi={{ fetchItem, approveItem: neverApprove, commentOnItem: neverComment }}
           number="229"
           owner="owner"
           repo="supertool"
+          drafts={prepareAnswerDrafts()}
+          onAnswered={() => undefined}
           onApproved={() => undefined}
         />
       ),
@@ -577,10 +585,13 @@ describe('a hidden character outside the diff', () => {
           backendApi={{
             fetchItem: async () => new Promise(() => undefined),
             approveItem: neverApprove,
+            commentOnItem: neverComment,
           }}
           number={'22\u200B9'}
           owner="owner"
           repo="supertool"
+          drafts={prepareAnswerDrafts()}
+          onAnswered={() => undefined}
           onApproved={() => undefined}
         />
       ),

@@ -7,7 +7,7 @@ import type { QueueResponseDto } from '@docket/core/src/api-contract/types.gen';
 import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
 
 import type { OpenDays } from '../lib/open-days';
-import type { FocusedCard } from './use-approval-focus';
+import type { FocusedCard } from './use-decision-focus';
 
 import { checkIsNothingWaiting, getRepositoryNames } from '../lib/repository-state';
 import { MergedSection } from './MergedSection';

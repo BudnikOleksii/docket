@@ -5,15 +5,16 @@ import { AgeBar } from '@docket/entities/src/item/ui/AgeBar';
 import { ApiFailure } from '@docket/entities/src/item/ui/ApiFailure';
 import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
 import { useAgeText } from '@docket/entities/src/item/ui/use-age-text';
-import { ApprovedMessage } from '@docket/features/src/item-approve/ui/ApprovedMessage';
+import type { PostedAnswer } from '@docket/features/src/item-answer/ui/use-answer';
 import type { Approval } from '@docket/features/src/item-approve/ui/use-approval';
 
 import type { OpenDays } from '../lib/open-days';
 
+import { DecisionMessage } from './DecisionMessage';
 import { QueueContent } from './QueueContent';
 import classes from './QueueScreen.module.scss';
 import { QueueSkeleton } from './QueueSkeleton';
-import { useApprovalFocus } from './use-approval-focus';
+import { useDecisionFocus } from './use-decision-focus';
 import { useQueue } from './use-queue';
 import { WaitingHeading } from './WaitingHeading';
 
@@ -21,14 +22,14 @@ export interface QueueScreenProps {
   backendApi: Pick<BackendApi, 'fetchQueue'>;
   ItemLink: FC<ItemLinkProps>;
   openDays: OpenDays;
-  /** What was approved right before the queue opened. */
-  approval?: Approval | undefined;
+  /** What was approved or answered right before the queue opened. */
+  decision?: Approval | PostedAnswer | undefined;
 }
 
-export const QueueScreen: FC<QueueScreenProps> = ({ backendApi, ItemLink, openDays, approval }) => {
+export const QueueScreen: FC<QueueScreenProps> = ({ backendApi, ItemLink, openDays, decision }) => {
   const { queue, readAt, isError, now, timeZone, tryAgain } = useQueue(backendApi);
-  const { headingRef, focusedCard } = useApprovalFocus({
-    nextFocus: approval?.nextFocus,
+  const { headingRef, focusedCard } = useDecisionFocus({
+    nextFocus: decision?.nextFocus,
     queue,
     isError,
   });
@@ -39,13 +40,9 @@ export const QueueScreen: FC<QueueScreenProps> = ({ backendApi, ItemLink, openDa
       <AgeBar age={age} />
       <main className={classes['page']}>
         <WaitingHeading headingRef={headingRef} queue={queue} />
-        {approval !== undefined && (
+        {decision !== undefined && (
           <div className={classes['message']}>
-            <ApprovedMessage
-              headSha={approval.headSha}
-              number={approval.number}
-              repositoryName={approval.repositoryName}
-            />
+            <DecisionMessage decision={decision} />
           </div>
         )}
         {isError && (

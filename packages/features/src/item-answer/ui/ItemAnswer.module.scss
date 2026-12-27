@@ -1,0 +1,37 @@
+.column {
+  display: none;
+}
+
+.form {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr);
+
+  gap: var(--space-12);
+}
+
+.muted {
+  color: var(--on-surface-variant);
+}
+
+.lines {
+  display: grid;
+
+  gap: var(--space-4);
+
+  overflow-wrap: anywhere;
+
+  a {
+    color: inherit;
+  }
+}
+
+@media (min-width: 1024px) {
+  .column {
+    display: block;
+  }
+
+  .bar.bar {
+    display: none;
+  }
+}

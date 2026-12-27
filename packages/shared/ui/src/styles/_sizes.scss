@@ -12,6 +12,7 @@
   --space-2: 2px;
   --space-badge-block: 2px;
   --space-button-inline: 14px;
+  --space-textarea-block: 10px;
 
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -30,12 +31,14 @@
   --radius-large: 8px;
 
   --control-height: 44px;
+  --textarea-height: 88px;
   --disclosure-height: 44px;
   --skeleton-height: 14px;
   --bar-height: 56px;
   --page-width: 880px;
   --page-width-wide: 1200px;
   --panel-width: 320px;
+  --dialog-width: 560px;
 
   // 68ch of the mockup. With our font files, split by alphabet, the browser takes 0.5em for 1ch.
   --text-width: 572px;

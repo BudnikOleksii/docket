@@ -21,12 +21,6 @@ export type DecisionResult =
   | CommentRefusalCode
   | ObjectValuesUnion<typeof DECISION_RESULT>;
 
-/** How an attempt to comment ends. */
-export type CommentResult =
-  | CommentRefusalCode
-  | typeof DECISION_RESULT.Posted
-  | typeof DECISION_RESULT.Resumed;
-
 /** No reference to `repository`: recorded data has no row there. */
 export const decisionTable = pgTable('decision', {
   id: integer('id').primaryKey().generatedAlwaysAsIdentity(),

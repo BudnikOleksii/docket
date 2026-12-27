@@ -1,4 +1,4 @@
-declare module 'virtual:item-approve-messages' {
+declare module 'virtual:feature-messages' {
   import type { AbstractIntlMessages } from 'use-intl';
 
   export const EN: AbstractIntlMessages;

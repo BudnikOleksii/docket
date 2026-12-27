@@ -9,24 +9,30 @@ import { ApiFailure } from '@docket/entities/src/item/ui/ApiFailure';
 import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
 import { RepositoryFailure } from '@docket/entities/src/item/ui/RepositoryFailure';
 import { useAgeText } from '@docket/entities/src/item/ui/use-age-text';
-import { ItemApproval } from '@docket/features/src/item-approve/ui/ItemApproval';
+import type { AnswerDrafts } from '@docket/features/src/item-answer/lib/answer-drafts';
+import type { PostedAnswer } from '@docket/features/src/item-answer/ui/use-answer';
 import type { Approval } from '@docket/features/src/item-approve/ui/use-approval';
 
 import { ItemContent } from './ItemContent';
+import { ItemDecision } from './ItemDecision';
 import classes from './ItemScreen.module.scss';
 import { useItem } from './use-item';
 
 export type QueueLinkProps = PropsWithChildren<{ className?: string | undefined }>;
 
 export interface ItemScreenProps {
-  backendApi: Pick<BackendApi, 'approveItem' | 'fetchItem'>;
+  backendApi: Pick<BackendApi, 'approveItem' | 'commentOnItem' | 'fetchItem'>;
   owner: string;
   repo: string;
   number: string;
   QueueLink: FC<QueueLinkProps>;
   ItemLink: FC<ItemLinkProps>;
+  /** They stay when the page goes away. */
+  drafts: AnswerDrafts;
   /** GitHub has confirmed the approval, so there is nothing left to do here. */
   onApproved: (approval: Approval) => void;
+  /** The same for an answer or a comment. */
+  onAnswered: (postedAnswer: PostedAnswer) => void;
 }
 
 export const ItemScreen: FC<ItemScreenProps> = ({
@@ -36,7 +42,9 @@ export const ItemScreen: FC<ItemScreenProps> = ({
   number,
   QueueLink,
   ItemLink,
+  drafts,
   onApproved,
+  onAnswered,
 }) => {
   const translate = useTranslations(I18N_NAMESPACE.itemPage);
   const { answer, repository, readAt, isError, now, tryAgain } = useItem({
@@ -61,13 +69,15 @@ export const ItemScreen: FC<ItemScreenProps> = ({
             <RepositoryFailure failure={failure} repository={repository} />
           )}
         </div>
-        <ItemApproval
+        <ItemDecision
           key={`${owner}/${repo}/${number}`}
           answer={answer}
           backendApi={backendApi}
+          drafts={drafts}
           number={number}
           owner={owner}
           repo={repo}
+          onAnswered={onAnswered}
           onApproved={onApproved}
         >
           <ItemContent
@@ -78,7 +88,7 @@ export const ItemScreen: FC<ItemScreenProps> = ({
             now={now}
             number={number}
           />
-        </ItemApproval>
+        </ItemDecision>
       </main>
     </>
   );
