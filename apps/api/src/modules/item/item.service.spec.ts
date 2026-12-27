@@ -190,6 +190,7 @@ describe('ItemService', () => {
           reasonList: [],
           questionList: [],
           changedSpecList: [],
+          isSeen: false,
           headReview: HEAD_REVIEW,
           storyReview: NO_REVIEW,
           ...state,
@@ -208,6 +209,7 @@ describe('ItemService', () => {
       reasonList: [],
       questionList: [],
       changedSpecList: [],
+      isSeen: false,
       headReview: HEAD_REVIEW,
       storyReview: NO_REVIEW,
     };
@@ -216,16 +218,28 @@ describe('ItemService', () => {
       expect(await prepareMerged().find(KEY)).toEqual(QUIET_ITEM);
     });
 
+    it('says that a seen one is seen', async () => {
+      expect(await prepareMerged({ isSeen: true }).find(KEY)).toEqual({
+        ...QUIET_ITEM,
+        isSeen: true,
+      });
+    });
+
     it('returns the reasons, the questions, the specs and the review of the merged commit', async () => {
       const reasonList = [
-        { code: 'QUESTION_NOT_ANSWERED', questionCount: 3, firstQuestion: 'First?' },
+        {
+          code: 'QUESTION_NOT_ANSWERED',
+          questionCount: 3,
+          tickedCount: 1,
+          firstQuestion: 'First?',
+        },
         { code: 'DIFFERS_FROM_STORY', itemIdList: ['A2'] },
         { code: 'USER_CAN_NOTICE', capabilityList: ['categories', 'old'] },
       ];
       const questionList = [
-        { text: 'First?', heading: null },
-        { text: 'Second?', heading: 'What a user sees' },
-        { text: 'Third?', heading: 'In **Settings**' },
+        { text: 'First?', heading: null, key: 'a', isTicked: false },
+        { text: 'Second?', heading: 'What a user sees', key: 'b', isTicked: true },
+        { text: 'Third?', heading: 'In **Settings**', key: 'c', isTicked: false },
       ];
       const service = prepareMerged({
         reasonList,

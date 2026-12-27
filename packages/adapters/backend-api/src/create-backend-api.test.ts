@@ -10,6 +10,8 @@ import type {
 } from '@docket/core/src/api-contract/types.gen';
 
 import { createBackendApi } from './create-backend-api';
+import { createClient, createConfig } from './generated/client';
+import { DecisionApiService } from './generated/sdk.gen';
 
 const ANSWER = { repositoryList: [], waitingList: [], dayList: [] };
 const TIME_ZONE = 'Europe/Kyiv';
@@ -191,7 +193,7 @@ const startDecisionServer = async (statusCode: number, answer: string) => {
     });
   });
 
-  return { requestList, backendApi: createBackendApi({ baseUrl }) };
+  return { requestList, baseUrl, backendApi: createBackendApi({ baseUrl }) };
 };
 
 const approveAt = async (statusCode: number, answer: string) => {
@@ -332,6 +334,35 @@ describe('commentOnItem', () => {
     const { promise } = await commentAt(statusCode, answer);
 
     await expect(promise).rejects.toBeDefined();
+  });
+});
+
+describe('the generated calls for a mark', () => {
+  const PATH = { owner: 'owner', repo: 'demo', number: '5', itemKey: 'row' };
+
+  // Without a body the client drops the media type, and the API then refuses the request.
+  it.each([
+    { method: 'PUT', send: DecisionApiService.decisionMarkSeen },
+    { method: 'DELETE', send: DecisionApiService.decisionUnmarkSeen },
+  ])('send the media type JSON with $method and an empty object', async ({ method, send }) => {
+    const { requestList, baseUrl } = await startDecisionServer(OK, '{}');
+    await send({
+      client: createClient(createConfig({ baseUrl })),
+      path: PATH,
+      body: {},
+      headers: { 'X-Docket-Request': '1' },
+      throwOnError: true,
+    });
+
+    expect(requestList).toEqual([
+      {
+        method,
+        url: '/api/items/owner/demo/5/seen/row',
+        contentType: 'application/json',
+        mark: '1',
+        body: {},
+      },
+    ]);
   });
 });
 

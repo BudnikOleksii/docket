@@ -178,6 +178,8 @@ export interface GitHubGateway {
   fetchRepositoryList: (mergedSince: Date) => Promise<RepositoryItems[]>;
   /** The same for one repository, or nothing when Docket does not read it. */
   fetchRepository: (options: FetchRepositoryOptions) => Promise<RepositoryItems | undefined>;
+  /** The same as it is stored: GitHub is not asked, however old the data is. */
+  findStoredRepository: (options: FetchRepositoryOptions) => Promise<RepositoryItems | undefined>;
   /**
    * Gives nothing for a repository that Docket does not read. Changes of the same pull request run
    * one after the other.

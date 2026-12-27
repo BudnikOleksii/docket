@@ -1,18 +1,9 @@
-import type { NestExpressApplication } from '@nestjs/platform-express';
-
-import { Test } from '@nestjs/testing';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import type { ItemResponseDto } from '../../src/modules/item/dtos/item-response.dto';
-import type { MergedItemResponseDto } from '../../src/modules/item/dtos/merged-item-response.dto';
-import type { OpenIssueResponseDto } from '../../src/modules/item/dtos/open-issue-response.dto';
-import type { QueueResponseDto } from '../../src/modules/queue/dtos/queue-response.dto';
 
-import { AppModule } from '../../src/app/app.module';
-import { configureApplication } from '../../src/app/configure-application';
-import { ENV } from '../../src/app/env.schema';
+import { useLiveApp } from '../helpers/live-app';
 
-const CLOSED_PORT_URL = 'postgres://test:test@127.0.0.1:1/test';
 const HEAD_SHA = '0bf46d3116ff4eeddbb121e3c4e491e8f0200156';
 const RECORDED_MERGE_COUNT = 13;
 const ISSUE_NUMBER = 230;
@@ -36,37 +27,29 @@ const countByGroup = ({ riskyFileList }: ItemResponseDto) =>
     }),
   );
 
-let app: NestExpressApplication | undefined = undefined;
-let apiUrl = '';
-let url = '';
+const { startRecorded } = useLiveApp();
 
-beforeAll(async () => {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(ENV)
-    .useValue({ DOCKET_GITHUB: 'fixture', PORT: 0, DATABASE_URL: CLOSED_PORT_URL })
-    .compile();
-  app = moduleRef.createNestApplication<NestExpressApplication>();
-  configureApplication(app);
-  await app.listen(0, '127.0.0.1');
-  apiUrl = `${await app.getUrl()}/api`;
-  url = `${apiUrl}/items`;
+let app: Awaited<ReturnType<typeof startRecorded>> | undefined = undefined;
+
+beforeEach(async () => {
+  app = await startRecorded();
 });
 
-afterAll(async () => {
-  await app?.close();
-});
+const getApp = () => {
+  if (app === undefined) {
+    throw new Error('The API does not run');
+  }
+
+  return app;
+};
 
 const fetchMerged = async (number: string) => {
-  const response = await fetch(`${url}/owner/supertool/${number}`);
+  const { item } = await getApp().fetchMergedItem(`owner/supertool/${number}`);
 
-  return (await response.json()) as MergedItemResponseDto;
+  return item;
 };
 
-const fetchItem = async (path: string) => {
-  const response = await fetch(`${url}/${path}`);
-
-  return { status: response.status, item: (await response.json()) as ItemResponseDto };
-};
+const fetchItem = async (path: string) => getApp().fetchItem(path);
 
 describe('GET /api/items/:owner/:repo/:number', () => {
   it('returns the recorded #229 with the risky files in their groups', async () => {
@@ -206,9 +189,9 @@ describe('GET /api/items/:owner/:repo/:number', () => {
 });
 
 const fetchIssue = async () => {
-  const response = await fetch(`${url}/owner/supertool/${ISSUE_NUMBER}`);
+  const { item } = await getApp().fetchIssue(`owner/supertool/${ISSUE_NUMBER}`);
 
-  return (await response.json()) as OpenIssueResponseDto;
+  return item;
 };
 
 describe('an open issue', () => {
@@ -230,8 +213,7 @@ describe('an open issue', () => {
   });
 
   it('has the reason, the time and the ids of its card', async () => {
-    const response = await fetch(`${apiUrl}/queue?timeZone=UTC`);
-    const { waitingList } = (await response.json()) as QueueResponseDto;
+    const { waitingList } = await getApp().fetchQueue();
     const { reason, waitingSince, deviationList } = await fetchIssue();
 
     const card = waitingList.find(({ number }) => number === ISSUE_NUMBER);
@@ -288,7 +270,12 @@ describe('a merged pull request', () => {
       fileCount: 97,
       lineCount: 4486,
       reasonList: [
-        { code: 'QUESTION_NOT_ANSWERED', questionCount: 10, firstQuestion: firstQuestion?.text },
+        {
+          code: 'QUESTION_NOT_ANSWERED',
+          questionCount: 10,
+          tickedCount: 0,
+          firstQuestion: firstQuestion?.text,
+        },
         { code: 'USER_CAN_NOTICE', capabilityList: ['categories', 'settings'] },
       ],
       questionList: { length: 10 },
@@ -357,8 +344,7 @@ describe('a merged pull request', () => {
   });
 
   it('has the reasons of its row and the number of questions in them, for every merge', async () => {
-    const response = await fetch(`${apiUrl}/queue?timeZone=UTC`);
-    const { dayList } = (await response.json()) as QueueResponseDto;
+    const { dayList } = await getApp().fetchQueue();
     const rowList = [
       ...dayList.flatMap((day) => day.rowList),
       ...dayList.flatMap((day) =>

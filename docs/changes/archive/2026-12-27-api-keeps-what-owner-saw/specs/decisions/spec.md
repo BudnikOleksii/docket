@@ -43,7 +43,7 @@
 
 ### Requirement: What cannot be marked
 
-A mark SHALL be refused with a code, and nothing SHALL be stored: `ITEM_NOT_KNOWN` with 404 when Docket does not keep a pull request with the number; `NOT_MERGED` for an open one; `NOT_A_ROW` for a merged one without a reason; `KEY_NOT_KNOWN` with 404 for a key that it does not have; and `HAS_QUESTIONS` for the mark of a whole row that has questions. The first four SHALL hold for `DELETE` too.
+A mark SHALL be refused with a code, and nothing SHALL be stored: `ITEM_NOT_KNOWN` with 404 when Docket does not keep a pull request with the number; `NOT_MERGED` with 409 for an open one; `NOT_A_ROW` with 409 for a merged one without a reason; `KEY_NOT_KNOWN` with 404 for a key that it does not have; and `HAS_QUESTIONS` with 409 for the mark of a whole row that has questions. The first four SHALL hold for `DELETE` too.
 
 #### Scenario: Causes
 

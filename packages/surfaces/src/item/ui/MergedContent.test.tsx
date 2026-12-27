@@ -44,17 +44,18 @@ const CHANGED_SPEC_LIST = [
   { capability: 'settings', url: `${URL}/files#diff-a81f` },
 ];
 
-type QuestionList = MergedItemResponseDto['questionList'];
+type QuestionText = Pick<MergedItemResponseDto['questionList'][number], 'heading' | 'text'>;
 
 /** The reason and the list that belongs to it. */
 const prepareQuestions = (
-  questionList: QuestionList,
+  textList: readonly QuestionText[],
 ): Pick<MergedItemResponseDto, 'questionList' | 'reasonList'> => ({
-  questionList,
+  questionList: textList.map((text, index) => ({ ...text, key: `${index}`, isTicked: false })),
   reasonList: [
     {
       code: 'QUESTION_NOT_ANSWERED',
-      questionCount: questionList.length,
+      questionCount: textList.length,
+      tickedCount: 0,
       firstQuestion: 'The first one',
     },
   ],

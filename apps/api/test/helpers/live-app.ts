@@ -68,8 +68,24 @@ interface CommentOptions {
   resume?: unknown;
 }
 
+interface SeenOptions {
+  /** `owner/repo/number` */
+  item?: string;
+  itemKey?: string;
+  /** Instead of the ones of the web app. */
+  headers?: Record<string, string>;
+}
+
+interface WriteOptions {
+  path: string;
+  method: string;
+  fields: object;
+  headers?: Record<string, string> | undefined;
+}
+
 interface DecisionAnswer {
   status: number | undefined;
+  /** Undefined for an answer without a body. */
   answer: unknown;
 }
 
@@ -97,7 +113,8 @@ export class LiveApp {
   }: FetchPathOptions): Promise<PathAnswer> {
     const sent = request(`${await this.app.getUrl()}${path}`, {
       method,
-      headers: { ...headers, host },
+      // Node sends the body of a DELETE without its length.
+      headers: { ...headers, host, 'content-length': `${Buffer.byteLength(body)}` },
       agent: false,
     });
     sent.end(body);
@@ -121,26 +138,50 @@ export class LiveApp {
   }
 
   async approve({ item = 'owner/demo/5', headSha }: ApproveOptions): Promise<DecisionAnswer> {
-    return this.write(`/api/items/${item}/approvals`, { headSha });
+    return this.write({
+      path: `/api/items/${item}/approvals`,
+      method: 'POST',
+      fields: { headSha },
+    });
   }
 
   async comment({ item = 'owner/demo/6', ...fields }: CommentOptions): Promise<DecisionAnswer> {
-    return this.write(`/api/items/${item}/comments`, fields);
+    return this.write({ path: `/api/items/${item}/comments`, method: 'POST', fields });
   }
 
-  private async write(path: string, fields: object): Promise<DecisionAnswer> {
+  async markSeen(options: SeenOptions): Promise<DecisionAnswer> {
+    return this.changeSeen('PUT', options);
+  }
+
+  async unmarkSeen(options: SeenOptions): Promise<DecisionAnswer> {
+    return this.changeSeen('DELETE', options);
+  }
+
+  private async changeSeen(
+    method: string,
+    { item = 'owner/demo/1', itemKey = 'row', headers }: SeenOptions,
+  ): Promise<DecisionAnswer> {
+    return this.write({ path: `/api/items/${item}/seen/${itemKey}`, method, fields: {}, headers });
+  }
+
+  private async write({
+    path,
+    method,
+    fields,
+    headers = this.getWritingHeaders(),
+  }: WriteOptions): Promise<DecisionAnswer> {
     const { status, body } = await this.fetchPath({
       path,
-      method: 'POST',
-      headers: this.getWritingHeaders(),
+      method,
+      headers,
       body: JSON.stringify(fields),
     });
 
-    return { status, answer: JSON.parse(body) as unknown };
+    return { status, answer: body === '' ? undefined : (JSON.parse(body) as unknown) };
   }
 
-  async fetchQueue(): Promise<QueueResponseDto> {
-    const { status, body } = await this.fetchPath({ path: '/api/queue?timeZone=UTC' });
+  async fetchQueue(timeZone = 'UTC'): Promise<QueueResponseDto> {
+    const { status, body } = await this.fetchPath({ path: `/api/queue?timeZone=${timeZone}` });
 
     if (status !== OK) {
       throw new Error(`The queue answered ${status}: ${body}`);
@@ -222,7 +263,8 @@ const startRecordedApp = async (databaseUrl: string): Promise<LiveApp> => {
 
 interface LiveAppContext {
   start: (options: LiveAppOptions) => Promise<LiveApp>;
-  startRecorded: () => Promise<LiveApp>;
+  /** With another address the database is not the one of the file. */
+  startRecorded: (otherDatabaseUrl?: string) => Promise<LiveApp>;
   queryRows: (query: string) => Promise<unknown[]>;
   getDatabaseUrl: () => string;
 }
@@ -258,7 +300,7 @@ export const useLiveApp = (): LiveAppContext => {
   }, CONTAINER_START_TIMEOUT_MS);
 
   beforeEach(async () => {
-    await queryRows('truncate repository, decision cascade');
+    await queryRows('truncate repository, decision, seen_mark cascade');
   });
 
   afterEach(async () => {
@@ -274,6 +316,7 @@ export const useLiveApp = (): LiveAppContext => {
     getDatabaseUrl: () => databaseUrl,
     queryRows,
     start: async (options) => keepApp(await startLiveApp({ ...options, databaseUrl })),
-    startRecorded: async () => keepApp(await startRecordedApp(databaseUrl)),
+    startRecorded: async (otherDatabaseUrl) =>
+      keepApp(await startRecordedApp(otherDatabaseUrl ?? databaseUrl)),
   };
 };

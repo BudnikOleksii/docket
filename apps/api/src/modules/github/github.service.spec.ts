@@ -29,6 +29,7 @@ describe('GitHubService', () => {
       getNow: () => NOW,
       fetchRepositoryList: vi.fn(async () => repositoryList),
       fetchRepository: vi.fn(async () => repositoryList[0]),
+      findStoredRepository: vi.fn(async () => repositoryList[0]),
       changePullRequest: vi.fn(async () => undefined),
       answerItem: vi.fn(async () => undefined),
     };
@@ -42,6 +43,15 @@ describe('GitHubService', () => {
 
     expect(await service.fetchRepository(options)).toBe(repositoryList[0]);
     expect(gateway.fetchRepository).toHaveBeenCalledWith(options);
+  });
+
+  it('passes the stored data of a repository on', async () => {
+    const findStoredRepository = vi.fn(async () => undefined);
+    const service = new GitHubService({ findStoredRepository } as unknown as GitHubGateway);
+    const options = { owner: 'owner', name: 'demo', mergedSince: NOW };
+
+    expect(await service.findStoredRepository(options)).toBeUndefined();
+    expect(findStoredRepository).toHaveBeenCalledWith(options);
   });
 
   it('passes a change of a pull request on', async () => {

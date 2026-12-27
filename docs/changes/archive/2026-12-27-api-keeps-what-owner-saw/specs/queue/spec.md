@@ -1,5 +1,43 @@
 ## MODIFIED Requirements
 
+### Requirement: Days with merges
+
+`GET /api/queue` SHALL return the pull requests merged in the last seven calendar days, today included, in the time zone that the request names in `timeZone`. The answer SHALL have one entry for each day with at least one merge, the newest first, with the date, the number of merges, the rows and the quiet pull requests. Each pull request SHALL have its repository, number, title, address on GitHub and merge time. A request without a time zone or with an unknown one SHALL get 400.
+
+#### Scenario: The recorded days
+
+- GIVEN the recorded files, where today is 2026-12-24
+- WHEN the queue is requested with the time zone `Europe/Kyiv`
+- THEN 2026-12-24 has 4 merges: the rows #226 and #228 with only "a user can notice it", and #222 and #224 quiet
+- AND 2026-12-23 has 7 merges: the rows #190 with 8 questions, #195 with 7, #196 with 10, #201 with 3 and #203 with 2, each also with "a user can notice it", then #204 with only "a user can notice it", and #219 quiet
+- AND 2026-12-22 has 2 merges: the row #131 with only "merged past the review", and #165 quiet
+- AND there is no other day
+
+#### Scenario: Another time zone moves a merge to another day
+
+- GIVEN #190 was merged at 2026-12-23T02:37:45Z
+- WHEN the queue is requested with the time zone `America/New_York`
+- THEN #190 is in the entry of 2026-12-22
+
+#### Scenario: The edge of the seven days
+
+- GIVEN today is 2026-12-24 in the time zone of the request
+- AND one pull request was merged in the first minute of 2026-12-18 and one in the last minute of 2026-12-17, in that time zone
+- WHEN the queue is computed
+- THEN the first one is in the answer and the second one is not
+
+#### Scenario: Unknown time zone
+
+- GIVEN the API runs
+- WHEN the queue is requested with the time zone `Mars/Base`
+- THEN the answer is 400
+
+#### Scenario: No time zone
+
+- GIVEN the API runs
+- WHEN the queue is requested without a time zone
+- THEN the answer is 400
+
 ### Requirement: Rows and their order
 
 A pull request with at least one reason that is not seen SHALL be one row with all its reasons in this order: question not answered, differs from the story or the review cannot be read, merged past the review, a user can notice it. The rows of a day SHALL be sorted by their first reason in the same order, then by number. A pull request without a reason and a seen one SHALL be quiet; quiet pull requests are sorted by number.

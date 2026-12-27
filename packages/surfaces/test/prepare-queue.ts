@@ -4,6 +4,7 @@ import type {
   QueuePullRequestDto,
   QueueResponseDto,
   QueueRowDto,
+  QuietPullRequestDto,
   WaitingItemDto,
 } from '@docket/core/src/api-contract/types.gen';
 
@@ -14,7 +15,7 @@ interface PullRequestValues {
   name?: string;
 }
 
-export const preparePullRequest = ({
+const prepareShared = ({
   number = DEFAULT_NUMBER,
   name = 'supertool',
 }: PullRequestValues = {}): QueuePullRequestDto => ({
@@ -25,8 +26,14 @@ export const preparePullRequest = ({
   mergedAt: '2026-12-24T10:00:00Z',
 });
 
+/** A quiet one that never was a row. */
+export const preparePullRequest = (values?: PullRequestValues): QuietPullRequestDto => ({
+  ...prepareShared(values),
+  isSeen: false,
+});
+
 export const prepareRow = (values?: PullRequestValues): QueueRowDto => ({
-  ...preparePullRequest(values),
+  ...prepareShared(values),
   reasonList: [{ code: 'MERGED_PAST_REVIEW' }],
 });
 

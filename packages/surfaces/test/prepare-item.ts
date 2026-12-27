@@ -115,6 +115,7 @@ export const prepareMergedItem = (
   reasonList: [],
   questionList: [],
   changedSpecList: [],
+  isSeen: false,
   headReview: { state: 'PASSED', createdAt: '2026-12-24T12:17:17Z' },
   storyReview: { state: 'NO_STORY', url: REVIEW_URL, itemList: [] },
   ...item,

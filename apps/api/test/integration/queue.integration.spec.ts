@@ -1,13 +1,8 @@
-import type { NestExpressApplication } from '@nestjs/platform-express';
-
-import { Test } from '@nestjs/testing';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { QueueResponseDto } from '../../src/modules/queue/dtos/queue-response.dto';
 
-import { AppModule } from '../../src/app/app.module';
-import { configureApplication } from '../../src/app/configure-application';
-import { ENV } from '../../src/app/env.schema';
+import { useLiveApp } from '../helpers/live-app';
 
 const CLOSED_PORT_URL = 'postgres://test:test@127.0.0.1:1/test';
 const NOTICE = 'USER_CAN_NOTICE';
@@ -51,36 +46,18 @@ const summarize = ({ dayList }: QueueResponseDto) =>
         'questionCount' in reason ? `${reason.code} ${reason.questionCount}` : reason.code,
       ),
     })),
-    quietList: quietList.map(({ number }) => ({ number })),
+    quietList: quietList.map(({ number, isSeen }) => ({ number, isSeen })),
   }));
 
+const { startRecorded } = useLiveApp();
+
+const fetchQueue = async (timeZone: string): Promise<QueueResponseDto> => {
+  const app = await startRecorded();
+
+  return app.fetchQueue(timeZone);
+};
+
 describe('GET /api/queue', () => {
-  let app: NestExpressApplication | undefined = undefined;
-  let url = '';
-
-  beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(ENV)
-      .useValue({ DOCKET_GITHUB: 'fixture', PORT: 0, DATABASE_URL: CLOSED_PORT_URL })
-      .compile();
-    app = moduleRef.createNestApplication<NestExpressApplication>();
-    configureApplication(app);
-    await app.listen(0, '127.0.0.1');
-    url = `${await app.getUrl()}/api/queue`;
-  });
-
-  afterAll(async () => {
-    await app?.close();
-  });
-
-  const fetchQueue = async (timeZone: string): Promise<QueueResponseDto> => {
-    const response = await fetch(`${url}?${new URLSearchParams({ timeZone })}`);
-
-    expect(response).toMatchObject({ status: 200 });
-
-    return (await response.json()) as QueueResponseDto;
-  };
-
   it('returns the recorded days', async () => {
     expect(summarize(await fetchQueue('Europe/Kyiv'))).toEqual([
       {
@@ -90,7 +67,10 @@ describe('GET /api/queue', () => {
           { number: 226, reasonList: [NOTICE] },
           { number: 228, reasonList: [NOTICE] },
         ],
-        quietList: [{ number: 222 }, { number: 224 }],
+        quietList: [
+          { number: 222, isSeen: false },
+          { number: 224, isSeen: false },
+        ],
       },
       {
         date: '2026-12-23',
@@ -103,13 +83,13 @@ describe('GET /api/queue', () => {
           { number: 203, reasonList: [`${QUESTION} 2`, NOTICE] },
           { number: 204, reasonList: [NOTICE] },
         ],
-        quietList: [{ number: 219 }],
+        quietList: [{ number: 219, isSeen: false }],
       },
       {
         date: '2026-12-22',
         mergedCount: 2,
         rowList: [{ number: 131, reasonList: ['MERGED_PAST_REVIEW'] }],
-        quietList: [{ number: 165 }],
+        quietList: [{ number: 165, isSeen: false }],
       },
     ]);
   });
@@ -127,6 +107,7 @@ describe('GET /api/queue', () => {
         {
           code: QUESTION,
           questionCount: 10,
+          tickedCount: 0,
           firstQuestion: 'The form of a category offers only main categories as parents.',
         },
         { code: NOTICE, capabilityList: ['categories', 'settings'] },
@@ -154,9 +135,15 @@ describe('GET /api/queue', () => {
   it.each(['?timeZone=Mars/Base', '?timeZone=', '', '?timeZone=UTC&timeZone=UTC'])(
     'answers 400 to the query "%s"',
     async (query) => {
-      const response = await fetch(`${url}${query}`);
+      const app = await startRecorded();
 
-      expect(response).toMatchObject({ status: 400 });
+      expect(await app.fetchPath({ path: `/api/queue${query}` })).toMatchObject({ status: 400 });
     },
   );
+
+  it('answers with an error when the database does not', async () => {
+    const app = await startRecorded(CLOSED_PORT_URL);
+
+    expect(await app.fetchPath({ path: '/api/queue?timeZone=UTC' })).toMatchObject({ status: 500 });
+  });
 });

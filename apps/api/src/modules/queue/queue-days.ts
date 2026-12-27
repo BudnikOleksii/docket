@@ -4,19 +4,23 @@ import { REASON_CODE } from '@docket/config/src/queue/reason-code';
 import type { QueueDayDto } from './dtos/queue-day.dto';
 import type { QueuePullRequestDto } from './dtos/queue-pull-request.dto';
 import type { QueueRowDto } from './dtos/queue-row.dto';
+import type { QuietPullRequestDto } from './dtos/quiet-pull-request.dto';
 import type { RepositoryMerges } from './queue-input.types';
+import type { SeenKeyFinder } from './seen-keys';
 
 import { getCalendarDate, shiftCalendarDate } from './calendar-day';
-import { getReasonList } from './merge-reasons';
+import { getMergeFindings } from './merge-reasons';
 
 interface PrepareQueueDayListOptions {
   repositoryList: readonly RepositoryMerges[];
   now: Date;
   timeZone: string;
+  findSeenKeys: SeenKeyFinder;
 }
 
-interface DatedRow {
+interface MergedRow {
   date: string;
+  isSeen: boolean;
   row: QueueRowDto;
 }
 
@@ -38,29 +42,48 @@ const compareNumber = (left: QueuePullRequestDto, right: QueuePullRequestDto): n
 const compareRow = (left: QueueRowDto, right: QueueRowDto): number =>
   getRowRank(left) - getRowRank(right) || compareNumber(left, right);
 
-const prepareDatedRowList = (
+const prepareMergedRowList = (
   { repository, humanLoginList, pullRequestList }: RepositoryMerges,
-  timeZone: string,
-): DatedRow[] =>
-  pullRequestList.map((pullRequest) => ({
-    date: getCalendarDate({ time: new Date(pullRequest.mergedAt), timeZone }),
-    row: {
-      repository,
-      number: pullRequest.number,
-      title: pullRequest.title,
-      url: pullRequest.url,
-      mergedAt: pullRequest.mergedAt,
-      reasonList: getReasonList({ pullRequest, humanLoginList }),
-    },
-  }));
+  { timeZone, findSeenKeys }: Pick<PrepareQueueDayListOptions, 'findSeenKeys' | 'timeZone'>,
+): MergedRow[] =>
+  pullRequestList.map((pullRequest) => {
+    const { reasonList, isSeen } = getMergeFindings({
+      pullRequest,
+      humanLoginList,
+      seenKeySet: findSeenKeys(repository, pullRequest.number),
+    });
 
-const prepareQueueDay = (date: string, rowList: readonly QueueRowDto[]): QueueDayDto => ({
+    return {
+      date: getCalendarDate({ time: new Date(pullRequest.mergedAt), timeZone }),
+      isSeen,
+      row: {
+        repository,
+        number: pullRequest.number,
+        title: pullRequest.title,
+        url: pullRequest.url,
+        mergedAt: pullRequest.mergedAt,
+        reasonList,
+      },
+    };
+  });
+
+const prepareQuietPullRequest = ({
+  isSeen,
+  row: { reasonList: _reasonList, ...pullRequest },
+}: MergedRow): QuietPullRequestDto => ({ ...pullRequest, isSeen });
+
+const checkIsQuiet = ({ isSeen, row }: MergedRow): boolean => isSeen || row.reasonList.length === 0;
+
+const prepareQueueDay = (date: string, mergedRowList: readonly MergedRow[]): QueueDayDto => ({
   date,
-  mergedCount: rowList.length,
-  rowList: rowList.filter(({ reasonList }) => reasonList.length > 0).toSorted(compareRow),
-  quietList: rowList
-    .filter(({ reasonList }) => reasonList.length === 0)
-    .map(({ reasonList: _reasonList, ...pullRequest }) => pullRequest)
+  mergedCount: mergedRowList.length,
+  rowList: mergedRowList
+    .filter((mergedRow) => !checkIsQuiet(mergedRow))
+    .map(({ row }) => row)
+    .toSorted(compareRow),
+  quietList: mergedRowList
+    .filter((mergedRow) => checkIsQuiet(mergedRow))
+    .map((mergedRow) => prepareQuietPullRequest(mergedRow))
     .toSorted(compareNumber),
 });
 
@@ -68,9 +91,12 @@ export const prepareQueueDayList = ({
   repositoryList,
   now,
   timeZone,
+  findSeenKeys,
 }: PrepareQueueDayListOptions): QueueDayDto[] => {
   const today = getCalendarDate({ time: now, timeZone });
-  const datedRowList = repositoryList.flatMap((merges) => prepareDatedRowList(merges, timeZone));
+  const mergedRowList = repositoryList.flatMap((merges) =>
+    prepareMergedRowList(merges, { timeZone, findSeenKeys }),
+  );
 
   return Array.from({ length: DAY_COUNT }, (_value, index) =>
     shiftCalendarDate({ date: today, dayCount: -index }),
@@ -78,7 +104,7 @@ export const prepareQueueDayList = ({
     .map((date) =>
       prepareQueueDay(
         date,
-        datedRowList.filter((datedRow) => datedRow.date === date).map(({ row }) => row),
+        mergedRowList.filter((mergedRow) => mergedRow.date === date),
       ),
     )
     .filter(({ mergedCount }) => mergedCount > 0);

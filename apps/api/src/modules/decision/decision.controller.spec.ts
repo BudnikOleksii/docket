@@ -5,6 +5,7 @@ import { MAX_COMMENT_LENGTH } from '@docket/config/src/decision/comment-text';
 
 import type { CommentService } from './comment.service';
 import type { DecisionService } from './decision.service';
+import type { MarkService } from './mark.service';
 
 import { ApproveRequestPipe } from './approve-request.pipe';
 import { CommentRequestPipe } from './comment-request.pipe';
@@ -20,6 +21,7 @@ describe('DecisionController', () => {
     const controller = new DecisionController(
       { approve } as unknown as DecisionService,
       {} as unknown as CommentService,
+      {} as unknown as MarkService,
     );
 
     const address = { owner: 'owner', repo: 'demo', number: '5' };
@@ -34,11 +36,29 @@ describe('DecisionController', () => {
     const controller = new DecisionController(
       {} as unknown as DecisionService,
       { comment } as unknown as CommentService,
+      {} as unknown as MarkService,
     );
     const address = { owner: 'owner', repo: 'demo', number: '6' };
 
     expect(await controller.comment(address, { body: ' Yes. ', resume: true })).toBe(answer);
     expect(comment).toHaveBeenCalledWith({ ...address, body: ' Yes. ', isResuming: true });
+  });
+
+  it('marks and takes back what the address names, and answers with nothing', async () => {
+    const markService = { mark: vi.fn(), unmark: vi.fn() };
+    const controller = new DecisionController(
+      {} as unknown as DecisionService,
+      {} as unknown as CommentService,
+      markService as unknown as MarkService,
+    );
+    const address = { owner: 'owner', repo: 'demo', number: '5', itemKey: 'row' };
+
+    expect(await controller.markSeen(address)).toBeUndefined();
+    expect(markService.mark).toHaveBeenCalledWith(address);
+    expect(markService.unmark).not.toHaveBeenCalled();
+
+    expect(await controller.unmarkSeen(address)).toBeUndefined();
+    expect(markService.unmark).toHaveBeenCalledWith(address);
   });
 });
 

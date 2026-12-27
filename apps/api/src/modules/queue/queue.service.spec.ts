@@ -1,9 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { GitHubService } from '../github/github.service';
+import type { SeenService } from '../seen/seen.service';
 
 import { QueueService } from './queue.service';
 
+// SHA-256 of `Right?`.
+const RIGHT_KEY = 'f8745aeeb34dfb4c40614faa8d555801d4714199f4041e4eca72702d2dfaeb49';
+const prepareSeenService = (markList: object[] = []) => {
+  const findMarkList = vi.fn(async () => markList);
+
+  return { findMarkList, seenService: { findMarkList } as unknown as SeenService };
+};
+const { seenService: NO_MARKS } = prepareSeenService();
 const NOTHING_OPEN = {
   labelNames: { approved: 'approved', needsHuman: 'needs human', needsInput: 'needs input' },
   riskyPathList: [],
@@ -81,8 +90,11 @@ const MERGED_PULL = {
   commentList: preparePull(`sha=${HEAD_SHA} verdict=pass`).commentList,
 };
 
-const prepareService = (marker = `sha=${HEAD_SHA} verdict=pass`) => {
-  const fetchRepository = vi.fn(async ({ name }: { name: string }) =>
+const prepareService = (
+  marker = `sha=${HEAD_SHA} verdict=pass`,
+  { findMarkList, seenService } = prepareSeenService(),
+) => {
+  const findRepository = async ({ name }: { name: string }) =>
     name === 'demo'
       ? {
           repository: { owner: 'owner', name: 'demo' },
@@ -96,14 +108,21 @@ const prepareService = (marker = `sha=${HEAD_SHA} verdict=pass`) => {
           openPullRequestList: [preparePull(marker)],
           openIssueList: [STORY],
         }
-      : undefined,
-  );
+      : undefined;
+  const fetchRepository = vi.fn(findRepository);
+  const findStoredRepository = vi.fn(findRepository);
   const gitHubService = {
     getNow: () => new Date('2026-12-24T13:00:00Z'),
     fetchRepository,
+    findStoredRepository,
   } as unknown as GitHubService;
 
-  return { fetchRepository, service: new QueueService(gitHubService) };
+  return {
+    fetchRepository,
+    findStoredRepository,
+    findMarkList,
+    service: new QueueService(gitHubService, seenService),
+  };
 };
 const KEY = { owner: 'owner', name: 'demo', number: '5' };
 
@@ -136,7 +155,7 @@ describe('QueueService', () => {
       fetchRepositoryList,
     } as unknown as GitHubService;
 
-    const answer = await new QueueService(gitHubService).list('Europe/Kyiv');
+    const answer = await new QueueService(gitHubService, NO_MARKS).list('Europe/Kyiv');
 
     expect(fetchRepositoryList).toHaveBeenCalledWith(new Date('2026-12-16T13:00:00Z'));
     expect(answer).toMatchObject({
@@ -171,7 +190,7 @@ describe('QueueService', () => {
         },
       ],
     } as unknown as GitHubService;
-    const service = new QueueService(gitHubService);
+    const service = new QueueService(gitHubService, NO_MARKS);
     const { waitingList } = await service.list('Europe/Kyiv');
 
     expect(waitingList).toEqual([
@@ -222,7 +241,9 @@ describe('QueueService', () => {
       ],
     } as unknown as GitHubService;
 
-    const { repositoryList, dayList } = await new QueueService(gitHubService).list('Europe/Kyiv');
+    const { repositoryList, dayList } = await new QueueService(gitHubService, NO_MARKS).list(
+      'Europe/Kyiv',
+    );
 
     expect(repositoryList).toEqual([
       { owner: 'owner', name: 'busy', readAt: '2026-12-24T12:58:00Z', failure: null },
@@ -331,10 +352,16 @@ describe('one merged pull request', () => {
         kind: 'MERGED',
         pullRequest: MERGED_PULL,
         reasonList: [
-          { code: 'QUESTION_NOT_ANSWERED', questionCount: 1, firstQuestion: 'Right?' },
+          {
+            code: 'QUESTION_NOT_ANSWERED',
+            questionCount: 1,
+            tickedCount: 0,
+            firstQuestion: 'Right?',
+          },
           { code: 'USER_CAN_NOTICE', capabilityList: ['auth'] },
         ],
-        questionList: [{ text: 'Right?', heading: 'Open' }],
+        questionList: [{ text: 'Right?', heading: 'Open', key: RIGHT_KEY, isTicked: false }],
+        isSeen: false,
         changedSpecList: [{ capability: 'auth', path: 'docs/specs/auth/spec.md' }],
         headReview: { state: 'PASSED', createdAt: '2026-12-24T10:00:00Z' },
         storyReview: {
@@ -344,6 +371,69 @@ describe('one merged pull request', () => {
         },
       },
     });
+  });
+
+  it('has its marks and no others', async () => {
+    const mark = { owner: 'owner', name: 'demo', number: 7, itemKey: RIGHT_KEY };
+    const { findMarkList, service } = prepareService(
+      undefined,
+      prepareSeenService([mark, { ...mark, number: 8, itemKey: 'row' }]),
+    );
+
+    expect(await service.fetchItem({ ...KEY, number: '7' })).toMatchObject({
+      state: {
+        reasonList: [{ questionCount: 1, tickedCount: 1 }, { code: 'USER_CAN_NOTICE' }],
+        questionList: [{ key: RIGHT_KEY, isTicked: true }],
+        isSeen: true,
+      },
+    });
+    expect(findMarkList).toHaveBeenCalledWith([{ owner: 'owner', name: 'demo' }]);
+  });
+});
+
+describe('the marks', () => {
+  it('make a row of the queue quiet', async () => {
+    const { findMarkList, seenService } = prepareSeenService([
+      { owner: 'owner', name: 'demo', number: 7, itemKey: RIGHT_KEY },
+    ]);
+    const gitHubService = {
+      getNow: () => new Date('2026-12-24T13:00:00Z'),
+      fetchRepositoryList: async () => [
+        {
+          repository: { owner: 'Owner', name: 'demo' },
+          humanLoginList: ['owner'],
+          ...NOTHING_OPEN,
+          pullRequestList: [MERGED_PULL],
+        },
+      ],
+    } as unknown as GitHubService;
+
+    expect(await new QueueService(gitHubService, seenService).list('UTC')).toMatchObject({
+      dayList: [{ mergedCount: 1, rowList: [], quietList: [{ number: 7, isSeen: true }] }],
+    });
+    expect(findMarkList).toHaveBeenCalledWith([{ owner: 'Owner', name: 'demo' }]);
+  });
+});
+
+describe('a stored item', () => {
+  it.each(['5', '7', '2'])('is #%s as it is on its page, without a reading', async (number) => {
+    const { fetchRepository, findStoredRepository, service } = prepareService();
+    const answer = await service.findStoredItem({ ...KEY, number });
+
+    expect(fetchRepository).not.toHaveBeenCalled();
+    expect(findStoredRepository).toHaveBeenCalledWith({
+      owner: 'owner',
+      name: 'demo',
+      mergedSince: new Date('2026-12-16T13:00:00Z'),
+    });
+    expect(answer?.state).toBeDefined();
+    expect(answer).toEqual(await service.fetchItem({ ...KEY, number }));
+  });
+
+  it('is nothing in a repository that Docket does not read', async () => {
+    expect(
+      await prepareService().service.findStoredItem({ ...KEY, name: 'other' }),
+    ).toBeUndefined();
   });
 });
 
@@ -386,7 +476,7 @@ const fetchState = async ({
       openIssueList: [{ ...STORY, body: null, commentList: [], ...issue }],
     }),
   } as unknown as GitHubService;
-  const answer = await new QueueService(gitHubService).fetchItem({ ...KEY, number });
+  const answer = await new QueueService(gitHubService, NO_MARKS).fetchItem({ ...KEY, number });
 
   return answer?.state;
 };

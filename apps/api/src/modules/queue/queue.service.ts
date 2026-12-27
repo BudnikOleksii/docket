@@ -13,14 +13,17 @@ import type {
   OpenPullRequest,
   RepositoryItems,
 } from './queue-input.types';
+import type { SeenKeyFinder } from './seen-keys';
 
 import { GitHubService } from '../github/github.service';
+import { SeenService } from '../seen/seen.service';
 import { getApprovalCase } from './approval-case';
 import { getHeadReview } from './head-review';
 import { checkIsHuman } from './human-comments';
 import { getMergeFindings } from './merge-reasons';
 import { DAY_COUNT, prepareQueueDayList } from './queue-days';
 import { getRiskyFileList } from './risky-files';
+import { prepareSeenKeyFinder } from './seen-keys';
 import { getStoryReview } from './story-review';
 import { getIssueDetails, getPullRequestDetails } from './waiting-details';
 import { prepareWaitingList } from './waiting-list';
@@ -102,10 +105,11 @@ const prepareOpenState = (
 const prepareMergedState = (
   pullRequest: MergedPullRequest,
   repository: RepositoryItems,
+  seenKeySet: ReadonlySet<string>,
 ): MergedPullRequestState => ({
   kind: ITEM_STATE.Merged,
   pullRequest,
-  ...getMergeFindings({ pullRequest, humanLoginList: repository.humanLoginList }),
+  ...getMergeFindings({ pullRequest, humanLoginList: repository.humanLoginList, seenKeySet }),
   ...prepareReviews(pullRequest, repository),
 });
 
@@ -115,37 +119,39 @@ const prepareIssueState = (issue: OpenIssue, repository: RepositoryItems): OpenI
   ...getIssueDetails(issue, repository),
 });
 
-const findState = (repository: RepositoryItems, number: string): ItemState | undefined => {
-  const checkHasNumber = (entry: { number: number }): boolean => `${entry.number}` === number;
-  const openPullRequest = repository.openPullRequestList.find(checkHasNumber);
+const findByNumber = <T extends { number: number }>(
+  list: readonly T[],
+  number: string,
+): T | undefined => list.find((entry) => `${entry.number}` === number);
 
-  if (openPullRequest !== undefined) {
-    return prepareOpenState(openPullRequest, repository);
+const findOpenState = (repository: RepositoryItems, number: string): ItemState | undefined => {
+  const pullRequest = findByNumber(repository.openPullRequestList, number);
+
+  if (pullRequest !== undefined) {
+    return prepareOpenState(pullRequest, repository);
   }
 
-  const mergedPullRequest = repository.pullRequestList.find(checkHasNumber);
-
-  if (mergedPullRequest !== undefined) {
-    return prepareMergedState(mergedPullRequest, repository);
-  }
-
-  const issue = repository.openIssueList.find(checkHasNumber);
+  const issue = findByNumber(repository.openIssueList, number);
 
   return issue && prepareIssueState(issue, repository);
 };
 
 @Injectable()
 export class QueueService {
-  constructor(@Inject(GitHubService) private readonly gitHubService: GitHubService) {}
+  constructor(
+    @Inject(GitHubService) private readonly gitHubService: GitHubService,
+    @Inject(SeenService) private readonly seenService: SeenService,
+  ) {}
 
   async list(timeZone: string): Promise<QueueResponseDto> {
     const now = this.gitHubService.getNow();
     const repositoryList = await this.gitHubService.fetchRepositoryList(getMergedSince(now));
+    const findSeenKeys = await this.fetchSeenKeyFinder(repositoryList);
 
     return {
       repositoryList: repositoryList.map((repository) => prepareCheckedRepository(repository)),
       waitingList: prepareWaitingList(repositoryList),
-      dayList: prepareQueueDayList({ repositoryList, now, timeZone }),
+      dayList: prepareQueueDayList({ repositoryList, now, timeZone, findSeenKeys }),
     };
   }
 
@@ -165,20 +171,62 @@ export class QueueService {
   }
 
   /** Gives nothing for a repository that Docket does not read. */
-  async fetchItem({ owner, name, number }: FetchItemOptions): Promise<ItemStateAnswer | undefined> {
-    const repository = await this.gitHubService.fetchRepository({
-      owner,
-      name,
-      mergedSince: getMergedSince(this.gitHubService.getNow()),
-    });
+  async fetchItem({ number, ...key }: FetchItemOptions): Promise<ItemStateAnswer | undefined> {
+    const mergedSince = getMergedSince(this.gitHubService.getNow());
 
-    if (repository === undefined) {
+    return this.prepareAnswer(
+      await this.gitHubService.fetchRepository({ ...key, mergedSince }),
+      number,
+    );
+  }
+
+  /** The same from the data that is stored, however old it is: GitHub is not asked. */
+  async findStoredItem({ number, ...key }: FetchItemOptions): Promise<ItemStateAnswer | undefined> {
+    const mergedSince = getMergedSince(this.gitHubService.getNow());
+
+    return this.prepareAnswer(
+      await this.gitHubService.findStoredRepository({ ...key, mergedSince }),
+      number,
+    );
+  }
+
+  private async prepareAnswer(
+    repository: RepositoryItems | undefined,
+    number: string,
+  ): Promise<ItemStateAnswer | undefined> {
+    return (
+      repository && {
+        repository: prepareCheckedRepository(repository),
+        state:
+          findOpenState(repository, number) ?? (await this.findMergedState(repository, number)),
+      }
+    );
+  }
+
+  private async findMergedState(
+    repository: RepositoryItems,
+    number: string,
+  ): Promise<MergedPullRequestState | undefined> {
+    const pullRequest = findByNumber(repository.pullRequestList, number);
+
+    if (pullRequest === undefined) {
       return undefined;
     }
 
-    return {
-      repository: prepareCheckedRepository(repository),
-      state: findState(repository, number),
-    };
+    const findSeenKeys = await this.fetchSeenKeyFinder([repository]);
+
+    return prepareMergedState(
+      pullRequest,
+      repository,
+      findSeenKeys(repository.repository, pullRequest.number),
+    );
+  }
+
+  private async fetchSeenKeyFinder(
+    repositoryList: readonly RepositoryItems[],
+  ): Promise<SeenKeyFinder> {
+    return prepareSeenKeyFinder(
+      await this.seenService.findMarkList(repositoryList.map(({ repository }) => repository)),
+    );
   }
 }
