@@ -6,7 +6,6 @@ import { expect, fn, within } from 'storybook/test';
 import { IntlProvider } from 'use-intl';
 import { EN, UK } from 'virtual:feature-messages';
 
-import { prepareAnswerDrafts } from '@docket/features/src/item-answer/lib/answer-drafts';
 import { AnsweredMessage } from '@docket/features/src/item-answer/ui/AnsweredMessage';
 import { ItemAnswer } from '@docket/features/src/item-answer/ui/ItemAnswer';
 import type { UseAnswerOptions } from '@docket/features/src/item-answer/ui/use-answer';
@@ -80,6 +79,35 @@ const failWithoutAnswer: CommentOnItem = async () => {
   throw new Error('no answer');
 };
 
+/** The typed text of the one item of a story. The route of the app has the real one. */
+const prepareDrafts = (): UseAnswerOptions['drafts'] => {
+  const listenerSet = new Set<() => void>();
+  let storedText = '';
+  const setText = (text: string): void => {
+    storedText = text;
+    for (const listener of listenerSet) {
+      listener();
+    }
+  };
+
+  return {
+    get: () => storedText,
+    set: (_address, text) => {
+      setText(text);
+    },
+    remove: () => {
+      setText('');
+    },
+    subscribe: (onChange) => {
+      listenerSet.add(onChange);
+
+      return () => {
+        listenerSet.delete(onChange);
+      };
+    },
+  };
+};
+
 interface TextsProps extends PropsWithChildren {
   locale: keyof typeof MESSAGES_BY_LOCALE;
 }
@@ -122,12 +150,12 @@ const meta = {
     owner: 'owner',
     repo: 'supertool',
     number: '230',
-    drafts: prepareAnswerDrafts(),
+    drafts: prepareDrafts(),
     backendApi: { commentOnItem: async () => LABEL_STAYS },
     onAnswered: fn(),
   },
   // One for each story, so that none finds the attempt or the text of another.
-  loaders: [() => ({ queryClient: new QueryClient(), drafts: prepareAnswerDrafts() })],
+  loaders: [() => ({ queryClient: new QueryClient(), drafts: prepareDrafts() })],
   render: (args, { parameters, loaded }) => (
     <Texts locale={parameters['locale'] === 'uk' ? 'uk' : 'en'}>
       <main style={{ padding: 'var(--space-16) var(--space-16) var(--space-64)' }}>
