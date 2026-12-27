@@ -29,12 +29,12 @@ The layers, segments and import rules of supertool stay. A package is created by
 | `packages/shared/core` | `AppError`, port interfaces, API contract types |
 | `packages/shared/config` | routes, locales, limits, reason codes |
 | `packages/shared/ui`, `packages/shared/lib` | design system; strict context |
-| `packages/adapters/backend-api` | the generated client behind the `BackendApi` port; gives up a request after 10 seconds, and an approval, which is many requests to GitHub, after 60 |
+| `packages/adapters/backend-api` | the generated client behind the `BackendApi` port; gives up a request after 10 seconds, and an approval or a comment, which is many requests to GitHub, after 60 |
 | `packages/adapters/preferences` | theme and language in `localStorage`, behind a port |
 | `packages/adapters/error-reporter` | the only user of `console` |
 | `packages/app-shell` | composition root, query client, `IntlProvider`; the ports reach a surface as a prop, through the context of the router. A link to another screen is a prop too: the route passes a component of `apps/web/src/navigation` |
 | `packages/entities` | `item` (reasons, proofs), `repository` |
-| `packages/features` | `item-approve` today; later `item-answer`, `item-mark-seen`, `issue-create`, `repository-manage` |
+| `packages/features` | `item-approve` and `item-answer` today; later `item-mark-seen`, `issue-create`, `repository-manage` |
 | `packages/surfaces` | `queue`, `item`, `settings` |
 
 No `widgets`, no `env` adapter: the web app has one origin and no environment.
@@ -68,7 +68,7 @@ The behaviour of the product is written down per capability in `docs/specs/<capa
 | `GET /api/queue?timeZone=` | waiting items, days with rows and quiet lists, the state of each repository. Today the items that wait (`waitingList`, the oldest first, one reason each), the days with what was merged, and each checked repository with the time its data was read and what is wrong with it (`readAt` and `failure`, both may be `null`). `timeZone` is required and decides what a day is |
 | `GET /api/items/:owner/:repo/:number` | everything the page shows, with the head SHA. `state` says which form it has. An open pull request (`OPEN`): its reason, the review of its head, what that review says about each requirement of the story (`storyReview`, with the group and the proofs of each), the counts and the risky files with their diffs (`patch`, `null` when GitHub sends none). A merged one (`MERGED`) that Docket still keeps: the time of the merge, the reasons of its row in the queue, every open question with its heading, the changed specs with the address of their diffs, the same review parts and the counts (`lineCount` is `null` for data stored before line counts). It asks for the repository of the item only. An open issue (`OPEN_ISSUE`): its reason and since when it waits, its open pull request, and each open deviation with the text it was written for (`null` when that text is not known) and the reason of the agent; the list is also empty when the comments were not read, because the issue has neither a waiting label nor an open pull request. An open issue and an open pull request have `agentComment`: the last report when an agent stopped, the last comment before the label when there is a question. Anything else gets 404 with `ITEM_NOT_KNOWN` and, when Docket reads the repository, its state |
 | `POST …/approvals` `{ headSha }` | sets `approved` for exactly this commit and answers 200 only after GitHub confirmed it. A refusal is 404 (`ITEM_NOT_KNOWN`), 409 (`HEAD_MOVED`, `CLOSED`, `NOT_REVIEWED`, `NOTHING_TO_APPROVE`, `APPROVAL_NOT_VALID`) or 502 (`GITHUB_FAILED`), with the head that GitHub named last, whether the label is on the pull request now (`labelState`) and what GitHub refused (`gitHubFailureCode`). The page of the pull request sends it; without a readable answer it says that the label is not known |
-| `POST …/comments` `{ body, resume }` | posts the comment; `resume` also removes `needs human` |
+| `POST …/comments` `{ body, resume }` | posts `body` as it is as a comment of the owner, then, with `resume`, removes `needs human` from the issue; 200 with `isResumed` only after GitHub confirmed both. `body: null` with `resume` only removes the label, for a comment of an earlier attempt. A text that is empty, begins with `<!-- afk:` or has more than 65,536 characters is a 400. A refusal is 404 (`ITEM_NOT_KNOWN`), 409 (`CLOSED`, `NOT_AN_ISSUE`, `NOT_ANSWERED`, `COMMENT_NOT_VALID`) or 502 (`GITHUB_FAILED`), with what happened to the comment (`commentState`), to the label (`labelState`) and what GitHub refused (`gitHubFailureCode`) |
 | `PUT`, `DELETE …/seen/:itemKey` | marks one question or the whole row |
 | `POST …/issues` `{ itemKey, title, body }` | creates an issue and marks the question |
 | `GET`, `POST`, `DELETE /api/repositories` | settings |
@@ -82,7 +82,7 @@ The API returns a reason as a code with values, `{ code: 'APPROVAL_NEEDED', risk
 | `repository` | owner, name, when it was added; the answers for the lists of pull requests and issues and the config (`jsonb` with ETags), the time of the last complete reading, the failure | typed again in a minute |
 | `item_snapshot` | the answers for one merged or open pull request or one open issue (`jsonb` with ETags), head SHA, times; an open item has no merge time and an issue no head | nothing, it is a cache |
 | `seen_mark` | item, question key, time, issue number | what was looked at |
-| `decision` | one row for each attempt: kind, item, SHA of the request, time, result (`APPROVED` or the code of the refusal; `UNFINISHED` when the API stopped in the middle) | only the usefulness numbers of the brief |
+| `decision` | one row for each attempt: kind, item, SHA of the request (none for a comment), time, result (`APPROVED`, `POSTED`, `RESUMED` when only the label was removed, or the code of the refusal; `UNFINISHED` when the API stopped in the middle) | only the usefulness numbers of the brief |
 
 A question key is a hash of its text, so editing the PR body does not move ticks to other questions.
 
@@ -92,7 +92,7 @@ A question key is a hash of its text, so editing the PR body does not move ticks
 - **afk data is parsed strictly.** The marker line and the `afk-data` JSON go through a zod schema with the version in it. An unknown version becomes a visible row. As in afk, a marker counts only when its author is in `humans`.
 - **A contract test keeps both sides together:** Docket's repository holds the same `scripts/afk`, so a test formats a marker and a story review with those scripts and feeds them to Docket's parser. Another one gives the same files to both rules for risky paths. A change of the format in afk then fails in Docket's CI.
 - **The worst mistake is an extra row or a missing one.** The gates of afk stay the judge of what may be merged.
-- **Refresh on demand:** the web app asks once a minute while the tab is visible; the API asks GitHub only when its data is older than that. Requests carry ETags (three exceptions, two below and the reads of a pull request during an approval), and a 304 does not count against the limit of 5,000 an hour. The first read asks for the files and the comments of each pull request merged in the window, then only for the ones that changed. Open items are a part of the same reading: files and comments of each open pull request, comments and label events of an open item with a label that matters, comments of a story with an open pull request, and the pushes of a branch (`/activity`, needs only Contents read) when `approved` is set. The open lists are read before the closed one, so a merge in between is not lost.
+- **Refresh on demand:** the web app asks once a minute while the tab is visible; the API asks GitHub only when its data is older than that. Requests carry ETags (three exceptions, two below and the reads of an item during an approval or a comment), and a 304 does not count against the limit of 5,000 an hour. The first read asks for the files and the comments of each pull request merged in the window, then only for the ones that changed. Open items are a part of the same reading: files and comments of each open pull request, comments and label events of an open item with a label that matters, comments of a story with an open pull request, and the pushes of a branch (`/activity`, needs only Contents read) when `approved` is set. The open lists are read before the closed one, so a merge in between is not lost.
 - **Files and head belong together.** GitHub gives the files of the current head, whatever head the list named. So after the files of an open pull request were asked for, its head is read again, without an ETag, because that answer is not stored. When the head moved, files and comments are read again, for at most three heads; after that the reading fails. The other request without an ETag: files that were stored before Docket kept diffs are read once more, because a 304 would keep them without diffs.
 - **The page of an item uses the reading of the queue** with the same window of merges: a reading deletes the stored merges outside its own window. U+0000 in an answer becomes U+FFFD, because `jsonb` cannot store it.
 - **A reading is complete or it changes nothing.** It is saved in one transaction, and a failure only adds its code and time, so the stored rows stay on the screen. One repository that fails does not touch the others.
@@ -112,10 +112,11 @@ A question key is a hash of its text, so editing the PR body does not move ticks
 GitHub has no way to bind a label to a commit, so a gap of about a second remains around 2 and 3. It is harmless: afk also wants a passed review of the new head, and that cannot exist yet.
 
 - When GitHub gives no answer to a write, nobody knows whether it happened. The answer then says `NOT_KNOWN`, also when the removal finds no label, because the addition may still arrive.
-- Approvals of one pull request run one after the other, a running one is not stopped by the shutdown, and nothing is sent during a limit except the removal of a label that was just added.
+- Approvals and comments of one item run one after the other, a running one is not stopped by the shutdown, and nothing is sent during a limit except the removal of a label that was just added.
 - `needs human` on an approved pull request is no longer "agent stopped" when the approval is newer: afk removes that label itself.
 - A comment is posted **without** a marker, because only an unmarked comment is the owner's word for afk.
-- `needs input` needs only the comment. `needs human` on an issue needs the comment, then the removal of the label. On a pull request with risky paths afk removes `needs human` itself after `approved`.
+- `needs input` needs only the comment. `needs human` on an issue needs the comment, then the removal of the label. The two are not one step on GitHub: when the comment is posted and the label stays, the page says exactly that, and another attempt only removes the label. It does so only when the last word on the issue is still the owner's, so it never lifts a newer stop.
+- A pull request that the owner has commented on after its reason began leaves the queue until an agent answers. On a pull request with risky paths afk removes `needs human` itself after `approved`.
 
 ## Token and safety
 
@@ -124,7 +125,7 @@ Without a sign-in the danger is not another person but **another program on this
 | Danger | Answer |
 |---|---|
 | Token leaks to the browser or the logs | only the API reads it, from a git-ignored `.env`; never in an answer; no text of a GitHub error is logged |
-| Token can do too much | fine-grained, only these repositories: Contents, Issues and Pull requests read. Pull requests also write, for the label (Issues write waits for the story that needs it). The client that reads refuses every method but `GET`, and the one of an approval everything but the two writes of `approved` on that pull request, also a redirect |
+| Token can do too much | fine-grained, only these repositories: Contents, Issues and Pull requests read. Pull requests also write, for `approved` and a comment on a pull request, and Issues write, for a comment on an issue and the removal of `needs human`. The client that reads refuses every method but `GET`. An approval and a comment each have a client of their own: the first lets through only the two writes of `approved` on that pull request, the second only this one comment and the removal of `needs human` on that item, also no redirect |
 | A web page calls the API | listens on `127.0.0.1`; live mode checks `Host`. Every request that writes needs JSON, the header `X-Docket-Request: 1`, which a foreign page cannot send because CORS is off, and exactly the `Origin` of the web app; otherwise 403 before anything is read |
 | **An agent sets `approved` through Docket** | below |
 

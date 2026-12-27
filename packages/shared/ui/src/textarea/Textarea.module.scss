@@ -1,0 +1,31 @@
+.field {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr);
+
+  gap: var(--space-8);
+}
+
+.label {
+  font: var(--type-text);
+  font-weight: var(--font-weight-strong);
+}
+
+.textarea {
+  box-sizing: border-box;
+
+  width: 100%;
+  min-height: var(--textarea-height);
+
+  padding: var(--space-textarea-block) var(--space-12);
+
+  font: var(--type-text);
+  color: var(--on-surface);
+  overflow-wrap: anywhere;
+
+  resize: vertical;
+
+  background: var(--background);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-medium);
+}

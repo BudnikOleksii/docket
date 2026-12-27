@@ -1,0 +1,53 @@
+{
+  "label": {
+    "answer": "Your answer",
+    "comment": "Your comment"
+  },
+  "action": {
+    "resume": "Send and let the agent continue",
+    "answer": "Send",
+    "comment": "Comment"
+  },
+  "open": {
+    "answer": "Answer",
+    "comment": "Comment"
+  },
+  "close": "Close",
+  "running": "Sending…",
+  "waitsForGitHub": "Sending waits for GitHub",
+  "explanation": {
+    "resume": "Posts your comment and removes the label that stops the agent.",
+    "answer": "Posts your comment as the answer to the agent.",
+    "comment": "Posts your comment. No label changes."
+  },
+  "problem": {
+    "marked": "A text that begins with “{marker}” would count as one of an agent.",
+    "tooLong": "The text has more than {limit, number} characters."
+  },
+  "posted": {
+    "labelStays": "Your comment is posted. The label that stops the agent is still there.",
+    "labelNotKnown": "Your comment is posted. It is not known whether the label that stops the agent is gone.",
+    "stoppedAgain": "The agent has stopped again since your comment. Write a new answer.",
+    "notCounted": "Your comment is posted, but it does not count as yours. Check that the token belongs to a login in “humans” of afk.config.json."
+  },
+  "notPosted": "Your comment is not posted.",
+  "notKnown": "It is not known whether your comment is posted.",
+  "tryAgain": "Try again",
+  "checkOnGitHub": "Check on GitHub",
+  "done": "Posted: {repository} #{number}.",
+  "doneAndResumed": "Posted: {repository} #{number}. The agent can continue.",
+  "refusal": {
+    "noAnswer": "The API does not answer.",
+    "closed": "It is closed on GitHub.",
+    "itemNotKnown": "Docket does not know this item.",
+    "notAnIssue": "This is a pull request, its label stays."
+  },
+  "gitHubFailure": {
+    "gitHubNotAnswering": "GitHub does not answer.",
+    "tokenRefused": "GitHub refuses the token.",
+    "limitReached": "The limit of requests to GitHub is reached.",
+    "accessDenied": "The token may not do this.",
+    "configNotReadable": "The afk.config.json of the repository is missing or not valid.",
+    "answerNotReadable": "An answer of GitHub cannot be read."
+  }
+}

@@ -20,7 +20,8 @@ const TABLE_QUERY =
 const APPLIED_QUERY = 'select * from drizzle.__drizzle_migrations order by id';
 const EMPTY_QUERY =
   'drop schema if exists drizzle cascade; drop schema public cascade; create schema public';
-const MIGRATION_LIST = ['0000_repository_snapshot', '0001_open_items'];
+const MIGRATION_LIST = ['0000_repository_snapshot', '0001_open_items', '0002_decision'];
+const COUNT_BEFORE_DECISIONS = 2;
 const SKELETON_JOURNAL = JSON.stringify({ version: '7', dialect: 'postgresql', entries: [] });
 
 let container: StartedTestContainer | undefined = undefined;
@@ -149,11 +150,11 @@ describe('the migrations on a database that has only merges', () => {
   });
 });
 
-describe('the migrations on a database of the version before', () => {
+describe('the migrations on a database without decisions', () => {
   let earlierFolder = '';
 
   beforeAll(async () => {
-    earlierFolder = await prepareEarlierFolder(MIGRATION_LIST.length);
+    earlierFolder = await prepareEarlierFolder(COUNT_BEFORE_DECISIONS);
   });
 
   afterAll(async () => {
@@ -182,5 +183,34 @@ describe('the migrations on a database of the version before', () => {
     expect(await queryRows(TABLE_QUERY)).toEqual(TABLE_LIST);
     expect(await readAll()).toEqual(storedList);
     expect(await queryRows('select * from decision')).toEqual([]);
+  });
+});
+
+describe('the migrations on a database that has only approvals', () => {
+  let earlierFolder = '';
+
+  beforeAll(async () => {
+    earlierFolder = await prepareEarlierFolder(MIGRATION_LIST.length);
+  });
+
+  afterAll(async () => {
+    await rm(earlierFolder, { recursive: true, force: true });
+  });
+
+  it('keep them and then take a comment, which has no commit', async () => {
+    const insert = 'insert into decision (kind, owner, name, number, head_sha, started_at, result)';
+    await runMigrations({ databaseUrl, migrationsFolder: earlierFolder });
+    await queryRows(`${insert} values ('APPROVAL', 'owner', 'demo', 5, 'sha', now(), 'APPROVED')`);
+    const approvalList = await queryRows('select * from decision');
+    await runMigrations({ databaseUrl, migrationsFolder: MIGRATIONS_FOLDER });
+
+    expect(approvalList).toHaveLength(1);
+    expect(await queryRows('select * from decision')).toEqual(approvalList);
+
+    await queryRows(`${insert} values ('COMMENT', 'owner', 'demo', 6, null, now(), 'POSTED')`);
+
+    expect(await queryRows("select head_sha from decision where kind = 'COMMENT'")).toEqual([
+      { head_sha: null },
+    ]);
   });
 });

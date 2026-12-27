@@ -3,10 +3,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { RepositoryFailureCode } from '@docket/config/src/repository/repository-failure-code';
 
 import type {
+  AnswerRequest,
   FetchRepositoryOptions,
   GitHubGateway,
+  ItemAnswer,
+  ItemKey,
   PullRequestChange,
-  PullRequestKey,
   RepositoryItems,
 } from './github-gateway';
 
@@ -30,10 +32,18 @@ export class GitHubService {
   }
 
   async changePullRequest<T>(
-    key: PullRequestKey,
+    key: ItemKey,
     change: (pullRequest: PullRequestChange) => Promise<T>,
   ): Promise<T | undefined> {
     return this.gateway.changePullRequest(key, change);
+  }
+
+  async answerItem<T>(
+    key: ItemKey,
+    request: AnswerRequest,
+    answer: (item: ItemAnswer) => Promise<T>,
+  ): Promise<T | undefined> {
+    return this.gateway.answerItem(key, request, answer);
   }
 
   /** Why GitHub did not do a step of a change; nothing for an error that is not about GitHub. */

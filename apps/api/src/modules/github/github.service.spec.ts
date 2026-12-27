@@ -30,6 +30,7 @@ describe('GitHubService', () => {
       fetchRepositoryList: vi.fn(async () => repositoryList),
       fetchRepository: vi.fn(async () => repositoryList[0]),
       changePullRequest: vi.fn(async () => undefined),
+      answerItem: vi.fn(async () => undefined),
     };
     const service = new GitHubService(gateway);
 
@@ -50,6 +51,16 @@ describe('GitHubService', () => {
 
     expect(await service.changePullRequest(key, change)).toBe('answer');
     expect(changePullRequest).toHaveBeenCalledWith(key, change);
+  });
+
+  it('passes an answer on', async () => {
+    const answerItem = vi.fn(async () => 'answer');
+    const service = new GitHubService({ answerItem } as unknown as GitHubGateway);
+    const key = { owner: 'owner', name: 'demo', number: 6 };
+    const request = { body: 'Yes.', isResuming: true };
+
+    expect(await service.answerItem(key, request, change)).toBe('answer');
+    expect(answerItem).toHaveBeenCalledWith(key, request, change);
   });
 
   it('knows the code of a failure of GitHub and of no other error', () => {

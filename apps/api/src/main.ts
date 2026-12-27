@@ -1,3 +1,5 @@
+import type { NestExpressApplication } from '@nestjs/platform-express';
+
 import { NestFactory } from '@nestjs/core';
 import { join } from 'node:path';
 
@@ -14,7 +16,7 @@ const bootstrap = async (): Promise<void> => {
   const { host, port } = getListenAddress(env);
   await runMigrations({ databaseUrl: env.DATABASE_URL, migrationsFolder: MIGRATIONS_FOLDER });
 
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   configureApplication(app);
   app.enableShutdownHooks();
   await app.listen(port, host);

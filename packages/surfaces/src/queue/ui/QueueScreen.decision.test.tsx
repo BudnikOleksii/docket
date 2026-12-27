@@ -15,7 +15,7 @@ import { advanceTime, renderScreen } from '../../../test/render-screen';
 import { prepareOpenDays } from '../lib/open-days';
 import { QueueScreen } from './QueueScreen';
 
-type Approval = NonNullable<QueueScreenProps['approval']>;
+type Approval = NonNullable<QueueScreenProps['decision']>;
 
 const NOW = new Date('2026-12-24T13:02:00Z');
 const MESSAGE = 'Approved: supertool #229, commit 0bf46d3.';
@@ -29,7 +29,15 @@ const QUEUE = prepareAnswer({
   waitingList: [FIRST, SECOND].map((number) => prepareWaitingItem({ number })),
 });
 
+const APPROVAL = {
+  repositoryName: 'supertool',
+  number: '229',
+  headSha: '0bf46d3116ff4eeddbb121e3c4e491e8f0200156',
+};
+const ANSWER = { repositoryName: 'supertool', number: '230', isResumed: true };
+
 interface OpenQueueOptions {
+  decision?: typeof ANSWER | typeof APPROVAL;
   nextFocus: Approval['nextFocus'];
   /** What the tab has from before the approval. */
   storedQueue?: QueueResponseDto;
@@ -41,6 +49,7 @@ const failToFetch: BackendApi['fetchQueue'] = async () => {
 };
 
 const openQueue = async ({
+  decision = APPROVAL,
   nextFocus,
   storedQueue,
   fetchQueue: answerQueue = async () => QUEUE,
@@ -59,12 +68,7 @@ const openQueue = async ({
       <StrictMode>
         <QueueScreen
           ItemLink={ItemLink}
-          approval={{
-            repositoryName: 'supertool',
-            number: '229',
-            headSha: '0bf46d3116ff4eeddbb121e3c4e491e8f0200156',
-            nextFocus,
-          }}
+          decision={{ ...decision, nextFocus }}
           backendApi={{ fetchQueue }}
           openDays={prepareOpenDays()}
         />
@@ -88,6 +92,18 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe('the queue after an answer', () => {
+  it.each([
+    { decision: ANSWER, text: 'Posted: supertool #230. The agent can continue.' },
+    { decision: { ...ANSWER, isResumed: false }, text: 'Posted: supertool #230.' },
+  ])('says "$text", with the focus on the next card', async ({ decision, text }) => {
+    await openQueue({ decision, nextFocus: CARD, storedQueue: QUEUE });
+
+    expect(screen.getByRole('status').textContent).toBe(text);
+    expect(getCard(SECOND)).toHaveFocus();
+  });
 });
 
 describe('the queue after an approval', () => {

@@ -458,6 +458,40 @@ export type ApprovalRefusalDto = {
     gitHubFailureCode: 'GITHUB_NOT_ANSWERING' | 'TOKEN_REFUSED' | 'LIMIT_REACHED' | 'ACCESS_DENIED' | 'CONFIG_NOT_READABLE' | 'ANSWER_NOT_READABLE' | null;
 };
 
+export type CommentRequestDto = {
+    /**
+     * Posted character by character. Null posts nothing and only removes the label, for a comment of an earlier request
+     */
+    body: string | null;
+    /**
+     * Remove `needs human` from the issue after the comment
+     */
+    resume: boolean;
+};
+
+export type CommentResponseDto = {
+    /**
+     * The removal of `needs human` was asked for, and the label is gone
+     */
+    isResumed: boolean;
+};
+
+export type CommentRefusalDto = {
+    code: 'ITEM_NOT_KNOWN' | 'CLOSED' | 'NOT_AN_ISSUE' | 'NOT_ANSWERED' | 'COMMENT_NOT_VALID' | 'GITHUB_FAILED';
+    /**
+     * What this request did with the comment; NOT_POSTED for one without a text
+     */
+    commentState: 'POSTED' | 'NOT_POSTED' | 'NOT_KNOWN';
+    /**
+     * Is `needs human` on the item now
+     */
+    labelState: 'SET' | 'NOT_SET' | 'NOT_KNOWN';
+    /**
+     * Why GitHub did not do a step, with the code GITHUB_FAILED
+     */
+    gitHubFailureCode: 'GITHUB_NOT_ANSWERING' | 'TOKEN_REFUSED' | 'LIMIT_REACHED' | 'ACCESS_DENIED' | 'CONFIG_NOT_READABLE' | 'ANSWER_NOT_READABLE' | null;
+};
+
 export type HealthCheckData = {
     body?: never;
     path?: never;
@@ -584,3 +618,54 @@ export type DecisionApproveResponses = {
 };
 
 export type DecisionApproveResponse = DecisionApproveResponses[keyof DecisionApproveResponses];
+
+export type DecisionCommentData = {
+    body: CommentRequestDto;
+    headers: {
+        /**
+         * A page of another origin cannot send it
+         */
+        'X-Docket-Request': '1';
+    };
+    path: {
+        number: string;
+        repo: string;
+        owner: string;
+    };
+    query?: never;
+    url: '/api/items/{owner}/{repo}/{number}/comments';
+};
+
+export type DecisionCommentErrors = {
+    /**
+     * The body does not fit, or its text cannot be posted
+     */
+    400: unknown;
+    /**
+     * Not JSON, without the header, or not from the web app of Docket
+     */
+    403: unknown;
+    /**
+     * No issue or pull request of a repository that Docket reads
+     */
+    404: CommentRefusalDto;
+    /**
+     * Refused, and the code says why
+     */
+    409: CommentRefusalDto;
+    /**
+     * GitHub did not do a step
+     */
+    502: CommentRefusalDto;
+};
+
+export type DecisionCommentError = DecisionCommentErrors[keyof DecisionCommentErrors];
+
+export type DecisionCommentResponses = {
+    /**
+     * GitHub confirmed everything that was asked for
+     */
+    200: CommentResponseDto;
+};
+
+export type DecisionCommentResponse = DecisionCommentResponses[keyof DecisionCommentResponses];

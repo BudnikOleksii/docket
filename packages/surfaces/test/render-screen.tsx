@@ -43,6 +43,7 @@ export const renderScreen = async ({
       locale={locale}
       messages={{
         ...readMessages(locale, I18N_NAMESPACE.item),
+        ...readMessages(locale, I18N_NAMESPACE.itemAnswer),
         ...readMessages(locale, I18N_NAMESPACE.itemApprove),
         ...readMessages(locale, I18N_NAMESPACE.itemPage),
         ...readMessages(locale, I18N_NAMESPACE.queue),

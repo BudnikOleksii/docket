@@ -6,9 +6,10 @@ import type {
   MergedItemResponseDto,
   StoryReviewDto,
 } from '@docket/core/src/api-contract/types.gen';
+import { prepareAnswerDrafts } from '@docket/features/src/item-answer/lib/answer-drafts';
 
 import { ItemLink } from '../../../test/ItemLink';
-import { neverApprove } from '../../../test/open-item';
+import { neverApprove, neverComment } from '../../../test/open-item';
 import {
   MARKED_PLACE_COUNT,
   PLACE_URL,
@@ -78,10 +79,16 @@ const openMerged = async ({ locale = 'en', ...item }: OpenOptions = {}) => {
       <ItemScreen
         ItemLink={ItemLink}
         QueueLink={({ children }) => <a href="/">{children}</a>}
-        backendApi={{ fetchItem: async () => answer, approveItem: neverApprove }}
+        backendApi={{
+          fetchItem: async () => answer,
+          approveItem: neverApprove,
+          commentOnItem: neverComment,
+        }}
         number="196"
         owner="owner"
         repo="supertool"
+        drafts={prepareAnswerDrafts()}
+        onAnswered={() => undefined}
         onApproved={() => undefined}
       />
     ),

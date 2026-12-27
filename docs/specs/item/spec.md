@@ -983,7 +983,7 @@ The API SHALL return titles, paths and lines of a diff as they are, with one exc
 
 ### Requirement: Page of an open issue
 
-The page `/:owner/:repo/:number` of an open issue SHALL show as its main heading the reason with the words of the card and below it the title of the issue, or only the title when it has no reason. It SHALL also show the repository with the number, the date and time since when it waits, in the time zone of the browser and only when it waits, its open pull request with its title when there is one, and a link to the issue on GitHub. The pull request SHALL be a link to its page in Docket. The title of the browser tab, the way back, the refresh, the width and what the page says about old data SHALL be as on the page of a pull request. The page SHALL only read.
+The page `/:owner/:repo/:number` of an open issue SHALL show as its main heading the reason with the words of the card and below it the title of the issue, or only the title when it has no reason. It SHALL also show the repository with the number, the date and time since when it waits, in the time zone of the browser and only when it waits, its open pull request with its title when there is one, and a link to the issue on GitHub. The pull request SHALL be a link to its page in Docket. The title of the browser tab, the way back, the refresh, the width and what the page says about old data SHALL be as on the page of a pull request. What the owner can do on it is in `decisions`.
 
 #### Scenario: The recorded story on the page
 
@@ -993,7 +993,7 @@ The page `/:owner/:repo/:number` of an open issue SHALL show as its main heading
 - AND the page shows the title "The import screen reads well on a phone", "supertool #230" and "Waits since December 24 at 2:41 PM", and in Ukrainian "Чекає з 24 грудня о 14:41"
 - AND "Pull request #231", in both languages, links to `/owner/supertool/231`, with the title of the pull request next to it
 - AND "Open on GitHub", and "Відкрити на GitHub", links to `https://github.com/owner/supertool/issues/230`
-- AND the title of the tab is "Docket: supertool #230", and there is no form and no button
+- AND the title of the tab is "Docket: supertool #230"
 
 #### Scenario: From the card to the page and back
 

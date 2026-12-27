@@ -5,7 +5,7 @@ import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props
 import { useWaitingTimeText } from '@docket/entities/src/item/ui/use-waiting-time-text';
 import { WaitingCard } from '@docket/entities/src/item/ui/WaitingCard';
 
-import type { FocusedCard } from './use-approval-focus';
+import type { FocusedCard } from './use-decision-focus';
 
 import classes from './WaitingList.module.scss';
 

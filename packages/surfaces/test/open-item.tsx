@@ -2,6 +2,7 @@ import { cleanup, screen } from '@testing-library/react';
 
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { BackendApi, ItemAnswer } from '@docket/core/src/ports/backend-api';
+import { prepareAnswerDrafts } from '@docket/features/src/item-answer/lib/answer-drafts';
 
 import { ItemScreen } from '../src/item/ui/ItemScreen';
 import { ItemLink } from './ItemLink';
@@ -10,6 +11,11 @@ import { renderScreen } from './render-screen';
 /** For a page on which nobody approves. */
 export const neverApprove: BackendApi['approveItem'] = async () => {
   throw new Error('nobody approves here');
+};
+
+/** The same for an answer or a comment. */
+export const neverComment: BackendApi['commentOnItem'] = async () => {
+  throw new Error('nobody comments here');
 };
 
 /** Shows the page of this answer instead of the one that was shown before. */
@@ -21,10 +27,16 @@ export const openItem = async (answer: ItemAnswer, locale: LocaleCode = 'en'): P
       <ItemScreen
         ItemLink={ItemLink}
         QueueLink={({ children }) => <a href="/">{children}</a>}
-        backendApi={{ fetchItem: async () => answer, approveItem: neverApprove }}
+        backendApi={{
+          fetchItem: async () => answer,
+          approveItem: neverApprove,
+          commentOnItem: neverComment,
+        }}
+        drafts={prepareAnswerDrafts()}
         number="230"
         owner="owner"
         repo="supertool"
+        onAnswered={() => undefined}
         onApproved={() => undefined}
       />
     ),

@@ -2,13 +2,16 @@ import { ConsoleLogger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OLD_LABEL, setApprovablePull } from '../helpers/approval';
+import { setStoppedIssue } from '../helpers/comment';
 import { TOKEN, useLiveApp } from '../helpers/live-app';
 import { HEAD } from '../helpers/live-queue';
-import { useWritableGitHub } from '../helpers/local-github';
+import { useDecidableGitHub } from '../helpers/local-github';
 
 const PATH_LIST = ['/api/queue?timeZone=UTC', '/api/health', '/api/unknown'];
 
-const github = useWritableGitHub();
+const TEXT = 'The words of the owner.';
+
+const github = useDecidableGitHub();
 const context = useLiveApp();
 
 const checkIsAdded = (): boolean => github.writeList.some(({ method }) => method === 'POST');
@@ -99,4 +102,30 @@ describe('the token', () => {
     expect(outputList.join('\n')).not.toContain(TOKEN);
     expect(JSON.stringify([answer, decisionList])).not.toContain(TOKEN);
   });
+
+  it.each<{ step: string; checkFails: (method: string) => boolean; code: string }>([
+    { step: 'nothing', checkFails: () => false, code: 'POSTED' },
+    { step: 'the first read', checkFails: () => true, code: 'GITHUB_FAILED' },
+    { step: 'the comment', checkFails: (method) => method === 'POST', code: 'GITHUB_FAILED' },
+    { step: 'the removal', checkFails: (method) => method === 'DELETE', code: 'GITHUB_FAILED' },
+  ])(
+    'is nowhere after an answer that fails at $step, and neither is its text',
+    async ({ checkFails, code }) => {
+      setStoppedIssue(github);
+      github.intercept = ({ method, body = '', headers: { authorization } }) =>
+        checkFails(method)
+          ? { status: 403, body: { message: `Forbidden: ${authorization} ${body}` } }
+          : undefined;
+      const app = await context.start({ gitHubUrl: github.baseUrl, logger: new ConsoleLogger() });
+      const answer = await app.comment({ body: TEXT, resume: true });
+      const decisionList = await context.queryRows('select * from decision');
+      const everything = JSON.stringify([answer, decisionList, outputList]);
+
+      expect(decisionList).toMatchObject([{ kind: 'COMMENT', head_sha: null, result: code }]);
+      expect(everything.includes('owner/demo#6: ACCESS_DENIED, HTTP status 403')).toBe(
+        code === 'GITHUB_FAILED',
+      );
+      expect([TOKEN, TEXT].filter((secret) => everything.includes(secret))).toEqual([]);
+    },
+  );
 });

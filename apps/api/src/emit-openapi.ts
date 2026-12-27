@@ -1,3 +1,5 @@
+import type { NestExpressApplication } from '@nestjs/platform-express';
+
 import { NestFactory } from '@nestjs/core';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,7 +14,7 @@ const OUTPUT_PATH = join(__dirname, '..', 'openapi.json');
 
 // No database is needed: the application never listens, and the pool connects on its first query.
 const emitOpenApi = async (): Promise<void> => {
-  const app = await NestFactory.create(AppModule, { logger: ['error'] });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: ['error'] });
   configureApplication(app);
   writeFileSync(
     OUTPUT_PATH,

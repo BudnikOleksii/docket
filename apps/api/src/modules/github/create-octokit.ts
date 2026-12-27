@@ -1,8 +1,10 @@
 import { isDeepStrictEqual } from 'node:util';
 import { Octokit } from 'octokit';
 
+import type { AnswerTarget } from './answer-target';
 import type { LabelTarget } from './label-target';
 
+import { getCommentListPath } from './answer-target';
 import { getLabelListPath, getLabelPath } from './label-target';
 
 interface CreateOctokitOptions {
@@ -12,6 +14,16 @@ interface CreateOctokitOptions {
 
 interface CreateLabelOctokitOptions extends CreateOctokitOptions {
   target: LabelTarget;
+}
+
+interface CreateAnswerOctokitOptions extends CreateOctokitOptions {
+  target: AnswerTarget;
+}
+
+interface Write {
+  method: string;
+  url: string;
+  body: string | undefined;
 }
 
 const READ_METHOD = 'GET';
@@ -50,19 +62,8 @@ export const createOctokit = (options: CreateOctokitOptions): Octokit => {
   return octokit;
 };
 
-/** Can add one label to one pull request and remove it from there, and nothing else. */
-export const createLabelOctokit = ({ target, ...options }: CreateLabelOctokitOptions): Octokit => {
-  const octokit = startOctokit(options, { redirect: NO_REDIRECT });
-  const { baseUrl } = options;
-  const allowedList = [
-    {
-      method: 'POST',
-      url: `${baseUrl}${getLabelListPath(target)}`,
-      body: JSON.stringify({ labels: [target.labelName] }),
-    },
-    { method: 'DELETE', url: `${baseUrl}${getLabelPath(target)}`, body: undefined },
-  ];
-
+/** Refuses everything that is not exactly one of the writes, before it is sent. */
+const allowOnly = (octokit: Octokit, name: string, allowedList: readonly Write[]): Octokit => {
   octokit.hook.before('request', (requestOptions) => {
     // What is really sent: the whole address and the body, whatever way the request was made.
     const { method, url, body } = octokit.request.endpoint.parse(requestOptions);
@@ -73,9 +74,50 @@ export const createLabelOctokit = ({ target, ...options }: CreateLabelOctokitOpt
       );
 
     if (!isAllowed) {
-      throw new Error(`Not a write of an approval: ${method} is refused`);
+      throw new Error(`Not a write of ${name}: ${method} is refused`);
     }
   });
 
   return octokit;
+};
+
+/** Can add one label to one pull request and remove it from there, and nothing else. */
+export const createLabelOctokit = ({ target, ...options }: CreateLabelOctokitOptions): Octokit => {
+  const { baseUrl } = options;
+
+  return allowOnly(startOctokit(options, { redirect: NO_REDIRECT }), 'an approval', [
+    {
+      method: 'POST',
+      url: `${baseUrl}${getLabelListPath(target)}`,
+      body: JSON.stringify({ labels: [target.labelName] }),
+    },
+    { method: 'DELETE', url: `${baseUrl}${getLabelPath(target)}`, body: undefined },
+  ]);
+};
+
+/** Can post one text as a comment on one item, remove one label from it, and nothing else. */
+export const createAnswerOctokit = ({
+  target,
+  ...options
+}: CreateAnswerOctokitOptions): Octokit => {
+  const { baseUrl } = options;
+  const { body, labelName } = target;
+  const comment = {
+    method: 'POST',
+    url: `${baseUrl}${getCommentListPath(target)}`,
+    body: JSON.stringify({ body }),
+  };
+
+  return allowOnly(startOctokit(options, { redirect: NO_REDIRECT }), 'an answer', [
+    ...(body === null ? [] : [comment]),
+    ...(labelName === null
+      ? []
+      : [
+          {
+            method: 'DELETE',
+            url: `${baseUrl}${getLabelPath({ ...target, labelName })}`,
+            body: undefined,
+          },
+        ]),
+  ]);
 };

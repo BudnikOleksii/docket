@@ -1,3 +1,5 @@
+import type { NestExpressApplication } from '@nestjs/platform-express';
+
 import { NestFactory } from '@nestjs/core';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -23,7 +25,7 @@ const startApp = async (source: 'live' | undefined): Promise<LiveApp> => {
   vi.stubEnv('DOCKET_GITHUB', source);
   vi.stubEnv('DOCKET_GITHUB_TOKEN', TOKEN);
   vi.stubEnv('DOCKET_REPOSITORIES', 'owner/demo');
-  const app = await NestFactory.create(AppModule, { logger: false });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: false });
   configureApplication(app);
   await app.listen(0, '127.0.0.1');
   vi.unstubAllEnvs();

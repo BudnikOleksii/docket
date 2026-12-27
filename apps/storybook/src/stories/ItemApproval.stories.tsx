@@ -4,7 +4,7 @@ import type { ComponentProps, FC, PropsWithChildren } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { expect, fn } from 'storybook/test';
 import { IntlProvider } from 'use-intl';
-import { EN, UK } from 'virtual:item-approve-messages';
+import { EN, UK } from 'virtual:feature-messages';
 
 import { ApprovedMessage } from '@docket/features/src/item-approve/ui/ApprovedMessage';
 import { ItemApproval } from '@docket/features/src/item-approve/ui/ItemApproval';
@@ -19,7 +19,7 @@ const NEW_SHA = '3b279fed0b6ebc22c2717bf536ba5bdfdfe17382';
 const PULL_REQUEST_URL = 'https://github.com/owner/supertool/pull/229';
 const LINE_LIST = [...Array.from({ length: 40 }).keys()].map((index) => `Line ${index}`);
 const HALF = 2;
-const MESSAGES_BY_LOCALE = { en: { itemApprove: EN }, uk: { itemApprove: UK } };
+const MESSAGES_BY_LOCALE = { en: EN, uk: UK };
 
 const REPOSITORY: PullRequest['repository'] = {
   owner: 'owner',

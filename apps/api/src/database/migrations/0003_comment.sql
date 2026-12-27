@@ -1,0 +1,1 @@
+ALTER TABLE "decision" ALTER COLUMN "head_sha" DROP NOT NULL;

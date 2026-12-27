@@ -1,6 +1,8 @@
 import type {
   ApprovalRefusalDto,
   ApprovalResponseDto,
+  CommentRefusalDto,
+  CommentResponseDto,
   DecisionApproveData,
   ItemNotKnownDto,
 } from '@docket/core/src/api-contract/types.gen';
@@ -12,16 +14,16 @@ import { DecisionApiService, ItemApiService, QueueApiService } from './generated
 interface CreateBackendApiOptions {
   baseUrl?: string;
   timeLimitMs?: number;
-  /** An approval is many requests to GitHub, one after the other. */
-  approvalTimeLimitMs?: number;
+  /** A decision is many requests to GitHub, one after the other. */
+  decisionTimeLimitMs?: number;
 }
 
 const DEFAULT_TIME_LIMIT_MS = 10_000;
-const DEFAULT_APPROVAL_TIME_LIMIT_MS = 60_000;
+const DEFAULT_DECISION_TIME_LIMIT_MS = 60_000;
 const WRITING_HEADERS: DecisionApproveData['headers'] = { 'X-Docket-Request': '1' };
 const ITEM_NOT_KNOWN: ItemNotKnownDto['code'] = 'ITEM_NOT_KNOWN';
 // Objects and not lists, so that the compiler misses none.
-const REFUSAL_CODES: Record<ApprovalRefusalDto['code'], true> = {
+const APPROVAL_REFUSAL_CODES: Record<ApprovalRefusalDto['code'], true> = {
   ITEM_NOT_KNOWN: true,
   HEAD_MOVED: true,
   CLOSED: true,
@@ -29,6 +31,19 @@ const REFUSAL_CODES: Record<ApprovalRefusalDto['code'], true> = {
   NOTHING_TO_APPROVE: true,
   APPROVAL_NOT_VALID: true,
   GITHUB_FAILED: true,
+};
+const COMMENT_REFUSAL_CODES: Record<CommentRefusalDto['code'], true> = {
+  ITEM_NOT_KNOWN: true,
+  CLOSED: true,
+  NOT_AN_ISSUE: true,
+  NOT_ANSWERED: true,
+  COMMENT_NOT_VALID: true,
+  GITHUB_FAILED: true,
+};
+const COMMENT_STATES: Record<CommentRefusalDto['commentState'], true> = {
+  POSTED: true,
+  NOT_POSTED: true,
+  NOT_KNOWN: true,
 };
 const LABEL_STATES: Record<ApprovalRefusalDto['labelState'], true> = {
   SET: true,
@@ -54,7 +69,17 @@ const checkIsApprovalRefusal = (error: unknown): error is ApprovalRefusalDto =>
   typeof error === 'object' &&
   error !== null &&
   'code' in error &&
-  checkHasKey(REFUSAL_CODES, error.code) &&
+  checkHasKey(APPROVAL_REFUSAL_CODES, error.code) &&
+  'labelState' in error &&
+  checkHasKey(LABEL_STATES, error.labelState);
+
+const checkIsCommentRefusal = (error: unknown): error is CommentRefusalDto =>
+  typeof error === 'object' &&
+  error !== null &&
+  'code' in error &&
+  checkHasKey(COMMENT_REFUSAL_CODES, error.code) &&
+  'commentState' in error &&
+  checkHasKey(COMMENT_STATES, error.commentState) &&
   'labelState' in error &&
   checkHasKey(LABEL_STATES, error.labelState);
 
@@ -64,10 +89,16 @@ const checkIsConfirmation = (answer: unknown): answer is ApprovalResponseDto =>
   'headSha' in answer &&
   typeof answer.headSha === 'string';
 
+const checkIsPosted = (answer: unknown): answer is CommentResponseDto =>
+  typeof answer === 'object' &&
+  answer !== null &&
+  'isResumed' in answer &&
+  typeof answer.isResumed === 'boolean';
+
 export const createBackendApi = ({
   baseUrl = '',
   timeLimitMs = DEFAULT_TIME_LIMIT_MS,
-  approvalTimeLimitMs = DEFAULT_APPROVAL_TIME_LIMIT_MS,
+  decisionTimeLimitMs = DEFAULT_DECISION_TIME_LIMIT_MS,
 }: CreateBackendApiOptions = {}): BackendApi => {
   const client = createClient(createConfig({ baseUrl }));
 
@@ -107,7 +138,7 @@ export const createBackendApi = ({
           path,
           body: { headSha },
           headers: WRITING_HEADERS,
-          signal: prepareLimitedSignal(approvalTimeLimitMs),
+          signal: prepareLimitedSignal(decisionTimeLimitMs),
           throwOnError: true,
         });
 
@@ -118,6 +149,30 @@ export const createBackendApi = ({
         return data;
       } catch (error) {
         if (checkIsApprovalRefusal(error)) {
+          return error;
+        }
+
+        throw error;
+      }
+    },
+    commentOnItem: async ({ body, resume, ...path }) => {
+      try {
+        const { data } = await DecisionApiService.decisionComment({
+          client,
+          path,
+          body: { body, resume },
+          headers: WRITING_HEADERS,
+          signal: prepareLimitedSignal(decisionTimeLimitMs),
+          throwOnError: true,
+        });
+
+        if (!checkIsPosted(data)) {
+          throw new TypeError('The answer to the comment cannot be read');
+        }
+
+        return data;
+      } catch (error) {
+        if (checkIsCommentRefusal(error)) {
           return error;
         }
 

@@ -6,9 +6,9 @@ import { ITEM_STATE } from '@docket/config/src/item/item-state';
 import { WAITING_REASON_CODE } from '@docket/config/src/queue/waiting-reason-code';
 import type { ItemResponseDto } from '@docket/core/src/api-contract/types.gen';
 import type { BackendApi, ItemAnswer } from '@docket/core/src/ports/backend-api';
+import type { NextFocus } from '@docket/entities/src/item/api/leave-queue';
 import type { ItemAddress } from '@docket/entities/src/item/api/prepare-item-query';
 
-import type { NextFocus } from '../api/prepare-approve-mutation';
 import type { ApproveState } from '../lib/get-approve-state';
 import type { Failure } from './use-attempts';
 

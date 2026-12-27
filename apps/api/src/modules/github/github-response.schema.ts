@@ -52,6 +52,9 @@ export const issueSchema = z.object({
   pull_request: z.object({}).optional(),
 });
 
+/** Not a part of what is stored either. */
+export const singleIssueSchema = issueSchema.extend({ state: z.enum(['open', 'closed']) });
+
 export const issueListSchema = z.array(issueSchema);
 
 const fileSchema = z.object({
@@ -74,14 +77,14 @@ export const openFileListSchema = z.array(
   }),
 );
 
-export const commentListSchema = z.array(
-  z.object({
-    id: z.number(),
-    user: userSchema,
-    created_at: z.string(),
-    body: z.string(),
-  }),
-);
+export const commentSchema = z.object({
+  id: z.number(),
+  user: userSchema,
+  created_at: z.string(),
+  body: z.string(),
+});
+
+export const commentListSchema = z.array(commentSchema);
 
 const eventSchema = z.object({
   event: z.string(),
@@ -110,11 +113,13 @@ export const afkConfigSchema = z.object({
 
 export type Pull = z.infer<typeof pullSchema>;
 export type FileList = z.infer<typeof fileListSchema>;
+export type Comment = z.infer<typeof commentSchema>;
 export type CommentList = z.infer<typeof commentListSchema>;
 export type OpenPull = z.infer<typeof openPullSchema>;
 export type SinglePull = z.infer<typeof singlePullSchema>;
 export type OpenFileList = z.infer<typeof openFileListSchema>;
 export type Issue = z.infer<typeof issueSchema>;
+export type SingleIssue = z.infer<typeof singleIssueSchema>;
 export type EventList = z.infer<typeof eventListSchema>;
 export type ActivityList = z.infer<typeof activityListSchema>;
 export type AfkConfig = z.infer<typeof afkConfigSchema>;

@@ -1,3 +1,4 @@
+import type { CommentState } from '@docket/config/src/decision/comment-state';
 import type { LabelState } from '@docket/config/src/decision/label-state';
 import type { RepositoryFailureCode } from '@docket/config/src/repository/repository-failure-code';
 
@@ -100,7 +101,7 @@ export interface FetchRepositoryOptions {
   mergedSince: Date;
 }
 
-export interface PullRequestKey {
+export interface ItemKey {
   owner: string;
   name: string;
   number: number;
@@ -135,6 +136,42 @@ export interface PullRequestChange {
   store: () => Promise<void>;
 }
 
+export interface AnswerRequest {
+  /** The exact text of the comment; null when only the label goes. */
+  body: string | null;
+  isResuming: boolean;
+}
+
+interface ItemHead {
+  isPullRequest: boolean;
+  isOpen: boolean;
+}
+
+interface ItemReading {
+  item: OpenIssue;
+  rules: RepositoryRules;
+}
+
+/** One issue or pull request during one answer. A method that asks GitHub throws a `GitHubError`. */
+export interface ItemAnswer {
+  /** As Docket is told to read it, whatever the case in the address was. */
+  readonly repository: { owner: string; name: string };
+  /** What this answer did with its comment. */
+  readonly commentState: CommentState;
+  /** The state of `needs human` after the last request. */
+  readonly labelState: LabelState;
+  /** Always asks GitHub. Gives nothing when there is no item with the number. */
+  readHead: () => Promise<ItemHead | undefined>;
+  /** Everything the rules need, as it is before the answer. */
+  read: () => Promise<ItemReading>;
+  /** Gives who wrote it for GitHub. */
+  postComment: () => Promise<{ authorLogin: string | null }>;
+  /** A label that is gone already is no failure. */
+  removeNeedsHuman: () => Promise<void>;
+  /** Keeps the reading for the queue, with what the answer changed. */
+  store: () => Promise<void>;
+}
+
 export interface GitHubGateway {
   getNow: () => Date;
   /** The merges since `mergedSince` and everything that is open, from one reading. */
@@ -146,7 +183,13 @@ export interface GitHubGateway {
    * one after the other.
    */
   changePullRequest: <T>(
-    key: PullRequestKey,
+    key: ItemKey,
     change: (pullRequest: PullRequestChange) => Promise<T>,
+  ) => Promise<T | undefined>;
+  /** The same for an answer, which also waits for an approval of the same pull request. */
+  answerItem: <T>(
+    key: ItemKey,
+    request: AnswerRequest,
+    answer: (item: ItemAnswer) => Promise<T>,
   ) => Promise<T | undefined>;
 }

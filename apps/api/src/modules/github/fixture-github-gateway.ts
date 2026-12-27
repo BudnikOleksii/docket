@@ -4,16 +4,19 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 
-import type { ChangedLabels } from './fixture-pull-request-change';
 import type {
+  AnswerRequest,
   FetchRepositoryOptions,
   GitHubGateway,
+  ItemAnswer,
+  ItemKey,
+  OpenIssue,
   PullRequestChange,
-  PullRequestKey,
   RepositoryItems,
 } from './github-gateway';
 
 import { checkIsSameRepository } from './check-is-same-repository';
+import { FixtureItemAnswer } from './fixture-item-answer';
 import { FixturePullRequestChange } from './fixture-pull-request-change';
 import {
   activityListSchema,
@@ -34,6 +37,9 @@ type RecordedItems = Pick<
   'openIssueList' | 'openPullRequestList' | 'pullRequestList'
 >;
 
+/** What approvals and answers change. */
+type ItemChange = Partial<Pick<OpenIssue, 'commentList' | 'labelEventList' | 'labelNameList'>>;
+
 const REPOSITORY = { owner: 'owner', name: 'supertool' };
 // That day the scripts of afk held it; the key `project.branchPrefix` came later.
 const BRANCH_PREFIX = 'TOOLS-';
@@ -42,6 +48,7 @@ const REPOSITORY_DIRECTORY = join(__dirname, '../../../fixtures/github', REPOSIT
 const ITEMS_DIRECTORY = join(REPOSITORY_DIRECTORY, 'items');
 const LONG_AGO = new Date(0);
 const PULL_FILE_NAME = 'pull.json';
+const ISSUE_FILE_NAME = 'issue.json';
 const OPEN_STATE = 'open';
 const NO_ITEMS: RecordedItems = { pullRequestList: [], openPullRequestList: [], openIssueList: [] };
 
@@ -97,9 +104,31 @@ const readRecordedHead = async (number: number) => {
   };
 };
 
+const readRecordedItem = async (number: number) => {
+  const head = await readRecordedHead(number);
+
+  if (head !== undefined) {
+    return { isPullRequest: true, isOpen: head.isOpen, labelNameList: head.labelNameList };
+  }
+
+  const path = join(ITEMS_DIRECTORY, `${number}`, ISSUE_FILE_NAME);
+
+  if (!existsSync(path)) {
+    return undefined;
+  }
+
+  const { state, labels } = await readJson(path, recordedIssueSchema);
+
+  return {
+    isPullRequest: false,
+    isOpen: state === OPEN_STATE,
+    labelNameList: labels.map(({ name }) => name),
+  };
+};
+
 const readIssue = async (directory: string): Promise<RecordedItems> => {
   const [issue, commentList, eventList] = await Promise.all([
-    readJson(join(directory, 'issue.json'), recordedIssueSchema),
+    readJson(join(directory, ISSUE_FILE_NAME), recordedIssueSchema),
     readJson(join(directory, 'comments.json'), commentListSchema),
     readJson(join(directory, 'events.json'), eventListSchema),
   ]);
@@ -119,8 +148,8 @@ const readItem = async (itemName: string, mergedSince: Date): Promise<RecordedIt
 
 @Injectable()
 export class FixtureGitHubGateway implements GitHubGateway {
-  /** By the number of the pull request; gone after a restart. */
-  private readonly changedLabelsByNumber = new Map<number, ChangedLabels>();
+  /** By the number of the item; gone after a restart. */
+  private readonly changeByNumber = new Map<number, ItemChange>();
 
   private readonly changeQueue = new TaskQueue();
 
@@ -140,7 +169,7 @@ export class FixtureGitHubGateway implements GitHubGateway {
   }
 
   async changePullRequest<T>(
-    { number, ...key }: PullRequestKey,
+    { number, ...key }: ItemKey,
     change: (pullRequest: PullRequestChange) => Promise<T>,
   ): Promise<T | undefined> {
     if (!checkIsSameRepository(key, REPOSITORY)) {
@@ -156,11 +185,41 @@ export class FixtureGitHubGateway implements GitHubGateway {
           readItems: async () => this.readRepository(LONG_AGO),
           readRecordedHead: async () => readRecordedHead(number),
           saveLabels: (labels) => {
-            this.changedLabelsByNumber.set(number, labels);
+            this.saveChange(number, labels);
           },
         }),
       ),
     );
+  }
+
+  async answerItem<T>(
+    { number, ...key }: ItemKey,
+    request: AnswerRequest,
+    answer: (item: ItemAnswer) => Promise<T>,
+  ): Promise<T | undefined> {
+    if (!checkIsSameRepository(key, REPOSITORY)) {
+      return undefined;
+    }
+
+    return this.changeQueue.run(`${number}`, async () =>
+      answer(
+        new FixtureItemAnswer({
+          repository: REPOSITORY,
+          number,
+          body: request.body,
+          now: this.getNow(),
+          readItems: async () => this.readRepository(LONG_AGO),
+          readRecordedItem: async () => readRecordedItem(number),
+          saveChange: (change) => {
+            this.saveChange(number, change);
+          },
+        }),
+      ),
+    );
+  }
+
+  private saveChange(number: number, change: ItemChange): void {
+    this.changeByNumber.set(number, { ...this.changeByNumber.get(number), ...change });
   }
 
   private async readRepository(mergedSince: Date): Promise<RepositoryItems> {
@@ -180,9 +239,11 @@ export class FixtureGitHubGateway implements GitHubGateway {
       openPullRequestList: itemsList
         .flatMap(({ openPullRequestList }) => openPullRequestList)
         .map((pullRequest) =>
-          Object.assign(pullRequest, this.changedLabelsByNumber.get(pullRequest.number)),
+          Object.assign(pullRequest, this.changeByNumber.get(pullRequest.number)),
         ),
-      openIssueList: itemsList.flatMap(({ openIssueList }) => openIssueList),
+      openIssueList: itemsList
+        .flatMap(({ openIssueList }) => openIssueList)
+        .map((issue) => Object.assign(issue, this.changeByNumber.get(issue.number))),
     };
   }
 }

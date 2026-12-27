@@ -8,6 +8,8 @@ import { LiveGitHubGateway } from './live-github-gateway';
 
 const KEY = { owner: 'owner', name: 'demo', number: 5 };
 
+const REQUEST = { body: 'Yes.', isResuming: true };
+
 const CHANGE_MS = 20;
 
 const createGateway = (): LiveGitHubGateway =>
@@ -33,9 +35,36 @@ describe('LiveGitHubGateway', () => {
     expect(stepList).toEqual(['the change ends', 'the shutdown goes on']);
   });
 
+  it('runs an answer after an approval of the same item, and the shutdown waits for both', async () => {
+    const gateway = createGateway();
+    const stepList: string[] = [];
+    const approval = gateway.changePullRequest(KEY, async () => {
+      await wait(CHANGE_MS);
+      stepList.push('the approval ends');
+    });
+    const answer = gateway.answerItem(KEY, REQUEST, async () => {
+      stepList.push('the answer begins');
+      await wait(CHANGE_MS);
+      stepList.push('the answer ends');
+    });
+    await gateway.beforeApplicationShutdown();
+    stepList.push('the shutdown goes on');
+    await Promise.all([approval, answer]);
+
+    expect(stepList).toEqual([
+      'the approval ends',
+      'the answer begins',
+      'the answer ends',
+      'the shutdown goes on',
+    ]);
+  });
+
   it('changes nothing in a repository that it does not read', async () => {
     expect(
       await createGateway().changePullRequest({ ...KEY, name: 'other' }, async () => 'changed'),
+    ).toBeUndefined();
+    expect(
+      await createGateway().answerItem({ ...KEY, name: 'other' }, REQUEST, async () => 'answered'),
     ).toBeUndefined();
   });
 });
