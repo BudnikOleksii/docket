@@ -295,3 +295,65 @@ export const ReferencesLight: Story = {
 };
 
 export const ReferencesDark: Story = { ...ReferencesLight, globals: { theme: 'dark' } };
+
+const CODE_WORDS_START = 'ts  title="a"';
+const CODE_WORDS_GAP = 4;
+
+const checkWrapsInside = async (container: HTMLElement): Promise<void> => {
+  const { right } = container.getBoundingClientRect();
+  const longPartList = [
+    `(A title of ${LONG_TEXT})`,
+    `title="a" ${LONG_TEXT}`,
+    `green | ${LONG_TEXT}`,
+  ];
+
+  await expect(container.scrollWidth).toBeLessThanOrEqual(CONTAINER_WIDTH);
+  await expect(
+    longPartList.filter((part) => getTextRectangle(container, part).right > right),
+  ).toEqual([]);
+};
+
+const checkLooksLikeCode = async (words: HTMLElement): Promise<void> => {
+  const { fontFamily, fontSize } = getComputedStyle(words);
+
+  await expect(fontFamily).toContain('IBM Plex Mono');
+  await expect(fontSize).toBe('13px');
+  await expect(getTextRectangle(words, 'ts  ').width).toBeGreaterThan(
+    getTextRectangle(words, 'ts ').width,
+  );
+};
+
+export const LeftOutPartsLight: Story = {
+  args: {
+    text: [
+      `See [the story](https://a.example/x "A title of ${LONG_TEXT}").`,
+      '',
+      `\`\`\`${CODE_WORDS_START} ${LONG_TEXT}`,
+      LONG_LINE,
+      '```',
+      '',
+      '| Gate | Result |',
+      '|---|---|',
+      '| `lint` | **green** |',
+      `| \`test\` | green | ${LONG_TEXT} |`,
+    ].join('\n'),
+  },
+  decorators: narrowDecoratorList,
+  globals: { theme: 'light' },
+  play: async ({ canvas }) => {
+    const container = canvas.getByTestId('narrow');
+    const words = canvas.getByText(/^ts {2}title/u, { normalizer: String });
+
+    await checkWrapsInside(container);
+    await checkLooksLikeCode(words);
+    await expect(container.querySelector('pre')?.getBoundingClientRect().top).toBeCloseTo(
+      words.getBoundingClientRect().bottom + CODE_WORDS_GAP,
+    );
+    await expect(canvas.queryByRole('table')).toBeNull();
+    await expect(getTextRectangle(container, '| Gate').bottom).toBeLessThanOrEqual(
+      getTextRectangle(container, '| `lint`').top,
+    );
+  },
+};
+
+export const LeftOutPartsDark: Story = { ...LeftOutPartsLight, globals: { theme: 'dark' } };

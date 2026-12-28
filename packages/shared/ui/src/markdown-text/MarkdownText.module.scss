@@ -106,6 +106,15 @@
   white-space: pre-wrap;
 }
 
+.text .codeWords {
+  font: var(--type-code);
+  white-space: pre-wrap;
+
+  + pre {
+    margin-block-start: var(--space-4);
+  }
+}
+
 .text ul > .task {
   list-style: none;
 }
