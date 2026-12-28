@@ -1301,6 +1301,7 @@ When a row that has the focus leaves its place in the queue, the focus SHALL go 
 - GIVEN a day whose only pull request is a row without questions, which Docket has stopped keeping since the queue was loaded
 - WHEN the user presses "Seen" of it, the API answers `ITEM_NOT_KNOWN`, and the new answer does not have the day
 - THEN the heading "Merged without you" has the focus, whether the queue has other days or none
+- AND the heading is in view below the top bar, also when it was above the window before
 
 #### Scenario: The row that came back
 

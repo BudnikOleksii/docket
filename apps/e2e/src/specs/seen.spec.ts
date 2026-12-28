@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 
 import { MERGED_PATH } from '../constants/item-page';
-import { RECORDED_NOW, RECORDED_TIME_ZONE } from '../constants/queue-page';
+import { QUEUE_API_PATTERN, RECORDED_NOW, RECORDED_TIME_ZONE } from '../constants/queue-page';
 import { test } from '../fixtures/own-api';
 
 const ROW_PATH = '/owner/supertool/131';
@@ -18,6 +18,8 @@ const HALF = 2;
 const NO_DELAY = 0;
 const NOTHING = 0;
 const TOP_BAR_ROOM = 100;
+const PLACE_BELOW_TOP_BAR = 64;
+const NOT_FOUND = 404;
 const PLACE_PRECISION = 1;
 
 /** Notes each request that marks. */
@@ -50,6 +52,7 @@ const getQuietLine = (page: Page, day: string): Locator =>
 const TODAY = 'Today, December 24';
 const YESTERDAY = 'Yesterday, December 23';
 const OLD_DAY = 'December 22';
+const OLD_DATE = '2026-12-22';
 
 const tabTo = async (page: Page, target: Locator): Promise<void> => {
   await expect(async () => {
@@ -119,6 +122,19 @@ const openLowQueue = async (page: Page): Promise<Locator> => {
   await expect.poll(async () => getTop(heading)).toBeCloseTo(TOP_BAR_ROOM, PLACE_PRECISION);
 
   return heading;
+};
+
+/** Docket has stopped keeping the pull requests of the old day since the queue was loaded. */
+const openQueueThatLosesOldDay = async (page: Page): Promise<void> => {
+  const [response] = await Promise.all([page.waitForResponse(QUEUE_API_PATTERN), page.goto('/')]);
+  const queue = (await response.json()) as { dayList: { date: string }[] };
+  const dayList = queue.dayList.filter(({ date }) => date !== OLD_DATE);
+  await page.route(QUEUE_API_PATTERN, async (route) => {
+    await route.fulfill({ json: { ...queue, dayList } });
+  });
+  await page.route(MARK_PATTERN, async (route) => {
+    await route.fulfill({ status: NOT_FOUND, json: { code: 'ITEM_NOT_KNOWN', repository: null } });
+  });
 };
 
 test.use({ locale: 'en-US', timezoneId: RECORDED_TIME_ZONE });
@@ -280,6 +296,22 @@ test('does not move what stands above the row in a low window', async ({ page })
 
   await getButton(page, 'Bring back: #226').click();
   await expectInView(getTitle(page, '#226'));
+});
+
+test('shows the heading below the top bar when nothing of a lower day is left', async ({
+  page,
+}) => {
+  await page.setViewportSize(LOW_WINDOW);
+  await openQueueThatLosesOldDay(page);
+  const heading = page.getByRole('heading', { name: 'Merged without you' });
+  const button = getButton(page, 'Seen: #131');
+  await button.scrollIntoViewIfNeeded();
+  expect(await getTop(heading)).toBeLessThan(NOTHING);
+
+  await button.click();
+  await expect(getDay(page, OLD_DAY)).toHaveCount(NOTHING);
+  await expectInView(heading);
+  expect(await getTop(heading)).toBeCloseTo(PLACE_BELOW_TOP_BAR, PLACE_PRECISION);
 });
 
 test('takes a tick back when the API does not answer', async ({ page }) => {
