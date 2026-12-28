@@ -19,7 +19,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-28 | D13b (#84) | The spec review reached its limit: the second click of a double click on "Seen" can hit "Bring back" and take the mark away. The owner answered that the second click does nothing. | owner; an orchestrator session proposed the text and restarted the runner | product decision | 4, all waiting | Nothing |
 | 2026-12-28 | D13b (#84) | The spec review reached its limit again: the second click can also open or close the quiet line. The session set `.afk/STOP`. The owner narrowed the rule: the second click must not mark a row or bring one back, and anything else may react. | the same | product decision; the text of the row above was too wide | 4, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81), in D13 (#33), in D19 (#72), in D14 (#34) and in D14b (#89).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81), in D13 (#33), in D19 (#72), in D14 (#34), in D14b (#89) and in D15 (#35).
 
 ## Trial story
 
@@ -907,6 +907,48 @@ Candidates for a story:
 - What a role started on a port has to stop before the worktree goes away. `pnpm servers:stop` knows only 4000, 4001 and 4006. This one belongs to supertool first.
 
 The median cost of the team lead over the twenty-four stories D1 to D9c, D10 to D14b and D17 to D20 is 11.43 USD, with the review 13.31. The median of its ticks is 33.8 minutes.
+
+## Story D15
+
+#35, the API keeps the list of repositories. Merged by the runner in #98 on 2026-12-28. The page is D15b (#90), adding and removing on it is D15c (#91).
+
+| What | D15 (#35) |
+|---|---|
+| Cost of the team lead, USD | 15.48 |
+| Cost of the code reviewer, USD | 4.03 |
+| Cost together, USD | 19.51 |
+| Minutes from the claim to the merge | 185, about 116 of them waiting for the owner |
+| Minutes of model ticks, team lead | 55.2 |
+| Rounds: spec review / local review / code review / fix | 2 / 1 / 2 / 1 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D15 (#35) | 0.16 | 2.99 | 3.18 | 6.12 | 1.65 | 0.24 | 1.14 |
+
+Counted separately: the owner set `approved` for the risky paths. The session then ended the runners with `.afk/STOP` and started them again, so that nobody waited for their pause. Before the start it stopped the four APIs that D14b had left, with the consent of the owner.
+
+It has 81 files and 3,189 new lines of code and tests, counted as for D6; 1,774 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| role | The spec review found a deadlock before a line of code was written: with the list in the database, two requests for an issue from the same question could wait for each other for ever, and hold up approvals and answers of the same pull request. It read this from the code of D14. |
+| role | The code reviewer found what the local review had passed: nothing tested that the real start calls the import of `DOCKET_REPOSITORIES`. Without that line the queue would be empty after the update, with every test green. The implementer had named the gap in its report. The fix and the second review cost 3.06 USD. |
+| script | After the fix the code reviewer was in a pause and began six minutes later. |
+| environment | The runner of supertool worked on a story at the same time, under the same compose project name `afk-team-lead-1`. The role saw it and did not run `docker compose down`. |
+
+Not proven: the redirect after a rename was tested only against the local GitHub. Nobody looked whether `apps/api/.env.example` still calls `DOCKET_REPOSITORIES` required, because agents do not read it.
+
+Candidates for a story:
+
+- A repository of the list that is renamed on GitHub is still read, but an approval or a comment from Docket fails, because writes refuse redirects.
+- When GitHub does not answer for a repository that is only stored, adding another one is refused, and the message names only the new one.
+- The compose project name `afk-<agent-id>` is the same in Docket and supertool. This one belongs to supertool first.
+- `pnpm generate:client` needs `DATABASE_URL` in a worktree without an environment file. D14 found it too.
+
+The median cost of the team lead over the twenty-five stories D1 to D9c, D10 to D15 and D17 to D20 is 11.75 USD, with the review 13.38. The median of its ticks is 34.3 minutes.
 
 ## Carried over with changes
 
