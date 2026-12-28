@@ -19,7 +19,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-28 | D13b (#84) | The spec review reached its limit: the second click of a double click on "Seen" can hit "Bring back" and take the mark away. The owner answered that the second click does nothing. | owner; an orchestrator session proposed the text and restarted the runner | product decision | 4, all waiting | Nothing |
 | 2026-12-28 | D13b (#84) | The spec review reached its limit again: the second click can also open or close the quiet line. The session set `.afk/STOP`. The owner narrowed the rule: the second click must not mark a row or bring one back, and anything else may react. | the same | product decision; the text of the row above was too wide | 4, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81), in D13 (#33) and in D19 (#72).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81), in D13 (#33), in D19 (#72) and in D14 (#34).
 
 ## Trial story
 
@@ -824,6 +824,43 @@ What it showed:
 Not proven: 10 of the 16 captures of the visual QA had only measurements and nobody looked at them. They were not compared with the mockups.
 
 The median cost of the team lead over the twenty-two stories D1 to D9c, D10 to D13b and D17 to D20 is 10.61 USD, with the review 12.89. The median of its ticks is 32.8 minutes.
+
+## Story D14
+
+#34, the API creates a GitHub issue from a question. Merged by the runner in #94 on 2026-12-28. The dialog on the page is D14b (#89).
+
+| What | D14 (#34) |
+|---|---|
+| Cost of the team lead, USD | 11.12 |
+| Cost of the code reviewer, USD | 2.13 |
+| Cost together, USD | 13.24 |
+| Minutes from the claim to the merge | 39, about 2 of them waiting for the owner |
+| Minutes of model ticks, team lead | 33.3 |
+| Rounds: spec review / local review / code review / fix | 1 / 1 / 1 / 0 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D14 (#34) | 0.16 | 2.20 | 1.35 | 5.48 | 1.68 | 0.24 | 0 |
+
+Counted separately: the session split the story while D19 ran, and the owner agreed to the text before the start. The owner set `approved` for the risky paths.
+
+It has 93 files and 3,091 new lines of code and tests, counted as for D6; 2,035 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| story | Like D13, an API half after a split: each review passed in its first round and nobody had to ask the owner. The case that could have stopped it was in the text: the number of an issue stays when the row is brought back. The spec then chose a table of its own instead of a column in `seen_mark`, because bringing a row back deletes the marks. |
+| role | The three nits of the spec review did not reach the implementer. The one about behaviour, what a waiting request gets when the first one fails, is in the code and has a test all the same. A nit is only in a comment on the issue, and nobody has to answer it. |
+| role | The three new integration specs were written after the code, not before it. The implementer said so and showed with four deliberate defects that they fail. |
+| environment | One run of `pnpm test` failed because PostgreSQL containers timed out while they were binding ports; the next run passed. The runners of supertool were idle on the same machine. |
+
+Not proven: whether a real token may create an issue. `docs/architecture.md` has it under "Not verified". The limit of 256 characters for a title is not in the documentation of GitHub.
+
+Candidates for a story, both small: the comment in `change-reader.ts` does not name the creation of an issue; `pnpm generate:client` needs `DATABASE_URL` in a worktree without an environment file.
+
+The median cost of the team lead over the twenty-three stories D1 to D9c, D10 to D14 and D17 to D20 is 11.12 USD, with the review 13.24. The median of its ticks is 33.3 minutes.
 
 ## Carried over with changes
 
