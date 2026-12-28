@@ -356,7 +356,7 @@ The answer of `GET /api/queue` SHALL name every repository that Docket reads, wi
 
 ### Requirement: Reading GitHub on demand
 
-In live mode the API SHALL ask GitHub about a repository only when the queue or an item of that repository is requested and the data of that repository is older than one minute. A request for an item SHALL read and wait for the repository of that item only, and it SHALL be the same reading as the one for the queue. Requests at the same time SHALL share one reading. An answer SHALL wait for a running reading at most 8 seconds; after that it SHALL be built from the stored data while the reading goes on. The data SHALL survive a restart of the API. An approval is the one other request that asks GitHub: it reads the one pull request it is about, whatever the age of the data (`decisions`).
+In live mode the API SHALL ask GitHub about a repository only when the queue or an item of that repository is requested and the data of that repository is older than one minute. A request for an item SHALL read and wait for the repository of that item only, and it SHALL be the same reading as the one for the queue. Requests at the same time SHALL share one reading. An answer SHALL wait for a running reading at most 8 seconds; after that it SHALL be built from the stored data while the reading goes on. The data SHALL survive a restart of the API. Two other kinds of requests ask GitHub, whatever the age of the data: a decision, about its one item (`decisions`), and the adding of a repository (`repositories`). The first reading of a repository whose identity on GitHub is not known yet SHALL also ask for that.
 
 #### Scenario: First request
 

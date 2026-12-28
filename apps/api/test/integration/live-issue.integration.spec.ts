@@ -214,28 +214,6 @@ const holdFirstLookup = (): Promise<unknown> => {
   return isLookedUp;
 };
 
-describe('a second request while the list of repositories is slow for the first one', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('does not overtake it: both end, and there is one issue', async () => {
-    const app = await startWithRows();
-    const isLookedUp = holdFirstLookup();
-    const first = app.createIssue();
-    await isLookedUp;
-    const answerList = await Promise.all([first, app.createIssue()]);
-
-    expect(github.writeList).toHaveLength(1);
-    expect(answerList).toMatchObject([
-      { status: OK, answer: { issueNumber: FIRST_NUMBER } },
-      { status: CONFLICT, answer: { code: 'ISSUE_EXISTS', issueNumber: FIRST_NUMBER } },
-    ]);
-
-    await app.close();
-  });
-});
-
 describe('the title and the text', () => {
   it.each([
     { name: 'an empty title', fields: { title: '' } },
@@ -301,5 +279,28 @@ describe('the record of the attempts', () => {
     const stored = JSON.stringify(await readTables());
 
     expect([TITLE.trim(), 'Broken'].filter((text) => stored.includes(text))).toEqual([]);
+  });
+});
+
+// The last one of the file: when it fails, the application cannot be closed.
+describe('a second request while the list of repositories is slow for the first one', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('does not overtake it: both end, and there is one issue', async () => {
+    const app = await startWithRows();
+    const isLookedUp = holdFirstLookup();
+    const first = app.createIssue();
+    await isLookedUp;
+    const answerList = await Promise.all([first, app.createIssue()]);
+
+    expect(github.writeList).toHaveLength(1);
+    expect(answerList).toMatchObject([
+      { status: OK, answer: { issueNumber: FIRST_NUMBER } },
+      { status: CONFLICT, answer: { code: 'ISSUE_EXISTS', issueNumber: FIRST_NUMBER } },
+    ]);
+
+    await app.close();
   });
 });

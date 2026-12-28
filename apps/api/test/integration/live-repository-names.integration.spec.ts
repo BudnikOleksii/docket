@@ -7,6 +7,7 @@ import { formatTime, preparePull, setTime, useLiveQueue } from '../helpers/live-
 
 const OK = 200;
 const CONFLICT = 409;
+const OLD_PATH = '/repos/owner/old';
 const NEW_PATH = '/repos/owner/new';
 const OTHER_PATH = '/repos/owner/other';
 
@@ -154,16 +155,21 @@ describe('the identity of a repository', () => {
   });
 });
 
-/** Holds the first direct request for `owner/new`, so `owner/old` is read completely before it. */
+/**
+ * Holds the request for `owner/new`, so `owner/old` is read completely before it. The redirect of
+ * `owner/old` leads to the same address, so it has to come after the held request.
+ */
 const holdFirstIdentity = (): (() => void) => {
   const signals = new EventEmitter();
+  const isReached = once(signals, 'reached');
   const isReleased = once(signals, 'released');
   github.intercept = ({ path }) => {
     if (path !== NEW_PATH) {
-      return undefined;
+      return path === OLD_PATH ? { until: isReached } : undefined;
     }
 
     github.intercept = () => undefined;
+    signals.emit('reached');
 
     return { until: isReleased };
   };
