@@ -150,3 +150,50 @@ describe('the issues of SeenRepository', () => {
     expect(await repository.findIssueList(MARK)).toHaveLength(BOTH);
   });
 });
+
+describe('a repository with another name', () => {
+  const RENAMED = { owner: 'Stranger', name: 'Renamed' };
+  const MOVED = { owner: 'stranger', name: 'renamed' };
+
+  it('has the marks and the numbers of its old name, also after a second move', async () => {
+    const repository = createRepository();
+    const untouched = { ...MARK, name: 'second' };
+    await repository.addIssue({ ...MARK, issueNumber: 12 }, EARLIER);
+    await repository.add({ ...MARK, number: 6, itemKey: 'a' }, LATER);
+    await repository.add(untouched, EARLIER);
+    await repository.move(OTHER_CASE, RENAMED);
+    await repository.move(OTHER_CASE, RENAMED);
+
+    expect(await context.queryRows('select * from seen_mark order by number, name')).toEqual([
+      { ...MOVED, number: 5, item_key: 'row', marked_at: EARLIER },
+      { ...DEMO, name: 'second', number: 5, item_key: 'row', marked_at: EARLIER },
+      { ...MOVED, number: 6, item_key: 'a', marked_at: LATER },
+    ]);
+    expect(await context.queryRows('select * from created_issue')).toEqual([
+      { ...MOVED, number: 5, item_key: 'row', issue_number: 12, created_at: EARLIER },
+    ]);
+  });
+
+  it('keeps what it has already', async () => {
+    const repository = createRepository();
+    await repository.addIssue({ ...MARK, issueNumber: 12 }, EARLIER);
+    await repository.addIssue({ ...MARK, ...RENAMED, issueNumber: 13 }, LATER);
+    await repository.move(DEMO, RENAMED);
+
+    expect(await context.queryRows('select owner, marked_at from seen_mark')).toEqual([
+      { owner: 'stranger', marked_at: LATER },
+    ]);
+    expect(await context.queryRows('select owner, issue_number from created_issue')).toEqual([
+      { owner: 'stranger', issue_number: 13 },
+    ]);
+  });
+
+  it('keeps everything when only the letter case is another', async () => {
+    const repository = createRepository();
+    await repository.addIssue({ ...MARK, issueNumber: 12 }, EARLIER);
+    await repository.move(DEMO, OTHER_CASE);
+
+    expect(await repository.findMarkList([DEMO])).toEqual([MARK]);
+    expect(await repository.findIssueList(MARK)).toHaveLength(1);
+  });
+});

@@ -132,6 +132,32 @@ describe.each([
   },
 );
 
+describe.each(['live', 'fixture'] as const)(
+  'a change of the list of repositories, with the source %s',
+  (source) => {
+    it.each([
+      { method: 'POST', path: '/api/repositories', body: '{"repository":"owner/other"}' },
+      { method: 'DELETE', path: '/api/repositories/owner/demo', body: '{}' },
+    ])('gets 403 at $method $path without one of the three', async (request) => {
+      const app = await startApp(source);
+      const origin = source === 'live' ? LIVE_ORIGIN : 'http://localhost:4000';
+      const answerList = await Promise.all(
+        [
+          { 'content-type': 'text/plain' },
+          { 'x-docket-request': undefined },
+          { origin: 'https://example.com' },
+        ].map(async (changes) =>
+          app.fetchPath({ ...request, headers: prepareHeaders(origin, changes) }),
+        ),
+      );
+
+      expect(answerList).toMatchObject([FORBIDDEN, FORBIDDEN, FORBIDDEN]);
+
+      await app.close();
+    });
+  },
+);
+
 describe('a request that reads', () => {
   it.each(['live', 'fixture'] as const)('needs none of it with the source %s', async (source) => {
     const app = await startApp(source);

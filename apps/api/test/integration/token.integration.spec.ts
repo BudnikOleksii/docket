@@ -54,6 +54,26 @@ const startWithRow = async (): Promise<LiveApp> => {
   return app;
 };
 
+/** With the rows of the list after each of the two. */
+const addAndRemove = async () => {
+  github.repositoryByName.set('owner/demo', { pullList: [preparePull({ number: 1 })] });
+  const app = await context.start({
+    gitHubUrl: github.baseUrl,
+    repositoryNameList: [],
+    logger: new ConsoleLogger(),
+  });
+  const answer = await app.addRepository('owner/demo');
+  const rowList = await context.queryRows('select * from repository');
+  const removal = await app.removeRepository('owner/demo');
+
+  return {
+    answer,
+    rowList,
+    removal,
+    lastRowList: await context.queryRows('select * from repository'),
+  };
+};
+
 describe('the token', () => {
   let outputList: string[] = [];
 
@@ -143,6 +163,33 @@ describe('the token', () => {
         code === 'GITHUB_FAILED',
       );
       expect([TOKEN, TEXT].filter((secret) => everything.includes(secret))).toEqual([]);
+    },
+  );
+
+  it.each([
+    { answer: undefined, code: undefined },
+    { answer: { status: 401 }, code: 'TOKEN_REFUSED' },
+    { answer: { status: 403 }, code: 'ACCESS_DENIED' },
+    { answer: { status: 404 }, code: 'ACCESS_DENIED' },
+    { answer: { status: 500 }, code: 'GITHUB_NOT_ANSWERING' },
+    { answer: { isBroken: true }, code: 'GITHUB_NOT_ANSWERING' },
+  ])(
+    'is nowhere after an adding that GitHub answers with $answer, and a removal',
+    async ({ answer: failure, code }) => {
+      github.intercept = ({ headers: { authorization } }) =>
+        failure && { ...failure, body: { message: `Refused: ${authorization}` } };
+      const { answer, rowList, ...rest } = await addAndRemove();
+      const everything = JSON.stringify([answer, rowList, rest, outputList]);
+
+      expect(github.requestList[0]?.headers.authorization).toContain(TOKEN);
+      expect(answer).toMatchObject(
+        code === undefined
+          ? { status: 200 }
+          : { status: 502, answer: { code: 'GITHUB_FAILED', gitHubFailureCode: code } },
+      );
+      expect(rowList).toHaveLength(code === undefined ? 1 : 0);
+      expect(everything.includes(`owner/demo: ${code}`)).toBe(code !== undefined);
+      expect(everything).not.toContain(TOKEN);
     },
   );
 

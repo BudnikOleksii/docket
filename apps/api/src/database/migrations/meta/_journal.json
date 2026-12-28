@@ -43,6 +43,13 @@
       "when": 1798446698367,
       "tag": "0005_created_issue",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798455174350,
+      "tag": "0006_repository_list",
+      "breakpoints": true
     }
   ]
 }

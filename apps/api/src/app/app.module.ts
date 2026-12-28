@@ -11,6 +11,7 @@ import { GitHubModule } from '../modules/github/github.module';
 import { HealthModule } from '../modules/health/health.module';
 import { ItemModule } from '../modules/item/item.module';
 import { QueueModule } from '../modules/queue/queue.module';
+import { RepositoryModule } from '../modules/repository/repository.module';
 import { EnvModule } from './env.module';
 import { ENV, GITHUB_SOURCE } from './env.schema';
 import { WEB_APP_DIRECTORY } from './web-app-directory';
@@ -35,6 +36,7 @@ const prepareWebAppOptions = (env: Env): ServeStaticModuleOptions[] =>
     QueueModule,
     ItemModule,
     DecisionModule,
+    RepositoryModule,
   ],
 })
 export class AppModule {}

@@ -7,6 +7,7 @@ import { AppModule } from './app/app.module';
 import { configureApplication } from './app/configure-application';
 import { getListenAddress, parseEnv } from './app/env.schema';
 import { runMigrations } from './database/run-migrations';
+import { RepositoryImportService } from './modules/github/repository-import.service';
 
 const EXIT_FAILURE = 1;
 const MIGRATIONS_FOLDER = join(__dirname, 'database', 'migrations');
@@ -19,6 +20,7 @@ const bootstrap = async (): Promise<void> => {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   configureApplication(app);
   app.enableShutdownHooks();
+  await app.get(RepositoryImportService).importOnce();
   await app.listen(port, host);
 };
 

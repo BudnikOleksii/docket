@@ -1,8 +1,11 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { RepositoryName } from '@docket/config/src/repository/repository-name';
+
 import type { GitHubClient } from './github-client';
 import type { GitHubRepository } from './github.repository';
+import type { RepositoryListRepository } from './repository-list.repository';
 
 import { GitHubError } from './github-error';
 import { LiveGitHubGateway } from './live-github-gateway';
@@ -23,11 +26,22 @@ const CONFIG = {
   riskyPaths: [],
 };
 
-const createGateway = (gitHubRepository: object = {}, client: object = {}): LiveGitHubGateway =>
+/** The list has only `owner/demo`. */
+const findEntry = async ({ owner, name }: RepositoryName) =>
+  `${owner}/${name}`.toLowerCase() === 'owner/demo'
+    ? { id: 1, owner: 'owner', name: 'demo' }
+    : undefined;
+
+const createGateway = (
+  gitHubRepository: object = {},
+  client: object = {},
+  repositoryListRepository: object = { findEntry },
+): LiveGitHubGateway =>
   new LiveGitHubGateway({
     client: client as unknown as GitHubClient,
     gitHubRepository: gitHubRepository as unknown as GitHubRepository,
-    repositoryList: [{ owner: 'owner', name: 'demo' }],
+    repositoryListRepository: repositoryListRepository as unknown as RepositoryListRepository,
+    moveMarks: vi.fn(),
     maxWaitMs: 0,
   });
 
@@ -82,14 +96,19 @@ describe('LiveGitHubGateway', () => {
   it('gives the stored data of a repository, however old it is, and asks GitHub for nothing', async () => {
     const readAt = new Date('2026-01-01T00:00:00Z');
     const config = Buffer.from(JSON.stringify(CONFIG)).toString('base64');
-    const findOrCreate = vi.fn(async () => ({
+    const stored = {
       id: 1,
       readAt,
       failure: null,
       answers: { config: { data: { content: config, encoding: 'base64' } } },
       itemList: [],
-    }));
-    const gateway = createGateway({ findOrCreate });
+    };
+    const findListedByName = vi.fn(async (key: RepositoryName) => {
+      const entry = await findEntry(key);
+
+      return entry && { ...stored, ...entry };
+    });
+    const gateway = createGateway({ findListedByName });
     const options = { owner: 'Owner', name: 'DEMO', mergedSince: readAt };
 
     expect(await gateway.findStoredRepository(options)).toMatchObject({
@@ -98,8 +117,43 @@ describe('LiveGitHubGateway', () => {
       failure: null,
       pullRequestList: [],
     });
-    expect(findOrCreate).toHaveBeenCalledTimes(1);
+    expect(findListedByName).toHaveBeenCalledTimes(1);
     expect(await gateway.findStoredRepository({ ...options, name: 'other' })).toBeUndefined();
+  });
+});
+
+describe('the place of a change in the queue', () => {
+  it.each([KEY, { ...KEY, owner: 'Owner', name: 'DEMO' }])(
+    'is the one of its request, also when the list is slow for the first one, with $owner/$name',
+    async (secondKey) => {
+      const findSlowly = vi.fn(findEntry).mockImplementationOnce(async (key) => {
+        await wait(CHANGE_MS);
+
+        return findEntry(key);
+      });
+      const gateway = createGateway({}, {}, { findEntry: findSlowly });
+      const stepList: string[] = [];
+      const first = gateway.changePullRequest(KEY, async () => stepList.push('first'));
+      const second = gateway.createIssue(secondKey, ISSUE_REQUEST, async () =>
+        stepList.push('second'),
+      );
+      await Promise.all([first, second]);
+
+      expect(stepList).toEqual(['first', 'second']);
+    },
+  );
+
+  it('is free for the next one after a change in a repository that is not in the list', async () => {
+    const findNothingFirst = vi.fn(findEntry).mockResolvedValueOnce(undefined);
+    const gateway = createGateway({}, {}, { findEntry: findNothingFirst });
+    const change = vi.fn(async () => 'changed');
+    const answerList = await Promise.all([
+      gateway.changePullRequest(KEY, change),
+      gateway.changePullRequest(KEY, async () => 'next'),
+    ]);
+
+    expect(answerList).toEqual([undefined, 'next']);
+    expect(change).not.toHaveBeenCalled();
   });
 });
 
@@ -114,7 +168,7 @@ const startCreation = ({
   const createIssueClient = vi.fn(() => ({ create }));
   const failure = limitEndsAt && { code: 'LIMIT_REACHED', since: NOW, limitEndsAt };
   const gateway = createGateway(
-    { findOrCreate: async () => ({ id: 1, failure, itemList: [] }), saveFailure },
+    { findById: async () => ({ id: 1, failure, itemList: [] }), saveFailure },
     { createIssueClient },
   );
 

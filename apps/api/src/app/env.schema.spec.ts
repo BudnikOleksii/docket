@@ -70,9 +70,14 @@ describe('parseEnv', () => {
     },
   );
 
+  it.each([undefined, '', '  '])('reads the live mode with the repositories %j', (value) => {
+    expect(parseEnv({ ...LIVE, DOCKET_REPOSITORIES: value })).toMatchObject({
+      DOCKET_REPOSITORIES: [],
+    });
+  });
+
   it.each([
-    undefined,
-    '',
+    ',',
     'supertool',
     'owner/supertool,',
     'owner/supertool/pulls',

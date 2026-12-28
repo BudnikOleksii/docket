@@ -44,7 +44,8 @@ services:
     depends_on:
       live-postgres:
         condition: service_healthy
-    # The token and the repositories. Without this file the service does not start.
+    # The token, and the repositories of the first start if there are any (later the list in the
+    # database decides). Without this file the service does not start.
     env_file: ../apps/api/.env
     environment:
       DOCKET_GITHUB: live

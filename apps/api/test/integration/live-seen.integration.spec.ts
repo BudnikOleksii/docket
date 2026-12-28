@@ -132,10 +132,8 @@ describe('what is stored about GitHub', () => {
     const app = await start();
     await tick(app, 'Q1');
     await app.markSeen({ item: SECOND_ITEM });
-    await queryRows('delete from repository');
-
-    expect(await queryRows('select * from item_snapshot')).toEqual([]);
-
+    await queryRows('update repository set answers = null, read_at = null');
+    await queryRows('delete from item_snapshot');
     github.requestList = [];
 
     expect(await fetchState(app)).toBe('row 1 of 2');

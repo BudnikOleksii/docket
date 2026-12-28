@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DecisionApproveData, DecisionApproveErrors, DecisionApproveResponses, DecisionCommentData, DecisionCommentErrors, DecisionCommentResponses, DecisionMarkSeenData, DecisionMarkSeenErrors, DecisionMarkSeenResponses, DecisionUnmarkSeenData, DecisionUnmarkSeenErrors, DecisionUnmarkSeenResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, IssueCreateData, IssueCreateErrors, IssueCreateResponses, ItemFindData, ItemFindErrors, ItemFindResponses, QueueListData, QueueListErrors, QueueListResponses } from '@docket/core/src/api-contract/types.gen';
+import type { DecisionApproveData, DecisionApproveErrors, DecisionApproveResponses, DecisionCommentData, DecisionCommentErrors, DecisionCommentResponses, DecisionMarkSeenData, DecisionMarkSeenErrors, DecisionMarkSeenResponses, DecisionUnmarkSeenData, DecisionUnmarkSeenErrors, DecisionUnmarkSeenResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, IssueCreateData, IssueCreateErrors, IssueCreateResponses, ItemFindData, ItemFindErrors, ItemFindResponses, QueueListData, QueueListErrors, QueueListResponses, RepositoryAddData, RepositoryAddErrors, RepositoryAddResponses, RepositoryListData, RepositoryListResponses, RepositoryRemoveData, RepositoryRemoveErrors, RepositoryRemoveResponses } from '@docket/core/src/api-contract/types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -84,6 +84,34 @@ export class DecisionApiService {
     public static issueCreate<ThrowOnError extends boolean = false>(options: Options<IssueCreateData, ThrowOnError>): RequestResult<IssueCreateResponses, IssueCreateErrors, ThrowOnError> {
         return (options.client ?? client).post<IssueCreateResponses, IssueCreateErrors, ThrowOnError>({
             url: '/api/items/{owner}/{repo}/{number}/issues',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+}
+
+export class RepositoryApiService {
+    public static repositoryList<ThrowOnError extends boolean = false>(options?: Options<RepositoryListData, ThrowOnError>): RequestResult<RepositoryListResponses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<RepositoryListResponses, unknown, ThrowOnError>({ url: '/api/repositories', ...options });
+    }
+    
+    public static repositoryAdd<ThrowOnError extends boolean = false>(options: Options<RepositoryAddData, ThrowOnError>): RequestResult<RepositoryAddResponses, RepositoryAddErrors, ThrowOnError> {
+        return (options.client ?? client).post<RepositoryAddResponses, RepositoryAddErrors, ThrowOnError>({
+            url: '/api/repositories',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    public static repositoryRemove<ThrowOnError extends boolean = false>(options: Options<RepositoryRemoveData, ThrowOnError>): RequestResult<RepositoryRemoveResponses, RepositoryRemoveErrors, ThrowOnError> {
+        return (options.client ?? client).delete<RepositoryRemoveResponses, RepositoryRemoveErrors, ThrowOnError>({
+            url: '/api/repositories/{owner}/{name}',
             ...options,
             headers: {
                 'Content-Type': 'application/json',

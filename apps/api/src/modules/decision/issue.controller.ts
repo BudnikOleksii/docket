@@ -15,12 +15,12 @@ import {
 
 import type { ItemAddress } from './item-address';
 
+import { REQUEST_HEADER } from '../../shared/request-header';
 import { IssueRefusalDto } from './dtos/issue-refusal.dto';
 import { IssueRequestDto } from './dtos/issue-request.dto';
 import { IssueResponseDto } from './dtos/issue-response.dto';
 import { IssueRequestPipe } from './issue-request.pipe';
 import { IssueService } from './issue.service';
-import { REQUEST_HEADER } from './request-header';
 
 @ApiTags('decision')
 @Controller('items')

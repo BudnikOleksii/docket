@@ -15,12 +15,14 @@ import type { ItemResponseDto } from '../../src/modules/item/dtos/item-response.
 import type { MergedItemResponseDto } from '../../src/modules/item/dtos/merged-item-response.dto';
 import type { OpenIssueResponseDto } from '../../src/modules/item/dtos/open-issue-response.dto';
 import type { QueueResponseDto } from '../../src/modules/queue/dtos/queue-response.dto';
+import type { RepositoryListResponseDto } from '../../src/modules/repository/dtos/repository-list-response.dto';
 
 import { AppModule } from '../../src/app/app.module';
 import { configureApplication } from '../../src/app/configure-application';
 import { ENV } from '../../src/app/env.schema';
 import { runMigrations } from '../../src/database/run-migrations';
 import { GITHUB_OPTIONS } from '../../src/modules/github/github-options';
+import { RepositoryImportService } from '../../src/modules/github/repository-import.service';
 import {
   CONTAINER_START_TIMEOUT_MS,
   getDatabaseUrl,
@@ -181,6 +183,41 @@ export class LiveApp {
     return this.changeSeen('DELETE', options);
   }
 
+  async fetchRepositoryList(): Promise<RepositoryListResponseDto> {
+    const { status, body } = await this.fetchPath({ path: '/api/repositories' });
+
+    if (status !== OK) {
+      throw new Error(`The list of repositories answered ${status}: ${body}`);
+    }
+
+    return JSON.parse(body) as RepositoryListResponseDto;
+  }
+
+  async addRepository(
+    repository: unknown,
+    headers?: Record<string, string>,
+  ): Promise<DecisionAnswer> {
+    return this.write({
+      path: '/api/repositories',
+      method: 'POST',
+      fields: { repository },
+      headers,
+    });
+  }
+
+  /** `owner/name` */
+  async removeRepository(
+    repository: string,
+    headers?: Record<string, string>,
+  ): Promise<DecisionAnswer> {
+    return this.write({
+      path: `/api/repositories/${repository}`,
+      method: 'DELETE',
+      fields: {},
+      headers,
+    });
+  }
+
   private async changeSeen(
     method: string,
     { item = 'owner/demo/1', itemKey = 'row', headers }: SeenOptions,
@@ -267,6 +304,8 @@ const startLiveApp = async ({
     logger === undefined ? {} : { logger },
   );
   configureApplication(app);
+  // As in `main.ts`.
+  await app.get(RepositoryImportService).importOnce();
   await app.listen(0, LOOPBACK);
 
   return new LiveApp(app);
@@ -324,7 +363,9 @@ export const useLiveApp = (): LiveAppContext => {
   }, CONTAINER_START_TIMEOUT_MS);
 
   beforeEach(async () => {
-    await queryRows('truncate repository, decision, seen_mark, created_issue cascade');
+    await queryRows(
+      'truncate repository, repository_import, decision, seen_mark, created_issue cascade',
+    );
   });
 
   afterEach(async () => {

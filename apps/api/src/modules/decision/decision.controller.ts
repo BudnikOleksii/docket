@@ -27,6 +27,8 @@ import { WHOLE_ROW_KEY } from '@docket/config/src/decision/whole-row-key';
 
 import type { ItemAddress } from './item-address';
 
+import { EMPTY_BODY } from '../../shared/empty-body';
+import { REQUEST_HEADER } from '../../shared/request-header';
 import { ApproveRequestPipe } from './approve-request.pipe';
 import { CommentRequestPipe } from './comment-request.pipe';
 import { CommentService } from './comment.service';
@@ -39,17 +41,10 @@ import { CommentRequestDto } from './dtos/comment-request.dto';
 import { CommentResponseDto } from './dtos/comment-response.dto';
 import { SeenRefusalDto } from './dtos/seen-refusal.dto';
 import { MarkService } from './mark.service';
-import { REQUEST_HEADER } from './request-header';
 
 interface MarkAddress extends ItemAddress {
   itemKey: string;
 }
-
-/** The generated client sends the media type of a writing request only together with a body. */
-const EMPTY_BODY = {
-  description: 'An empty object; the API ignores what is in it',
-  schema: { type: 'object', additionalProperties: false },
-};
 
 const ITEM_KEY_PARAM = {
   name: 'itemKey',

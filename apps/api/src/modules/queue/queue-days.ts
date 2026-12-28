@@ -8,6 +8,7 @@ import type { QuietPullRequestDto } from './dtos/quiet-pull-request.dto';
 import type { RepositoryMerges } from './queue-input.types';
 import type { SeenKeyFinder } from './seen-keys';
 
+import { DAY_COUNT } from '../../shared/merge-window';
 import { getCalendarDate, shiftCalendarDate } from './calendar-day';
 import { getMergeFindings } from './merge-reasons';
 
@@ -23,8 +24,6 @@ interface MergedRow {
   isSeen: boolean;
   row: QueueRowDto;
 }
-
-export const DAY_COUNT = 7;
 
 const REASON_ORDER: readonly (readonly ReasonCode[])[] = [
   [REASON_CODE.QuestionNotAnswered],

@@ -19,6 +19,7 @@ const TABLE_LIST = [
   { name: 'decision' },
   { name: 'item_snapshot' },
   { name: 'repository' },
+  { name: 'repository_import' },
   { name: 'seen_mark' },
 ];
 const TABLE_QUERY =
@@ -32,11 +33,18 @@ const MIGRATION_LIST = [
   '0002_decision',
   '0003_comment',
   '0004_seen_mark',
+  '0005_created_issue',
 ];
 const COUNT_BEFORE_DECISIONS = 2;
 const COUNT_BEFORE_COMMENTS = 3;
 const COUNT_BEFORE_MARKS = 4;
 const COUNT_BEFORE_ISSUES = 5;
+const COUNT_BEFORE_LIST = 6;
+const BOTH = 2;
+const OTHER_ID = 2;
+/** The columns that every earlier version has: later ones may be added. */
+const REPOSITORY_QUERY =
+  'select id, owner, name, added_at, answers, read_at, failure_code, failed_since, limit_ends_at from repository';
 const SKELETON_JOURNAL = JSON.stringify({ version: '7', dialect: 'postgresql', entries: [] });
 
 let container: StartedTestContainer | undefined = undefined;
@@ -183,7 +191,7 @@ describe('the migrations on a database without decisions', () => {
       `insert into item_snapshot select id, 1, 'sha', now(), null, now(), '{"openPull": 1}' from repository`,
     );
     const readAll = async () => [
-      await queryRows('select * from repository'),
+      await queryRows(REPOSITORY_QUERY),
       await queryRows('select * from item_snapshot'),
     ];
     const storedList = await readAll();
@@ -240,8 +248,23 @@ const fillEarlierTables = async (): Promise<void> => {
   );
 };
 
+/** As the version before the list of repositories had them, with a repository that met a limit. */
+const fillTablesBeforeList = async (): Promise<void> => {
+  await fillEarlierTables();
+  await queryRows(
+    `update repository set answers = '{"config": 1}', read_at = now(), failure_code = 'LIMIT_REACHED', failed_since = now(), limit_ends_at = now()`,
+  );
+  await queryRows("insert into seen_mark values ('owner', 'demo', 1, 'row', now())");
+  await queryRows("insert into created_issue values ('owner', 'demo', 1, 'row', 12, now())");
+};
+
+const insertListed = async (name: string, gitHubId: number): Promise<unknown> =>
+  queryRows(
+    `insert into repository (owner, name, listed_at, github_id) values ('owner', '${name}', now(), ${gitHubId})`,
+  );
+
 const readEarlierTables = async () => [
-  await queryRows('select * from repository'),
+  await queryRows(REPOSITORY_QUERY),
   await queryRows('select * from item_snapshot'),
   await queryRows('select * from decision'),
 ];
@@ -300,5 +323,67 @@ describe('the migrations on a database without issues', () => {
     expect(await queryRows(TABLE_QUERY)).toEqual(TABLE_LIST);
     expect(await readAll()).toEqual(storedList);
     expect(await queryRows('select * from created_issue')).toEqual([]);
+  });
+});
+
+describe('the migrations on a database without a list of repositories', () => {
+  let earlierFolder = '';
+
+  beforeAll(async () => {
+    earlierFolder = await prepareEarlierFolder(COUNT_BEFORE_LIST);
+  });
+
+  afterAll(async () => {
+    await rm(earlierFolder, { recursive: true, force: true });
+  });
+
+  it('keep everything that is stored, and no stored repository is in the list', async () => {
+    await runMigrations({ databaseUrl, migrationsFolder: earlierFolder });
+    await fillTablesBeforeList();
+    const readAll = async () => [
+      ...(await readEarlierTables()),
+      await queryRows('select * from seen_mark'),
+      await queryRows('select * from created_issue'),
+    ];
+    const storedList = await readAll();
+
+    expect(storedList.map(({ length }) => length)).toEqual([1, 1, 1, 1, 1]);
+
+    await runMigrations({ databaseUrl, migrationsFolder: MIGRATIONS_FOLDER });
+
+    expect(await queryRows(TABLE_QUERY)).toEqual(TABLE_LIST);
+    expect(await readAll()).toEqual(storedList);
+    expect(await queryRows('select listed_at, github_id from repository')).toEqual([
+      { listed_at: null, github_id: null },
+    ]);
+    expect(await queryRows('select * from repository_import')).toEqual([]);
+  });
+});
+
+describe('the list of repositories', () => {
+  beforeEach(async () => {
+    await runMigrations({ databaseUrl, migrationsFolder: MIGRATIONS_FOLDER });
+  });
+
+  it('takes no name twice, whatever its letter case is, and no id twice', async () => {
+    await insertListed('demo', 1);
+
+    await expect(insertListed('DEMO', OTHER_ID)).rejects.toThrow('repository_listed_name_index');
+    await expect(insertListed('other', 1)).rejects.toThrow('repository_listed_github_id_index');
+
+    await queryRows('update repository set listed_at = null');
+    await insertListed('DEMO', 1);
+
+    expect(await queryRows('select name from repository order by id')).toHaveLength(BOTH);
+  });
+
+  it('is imported once', async () => {
+    const insert = 'insert into repository_import (imported_at) values (now())';
+    await queryRows(insert);
+
+    await expect(queryRows(insert)).rejects.toThrow('repository_import_pkey');
+    await expect(
+      queryRows('insert into repository_import (id, imported_at) values (2, now())'),
+    ).rejects.toThrow('repository_import_one_row');
   });
 });

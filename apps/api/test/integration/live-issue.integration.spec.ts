@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { EventEmitter, once } from 'node:events';
+import { setTimeout as wait } from 'node:timers/promises';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { LiveApp } from '../helpers/live-app';
 
+import { RepositoryListRepository } from '../../src/modules/github/repository-list.repository';
 import { preparePull, setTime, useLiveQueue } from '../helpers/live-queue';
 import { prepareIssueWrite, useIssueGitHub } from '../helpers/local-github';
 
@@ -11,6 +14,7 @@ const TITLE = ' Fix "it" ';
 const TEXT = '  Broken.\r\n\r\n**See** #5. ';
 const FIRST_NUMBER = 12;
 const OK = 200;
+const LOOKUP_MS = 300;
 const CONFLICT = 409;
 const MAX_TITLE_LENGTH = 256;
 const MAX_TEXT_LENGTH = 65_536;
@@ -181,6 +185,54 @@ describe('a second request for the same row', () => {
       { answer: { issueNumber: FIRST_NUMBER } },
       { answer: { issueNumber: FIRST_NUMBER } },
     ]);
+  });
+});
+
+/**
+ * Holds the first look into the list. In the right order there is no second one before the first
+ * change ends, so it is let go after a short time too.
+ */
+const holdFirstLookup = (): Promise<unknown> => {
+  const signals = new EventEmitter();
+  const isLookedUp = once(signals, 'first');
+  const isSecondEnded = once(signals, 'second');
+  const { findEntry } = RepositoryListRepository.prototype;
+  vi.spyOn(RepositoryListRepository.prototype, 'findEntry')
+    .mockImplementation(async function find(this: RepositoryListRepository, key) {
+      const entry = await findEntry.call(this, key);
+      signals.emit('second');
+
+      return entry;
+    })
+    .mockImplementationOnce(async function findSlowly(this: RepositoryListRepository, key) {
+      signals.emit('first');
+      await Promise.race([isSecondEnded, wait(LOOKUP_MS)]);
+
+      return findEntry.call(this, key);
+    });
+
+  return isLookedUp;
+};
+
+describe('a second request while the list of repositories is slow for the first one', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('does not overtake it: both end, and there is one issue', async () => {
+    const app = await startWithRows();
+    const isLookedUp = holdFirstLookup();
+    const first = app.createIssue();
+    await isLookedUp;
+    const answerList = await Promise.all([first, app.createIssue()]);
+
+    expect(github.writeList).toHaveLength(1);
+    expect(answerList).toMatchObject([
+      { status: OK, answer: { issueNumber: FIRST_NUMBER } },
+      { status: CONFLICT, answer: { code: 'ISSUE_EXISTS', issueNumber: FIRST_NUMBER } },
+    ]);
+
+    await app.close();
   });
 });
 

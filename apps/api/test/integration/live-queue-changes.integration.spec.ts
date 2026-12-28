@@ -13,6 +13,7 @@ import {
 } from '../helpers/live-queue';
 
 const PAGE_SIZE = 100;
+const IDENTITY_PATH = '/repos/owner/demo';
 const PAST_REVIEW = 'MERGED_PAST_REVIEW';
 const JUST_CHANGED = '2026-12-24T12:59:30Z';
 const CHANGED_LATER = '2026-12-24T13:00:30Z';
@@ -43,7 +44,8 @@ describe('a second reading', () => {
     const pullList = [preparePull({ number: 1, updatedAt: JUST_CHANGED })];
     const { app, first, firstPathList, second } = await readTwice({ pullList });
 
-    expect(github.pathList.toSorted()).toEqual(firstPathList);
+    // Only the first reading asks which repository it is.
+    expect([IDENTITY_PATH, ...github.pathList].toSorted()).toEqual(firstPathList);
     expect(github.requestList.every(({ headers }) => 'if-none-match' in headers)).toBe(true);
     expect(second).toEqual({
       ...first,

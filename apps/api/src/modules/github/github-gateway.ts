@@ -2,6 +2,8 @@ import type { CommentState } from '@docket/config/src/decision/comment-state';
 import type { IssueState } from '@docket/config/src/decision/issue-state';
 import type { LabelState } from '@docket/config/src/decision/label-state';
 import type { RepositoryFailureCode } from '@docket/config/src/repository/repository-failure-code';
+import type { RepositoryName } from '@docket/config/src/repository/repository-name';
+import type { RepositoryRefusalCode } from '@docket/config/src/repository/repository-refusal-code';
 
 export const GITHUB_GATEWAY = Symbol('GITHUB_GATEWAY');
 
@@ -89,10 +91,30 @@ interface RepositoryFailure {
   limitEndsAt: string | null;
 }
 
-export interface RepositoryItems extends RepositoryRules {
-  repository: { owner: string; name: string };
+interface RepositoryState {
+  /** When its last complete reading began; null without one. */
   readAt: string | null;
   failure: RepositoryFailure | null;
+}
+
+/** A repository in the list. */
+export interface CheckedRepository extends RepositoryName, RepositoryState {}
+
+/** Why the list was not changed. */
+export interface RepositoryRefusal {
+  code: RepositoryRefusalCode;
+  /** With `ALREADY_LISTED` the entry that is there. */
+  repository: RepositoryName | null;
+  /** With `GITHUB_FAILED`. */
+  gitHubFailureCode: RepositoryFailureCode | null;
+}
+
+export type RepositoryAddition =
+  | { repository: CheckedRepository; refusal?: undefined }
+  | { repository?: undefined; refusal: RepositoryRefusal };
+
+export interface RepositoryItems extends RepositoryRules, RepositoryState {
+  repository: { owner: string; name: string };
   pullRequestList: MergedPullRequest[];
   openPullRequestList: OpenPullRequest[];
   openIssueList: OpenIssue[];
@@ -192,7 +214,14 @@ export interface IssueCreation {
 }
 
 export interface GitHubGateway {
+  readonly isRecorded: boolean;
   getNow: () => Date;
+  /** The list as it is kept: GitHub is not asked. */
+  findCheckedList: () => Promise<CheckedRepository[]>;
+  /** Reads the repository completely and adds it only then. */
+  addRepository: (options: FetchRepositoryOptions) => Promise<RepositoryAddition>;
+  /** Gives nothing when the repository is not in the list any more, or was not before. */
+  removeRepository: (repository: RepositoryName) => Promise<RepositoryRefusal | undefined>;
   /** The merges since `mergedSince` and everything that is open, from one reading. */
   fetchRepositoryList: (mergedSince: Date) => Promise<RepositoryItems[]>;
   /** The same for one repository, or nothing when Docket does not read it. */

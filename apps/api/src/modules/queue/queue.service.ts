@@ -16,22 +16,20 @@ import type {
 } from './queue-input.types';
 import type { SeenKeyFinder } from './seen-keys';
 
+import { getMergedSince } from '../../shared/merge-window';
 import { GitHubService } from '../github/github.service';
 import { SeenService } from '../seen/seen.service';
 import { getApprovalCase } from './approval-case';
 import { getHeadReview } from './head-review';
 import { checkIsHuman } from './human-comments';
 import { getMergeFindings } from './merge-reasons';
-import { DAY_COUNT, prepareQueueDayList } from './queue-days';
+import { prepareQueueDayList } from './queue-days';
 import { getRiskyFileList } from './risky-files';
 import { prepareSeenKeyFinder } from './seen-keys';
 import { getStoryReview } from './story-review';
 import { getIssueDetails, getPullRequestDetails } from './waiting-details';
 import { prepareWaitingList } from './waiting-list';
 import { checkIsAnsweredSince } from './waiting-reasons';
-
-const DAY_MS = 86_400_000;
-const FETCH_WINDOW_MS = (DAY_COUNT + 1) * DAY_MS;
 
 interface FetchItemOptions {
   owner: string;
@@ -89,9 +87,6 @@ interface PrepareMergedStateOptions {
   seenKeySet: ReadonlySet<string>;
   issueList: Awaited<ReturnType<SeenService['findIssueList']>>;
 }
-
-/** One window for every request: a reading deletes the stored merges that are outside of its own. */
-const getMergedSince = (now: Date): Date => new Date(now.getTime() - FETCH_WINDOW_MS);
 
 const prepareCheckedRepository = ({
   repository,

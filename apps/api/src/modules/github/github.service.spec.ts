@@ -7,6 +7,8 @@ import { GitHubService } from './github.service';
 
 const NOW = new Date('2026-12-24T13:00:00Z');
 
+const CHECKED = { owner: 'owner', name: 'demo', readAt: null, failure: null };
+
 const change = async (): Promise<string> => 'changed';
 
 describe('GitHubService', () => {
@@ -26,7 +28,11 @@ describe('GitHubService', () => {
       },
     ];
     const gateway: GitHubGateway = {
+      isRecorded: true,
       getNow: () => NOW,
+      findCheckedList: vi.fn(async () => [CHECKED]),
+      addRepository: vi.fn(async () => ({ repository: CHECKED })),
+      removeRepository: vi.fn(async () => undefined),
       fetchRepositoryList: vi.fn(async () => repositoryList),
       fetchRepository: vi.fn(async () => repositoryList[0]),
       findStoredRepository: vi.fn(async () => repositoryList[0]),
@@ -44,6 +50,24 @@ describe('GitHubService', () => {
 
     expect(await service.fetchRepository(options)).toBe(repositoryList[0]);
     expect(gateway.fetchRepository).toHaveBeenCalledWith(options);
+  });
+
+  it('passes the list and its changes on', async () => {
+    const gateway = {
+      isRecorded: true,
+      findCheckedList: async () => [CHECKED],
+      addRepository: vi.fn(async () => ({ repository: CHECKED })),
+      removeRepository: vi.fn(async () => undefined),
+    };
+    const service = new GitHubService(gateway as unknown as GitHubGateway);
+    const options = { owner: 'owner', name: 'demo', mergedSince: NOW };
+
+    expect(service.checkIsRecorded()).toBe(true);
+    expect(await service.findCheckedList()).toEqual([CHECKED]);
+    expect(await service.addRepository(options)).toEqual({ repository: CHECKED });
+    expect(gateway.addRepository).toHaveBeenCalledWith(options);
+    expect(await service.removeRepository(CHECKED)).toBeUndefined();
+    expect(gateway.removeRepository).toHaveBeenCalledWith(CHECKED);
   });
 
   it('passes the stored data of a repository on', async () => {
