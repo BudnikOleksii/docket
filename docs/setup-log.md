@@ -16,6 +16,8 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-26 | D18 (#68) | The spec review reached its limit again: the check whether something is lost had one more gap. The session set `.afk/STOP`. The owner dropped the check: a text with a hidden character is always shown as written. | the same | product decision; the rule of the first row was too complicated | 2, all waiting | Nothing |
 | 2026-12-27 | D12 (#32) | The story stopped for a deviation from `B7`: the card comes back when the issue got `needs human` after the page was loaded, because the agent is still stopped. The owner accepted it. | owner; an orchestrator session proposed the text | product decision | 5, all waiting: the answer took 1 | Nothing |
 | 2026-12-27 | D12 (#32) | CI on `main` was red after the merge: `own-api.ts` stopped the API of an e2e test while its page still waited for an answer. Fixed outside afk in #80, and the failed job was run again before that. | orchestrator session, with the consent of the owner | environment | about 20 | The fixture waits for the open requests first |
+| 2026-12-28 | D13b (#84) | The spec review reached its limit: the second click of a double click on "Seen" can hit "Bring back" and take the mark away. The owner answered that the second click does nothing. | owner; an orchestrator session proposed the text and restarted the runner | product decision | 4, all waiting | Nothing |
+| 2026-12-28 | D13b (#84) | The spec review reached its limit again: the second click can also open or close the quiet line. The session set `.afk/STOP`. The owner narrowed the rule: the second click must not mark a row or bring one back, and anything else may react. | the same | product decision; the text of the row above was too wide | 4, all waiting | Nothing |
 
 None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81) and in D13 (#33).
 
@@ -753,6 +755,41 @@ What it showed:
 | environment | With recorded data the queue and the page of a merged pull request need PostgreSQL now. Without it the queue answers 500. |
 
 The median cost of the team lead over the twenty stories D1 to D9c, D10 to D13, D17, D18 and D20 is 10.61 USD, with the review 12.89. The median of its ticks is 32.8 minutes.
+
+## Story D13b
+
+#84, the owner ticks questions and marks a row as seen. Merged by the runner in #87 on 2026-12-28. With D13 it lets the owner clear the list of merged pull requests.
+
+| What | D13b (#84) |
+|---|---|
+| Cost of the team lead, USD | 25.54 |
+| Cost of the code reviewer, USD | 6.58 |
+| Cost together, USD | 32.12 |
+| Minutes from the claim to the merge | 104, 8 of them waiting for the owner |
+| Minutes of model ticks, team lead | 85.5 |
+| Rounds: spec review / local review / code review / fix | 6 / 1 / 3 / 2 |
+| Interventions | 2 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D13b (#84) | 0.45 | 5.08 | 6.90 | 8.51 | 2.30 | 0.28 | 2.03 |
+
+Counted separately: the session took `ready` from #35 and #72 for the time of this story and gave it back after the merge. At 29.06 USD it set `.afk/STOP` while the second fix round ran, and the owner allowed the story to go on. No risky path.
+
+It has 124 files and 4,614 new lines of code and tests, counted as for D6; 3,171 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| story | 12.43 USD went before the first line of code. 6.19 of them came after the two stops for the double click. |
+| story | The first answer to the stop, proposed by the session, said that the second click "does nothing". That promised more than the guard in the two buttons can do, and the next review found the quiet line under the pointer. The second answer says only what must not happen: no mark and no way back of one. It passed. It is the lesson of D18 again: a rule for the harm, not for every case. |
+| story | The two halves of D13 cost 43.30 USD together, and the page alone 32.12. The split made the first half small and not the second. For a page with focus, messages and a queue that moves, the split should go further, for example into the page and the queue. |
+| role | The local reviewer named the missing test for the focus on the heading as a nit, and the code reviewer made it a must-fix. The two do not judge a missing test in the same way. |
+| role | The code reviewer found in its second round that the same heading can get the focus behind the top bar. The code had been there in the first round. Each more round cost about 3 USD. |
+| permission | `git worktree remove --force` in one call with a `cd` was refused again. This time the role removed the scratch worktree in a later round, and no stale registration stayed. |
+
+The median cost of the team lead over the twenty-one stories D1 to D9c, D10 to D13b, D17, D18 and D20 is 11.75 USD, with the review 13.38. The median of its ticks is 34.3 minutes.
 
 ## Carried over with changes
 
