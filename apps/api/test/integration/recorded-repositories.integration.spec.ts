@@ -4,8 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { AppModule } from '../../src/app/app.module';
-import { configureApplication } from '../../src/app/configure-application';
-import { RepositoryImportService } from '../../src/modules/github/repository-import.service';
+import { startApplication } from '../../src/app/start-application';
 import { LiveApp } from '../helpers/live-app';
 
 const RECORDED = {
@@ -26,9 +25,7 @@ describe('the list with recorded data and a database that does not answer', () =
     vi.stubEnv('DATABASE_URL', 'postgres://test:test@127.0.0.1:1/test');
     vi.stubEnv('DOCKET_GITHUB', undefined);
     const nestApp = await NestFactory.create<NestExpressApplication>(AppModule, { logger: false });
-    configureApplication(nestApp);
-    await nestApp.get(RepositoryImportService).importOnce();
-    await nestApp.listen(0, '127.0.0.1');
+    await startApplication(nestApp, { host: '127.0.0.1', port: 0 });
     vi.unstubAllEnvs();
     app = new LiveApp(nestApp, 'http://localhost:4000');
   });

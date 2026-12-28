@@ -16,7 +16,7 @@ export const GITHUB_SOURCE = { Fixture: 'fixture', Live: 'live' } as const;
 
 export const LIVE_HOST = `${LOOPBACK_HOST}:${LIVE_PORT}`;
 
-interface ListenAddress {
+export interface ListenAddress {
   host: string;
   port: number;
 }

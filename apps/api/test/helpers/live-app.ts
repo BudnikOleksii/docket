@@ -18,11 +18,10 @@ import type { QueueResponseDto } from '../../src/modules/queue/dtos/queue-respon
 import type { RepositoryListResponseDto } from '../../src/modules/repository/dtos/repository-list-response.dto';
 
 import { AppModule } from '../../src/app/app.module';
-import { configureApplication } from '../../src/app/configure-application';
 import { ENV } from '../../src/app/env.schema';
+import { startApplication } from '../../src/app/start-application';
 import { runMigrations } from '../../src/database/run-migrations';
 import { GITHUB_OPTIONS } from '../../src/modules/github/github-options';
-import { RepositoryImportService } from '../../src/modules/github/repository-import.service';
 import {
   CONTAINER_START_TIMEOUT_MS,
   getDatabaseUrl,
@@ -303,10 +302,7 @@ const startLiveApp = async ({
   const app = moduleRef.createNestApplication<NestExpressApplication>(
     logger === undefined ? {} : { logger },
   );
-  configureApplication(app);
-  // As in `main.ts`.
-  await app.get(RepositoryImportService).importOnce();
-  await app.listen(0, LOOPBACK);
+  await startApplication(app, { host: LOOPBACK, port: 0 });
 
   return new LiveApp(app);
 };
@@ -318,8 +314,7 @@ const startRecordedApp = async (databaseUrl: string): Promise<LiveApp> => {
     .useValue({ DOCKET_GITHUB: 'fixture', PORT: 0, DATABASE_URL: databaseUrl })
     .compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>();
-  configureApplication(app);
-  await app.listen(0, LOOPBACK);
+  await startApplication(app, { host: LOOPBACK, port: 0 });
 
   return new LiveApp(app, RECORDED_ORIGIN);
 };

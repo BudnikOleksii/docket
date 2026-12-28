@@ -10,6 +10,8 @@ const CONFLICT = 409;
 const OLD_PATH = '/repos/owner/old';
 const NEW_PATH = '/repos/owner/new';
 const OTHER_PATH = '/repos/owner/other';
+const FIRST_PATH = '/repos/owner/first';
+const SECOND_PATH = '/repos/owner/second';
 
 const { github, start, queryRows } = useLiveQueue();
 
@@ -31,6 +33,12 @@ const setRepository = (name: string, number = 1): void => {
 const setRenamed = (): void => {
   setRepository('old');
   github.rename('owner/old', 'owner/new');
+};
+
+const setRenamedTwice = (): void => {
+  setRepository('first');
+  github.rename('owner/first', 'owner/second');
+  github.rename('owner/second', 'owner/third');
 };
 
 describe('a repository that is in the list', () => {
@@ -156,16 +164,16 @@ describe('the identity of a repository', () => {
 });
 
 /**
- * Holds the request for `owner/new`, so `owner/old` is read completely before it. The redirect of
- * `owner/old` leads to the same address, so it has to come after the held request.
+ * Holds the request for the later name, so the earlier one gets its id before it. The redirect of
+ * the earlier one leads to the same address, so it has to come after the held request.
  */
-const holdFirstIdentity = (): (() => void) => {
+const holdIdentity = (heldPath: string, earlierPath: string): (() => void) => {
   const signals = new EventEmitter();
   const isReached = once(signals, 'reached');
   const isReleased = once(signals, 'released');
   github.intercept = ({ path }) => {
-    if (path !== NEW_PATH) {
-      return path === OLD_PATH ? { until: isReached } : undefined;
+    if (path !== heldPath) {
+      return path === earlierPath ? { until: isReached } : undefined;
     }
 
     github.intercept = () => undefined;
@@ -177,10 +185,10 @@ const holdFirstIdentity = (): (() => void) => {
   return () => signals.emit('released');
 };
 
-const waitForFirstReading = async (): Promise<void> => {
+const waitForOneRow = async (condition: string): Promise<void> => {
   await vi.waitFor(
     async () => {
-      expect(await queryRows('select 1 from repository where read_at is not null')).toHaveLength(1);
+      expect(await queryRows(`select 1 from repository where ${condition}`)).toHaveLength(1);
     },
     { timeout: 5000 },
   );
@@ -190,10 +198,10 @@ describe('two names of one repository in the environment', () => {
   it('become one entry before the answer, also when their readings end one after the other', async () => {
     setRenamed();
     await queryRows("insert into seen_mark values ('owner', 'old', 1, 'row', now())");
-    const release = holdFirstIdentity();
+    const release = holdIdentity(NEW_PATH, OLD_PATH);
     const app = await start({ repositoryNameList: ['old', 'new'] });
     const answer = app.fetchQueue();
-    await waitForFirstReading();
+    await waitForOneRow('read_at is not null');
     release();
 
     // `waitFor` moves the clock of the test.
@@ -205,14 +213,31 @@ describe('two names of one repository in the environment', () => {
     expect(await queryRows('select name from seen_mark')).toEqual([{ name: 'new' }]);
   });
 
-  it('become one entry when GitHub has a third name', async () => {
-    setRepository('first');
-    github.rename('owner/first', 'owner/second');
-    github.rename('owner/second', 'owner/third');
+  it('become the entry that had the id first when GitHub has a third name', async () => {
+    setRenamedTwice();
+    await queryRows("insert into seen_mark values ('owner', 'second', 1, 'row', now())");
+    const release = holdIdentity(SECOND_PATH, FIRST_PATH);
     const app = await start({ repositoryNameList: ['first', 'second'] });
-    const { repositoryList } = await app.fetchQueue();
+    const answer = app.fetchQueue();
+    await waitForOneRow('read_at is not null');
+    release();
 
-    expect(repositoryList).toHaveLength(1);
-    expect(['owner/first', 'owner/second']).toContain(await fetchNames(app));
+    expect(await answer).toMatchObject({ repositoryList: [{ owner: 'owner', name: 'first' }] });
+    expect(await fetchNames(app)).toBe('owner/first');
+    expect(await queryRows('select name from seen_mark')).toEqual([{ name: 'first' }]);
+  });
+
+  it('leave the listed one in the list when the other one was removed and is asked for later', async () => {
+    setRenamed();
+    setRepository('demo');
+    const app = await start({ repositoryNameList: ['old', 'new'] });
+    await app.removeRepository('owner/new');
+    const release = holdIdentity(NEW_PATH, OLD_PATH);
+    const answer = app.addRepository('owner/demo');
+    await waitForOneRow("name = 'old' and github_id is not null");
+    release();
+
+    expect(await answer).toMatchObject({ status: 200 });
+    expect(await fetchNames(app)).toBe('owner/old owner/demo');
   });
 });
