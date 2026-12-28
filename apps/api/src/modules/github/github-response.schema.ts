@@ -29,6 +29,9 @@ const labelSchema = z.object({ name: z.string() });
 
 export const labelListSchema = z.array(labelSchema);
 
+/** The id stays for good, the name is the one of today. */
+export const repositorySchema = z.object({ id: z.int().positive(), full_name: z.string() });
+
 const pullRepositorySchema = z.object({ full_name: z.string() });
 
 export const openPullSchema = basePullSchema.extend({

@@ -3,10 +3,14 @@ import type { BeforeApplicationShutdown } from '@nestjs/common';
 import { Logger } from '@nestjs/common';
 import { setTimeout as wait } from 'node:timers/promises';
 
+import type { RepositoryName } from '@docket/config/src/repository/repository-name';
+import { REPOSITORY_REFUSAL_CODE } from '@docket/config/src/repository/repository-refusal-code';
+
 import type { ChangeReaderOptions } from './change-reader';
 import type { GitHubClient } from './github-client';
 import type {
   AnswerRequest,
+  CheckedRepository,
   FetchRepositoryOptions,
   GitHubGateway,
   IssueCreation,
@@ -14,41 +18,43 @@ import type {
   ItemAnswer,
   ItemKey,
   PullRequestChange,
+  RepositoryAddition,
   RepositoryItems,
 } from './github-gateway';
-import type { GitHubRepository, StoredRepository } from './github.repository';
+import type { GitHubRepository, RepositoryEntry, StoredRepository } from './github.repository';
+import type { MoveMarks } from './repository-identity';
+import type { RepositoryListRepository } from './repository-list.repository';
 
 import { checkIsPaused } from './check-is-paused';
-import { checkIsSameRepository } from './check-is-same-repository';
 import { decodeAfkConfig } from './decode-afk-config';
 import { GitHubError } from './github-error';
+import { LimitMemory } from './limit-memory';
 import { LiveIssueCreation } from './live-issue-creation';
 import { LiveItemAnswer } from './live-item-answer';
 import { LivePullRequestChange } from './live-pull-request-change';
 import { prepareStoredItems } from './prepare-stored-items';
+import { RepositoryAdder } from './repository-adder';
+import { RepositoryIdentity } from './repository-identity';
 import { RepositoryReader } from './repository-reader';
 import { NO_RULES, prepareRepositoryRules } from './repository-rules';
 import { TaskQueue } from './task-queue';
 
-interface RepositoryKey {
-  owner: string;
-  name: string;
-}
-
 interface LiveGitHubGatewayOptions {
   client: GitHubClient;
   gitHubRepository: GitHubRepository;
-  repositoryList: readonly RepositoryKey[];
+  repositoryListRepository: RepositoryListRepository;
+  /** The gateway knows nothing about marks but that they are kept by name. */
+  moveMarks: MoveMarks;
   maxWaitMs: number;
 }
 
 interface ReadingStart {
-  repository: RepositoryKey;
   stored: StoredRepository;
   startedAt: Date;
 }
 
 const FRESH_MS = 60_000;
+const ADDING = 'adding';
 
 const checkIsReadingNeeded = (stored: StoredRepository, now: Date): boolean => {
   const { readAt } = stored;
@@ -57,7 +63,7 @@ const checkIsReadingNeeded = (stored: StoredRepository, now: Date): boolean => {
   return !isFresh && !checkIsPaused(stored, now);
 };
 
-const waitAtMost = async (promise: Promise<void>, maxWaitMs: number): Promise<void> => {
+const waitAtMost = async (promise: Promise<unknown>, maxWaitMs: number): Promise<void> => {
   const timer = new AbortController();
 
   try {
@@ -67,19 +73,22 @@ const waitAtMost = async (promise: Promise<void>, maxWaitMs: number): Promise<vo
   }
 };
 
-const prepareFailure = ({ failure }: StoredRepository): RepositoryItems['failure'] =>
+const prepareFailure = ({ failure }: RepositoryEntry): RepositoryItems['failure'] =>
   failure && {
     code: failure.code,
     since: failure.since.toISOString(),
     limitEndsAt: failure.limitEndsAt?.toISOString() ?? null,
   };
 
-const prepareRepositoryItems = (
-  { owner, name }: RepositoryKey,
-  stored: StoredRepository,
-  mergedSince: Date,
-): RepositoryItems => {
-  const { readAt, answers, itemList } = stored;
+const prepareCheckedRepository = (entry: RepositoryEntry): CheckedRepository => ({
+  owner: entry.owner,
+  name: entry.name,
+  readAt: entry.readAt?.toISOString() ?? null,
+  failure: prepareFailure(entry),
+});
+
+const prepareRepositoryItems = (stored: StoredRepository, mergedSince: Date): RepositoryItems => {
+  const { owner, name, readAt, answers, itemList } = stored;
   const state = { repository: { owner, name }, failure: prepareFailure(stored) };
   const config = answers === undefined ? undefined : decodeAfkConfig(answers.config.data);
 
@@ -94,18 +103,40 @@ const prepareRepositoryItems = (
 };
 
 export class LiveGitHubGateway implements GitHubGateway, BeforeApplicationShutdown {
+  readonly isRecorded = false;
+
   private readonly logger = new Logger('GitHub');
 
   private readonly options: LiveGitHubGatewayOptions;
 
-  private readonly refreshByRepository = new Map<string, Promise<void>>();
+  /** By the row and when it was listed: what was added again does not wait for an old reading. */
+  private readonly refreshByEntry = new Map<string, Promise<void>>();
 
   private readonly changeQueue = new TaskQueue();
 
+  private readonly addingQueue = new TaskQueue();
+
   private readonly shutdown = new AbortController();
 
+  private readonly limitMemory = new LimitMemory();
+
+  private readonly identity: RepositoryIdentity;
+
+  private readonly adder: RepositoryAdder;
+
   constructor(options: LiveGitHubGatewayOptions) {
+    const { client, repositoryListRepository, moveMarks } = options;
+    const { limitMemory } = this;
+    const { signal } = this.shutdown;
     this.options = options;
+    this.identity = new RepositoryIdentity({ client, repositoryListRepository, moveMarks, signal });
+    this.adder = new RepositoryAdder({
+      client,
+      repositoryListRepository,
+      identity: this.identity,
+      limitMemory,
+      signal,
+    });
   }
 
   getNow(): Date {
@@ -113,29 +144,74 @@ export class LiveGitHubGateway implements GitHubGateway, BeforeApplicationShutdo
   }
 
   async fetchRepositoryList(mergedSince: Date): Promise<RepositoryItems[]> {
-    return Promise.all(
-      this.options.repositoryList.map(async (repository) =>
-        this.fetchItems(repository, mergedSince),
-      ),
+    const { gitHubRepository, repositoryListRepository, maxWaitMs } = this.options;
+    const entryList = await repositoryListRepository.findEntryList();
+    await waitAtMost(
+      Promise.all(entryList.map(async (entry) => this.refresh(entry, mergedSince))),
+      maxWaitMs,
     );
+    // One look at the list after all readings: any of them can find that two entries are the same.
+    const storedList = await gitHubRepository.findListed();
+
+    return storedList.map((stored) => prepareRepositoryItems(stored, mergedSince));
   }
 
   async fetchRepository({
     mergedSince,
     ...key
   }: FetchRepositoryOptions): Promise<RepositoryItems | undefined> {
-    const repository = this.findRepository(key);
+    const { repositoryListRepository, maxWaitMs } = this.options;
+    const entry = await repositoryListRepository.findEntry(key);
 
-    return repository === undefined ? undefined : this.fetchItems(repository, mergedSince);
+    if (entry === undefined) {
+      return undefined;
+    }
+
+    await waitAtMost(this.refresh(entry, mergedSince), maxWaitMs);
+
+    return this.findStoredRepository({ ...key, mergedSince });
   }
 
   async findStoredRepository({
     mergedSince,
     ...key
   }: FetchRepositoryOptions): Promise<RepositoryItems | undefined> {
-    const repository = this.findRepository(key);
+    const stored = await this.options.gitHubRepository.findListedByName(key);
 
-    return repository === undefined ? undefined : this.findStoredItems(repository, mergedSince);
+    return stored && prepareRepositoryItems(stored, mergedSince);
+  }
+
+  async findCheckedList(): Promise<CheckedRepository[]> {
+    const entryList = await this.options.repositoryListRepository.findEntryList();
+
+    return entryList.map((entry) => prepareCheckedRepository(entry));
+  }
+
+  /** One after the other, so two requests for the same repository cannot both add it. */
+  async addRepository(options: FetchRepositoryOptions): Promise<RepositoryAddition> {
+    return this.addingQueue.run(ADDING, async () => {
+      try {
+        return await this.adder.add(options);
+      } catch (error) {
+        if (!(error instanceof GitHubError)) {
+          throw error;
+        }
+
+        this.keepFailure(`${options.owner}/${options.name}`, error);
+
+        return {
+          refusal: {
+            code: REPOSITORY_REFUSAL_CODE.GitHubFailed,
+            repository: null,
+            gitHubFailureCode: error.code,
+          },
+        };
+      }
+    });
+  }
+
+  async removeRepository(repository: RepositoryName): Promise<undefined> {
+    await this.identity.remove(repository);
   }
 
   async changePullRequest<T>(
@@ -167,103 +243,101 @@ export class LiveGitHubGateway implements GitHubGateway, BeforeApplicationShutdo
 
   async beforeApplicationShutdown(): Promise<void> {
     this.shutdown.abort();
-    await Promise.all([...this.refreshByRepository.values(), this.changeQueue.waitForAll()]);
+    await Promise.all([
+      ...this.refreshByEntry.values(),
+      this.changeQueue.waitForAll(),
+      this.addingQueue.waitForAll(),
+    ]);
   }
 
-  /** Approvals, answers and new issues of one item share its place in the queue. */
+  /**
+   * Approvals, answers and new issues of one item share its place in the queue. Nothing may wait
+   * before the change has it: the order of the requests is the order of the changes.
+   */
   private async runChange<T>(
     { number, ...key }: ItemKey,
     change: (options: ChangeReaderOptions) => Promise<T>,
   ): Promise<T | undefined> {
-    const repository = this.findRepository(key);
+    const place = `${key.owner}/${key.name}#${number}`.toLowerCase();
 
-    if (repository === undefined) {
-      return undefined;
-    }
+    return this.changeQueue.run(place, async () => {
+      const { client, gitHubRepository, repositoryListRepository } = this.options;
+      const entry = await repositoryListRepository.findEntry(key);
 
-    const { client, gitHubRepository } = this.options;
-    const label = `${repository.owner}/${repository.name}#${number}`;
+      if (entry === undefined) {
+        return undefined;
+      }
 
-    return this.changeQueue.run(label, async () =>
-      change({
+      const { id: repositoryId, owner, name } = entry;
+      const label = `${owner}/${name}#${number}`;
+
+      return change({
         client,
         gitHubRepository,
-        repository,
+        repository: { owner, name },
+        repositoryId,
         number,
-        onFailure: async (failure, repositoryId) =>
-          this.keepFailureOfChange(label, failure, repositoryId),
-      }),
-    );
-  }
-
-  private findRepository(key: RepositoryKey): RepositoryKey | undefined {
-    return this.options.repositoryList.find((entry) => checkIsSameRepository(entry, key));
-  }
-
-  private async fetchItems(repository: RepositoryKey, mergedSince: Date): Promise<RepositoryItems> {
-    await waitAtMost(this.refresh(repository, mergedSince), this.options.maxWaitMs);
-
-    return this.findStoredItems(repository, mergedSince);
-  }
-
-  private async findStoredItems(
-    repository: RepositoryKey,
-    mergedSince: Date,
-  ): Promise<RepositoryItems> {
-    return prepareRepositoryItems(
-      repository,
-      await this.options.gitHubRepository.findOrCreate(repository),
-      mergedSince,
-    );
+        onFailure: async (failure) => this.keepFailureOfChange(label, failure, repositoryId),
+      });
+    });
   }
 
   /** Requests at the same time get the same promise, so they cause one reading. It never rejects. */
-  private async refresh(repository: RepositoryKey, mergedSince: Date): Promise<void> {
-    const key = `${repository.owner}/${repository.name}`;
-    const running = this.refreshByRepository.get(key);
+  private async refresh(entry: RepositoryEntry, mergedSince: Date): Promise<void> {
+    const { id, owner, name, listedAt } = entry;
+    const key = `${id}/${listedAt?.getTime()}`;
+    const running = this.refreshByEntry.get(key);
 
     if (running !== undefined) {
       return running;
     }
 
-    const refresh = this.refreshWhenNeeded(repository, mergedSince)
+    const refresh = this.refreshWhenNeeded(id, mergedSince)
       .catch(() => {
-        this.logger.error(`${key}: the stored data cannot be read or written`);
+        this.logger.error(`${owner}/${name}: the stored data cannot be read or written`);
       })
-      .finally(() => this.refreshByRepository.delete(key));
-    this.refreshByRepository.set(key, refresh);
+      .finally(() => this.refreshByEntry.delete(key));
+    this.refreshByEntry.set(key, refresh);
 
     return refresh;
   }
 
-  private async refreshWhenNeeded(repository: RepositoryKey, mergedSince: Date): Promise<void> {
+  private async refreshWhenNeeded(repositoryId: number, mergedSince: Date): Promise<void> {
     const startedAt = this.getNow();
-    const stored = await this.options.gitHubRepository.findOrCreate(repository);
+    const stored = await this.options.gitHubRepository.findById(repositoryId);
 
-    if (this.shutdown.signal.aborted || !checkIsReadingNeeded(stored, startedAt)) {
+    if (
+      this.shutdown.signal.aborted ||
+      stored.listedAt === null ||
+      !checkIsReadingNeeded(stored, startedAt)
+    ) {
       return;
     }
 
     try {
-      await this.read({ repository, stored, startedAt }, mergedSince);
+      if (stored.gitHubId !== null || (await this.identify(stored))) {
+        await this.read({ stored, startedAt }, mergedSince);
+      }
     } catch (error) {
       if (!(error instanceof GitHubError)) {
         throw error;
       }
 
-      await this.saveFailure({ repository, stored, startedAt }, error);
+      await this.saveFailure({ stored, startedAt }, error);
     }
   }
 
-  private async read(
-    { repository, stored, startedAt }: ReadingStart,
-    mergedSince: Date,
-  ): Promise<void> {
+  /** Says whether it is still in the list: it may be another entry under an old name. */
+  private async identify(stored: StoredRepository): Promise<boolean> {
+    return this.identity.keep(stored, await this.identity.fetch(stored));
+  }
+
+  private async read({ stored, startedAt }: ReadingStart, mergedSince: Date): Promise<void> {
     const { client, gitHubRepository } = this.options;
     const { signal } = this.shutdown;
     const reader = new RepositoryReader({
       client,
-      repository,
+      repository: { owner: stored.owner, name: stored.name },
       stored,
       mergedSince,
       startedAt,
@@ -278,29 +352,37 @@ export class LiveGitHubGateway implements GitHubGateway, BeforeApplicationShutdo
   }
 
   private async saveFailure(
-    { repository: { owner, name }, stored, startedAt }: ReadingStart,
-    { code, status, limitEndsAt }: GitHubError,
+    { stored: { id: repositoryId, owner, name }, startedAt }: ReadingStart,
+    failure: GitHubError,
   ): Promise<void> {
     if (this.shutdown.signal.aborted) {
       return;
     }
 
-    this.logger.warn(`${owner}/${name}: ${code}, HTTP status ${status ?? 'none'}`);
+    this.keepFailure(`${owner}/${name}`, failure);
     await this.options.gitHubRepository.saveFailure({
-      repositoryId: stored.id,
-      code,
+      repositoryId,
+      code: failure.code,
       failedAt: startedAt,
-      limitEndsAt: limitEndsAt ?? null,
+      limitEndsAt: failure.limitEndsAt ?? null,
     });
+  }
+
+  /** No failure of GitHub has a text of GitHub, because that may repeat the token. */
+  private keepFailure(label: string, failure: GitHubError): void {
+    const { code, status } = failure;
+    this.limitMemory.keep(failure);
+    this.logger.warn(`${label}: ${code}, HTTP status ${status ?? 'none'}`);
   }
 
   /** Only a limit is about the whole repository: the queue must not ask before its end either. */
   private async keepFailureOfChange(
     label: string,
-    { code, status, limitEndsAt }: GitHubError,
+    failure: GitHubError,
     repositoryId: number,
   ): Promise<void> {
-    this.logger.warn(`${label}: ${code}, HTTP status ${status ?? 'none'}`);
+    const { code, limitEndsAt } = failure;
+    this.keepFailure(label, failure);
 
     if (limitEndsAt === undefined) {
       return;

@@ -34,6 +34,20 @@ const formatNumbers = (pullRequestList: readonly { number: number }[]): string =
     .toSorted((left, right) => left - right)
     .join(' ');
 
+describe('the list of FixtureGitHubGateway', () => {
+  it('has a list with the recorded repository, which cannot be changed', async () => {
+    const gateway = new FixtureGitHubGateway();
+    const refusal = { code: 'RECORDED_DATA', repository: null, gitHubFailureCode: null };
+
+    expect(gateway.isRecorded).toBe(true);
+    expect(await gateway.addRepository()).toEqual({ refusal });
+    expect(await gateway.removeRepository()).toEqual(refusal);
+    expect(await gateway.findCheckedList()).toEqual([
+      { owner: 'owner', name: 'supertool', readAt: '2026-12-24T13:00:00Z', failure: null },
+    ]);
+  });
+});
+
 describe('FixtureGitHubGateway', () => {
   it('has the time of the recording as the current time', () => {
     expect(new FixtureGitHubGateway().getNow()).toEqual(new Date('2026-12-24T13:00:00Z'));

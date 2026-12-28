@@ -17,6 +17,7 @@ const prepareService = () => {
     addIssue: vi.fn(),
     remove: vi.fn(),
     removeAll: vi.fn(),
+    move: vi.fn(),
   };
 
   return { seenRepository, service: new SeenService(seenRepository as unknown as SeenRepository) };
@@ -51,6 +52,14 @@ describe('SeenService', () => {
     await service.removeAll(ITEM);
 
     expect(seenRepository.removeAll).toHaveBeenCalledWith(ITEM);
+  });
+
+  it('moves what is kept of a repository to its other name', async () => {
+    const { seenRepository, service } = prepareService();
+    const renamed = { owner: 'owner', name: 'renamed' };
+    await service.move(ITEM, renamed);
+
+    expect(seenRepository.move).toHaveBeenCalledWith(ITEM, renamed);
   });
 
   it('stores an issue with the time of the API and lists the ones of an item', async () => {

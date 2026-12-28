@@ -1,9 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { RepositoryFailureCode } from '@docket/config/src/repository/repository-failure-code';
+import type { RepositoryName } from '@docket/config/src/repository/repository-name';
 
 import type {
   AnswerRequest,
+  CheckedRepository,
   FetchRepositoryOptions,
   GitHubGateway,
   IssueCreation,
@@ -11,7 +13,9 @@ import type {
   ItemAnswer,
   ItemKey,
   PullRequestChange,
+  RepositoryAddition,
   RepositoryItems,
+  RepositoryRefusal,
 } from './github-gateway';
 
 import { GitHubError } from './github-error';
@@ -20,6 +24,10 @@ import { GITHUB_GATEWAY } from './github-gateway';
 @Injectable()
 export class GitHubService {
   constructor(@Inject(GITHUB_GATEWAY) private readonly gateway: GitHubGateway) {}
+
+  checkIsRecorded(): boolean {
+    return this.gateway.isRecorded;
+  }
 
   getNow(): Date {
     return this.gateway.getNow();
@@ -37,6 +45,18 @@ export class GitHubService {
     options: FetchRepositoryOptions,
   ): Promise<RepositoryItems | undefined> {
     return this.gateway.findStoredRepository(options);
+  }
+
+  async findCheckedList(): Promise<CheckedRepository[]> {
+    return this.gateway.findCheckedList();
+  }
+
+  async addRepository(options: FetchRepositoryOptions): Promise<RepositoryAddition> {
+    return this.gateway.addRepository(options);
+  }
+
+  async removeRepository(repository: RepositoryName): Promise<RepositoryRefusal | undefined> {
+    return this.gateway.removeRepository(repository);
   }
 
   async changePullRequest<T>(

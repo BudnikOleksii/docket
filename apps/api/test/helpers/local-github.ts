@@ -98,11 +98,17 @@ interface PushOptions {
 const OK = 200;
 const NOT_MODIFIED = 304;
 const CREATED = 201;
+const MOVED = 301;
 const NOT_FOUND = 404;
+/** In a path such as `/repos/owner/demo/pulls`. */
+const OWNER_INDEX = 2;
+const NAME_PART_COUNT = 2;
+const FIRST_REPOSITORY_ID = 1001;
 const FIRST_CREATED_NUMBER = 12;
 const DEFAULT_PAGE_SIZE = 30;
 const DEFAULT_ADDED_COUNT = 2;
 const LOOPBACK = '127.0.0.1';
+const REPOSITORY_ROOT_PATH = /^\/repos\/(?<fullName>[^/]+\/[^/]+)$/u;
 const REPOSITORY_PATH = /^\/repos\/(?<fullName>[^/]+\/[^/]+)\/(?<rest>.+)$/u;
 const PULL_PATH = /^pulls\/(?<number>\d+)$/u;
 const ISSUE_PATH = /^issues\/(?<number>\d+)$/u;
@@ -412,6 +418,11 @@ export class LocalGitHub {
   /** The number of the next issue that is created. */
   nextIssueNumber = FIRST_CREATED_NUMBER;
 
+  /** Of each repository that was asked for; it stays when the repository is renamed. */
+  private readonly idByName = new Map<string, number>();
+
+  private readonly newNameByOldName = new Map<string, string>();
+
   private changeList: ((request: RecordedRequest) => void)[] = [];
 
   private readonly server: Server = createServer((request, response) => {
@@ -451,7 +462,30 @@ export class LocalGitHub {
     this.intercept = () => undefined;
     this.tokenLogin = 'owner';
     this.nextIssueNumber = FIRST_CREATED_NUMBER;
+    this.idByName.clear();
+    this.newNameByOldName.clear();
     this.changeList = [];
+  }
+
+  /** From now on every address with the old name gets a 301 to the one with the new name. */
+  rename(oldName: string, newName: string): void {
+    const repository = this.repositoryByName.get(oldName);
+
+    if (repository === undefined) {
+      throw new Error(`The local GitHub has no repository ${oldName}`);
+    }
+
+    this.idByName.set(newName, this.getId(oldName));
+    this.repositoryByName.set(newName, repository);
+    this.repositoryByName.delete(oldName);
+    this.newNameByOldName.set(oldName, newName);
+  }
+
+  getId(fullName: string): number {
+    const id = this.idByName.get(fullName) ?? FIRST_REPOSITORY_ID + this.idByName.size;
+    this.idByName.set(fullName, id);
+
+    return id;
   }
 
   /** Changes GitHub once, right after it prepared the answer to a request with this part. */
@@ -630,8 +664,47 @@ export class LocalGitHub {
     return { body: item.labelNameList.map((name) => ({ name })) };
   }
 
+  private prepareRedirect(path: string): Answer | undefined {
+    const oldName = path
+      .replace(/\?.*$/u, '')
+      .split('/')
+      .slice(OWNER_INDEX, OWNER_INDEX + NAME_PART_COUNT)
+      .join('/');
+    const newName = this.newNameByOldName.get(oldName);
+
+    return newName === undefined
+      ? undefined
+      : {
+          status: MOVED,
+          headers: { location: `${this.baseUrl}${path.replace(oldName, newName)}` },
+          body: { message: 'Moved Permanently' },
+        };
+  }
+
+  /** Like GitHub it finds a name in any letter case and answers with the right one. */
+  private prepareRepository(requestedName: string): Answer {
+    const fullName = [...this.repositoryByName.keys()].find(
+      (name) => name.toLowerCase() === requestedName.toLowerCase(),
+    );
+
+    return fullName === undefined
+      ? NOT_FOUND_ANSWER
+      : { body: { id: this.getId(fullName), full_name: fullName } };
+  }
+
   private prepareAnswer({ path }: RecordedRequest): Answer {
     const url = new URL(path, this.baseUrl);
+    const requestedName = REPOSITORY_ROOT_PATH.exec(url.pathname)?.groups?.['fullName'];
+
+    return (
+      this.prepareRedirect(path) ??
+      (requestedName === undefined
+        ? this.prepareRepositoryPart(url)
+        : this.prepareRepository(requestedName))
+    );
+  }
+
+  private prepareRepositoryPart(url: URL): Answer {
     const { fullName = '', rest = '' } = REPOSITORY_PATH.exec(url.pathname)?.groups ?? {};
     const repository = this.repositoryByName.get(fullName);
 

@@ -4,8 +4,11 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 
+import { REPOSITORY_REFUSAL_CODE } from '@docket/config/src/repository/repository-refusal-code';
+
 import type {
   AnswerRequest,
+  CheckedRepository,
   FetchRepositoryOptions,
   GitHubGateway,
   IssueCreation,
@@ -14,7 +17,9 @@ import type {
   ItemKey,
   OpenIssue,
   PullRequestChange,
+  RepositoryAddition,
   RepositoryItems,
+  RepositoryRefusal,
 } from './github-gateway';
 
 import { checkIsSameRepository } from './check-is-same-repository';
@@ -50,6 +55,11 @@ const BRANCH_PREFIX = 'TOOLS-';
 const RECORDED_AT = '2026-12-24T13:00:00Z';
 const REPOSITORY_DIRECTORY = join(__dirname, '../../../fixtures/github', REPOSITORY.name);
 const ITEMS_DIRECTORY = join(REPOSITORY_DIRECTORY, 'items');
+const REFUSAL: RepositoryRefusal = {
+  code: REPOSITORY_REFUSAL_CODE.RecordedData,
+  repository: null,
+  gitHubFailureCode: null,
+};
 const LONG_AGO = new Date(0);
 const PULL_FILE_NAME = 'pull.json';
 const ISSUE_FILE_NAME = 'issue.json';
@@ -155,6 +165,8 @@ const readItem = async (itemName: string, mergedSince: Date): Promise<RecordedIt
 
 @Injectable()
 export class FixtureGitHubGateway implements GitHubGateway {
+  readonly isRecorded = true;
+
   /** By the number of the item; gone after a restart. */
   private readonly changeByNumber = new Map<number, ItemChange>();
 
@@ -165,6 +177,18 @@ export class FixtureGitHubGateway implements GitHubGateway {
 
   getNow(): Date {
     return new Date(RECORDED_AT);
+  }
+
+  async findCheckedList(): Promise<CheckedRepository[]> {
+    return [{ ...REPOSITORY, readAt: RECORDED_AT, failure: null }];
+  }
+
+  async addRepository(): Promise<RepositoryAddition> {
+    return { refusal: REFUSAL };
+  }
+
+  async removeRepository(): Promise<RepositoryRefusal> {
+    return REFUSAL;
   }
 
   async fetchRepositoryList(mergedSince: Date): Promise<RepositoryItems[]> {

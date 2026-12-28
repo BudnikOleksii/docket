@@ -41,4 +41,9 @@ export class SeenService {
   async removeAll(item: ItemKey): Promise<void> {
     await this.seenRepository.removeAll(item);
   }
+
+  /** For a repository that is now kept under another name. Doing it twice changes nothing. */
+  async move(from: RepositoryKey, target: RepositoryKey): Promise<void> {
+    await this.seenRepository.move(from, target);
+  }
 }

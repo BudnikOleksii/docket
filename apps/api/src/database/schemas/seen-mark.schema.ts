@@ -1,8 +1,8 @@
 import { integer, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 
 /**
- * What the owner has looked at. No reference to `repository` or `item_snapshot`: they are a cache,
- * and a delete there would take the marks along.
+ * What the owner has looked at. No reference to `repository` or `item_snapshot`: a mark outlives a
+ * repository that leaves the list and what was read of it.
  */
 export const seenMarkTable = pgTable(
   'seen_mark',

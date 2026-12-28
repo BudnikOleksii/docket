@@ -17,9 +17,10 @@ export interface ChangeReaderOptions {
   client: GitHubClient;
   gitHubRepository: GitHubRepository;
   repository: { owner: string; name: string };
+  repositoryId: number;
   number: number;
   /** Hears of every failure of GitHub before the caller does. It must not throw. */
-  onFailure: (failure: GitHubError, repositoryId: number) => Promise<void>;
+  onFailure: (failure: GitHubError) => Promise<void>;
 }
 
 interface CreateItemReaderOptions {
@@ -56,8 +57,8 @@ export class ChangeReader {
   /** Once for a change. Throws during a limit, before anything is sent. */
   async findStored(): Promise<StoredRepository> {
     if (this.stored === undefined) {
-      const { gitHubRepository, repository } = this.options;
-      const stored = await gitHubRepository.findOrCreate(repository);
+      const { gitHubRepository, repositoryId } = this.options;
+      const stored = await gitHubRepository.findById(repositoryId);
 
       if (checkIsPaused(stored, new Date())) {
         throw new GitHubError({ code: REPOSITORY_FAILURE_CODE.LimitReached });
@@ -80,7 +81,7 @@ export class ChangeReader {
       return await request();
     } catch (error) {
       if (error instanceof GitHubError && this.stored !== undefined) {
-        await this.options.onFailure(error, this.stored.id);
+        await this.options.onFailure(error);
       }
 
       throw error;
@@ -113,8 +114,8 @@ export class ChangeReader {
   }
 
   async store(item: StoredItem): Promise<void> {
-    const { id } = await this.findStored();
-    await this.options.gitHubRepository.saveItem(id, item);
+    const { gitHubRepository, repositoryId } = this.options;
+    await gitHubRepository.saveItem(repositoryId, item);
   }
 
   /** Gives nothing when there is no such item. */

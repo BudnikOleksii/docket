@@ -577,6 +577,36 @@ export type IssueRefusalDto = {
     gitHubFailureCode: 'GITHUB_NOT_ANSWERING' | 'TOKEN_REFUSED' | 'LIMIT_REACHED' | 'ACCESS_DENIED' | 'CONFIG_NOT_READABLE' | 'ANSWER_NOT_READABLE' | null;
 };
 
+export type RepositoryListResponseDto = {
+    /**
+     * Docket shows recorded data, and the list cannot be changed
+     */
+    isRecorded: boolean;
+    /**
+     * In the order in which they were added
+     */
+    repositoryList: Array<CheckedRepositoryDto>;
+};
+
+export type RepositoryRequestDto = {
+    /**
+     * `owner/name`, or the address of the repository on GitHub
+     */
+    repository: string;
+};
+
+export type RepositoryRefusalDto = {
+    code: 'RECORDED_DATA' | 'ALREADY_LISTED' | 'GITHUB_FAILED';
+    /**
+     * With the code ALREADY_LISTED the entry that is there, maybe under another name
+     */
+    repository: QueueRepositoryDto | null;
+    /**
+     * Why the repository could not be read, with the code GITHUB_FAILED
+     */
+    gitHubFailureCode: 'GITHUB_NOT_ANSWERING' | 'TOKEN_REFUSED' | 'LIMIT_REACHED' | 'ACCESS_DENIED' | 'CONFIG_NOT_READABLE' | 'ANSWER_NOT_READABLE' | null;
+};
+
 export type HealthCheckData = {
     body?: never;
     path?: never;
@@ -913,3 +943,105 @@ export type IssueCreateResponses = {
 };
 
 export type IssueCreateResponse = IssueCreateResponses[keyof IssueCreateResponses];
+
+export type RepositoryListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/repositories';
+};
+
+export type RepositoryListResponses = {
+    /**
+     * The list as Docket keeps it; GitHub is not asked
+     */
+    200: RepositoryListResponseDto;
+};
+
+export type RepositoryListResponse = RepositoryListResponses[keyof RepositoryListResponses];
+
+export type RepositoryAddData = {
+    body: RepositoryRequestDto;
+    headers: {
+        /**
+         * A page of another origin cannot send it
+         */
+        'X-Docket-Request': '1';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/repositories';
+};
+
+export type RepositoryAddErrors = {
+    /**
+     * Neither `owner/name` nor the address of a repository on GitHub
+     */
+    400: unknown;
+    /**
+     * Not JSON, without the header, or not from the web app of Docket
+     */
+    403: unknown;
+    /**
+     * It is in the list already, or the data is recorded
+     */
+    409: RepositoryRefusalDto;
+    /**
+     * It could not be read, and the list is as it was
+     */
+    502: RepositoryRefusalDto;
+};
+
+export type RepositoryAddError = RepositoryAddErrors[keyof RepositoryAddErrors];
+
+export type RepositoryAddResponses = {
+    /**
+     * It was read completely and is in the list now, with its name of today
+     */
+    200: CheckedRepositoryDto;
+};
+
+export type RepositoryAddResponse = RepositoryAddResponses[keyof RepositoryAddResponses];
+
+export type RepositoryRemoveData = {
+    /**
+     * An empty object; the API ignores what is in it
+     */
+    body: {
+        [key: string]: never;
+    };
+    headers: {
+        /**
+         * A page of another origin cannot send it
+         */
+        'X-Docket-Request': '1';
+    };
+    path: {
+        name: string;
+        owner: string;
+    };
+    query?: never;
+    url: '/api/repositories/{owner}/{name}';
+};
+
+export type RepositoryRemoveErrors = {
+    /**
+     * Not JSON, without the header, or not from the web app of Docket
+     */
+    403: unknown;
+    /**
+     * The data is recorded
+     */
+    409: RepositoryRefusalDto;
+};
+
+export type RepositoryRemoveError = RepositoryRemoveErrors[keyof RepositoryRemoveErrors];
+
+export type RepositoryRemoveResponses = {
+    /**
+     * It is not in the list, also when it was not before
+     */
+    204: void;
+};
+
+export type RepositoryRemoveResponse = RepositoryRemoveResponses[keyof RepositoryRemoveResponses];

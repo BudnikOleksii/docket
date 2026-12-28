@@ -1,5 +1,3 @@
-import { REPOSITORY_FAILURE_CODE } from '@docket/config/src/repository/repository-failure-code';
-
 import type { GitHubClient } from './github-client';
 import type { AfkConfig, Issue, OpenPull, Pull } from './github-response.schema';
 import type { StoredItem, StoredRepository } from './github.repository';
@@ -7,17 +5,17 @@ import type { RepositoryAnswers } from './stored-answer.schema';
 
 import { checkIsPullOfIssue } from './check-is-pull-of-issue';
 import { fetchConfig } from './config-reader';
-import { GitHubError } from './github-error';
 import { issueListSchema, openPullListSchema, pullListSchema } from './github-response.schema';
 import { ItemReader } from './item-reader';
 import { mapWithLimit } from './map-with-limit';
 import { PageReader } from './page-reader';
 import { replaceFailure } from './replace-failure';
+import { replaceMissingRepository } from './replace-missing-repository';
 
 interface RepositoryReaderOptions {
   client: GitHubClient;
   repository: { owner: string; name: string };
-  stored: StoredRepository;
+  stored: Pick<StoredRepository, 'answers' | 'itemList'>;
   mergedSince: Date;
   startedAt: Date;
   signal: AbortSignal;
@@ -44,12 +42,6 @@ interface ItemTask {
 
 // Each item has at most two requests at a time.
 const ITEMS_AT_A_TIME = 5;
-const NOT_FOUND = 404;
-
-const replaceMissingRepository = (failure: GitHubError): GitHubError =>
-  failure.status === NOT_FOUND
-    ? new GitHubError({ code: REPOSITORY_FAILURE_CODE.AccessDenied, status: NOT_FOUND })
-    : failure;
 
 const getUniqueList = <T extends { number: number }>(pageList: readonly { data: T[] }[]): T[] => [
   ...new Map(

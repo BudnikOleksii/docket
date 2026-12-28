@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { parseRepositoryName } from '@docket/config/src/repository/repository-name';
+
 const DEFAULT_PORT = 4001;
 const MAX_PORT = 65_535;
 const LIVE_PORT = 4100;
@@ -7,7 +9,6 @@ const WEB_PORT = 4000;
 const LOOPBACK_HOST = '127.0.0.1';
 const ALL_INTERFACES_HOST = '0.0.0.0';
 const TOKEN_PATTERN = /^[\u0021-\u007E]+$/u;
-const REPOSITORY_PATTERN = /^(?<owner>[\w-]+)\/(?!\.{1,2}$)(?<name>[\w.-]+)$/u;
 
 export const ENV = Symbol('ENV');
 
@@ -15,35 +16,27 @@ export const GITHUB_SOURCE = { Fixture: 'fixture', Live: 'live' } as const;
 
 export const LIVE_HOST = `${LOOPBACK_HOST}:${LIVE_PORT}`;
 
-export interface RepositoryName {
-  owner: string;
-  name: string;
-}
-
-interface ListenAddress {
+export interface ListenAddress {
   host: string;
   port: number;
 }
 
-const parseRepositoryName = (entry: string): RepositoryName[] => {
-  const { owner, name } = REPOSITORY_PATTERN.exec(entry.trim())?.groups ?? {};
+const repositoryListSchema = z
+  .string()
+  .default('')
+  .transform((value, context) => {
+    const entryList = value.trim() === '' ? [] : value.split(',');
+    const repositoryList = entryList.flatMap((entry) => parseRepositoryName(entry) ?? []);
+    const uniqueNameSet = new Set(
+      repositoryList.map(({ owner, name }) => `${owner}/${name}`.toLowerCase()),
+    );
 
-  return owner === undefined || name === undefined ? [] : [{ owner, name }];
-};
+    if (uniqueNameSet.size !== entryList.length) {
+      context.addIssue({ code: 'custom', message: 'Not a list of different repositories' });
+    }
 
-const repositoryListSchema = z.string().transform((value, context) => {
-  const entryList = value.split(',');
-  const repositoryList = entryList.flatMap(parseRepositoryName);
-  const uniqueNameSet = new Set(
-    repositoryList.map(({ owner, name }) => `${owner}/${name}`.toLowerCase()),
-  );
-
-  if (uniqueNameSet.size !== entryList.length) {
-    context.addIssue({ code: 'custom', message: 'Not a list of different repositories' });
-  }
-
-  return repositoryList;
-});
+    return repositoryList;
+  });
 
 const databaseUrlSchema = z.url({ protocol: /^postgres(?:ql)?$/u });
 
@@ -57,6 +50,7 @@ const envSchema = z.discriminatedUnion('DOCKET_GITHUB', [
     DOCKET_GITHUB: z.literal(GITHUB_SOURCE.Live),
     DATABASE_URL: databaseUrlSchema,
     DOCKET_GITHUB_TOKEN: z.string().trim().regex(TOKEN_PATTERN),
+    /** Only for the first start (`RepositoryImportService`). */
     DOCKET_REPOSITORIES: repositoryListSchema,
     DOCKET_LISTEN_HOST: z.enum([LOOPBACK_HOST, ALL_INTERFACES_HOST]).default(LOOPBACK_HOST),
   }),
