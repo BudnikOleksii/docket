@@ -7,6 +7,7 @@ The decisions that are not obvious are in `design.md`. The scenarios are in `spe
 Titles (`packages/shared/ui/src/markdown-line/`)
 
 - [ ] Test first (`MarkdownLine.test.tsx`): the scenarios "Title of a link and of an image" and "Title that adds nothing", with the text of the whole line and the text and `href` of each link. Then the title behind the link in `MarkdownTokens` and `MarkdownLink`.
+- [ ] Two existing tests, both called "stays Markdown without a mark when it has only whole emoji", have a link with the title `⚠️` and expect that it is not shown, so the step above turns them red. Change only their expected text: in `MarkdownLine.test.tsx` the whole line ends in ` a (⚠️)` instead of ` a`, in `MarkdownText.test.tsx` the item reads `👩‍💻 a (⚠️)` instead of `👩‍💻 a`. The link keeps its text and its `href`, and the list of marks stays empty.
 - [ ] Test first: the scenario "Title of an image inside a link", also with the image in bold. Then the title of the inner image, and the titles behind the address when the link has no words.
 - [ ] Test first: the scenarios "Title in a line without links" and "Marks in a title". They may pass at once; keep them.
 - [ ] Test first (`MarkdownText.test.tsx`): the scenario "Title in a text". It may pass at once; keep it.
@@ -19,11 +20,11 @@ Tables (`packages/shared/ui/src/markdown-text/`)
 
 - [ ] Test first, for a new pure function that counts the cells of a row: the rows of the scenario "Cells of a row", an empty line, a row without outer pipes, one with an empty first cell (`|| c |`), and the comparison with `marked` that `design.md` describes. Then the function.
 - [ ] Test first (`MarkdownText.test.tsx`): the scenarios "Row with more cells than the head", "Cells of a row" and "Row with fewer cells than the head". An escaped `|` and a `|` in code each stand once in a row with as many cells as the head and once in a row with one more. Then the choice between the table and the table as written in `MarkdownBlocks`; `MarkdownTable` does not change.
-- [ ] The existing tests of both components stay green unchanged (behaviour 4).
+- [ ] All other existing tests of both components stay green unchanged (behaviour 4); only the two named under "Titles" change.
 
 Stories (`apps/storybook/src/stories/`)
 
-- [ ] `MarkdownText.stories.tsx`: a story with the three parts, in light and dark, in a container 380 px wide, each part with a long word; `play` checks the scenario "Look of the three parts". `MarkdownLine.stories.tsx`: a story with the title of a link, of an image and of an image inside a link, in light and dark, with a long title that wraps. No axe violation. The code block of `EveryElement` now has "ts" above it; its checks stay.
+- [ ] `MarkdownText.stories.tsx`: a story with the three parts, in light and dark, in a container 380 px wide, each part with a long word and the words of the code block with two spaces in a row; `play` checks the scenario "Look of the three parts". `MarkdownLine.stories.tsx`: a story with the title of a link, of an image and of an image inside a link, in light and dark, with a long title that wraps. No axe violation. The code block of `EveryElement` now has "ts" above it; its checks stay.
 
 Browser
 
