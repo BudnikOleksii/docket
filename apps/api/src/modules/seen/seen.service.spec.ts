@@ -6,12 +6,15 @@ import { SeenService } from './seen.service';
 
 const NOW = new Date('2026-12-24T13:00:00Z');
 const ITEM = { owner: 'owner', name: 'demo', number: 5 };
+const ISSUE = { itemKey: 'row', issueNumber: 12 };
 const MARK = { ...ITEM, itemKey: 'row' };
 
 const prepareService = () => {
   const seenRepository = {
     findMarkList: vi.fn(async () => [MARK]),
+    findIssueList: vi.fn(async () => [ISSUE]),
     add: vi.fn(),
+    addIssue: vi.fn(),
     remove: vi.fn(),
     removeAll: vi.fn(),
   };
@@ -48,5 +51,14 @@ describe('SeenService', () => {
     await service.removeAll(ITEM);
 
     expect(seenRepository.removeAll).toHaveBeenCalledWith(ITEM);
+  });
+
+  it('stores an issue with the time of the API and lists the ones of an item', async () => {
+    const { seenRepository, service } = prepareService();
+    await service.addIssue({ ...ITEM, ...ISSUE });
+
+    expect(seenRepository.addIssue).toHaveBeenCalledWith({ ...ITEM, ...ISSUE }, NOW);
+    expect(await service.findIssueList(ITEM)).toEqual([ISSUE]);
+    expect(seenRepository.findIssueList).toHaveBeenCalledWith(ITEM);
   });
 });

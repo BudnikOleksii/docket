@@ -2,9 +2,11 @@ import { isDeepStrictEqual } from 'node:util';
 import { Octokit } from 'octokit';
 
 import type { AnswerTarget } from './answer-target';
+import type { IssueTarget } from './issue-target';
 import type { LabelTarget } from './label-target';
 
 import { getCommentListPath } from './answer-target';
+import { getIssueListPath } from './issue-target';
 import { getLabelListPath, getLabelPath } from './label-target';
 
 interface CreateOctokitOptions {
@@ -18,6 +20,10 @@ interface CreateLabelOctokitOptions extends CreateOctokitOptions {
 
 interface CreateAnswerOctokitOptions extends CreateOctokitOptions {
   target: AnswerTarget;
+}
+
+interface CreateIssueOctokitOptions extends CreateOctokitOptions {
+  target: IssueTarget;
 }
 
 interface Write {
@@ -119,5 +125,18 @@ export const createAnswerOctokit = ({
             body: undefined,
           },
         ]),
+  ]);
+};
+
+/** Can create one issue with this title and this text, and nothing else. */
+export const createIssueOctokit = ({ target, ...options }: CreateIssueOctokitOptions): Octokit => {
+  const { title, body } = target;
+
+  return allowOnly(startOctokit(options, { redirect: NO_REDIRECT }), 'an issue', [
+    {
+      method: 'POST',
+      url: `${options.baseUrl}${getIssueListPath(target)}`,
+      body: JSON.stringify({ title, body }),
+    },
   ]);
 };

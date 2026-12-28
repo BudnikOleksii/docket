@@ -25,6 +25,8 @@ import {
 
 import { WHOLE_ROW_KEY } from '@docket/config/src/decision/whole-row-key';
 
+import type { ItemAddress } from './item-address';
+
 import { ApproveRequestPipe } from './approve-request.pipe';
 import { CommentRequestPipe } from './comment-request.pipe';
 import { CommentService } from './comment.service';
@@ -37,12 +39,7 @@ import { CommentRequestDto } from './dtos/comment-request.dto';
 import { CommentResponseDto } from './dtos/comment-response.dto';
 import { SeenRefusalDto } from './dtos/seen-refusal.dto';
 import { MarkService } from './mark.service';
-
-interface ItemAddress {
-  owner: string;
-  repo: string;
-  number: string;
-}
+import { REQUEST_HEADER } from './request-header';
 
 interface MarkAddress extends ItemAddress {
   itemKey: string;
@@ -58,13 +55,6 @@ const ITEM_KEY_PARAM = {
   name: 'itemKey',
   type: String,
   description: `The key of a question, or \`${WHOLE_ROW_KEY}\` for the whole row`,
-};
-
-const REQUEST_HEADER = {
-  name: 'X-Docket-Request',
-  required: true,
-  enum: ['1'],
-  description: 'A page of another origin cannot send it',
 };
 
 @ApiTags('decision')

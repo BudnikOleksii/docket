@@ -26,6 +26,7 @@ export const prepareMergedPullRequest = ({
   authorLogin: pull.user?.login ?? null,
   mergedAt,
   headSha: pull.head.sha,
+  mergeCommitSha: pull.merge_commit_sha ?? null,
   fileList: fileList.map((file) => ({
     path: file.filename,
     previousPath: file.previous_filename,

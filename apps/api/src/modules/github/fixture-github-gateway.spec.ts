@@ -390,3 +390,59 @@ describe('an answer on recorded data', () => {
     ).toBeUndefined();
   });
 });
+
+describe('the creation of an issue on recorded data', () => {
+  const KEY = { owner: 'Owner', name: 'supertool', number: 131 };
+  const REQUEST = { title: 'Fix it', body: 'Broken.' };
+  const OTHER_NUMBER = 196;
+  // The highest one that is recorded is 231.
+  const FIRST_NUMBER = 232;
+
+  const createIssue = async (gateway: FixtureGitHubGateway, number = KEY.number) =>
+    gateway.createIssue({ ...KEY, number }, REQUEST, async (creation) => {
+      const before = creation.issueState;
+      const issueNumber = await creation.create();
+
+      return { before, issueNumber, after: creation.issueState, repository: creation.repository };
+    });
+
+  it('counts on from the highest recorded number, also for two at the same time', async () => {
+    const gateway = new FixtureGitHubGateway();
+    const first = await createIssue(gateway);
+    const nextList = await Promise.all([createIssue(gateway), createIssue(gateway, OTHER_NUMBER)]);
+
+    expect(first).toEqual({
+      before: 'NOT_CREATED',
+      issueNumber: FIRST_NUMBER,
+      after: 'CREATED',
+      repository: { owner: 'owner', name: 'supertool' },
+    });
+    expect(nextList).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ issueNumber: 233 }),
+        expect.objectContaining({ issueNumber: 234 }),
+      ]),
+    );
+  });
+
+  it('begins again after a restart and changes no recorded item', async () => {
+    const gateway = new FixtureGitHubGateway();
+    const before = await gateway.fetchRepositoryList(LONG_AGO);
+    await createIssue(gateway);
+
+    expect(await gateway.fetchRepositoryList(LONG_AGO)).toEqual(before);
+    expect(await createIssue(new FixtureGitHubGateway())).toMatchObject({
+      issueNumber: FIRST_NUMBER,
+    });
+  });
+
+  it('is nothing in another repository', async () => {
+    expect(
+      await new FixtureGitHubGateway().createIssue(
+        { ...KEY, name: 'other' },
+        REQUEST,
+        async () => 'created',
+      ),
+    ).toBeUndefined();
+  });
+});

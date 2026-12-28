@@ -19,4 +19,11 @@ export class QuestionDto {
 
   @ApiProperty({ type: Boolean, description: 'Ticked in Docket' })
   isTicked!: boolean;
+
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    description: 'The issue that Docket created from it, also when it is not ticked any more',
+  })
+  issueNumber!: number | null;
 }

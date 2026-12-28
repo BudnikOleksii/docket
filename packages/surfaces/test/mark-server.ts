@@ -154,6 +154,7 @@ export class MarkServer {
             key: text,
             heading: null,
             isTicked: this.getTickedList(pullRequest).includes(text),
+            issueNumber: null,
           })),
         });
   }

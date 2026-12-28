@@ -2,7 +2,8 @@ import { z } from 'zod';
 
 const userSchema = z.object({ login: z.string() }).nullable();
 
-export const pullSchema = z.object({
+/** What Docket needs of every pull request, whatever its state is. */
+const basePullSchema = z.object({
   number: z.number(),
   title: z.string(),
   html_url: z.string(),
@@ -13,6 +14,15 @@ export const pullSchema = z.object({
   head: z.object({ sha: z.string() }),
 });
 
+/**
+ * Only for a merged one: for an open one GitHub gives a test merge, which changes with every push to
+ * the base, and each change would store the item again.
+ */
+export const pullSchema = basePullSchema.extend({
+  /** Missing in what was stored before Docket kept it. */
+  merge_commit_sha: z.string().nullable().optional(),
+});
+
 export const pullListSchema = z.array(pullSchema);
 
 const labelSchema = z.object({ name: z.string() });
@@ -21,7 +31,7 @@ export const labelListSchema = z.array(labelSchema);
 
 const pullRepositorySchema = z.object({ full_name: z.string() });
 
-export const openPullSchema = pullSchema.extend({
+export const openPullSchema = basePullSchema.extend({
   created_at: z.iso.datetime(),
   draft: z.boolean(),
   labels: labelListSchema,
@@ -54,6 +64,9 @@ export const issueSchema = z.object({
 
 /** Not a part of what is stored either. */
 export const singleIssueSchema = issueSchema.extend({ state: z.enum(['open', 'closed']) });
+
+/** The column of the table takes the same numbers. */
+export const createdIssueSchema = z.object({ number: z.int32().positive() });
 
 export const issueListSchema = z.array(issueSchema);
 

@@ -20,6 +20,7 @@ const QUESTION_LIST = ['q1', 'q2', 'q3'].map((key): Question => ({
   text: key,
   heading: null,
   isTicked: key === TICKED_KEY,
+  issueNumber: null,
 }));
 
 const prepareMarks = (marks: Partial<Marks>): Marks => ({

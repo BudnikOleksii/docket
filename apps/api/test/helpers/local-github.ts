@@ -50,6 +50,8 @@ export interface LocalPull extends LocalIssue {
   /** The repository of the branch: another one is a fork, null a deleted fork. */
   headRepository?: string | null;
   mergedAt: string | null;
+  /** The commit on the base branch; without a merge the one of the test merge of GitHub. */
+  mergeCommitSha?: string;
   headSha?: string;
   branch?: string;
   /** Without it GitHub knows no push of the branch. */
@@ -97,12 +99,14 @@ const OK = 200;
 const NOT_MODIFIED = 304;
 const CREATED = 201;
 const NOT_FOUND = 404;
+const FIRST_CREATED_NUMBER = 12;
 const DEFAULT_PAGE_SIZE = 30;
 const DEFAULT_ADDED_COUNT = 2;
 const LOOPBACK = '127.0.0.1';
 const REPOSITORY_PATH = /^\/repos\/(?<fullName>[^/]+\/[^/]+)\/(?<rest>.+)$/u;
 const PULL_PATH = /^pulls\/(?<number>\d+)$/u;
 const ISSUE_PATH = /^issues\/(?<number>\d+)$/u;
+const ISSUE_LIST_PATH = /^issues$/u;
 const COMMENT_LIST_PATH = /^issues\/(?<number>\d+)\/comments$/u;
 const ITEM_PATH = /^(?:pulls|issues)\/(?<number>\d+)\/(?<kind>files|comments|events)$/u;
 
@@ -110,6 +114,7 @@ const LABEL_LIST_PATH = /^issues\/(?<number>\d+)\/labels$/u;
 const LABEL_PATH = /^issues\/(?<number>\d+)\/labels\/(?<name>[^/]+)$/u;
 
 const WRITE_LIST = [
+  { method: 'POST', pattern: ISSUE_LIST_PATH },
   { method: 'POST', pattern: LABEL_LIST_PATH },
   { method: 'POST', pattern: COMMENT_LIST_PATH },
   { method: 'DELETE', pattern: LABEL_PATH },
@@ -138,6 +143,9 @@ const prepareEntry = (item: LocalIssue) => ({
 
 const getHeadSha = ({ headSha, number }: LocalPull): string => headSha ?? `sha-${number}`;
 
+const getMergeCommitSha = ({ mergeCommitSha, mergedAt, number }: LocalPull): string | null =>
+  mergeCommitSha ?? (mergedAt === null ? null : `merge-${number}`);
+
 const getBranch = ({ branch, number }: LocalPull): string => branch ?? `branch-${number}`;
 
 const prepareHeadRepository = ({ headRepository }: LocalPull, fullName: string) =>
@@ -150,6 +158,7 @@ const preparePull = (pull: LocalPull, fullName: string) => ({
   html_url: `https://github.com/${fullName}/pull/${pull.number}`,
   draft: pull.isDraft ?? false,
   merged_at: pull.mergedAt,
+  merge_commit_sha: getMergeCommitSha(pull),
   head: {
     sha: getHeadSha(pull),
     ref: getBranch(pull),
@@ -347,6 +356,9 @@ const sendAnswer = ({
 
 const checkIsWriting = ({ method }: Pick<RecordedRequest, 'method'>): boolean => method !== 'GET';
 
+const checkIsOnlyHeld = (answer: Answer): boolean =>
+  isDeepStrictEqual(Object.keys(answer), ['until']);
+
 const recordRequest = async (request: IncomingMessage): Promise<RecordedRequest> => {
   const { method = '', url: path = '', headers } = request;
 
@@ -381,18 +393,24 @@ const prepareSingleItem = (
 
 /**
  * Plays the part of GitHub that Docket uses: pages, ETags, a 304 without a `Link` header, and the
- * writes of a label and of a comment. A label that is there already gets no new event.
+ * writes of a label, of a comment and of an issue. A label that is there already gets no new event.
  */
 export class LocalGitHub {
   readonly repositoryByName = new Map<string, LocalRepository>();
 
   requestList: RecordedRequest[] = [];
 
-  /** What it answers to a write replaces the write: GitHub then changed nothing. */
+  /**
+   * What it answers to a write replaces the write: GitHub then changed nothing. A write whose answer
+   * is only held did happen.
+   */
   intercept: Intercept = () => undefined;
 
   /** The login of the token. */
   tokenLogin = 'owner';
+
+  /** The number of the next issue that is created. */
+  nextIssueNumber = FIRST_CREATED_NUMBER;
 
   private changeList: ((request: RecordedRequest) => void)[] = [];
 
@@ -432,6 +450,7 @@ export class LocalGitHub {
     this.requestList = [];
     this.intercept = () => undefined;
     this.tokenLogin = 'owner';
+    this.nextIssueNumber = FIRST_CREATED_NUMBER;
     this.changeList = [];
   }
 
@@ -525,14 +544,25 @@ export class LocalGitHub {
   }
 
   private answer(recorded: RecordedRequest): Answer {
-    return checkIsWriting(recorded)
-      ? (this.intercept(recorded) ?? this.write(recorded))
-      : { ...this.prepareAnswer(recorded), ...this.intercept(recorded) };
+    const intercepted = this.intercept(recorded);
+
+    if (!checkIsWriting(recorded)) {
+      return { ...this.prepareAnswer(recorded), ...intercepted };
+    }
+
+    return intercepted === undefined || checkIsOnlyHeld(intercepted)
+      ? { ...this.write(recorded), ...intercepted }
+      : intercepted;
   }
 
   private write({ method, path, body = '' }: RecordedRequest): Answer {
     const { fullName = '', rest = '' } = REPOSITORY_PATH.exec(path)?.groups ?? {};
     const write = WRITE_LIST.find((entry) => entry.method === method && entry.pattern.test(rest));
+
+    if (write?.pattern === ISSUE_LIST_PATH) {
+      return this.createIssue(fullName, JSON.parse(body) as { title: string; body: string });
+    }
+
     const { number, name = '' } = write?.pattern.exec(rest)?.groups ?? {};
     const item = this.findItem(Number(number), fullName);
 
@@ -543,6 +573,20 @@ export class LocalGitHub {
     return method === 'DELETE'
       ? LocalGitHub.removeLabel(item, decodeURIComponent(name))
       : this.add(item, JSON.parse(body) as { labels: string[] } | { body: string });
+  }
+
+  private createIssue(fullName: string, content: { title: string; body: string }): Answer {
+    const repository = this.repositoryByName.get(fullName);
+
+    if (repository === undefined) {
+      return NOT_FOUND_ANSWER;
+    }
+
+    const issue = { ...content, number: this.nextIssueNumber, updatedAt: formatNow() };
+    this.nextIssueNumber += 1;
+    repository.issueList = [...(repository.issueList ?? []), issue];
+
+    return { status: CREATED, body: { ...prepareIssueEntry(issue, fullName), state: 'open' } };
   }
 
   private add(item: LocalIssue, content: { labels: string[] } | { body: string }): Answer {
@@ -705,4 +749,26 @@ export const useDecidableGitHub = (): LocalGitHub =>
     expect(
       writeList.filter((write) => !checkIsAnswerWrite(write) && !checkIsApprovalWrite(write)),
     ).toEqual([]);
+  });
+
+const CREATION_PATH = '/repos/owner/demo/issues';
+
+export const prepareIssueWrite = (title: string, body: string) => ({
+  method: 'POST',
+  path: CREATION_PATH,
+  body: JSON.stringify({ title, body }),
+});
+
+const checkIsCreation = ({ method, path, body = '' }: Omit<RecordedRequest, 'headers'>): boolean =>
+  method === 'POST' &&
+  path === CREATION_PATH &&
+  isDeepStrictEqual(Object.keys(JSON.parse(body) as object), ['title', 'body']);
+
+/**
+ * After every test it checks that each write was the creation of an issue in `owner/demo` with a
+ * title and a text and nothing else.
+ */
+export const useIssueGitHub = (): LocalGitHub =>
+  useGitHub(({ writeList }) => {
+    expect(writeList.filter((write) => !checkIsCreation(write))).toEqual([]);
   });

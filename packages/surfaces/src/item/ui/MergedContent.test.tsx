@@ -50,7 +50,12 @@ type QuestionText = Pick<MergedItemResponseDto['questionList'][number], 'heading
 const prepareQuestions = (
   textList: readonly QuestionText[],
 ): Pick<MergedItemResponseDto, 'questionList' | 'reasonList'> => ({
-  questionList: textList.map((text, index) => ({ ...text, key: `${index}`, isTicked: false })),
+  questionList: textList.map((text, index) => ({
+    ...text,
+    key: `${index}`,
+    isTicked: false,
+    issueNumber: null,
+  })),
   reasonList: [
     {
       code: 'QUESTION_NOT_ANSWERED',

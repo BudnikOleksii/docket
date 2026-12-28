@@ -32,6 +32,7 @@ describe('GitHubService', () => {
       findStoredRepository: vi.fn(async () => repositoryList[0]),
       changePullRequest: vi.fn(async () => undefined),
       answerItem: vi.fn(async () => undefined),
+      createIssue: vi.fn(async () => undefined),
     };
     const service = new GitHubService(gateway);
 
@@ -61,6 +62,16 @@ describe('GitHubService', () => {
 
     expect(await service.changePullRequest(key, change)).toBe('answer');
     expect(changePullRequest).toHaveBeenCalledWith(key, change);
+  });
+
+  it('passes the creation of an issue on', async () => {
+    const createIssue = vi.fn(async () => 'answer');
+    const service = new GitHubService({ createIssue } as unknown as GitHubGateway);
+    const key = { owner: 'owner', name: 'demo', number: 5 };
+    const request = { title: 'Fix it', body: 'Broken.' };
+
+    expect(await service.createIssue(key, request, change)).toBe('answer');
+    expect(createIssue).toHaveBeenCalledWith(key, request, change);
   });
 
   it('passes an answer on', async () => {

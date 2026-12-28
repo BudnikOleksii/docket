@@ -4,6 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { MAX_COMMENT_LENGTH } from '@docket/config/src/decision/comment-text';
+import { MAX_ISSUE_TITLE_LENGTH } from '@docket/config/src/decision/issue-title';
 
 import { AppModule } from '../../src/app/app.module';
 import { configureApplication } from '../../src/app/configure-application';
@@ -15,11 +16,25 @@ const FORBIDDEN = {
   contentType: 'application/json; charset=utf-8',
   body: '{"message":"Forbidden","statusCode":403}',
 };
-const LONGEST_BODY = JSON.stringify({ body: 'я'.repeat(MAX_COMMENT_LENGTH) });
+const LONGEST_COMMENT = { body: 'я'.repeat(MAX_COMMENT_LENGTH) };
+const HASH_LENGTH = 64;
+// The key of a question is a SHA-256, sometimes with its count.
+const LONGEST_ISSUE = {
+  ...LONGEST_COMMENT,
+  itemKey: `${'f'.repeat(HASH_LENGTH)}-100`,
+  title: 'я'.repeat(MAX_ISSUE_TITLE_LENGTH),
+};
 const LONGEST_BODY_LIST = [
-  { name: 'as it is', body: LONGEST_BODY },
-  { name: 'with escapes', body: LONGEST_BODY.replaceAll('я', String.raw`\u044f`) },
-];
+  { name: 'a comment', fields: LONGEST_COMMENT },
+  { name: 'an issue', fields: LONGEST_ISSUE },
+].flatMap(({ name, fields }) => {
+  const body = JSON.stringify(fields);
+
+  return [
+    { name: `${name} as it is`, body },
+    { name: `${name} with escapes`, body: body.replaceAll('я', String.raw`\u044f`) },
+  ];
+});
 const LIVE_ORIGIN = 'http://127.0.0.1:4100';
 
 const startApp = async (source: 'fixture' | 'live'): Promise<LiveApp> => {
@@ -128,7 +143,7 @@ describe('a request that reads', () => {
   });
 });
 
-describe('the longest comment', () => {
+describe('the longest text', () => {
   it.each(LONGEST_BODY_LIST)('fits into a body, $name', async ({ body }) => {
     const app = await startApp('live');
     const request = { path: UNKNOWN_PATH, method: 'POST', body };

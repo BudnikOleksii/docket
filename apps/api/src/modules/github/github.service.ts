@@ -6,6 +6,8 @@ import type {
   AnswerRequest,
   FetchRepositoryOptions,
   GitHubGateway,
+  IssueCreation,
+  IssueRequest,
   ItemAnswer,
   ItemKey,
   PullRequestChange,
@@ -50,6 +52,14 @@ export class GitHubService {
     answer: (item: ItemAnswer) => Promise<T>,
   ): Promise<T | undefined> {
     return this.gateway.answerItem(key, request, answer);
+  }
+
+  async createIssue<T>(
+    key: ItemKey,
+    request: IssueRequest,
+    create: (creation: IssueCreation) => Promise<T>,
+  ): Promise<T | undefined> {
+    return this.gateway.createIssue(key, request, create);
   }
 
   /** Why GitHub did not do a step of a change; nothing for an error that is not about GitHub. */

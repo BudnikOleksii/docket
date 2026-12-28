@@ -1,17 +1,22 @@
 import { ConsoleLogger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { LiveApp } from '../helpers/live-app';
+
 import { OLD_LABEL, setApprovablePull } from '../helpers/approval';
 import { setStoppedIssue } from '../helpers/comment';
 import { TOKEN, useLiveApp } from '../helpers/live-app';
-import { HEAD } from '../helpers/live-queue';
-import { useDecidableGitHub } from '../helpers/local-github';
+import { HEAD, preparePull } from '../helpers/live-queue';
+import { useDecidableGitHub, useIssueGitHub } from '../helpers/local-github';
 
 const PATH_LIST = ['/api/queue?timeZone=UTC', '/api/health', '/api/unknown'];
 
 const TEXT = 'The words of the owner.';
 
+const TITLE = 'The title of the owner';
+
 const github = useDecidableGitHub();
+const issueGitHub = useIssueGitHub();
 const context = useLiveApp();
 
 const checkIsAdded = (): boolean => github.writeList.some(({ method }) => method === 'POST');
@@ -35,6 +40,18 @@ const captureOutput = (): string[] => {
   }
 
   return outputList;
+};
+
+/** `owner/demo` #1 is a row without questions, and it is read already. */
+const startWithRow = async (): Promise<LiveApp> => {
+  const now = new Date().toISOString();
+  issueGitHub.repositoryByName.set('owner/demo', {
+    pullList: [preparePull({ number: 1, commentList: [], updatedAt: now, mergedAt: now })],
+  });
+  const app = await context.start({ gitHubUrl: issueGitHub.baseUrl, logger: new ConsoleLogger() });
+  await app.fetchQueue();
+
+  return app;
 };
 
 describe('the token', () => {
@@ -126,6 +143,31 @@ describe('the token', () => {
         code === 'GITHUB_FAILED',
       );
       expect([TOKEN, TEXT].filter((secret) => everything.includes(secret))).toEqual([]);
+    },
+  );
+
+  it.each([
+    { status: undefined, code: 'CREATED', line: undefined },
+    { status: 401, code: 'GITHUB_FAILED', line: 'TOKEN_REFUSED, HTTP status 401' },
+    { status: 403, code: 'GITHUB_FAILED', line: 'ACCESS_DENIED, HTTP status 403' },
+    { status: 422, code: 'GITHUB_FAILED', line: 'ANSWER_NOT_READABLE, HTTP status 422' },
+    { status: 500, code: 'GITHUB_FAILED', line: 'GITHUB_NOT_ANSWERING, HTTP status 500' },
+  ])(
+    'is nowhere after an issue that GitHub answers with $status, and neither are its title and text',
+    async ({ status, code, line }) => {
+      const app = await startWithRow();
+      issueGitHub.intercept = ({ body = '', headers: { authorization } }) =>
+        status === undefined
+          ? undefined
+          : { status, body: { message: `Refused: ${authorization} ${body}` } };
+      const answer = await app.createIssue({ title: TITLE, body: TEXT });
+      const decisionList = await context.queryRows('select * from decision');
+      const everything = JSON.stringify([answer, decisionList, outputList]);
+
+      expect(issueGitHub.writeList).toHaveLength(1);
+      expect(decisionList).toMatchObject([{ kind: 'ISSUE', head_sha: null, result: code }]);
+      expect(everything.includes(`owner/demo#1: ${line}`)).toBe(line !== undefined);
+      expect([TOKEN, TITLE, TEXT].filter((secret) => everything.includes(secret))).toEqual([]);
     },
   );
 });

@@ -339,6 +339,10 @@ export type QuestionDto = {
      * Ticked in Docket
      */
     isTicked: boolean;
+    /**
+     * The issue that Docket created from it, also when it is not ticked any more
+     */
+    issueNumber: number | null;
 };
 
 export type ChangedSpecDto = {
@@ -379,6 +383,10 @@ export type MergedItemResponseDto = {
     state: 'MERGED';
     mergedAt: string;
     /**
+     * The full SHA of the commit that the merge made on the base branch; null when it is not known
+     */
+    mergeCommitSha: string | null;
+    /**
      * Added and deleted lines of all files; null when one of them has no count
      */
     lineCount: number | null;
@@ -398,6 +406,10 @@ export type MergedItemResponseDto = {
      * It has a reason and the owner has looked at it, by the rule of the queue
      */
     isSeen: boolean;
+    /**
+     * The issue that Docket created from the whole row, also when it was brought back or has questions now
+     */
+    issueNumber: number | null;
 };
 
 export type IssuePullRequestDto = {
@@ -525,6 +537,44 @@ export type CommentRefusalDto = {
 
 export type SeenRefusalDto = {
     code: 'ITEM_NOT_KNOWN' | 'NOT_MERGED' | 'NOT_A_ROW' | 'KEY_NOT_KNOWN' | 'HAS_QUESTIONS';
+};
+
+export type IssueRequestDto = {
+    /**
+     * The key of a question, or `row` for a whole row without questions
+     */
+    itemKey: string;
+    /**
+     * Sent to GitHub character by character, like the text
+     */
+    title: string;
+    /**
+     * Not empty, and not beginning with the marker of an agent
+     */
+    body: string;
+};
+
+export type IssueResponseDto = {
+    /**
+     * The number that GitHub gave to the issue
+     */
+    issueNumber: number;
+};
+
+export type IssueRefusalDto = {
+    code: 'ITEM_NOT_KNOWN' | 'NOT_MERGED' | 'NOT_A_ROW' | 'KEY_NOT_KNOWN' | 'HAS_QUESTIONS' | 'ISSUE_EXISTS' | 'GITHUB_FAILED' | 'NOT_STORED';
+    /**
+     * What this request, or the one that it waited for, did with the issue
+     */
+    issueState: 'CREATED' | 'NOT_CREATED' | 'NOT_KNOWN';
+    /**
+     * With the code ISSUE_EXISTS the issue that is there already, with NOT_STORED the new one
+     */
+    issueNumber: number | null;
+    /**
+     * Why GitHub did not confirm the issue, with the code GITHUB_FAILED
+     */
+    gitHubFailureCode: 'GITHUB_NOT_ANSWERING' | 'TOKEN_REFUSED' | 'LIMIT_REACHED' | 'ACCESS_DENIED' | 'CONFIG_NOT_READABLE' | 'ANSWER_NOT_READABLE' | null;
 };
 
 export type HealthCheckData = {
@@ -808,3 +858,58 @@ export type DecisionMarkSeenResponses = {
 };
 
 export type DecisionMarkSeenResponse = DecisionMarkSeenResponses[keyof DecisionMarkSeenResponses];
+
+export type IssueCreateData = {
+    body: IssueRequestDto;
+    headers: {
+        /**
+         * A page of another origin cannot send it
+         */
+        'X-Docket-Request': '1';
+    };
+    path: {
+        number: string;
+        repo: string;
+        owner: string;
+    };
+    query?: never;
+    url: '/api/items/{owner}/{repo}/{number}/issues';
+};
+
+export type IssueCreateErrors = {
+    /**
+     * The body does not fit, or GitHub could not take its title or its text
+     */
+    400: unknown;
+    /**
+     * Not JSON, without the header, or not from the web app of Docket
+     */
+    403: unknown;
+    /**
+     * Docket keeps no such pull request, or it has no such key
+     */
+    404: IssueRefusalDto;
+    /**
+     * Refused, and the code says why
+     */
+    409: IssueRefusalDto;
+    /**
+     * The issue exists, and its number could not be stored
+     */
+    500: IssueRefusalDto;
+    /**
+     * GitHub did not confirm the issue
+     */
+    502: IssueRefusalDto;
+};
+
+export type IssueCreateError = IssueCreateErrors[keyof IssueCreateErrors];
+
+export type IssueCreateResponses = {
+    /**
+     * GitHub confirmed the issue, and the question or the row is marked
+     */
+    200: IssueResponseDto;
+};
+
+export type IssueCreateResponse = IssueCreateResponses[keyof IssueCreateResponses];

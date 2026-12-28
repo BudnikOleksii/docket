@@ -1,4 +1,5 @@
 import type { CommentState } from '@docket/config/src/decision/comment-state';
+import type { IssueState } from '@docket/config/src/decision/issue-state';
 import type { LabelState } from '@docket/config/src/decision/label-state';
 import type { RepositoryFailureCode } from '@docket/config/src/repository/repository-failure-code';
 
@@ -39,6 +40,8 @@ export interface MergedPullRequest {
   authorLogin: string | null;
   mergedAt: string;
   headSha: string;
+  /** The commit on the base branch; null when it is not known. */
+  mergeCommitSha: string | null;
   fileList: MergedFile[];
   commentList: IssueComment[];
 }
@@ -172,6 +175,22 @@ export interface ItemAnswer {
   store: () => Promise<void>;
 }
 
+export interface IssueRequest {
+  /** Both exactly as GitHub gets them. */
+  title: string;
+  body: string;
+}
+
+/** One new issue, created from one pull request. */
+export interface IssueCreation {
+  /** As Docket is told to read it, whatever the case in the address was. */
+  readonly repository: { owner: string; name: string };
+  /** What this creation did. */
+  readonly issueState: IssueState;
+  /** Sends one write and reads nothing. Gives the number, and throws a `GitHubError` without one. */
+  create: () => Promise<number>;
+}
+
 export interface GitHubGateway {
   getNow: () => Date;
   /** The merges since `mergedSince` and everything that is open, from one reading. */
@@ -193,5 +212,11 @@ export interface GitHubGateway {
     key: ItemKey,
     request: AnswerRequest,
     answer: (item: ItemAnswer) => Promise<T>,
+  ) => Promise<T | undefined>;
+  /** The same for an issue that is created from the pull request; it waits like an answer. */
+  createIssue: <T>(
+    key: ItemKey,
+    request: IssueRequest,
+    create: (creation: IssueCreation) => Promise<T>,
   ) => Promise<T | undefined>;
 }

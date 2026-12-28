@@ -8,6 +8,8 @@ import type {
   AnswerRequest,
   FetchRepositoryOptions,
   GitHubGateway,
+  IssueCreation,
+  IssueRequest,
   ItemAnswer,
   ItemKey,
   OpenIssue,
@@ -16,6 +18,7 @@ import type {
 } from './github-gateway';
 
 import { checkIsSameRepository } from './check-is-same-repository';
+import { FixtureIssueCreation } from './fixture-issue-creation';
 import { FixtureItemAnswer } from './fixture-item-answer';
 import { FixturePullRequestChange } from './fixture-pull-request-change';
 import {
@@ -26,6 +29,7 @@ import {
   issueSchema,
   openFileListSchema,
   openPullSchema,
+  pullSchema,
 } from './github-response.schema';
 import { prepareMergedPullRequest } from './prepare-merged-pull-request';
 import { prepareOpenIssue, prepareOpenPullRequest } from './prepare-open-item';
@@ -52,7 +56,10 @@ const ISSUE_FILE_NAME = 'issue.json';
 const OPEN_STATE = 'open';
 const NO_ITEMS: RecordedItems = { pullRequestList: [], openPullRequestList: [], openIssueList: [] };
 
-const recordedPullSchema = openPullSchema.extend({ state: z.string() });
+const recordedPullSchema = openPullSchema.extend({
+  ...pullSchema.pick({ merge_commit_sha: true }).shape,
+  state: z.string(),
+});
 const recordedIssueSchema = issueSchema.extend({ state: z.string() });
 
 const readJson = async <T>(path: string, schema: z.ZodType<T>): Promise<T> =>
@@ -151,6 +158,9 @@ export class FixtureGitHubGateway implements GitHubGateway {
   /** By the number of the item; gone after a restart. */
   private readonly changeByNumber = new Map<number, ItemChange>();
 
+  /** Of the issue that was created last; 0 before the first one after a start. */
+  private lastIssueNumber = 0;
+
   private readonly changeQueue = new TaskQueue();
 
   getNow(): Date {
@@ -222,6 +232,32 @@ export class FixtureGitHubGateway implements GitHubGateway {
         }),
       ),
     );
+  }
+
+  async createIssue<T>(
+    { number, ...key }: ItemKey,
+    _request: IssueRequest,
+    create: (creation: IssueCreation) => Promise<T>,
+  ): Promise<T | undefined> {
+    if (!checkIsSameRepository(key, REPOSITORY)) {
+      return undefined;
+    }
+
+    return this.changeQueue.run(`${number}`, async () =>
+      create(
+        new FixtureIssueCreation({
+          repository: REPOSITORY,
+          takeNumber: async () => this.takeIssueNumber(),
+        }),
+      ),
+    );
+  }
+
+  private async takeIssueNumber(): Promise<number> {
+    const itemNameList = await readdir(ITEMS_DIRECTORY);
+    this.lastIssueNumber = Math.max(this.lastIssueNumber, ...itemNameList.map(Number)) + 1;
+
+    return this.lastIssueNumber;
   }
 
   private saveChange(number: number, change: ItemChange): void {

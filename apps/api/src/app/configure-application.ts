@@ -2,6 +2,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import { MAX_COMMENT_LENGTH } from '@docket/config/src/decision/comment-text';
+import { MAX_ISSUE_TITLE_LENGTH } from '@docket/config/src/decision/issue-title';
 
 import type { Env } from './env.schema';
 
@@ -13,7 +14,8 @@ import { sendForbidden } from './send-forbidden';
 // The longest form of a character in JSON is `\\u0000`.
 const MAX_JSON_CHARACTER_BYTES = 6;
 const OTHER_BODY_BYTES = 1024;
-const MAX_BODY_BYTES = MAX_COMMENT_LENGTH * MAX_JSON_CHARACTER_BYTES + OTHER_BODY_BYTES;
+const MAX_BODY_BYTES =
+  (MAX_COMMENT_LENGTH + MAX_ISSUE_TITLE_LENGTH) * MAX_JSON_CHARACTER_BYTES + OTHER_BODY_BYTES;
 
 const refuseOtherHost = (
   { headers }: IncomingMessage,

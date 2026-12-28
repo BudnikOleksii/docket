@@ -16,6 +16,7 @@ const QUESTION_LIST = ['Q1', 'Q2', 'Q3'].map((key): Question => ({
   text: key,
   heading: null,
   isTicked: key === 'Q2',
+  issueNumber: null,
 }));
 const WITH_QUESTIONS = { isSeen: false, questionList: QUESTION_LIST };
 const WITHOUT_QUESTIONS = { isSeen: false, questionList: [] };
