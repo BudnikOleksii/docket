@@ -1,0 +1,47 @@
+# Tasks
+
+Story: #35
+
+The decisions that are not obvious are in `design.md`. Everything runs on recorded data or the local GitHub: no agent starts the live mode or calls port 4100. No screen changes, and no method is added to the port `BackendApi`: the stories of the page do that.
+
+Codes and names (`packages/shared/config/src/repository/`)
+
+- [ ] The refusal codes of `design.md`, "The answers".
+- [ ] Test first: the function that reads a name or an address (`design.md`, "What the owner types"). The API uses it for `POST`, the page of #91 can use it later. The rule for `owner/name` is taken out of `env.schema.ts`, which uses the same one and still refuses an address.
+
+Environment and tables (a risky path)
+
+- [ ] Test first (`env.schema.spec.ts`): live mode without `DOCKET_REPOSITORIES`, or with an empty one, gives an empty list; a wrong entry and the same name twice are refused as today.
+- [ ] Test first (`migrations.integration.spec.ts`): the new columns, indexes and table of `design.md`, "Tables", on an empty database, on the one of the skeleton and on the one of the story before, whose stored rows stay and are not in the list; `MIGRATION_LIST` there lacks `0005_created_issue`. Then the schemas and `pnpm --filter @docket/api db:generate`.
+
+The list in the database (`apps/api/src/modules/github/`, a risky path)
+
+- [ ] Test first (integration spec with PostgreSQL): the import of `design.md`, "The first start": once, in the order of the variable, also with an empty variable, with rows that are stored already, and not again after everything was removed.
+- [ ] Test first: read the list in its order; remove an entry in any letter case with what was read of it; `saveReading` and `saveFailure` change nothing for a repository that is not in the list or that has a newer reading (`design.md`, "A removal during a reading").
+- [ ] Call the import from `main.ts` after the migrations and before `listen`, in live mode only. `startLiveApp` in `test/helpers/live-app.ts` calls the same function, and the helper also empties the new table before every test. An application that is only created, as in `emit-openapi.ts` and the tests with a closed database port, does not need the database.
+
+Gateway (a risky path)
+
+- [ ] The local GitHub answers `GET /repos/{owner}/{name}` with `id` and `full_name`, and can rename a repository: every address with the old name then gets a 301 to the new one.
+- [ ] Test first: `LiveGitHubGateway` takes its repositories from the list for the queue, an item, a stored item and every change. An answer that waited for a reading leaves out what was removed meanwhile. Only the import and an adding make a row in `repository`.
+- [ ] Test first: the first reading of an entry without a GitHub id asks for it (`design.md`, "One repository, two names"). `live-queue-changes.integration.spec.ts` compares the paths of two readings, so its first list has one path more now; look for others that count requests, and weaken none.
+- [ ] Take the window of merges (`getMergedSince` in `queue.service.ts`) to a place that the adding can use too.
+- [ ] Test first: the adding with the steps and the table of `design.md`, "Adding"; two at the same time; the shutdown during one.
+- [ ] Test first (`seen-repository.integration.spec.ts`): `modules/seen` moves the marks and the numbers of issues from one name to another; one that is there already stays.
+- [ ] Test first (`fixture-github-gateway.spec.ts`): the recorded list, and the refusal of both changes.
+
+Module `repository` (`apps/api/src/modules/repository/`)
+
+- [ ] Test first: the pipe for the body, the service and the controller with `GET`, `POST` and `DELETE`, their statuses and their DTOs in OpenAPI. `CheckedRepositoryDto` is used as it is.
+- [ ] Integration specs for every scenario of the deltas that is not covered above: live mode with PostgreSQL and the local GitHub (no access, no config, a broken config, a renamed repository), and recorded data without a database.
+- [ ] Extend `writing-requests.integration.spec.ts` by both routes and `token.integration.spec.ts` by addings that succeed and fail.
+
+Generated client
+
+- [ ] `pnpm generate:client`; commit both generated directories. A second run changes nothing.
+
+Documents and proof
+
+- [ ] Update `docs/architecture.md` ("API": the three routes; "Data": `repository`, which is no longer only a cache, and the new table; "Reading GitHub": its last line about `DOCKET_REPOSITORIES`, the request for the id, the adding), `apps/api/AGENTS.md` (gateway, the new module, tables, a call by hand on port 4001, step 2 of the live mode), the comment at `env_file` in `docker/docker-compose.yml` and the helpers in `docs/ai/knowledge/testing.md`. Name them in the `Knowledge delta:` line of the PR body.
+- [ ] Archive (`docs/sdd/spec.md` §9.3): apply the deltas to `operations` and `queue`, create `docs/specs/repositories/spec.md` with its purpose, then move this folder to `docs/changes/archive/<YYYY-MM-DD>-the-api-keeps-the-list/`.
+- [ ] Gates: `pnpm turbo run test --filter=@docket/api --filter=@docket/config --force`; `pnpm lint:arch` with `packages/lint-config/architecture-limits.json` unchanged; no file in `apps/e2e/src/baselines/` changed; then `pnpm gates` green on the last commit; hand its last line over for the PR body.
