@@ -360,6 +360,22 @@ describe('a pull request that has changed since the page was loaded', () => {
     expect(getAlert()).toHaveFocus();
   });
 
+  it('KEY_NOT_KNOWN: the focus stays where the user has put it', async () => {
+    const { server } = await openPage(WITH_QUESTIONS);
+    const heldList = holdMarks(server);
+    await click(getCheckbox('Q1'));
+    act(() => {
+      getCheckbox('Q2').focus();
+    });
+    server.pullRequestList = [{ number: WITH_QUESTIONS, questionList: ['New', 'Q2', 'Q3'] }];
+    heldList.at(FIRST)?.refuse('KEY_NOT_KNOWN');
+    await advanceTime();
+
+    expect(screen.queryByRole('checkbox', { name: 'Q1' })).not.toBeInTheDocument();
+    expect(getAlert()?.textContent).toBe(REFUSED);
+    expect(getCheckbox('Q2')).toHaveFocus();
+  });
+
   it('HAS_QUESTIONS: has the progress in the place of the button', async () => {
     const { server } = await openPage(WITHOUT_QUESTIONS);
     server.pullRequestList = [{ number: WITHOUT_QUESTIONS, questionList: ['New'] }];

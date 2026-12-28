@@ -332,6 +332,19 @@ describe('a mark in the queue that is not saved', () => {
     expect(getAlert()).toBeNull();
     expect(getTitle(NEXT_ROW)).toHaveFocus();
   });
+
+  it.each<{ name: string; otherList: FakePullRequest[] }>([
+    { name: 'its day', otherList: [{ number: NEXT_ROW, date: '2026-12-23' }] },
+    { name: 'the queue', otherList: [] },
+  ])('ITEM_NOT_KNOWN: the heading has the focus when $name is empty', async ({ otherList }) => {
+    const { server } = await openQueue({ pullRequestList: [{ number: A_ROW }, ...otherList] });
+    server.pullRequestList = otherList;
+    refuseMarks(server, 'ITEM_NOT_KNOWN');
+    await click(getButton('Seen: #226'));
+
+    expect(screen.queryByText('#226')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Merged without you' })).toHaveFocus();
+  });
 });
 
 describe('the focus after a mark', () => {

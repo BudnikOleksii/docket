@@ -121,7 +121,7 @@ afterEach(() => {
 });
 
 describe('the head of a merged pull request', () => {
-  const { reasonList: questionReasonList } = prepareQuestions([
+  const { questionList, reasonList: questionReasonList } = prepareQuestions([
     { text: 'Q1', heading: null },
     { text: 'Q2', heading: null },
   ]);
@@ -151,14 +151,13 @@ describe('the head of a merged pull request', () => {
       link: 'Відкрити на GitHub',
     },
   ])('has the reasons and the facts in $locale', async ({ locale, heading, link, ...expected }) => {
-    await openMerged({ locale, reasonList, fileCount: 97, lineCount: 4486 });
+    await openMerged({ locale, questionList, reasonList, fileCount: 97, lineCount: 4486 });
 
     expect(getMainHeading()).toBe(heading);
     expect(getMainText()).toContain(`${heading}${TITLE}${expected.otherReasons}${expected.facts}`);
     expect(screen.getByText(TITLE)).toHaveAttribute('lang', 'en');
     expect(screen.getByRole('link', { name: link })).toHaveAttribute('href', URL);
-    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
-    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it.each<{ headReview: MergedItemResponseDto['headReview']; en: string; uk: string }>([

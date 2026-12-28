@@ -74,7 +74,6 @@ export const click = async (element: HTMLElement, detail = SINGLE_CLICK): Promis
   await advanceTime();
 };
 
-/** Runs what the API does. */
 /** Before the first press is drawn. */
 export const pressTwice = (element: HTMLElement): void => {
   act(() => {
@@ -83,6 +82,7 @@ export const pressTwice = (element: HTMLElement): void => {
   });
 };
 
+/** Runs what the API does. */
 export const answer = async (send: (() => void) | undefined): Promise<void> => {
   send?.();
   await advanceTime();

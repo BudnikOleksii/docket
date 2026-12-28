@@ -1282,7 +1282,7 @@ The message SHALL stay when the new answer takes away the button or the checkbox
 
 ### Requirement: Focus and place after a mark
 
-When a row that has the focus leaves its place in the queue, the focus SHALL go to the title of the next row of the same day, and to the quiet line of the day when no row follows. When an entry of the quiet line that has the focus becomes a row, the focus SHALL go to the title of this row. This SHALL hold for the mouse and the keyboard, and also when a refresh moves the row. A focus that is anywhere else SHALL stay there. What stands above the changed row SHALL stay at its place in the window, as far as the height of the page allows. The queue SHALL scroll only when the place with the new focus would be out of view, and then only until it is in view.
+When a row that has the focus leaves its place in the queue, the focus SHALL go to the title of the next row of the same day, and to the quiet line of the day when no row follows. When nothing of the day is left, the focus SHALL go to the heading "Merged without you", and "Змерджено без тебе". When an entry of the quiet line that has the focus becomes a row, the focus SHALL go to the title of this row. This SHALL hold for the mouse and the keyboard, and also when a refresh moves the row. A focus that is anywhere else SHALL stay there. What stands above the changed row SHALL stay at its place in the window, as far as the height of the page allows. The queue SHALL scroll only when the place with the new focus would be out of view, and then only until it is in view.
 
 #### Scenario: A row follows
 
@@ -1295,6 +1295,12 @@ When a row that has the focus leaves its place in the queue, the focus SHALL go 
 - GIVEN the recorded queue
 - WHEN the user presses "Seen" of #131, the only row of its day
 - THEN the quiet line of 2026-12-22 has the focus
+
+#### Scenario: Nothing of the day is left
+
+- GIVEN a day whose only pull request is a row without questions, which Docket has stopped keeping since the queue was loaded
+- WHEN the user presses "Seen" of it, the API answers `ITEM_NOT_KNOWN`, and the new answer does not have the day
+- THEN the heading "Merged without you" has the focus, whether the queue has other days or none
 
 #### Scenario: The row that came back
 
