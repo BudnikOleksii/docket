@@ -2,6 +2,7 @@ import { vi } from 'vitest';
 
 import { WHOLE_ROW_KEY } from '@docket/config/src/decision/whole-row-key';
 import type {
+  IssueRefusalDto,
   MergedItemResponseDto,
   QueueResponseDto,
   QueueRowDto,
@@ -9,6 +10,8 @@ import type {
 } from '@docket/core/src/api-contract/types.gen';
 import type {
   BackendApi,
+  CreateIssueOptions,
+  IssueAnswer,
   SeenMarkAnswer,
   SeenMarkOptions,
 } from '@docket/core/src/ports/backend-api';
@@ -33,9 +36,11 @@ export interface FakePullRequest {
 
 type ReasonList = QueueRowDto['reasonList'];
 type SendMark = (apply: () => void) => Promise<SeenMarkAnswer>;
+type SendIssue = (create: () => number) => Promise<IssueAnswer>;
 
 const DATE = '2026-12-24';
 const EMPTY_LENGTH = 0;
+const FIRST_ISSUE_NUMBER = 232;
 
 const getMarkId = (number: number | string, itemKey: string): string => `${number}/${itemKey}`;
 
@@ -53,11 +58,19 @@ export class MarkServer {
     return undefined;
   };
 
+  /** Replace it for an API that waits or fails. */
+  sendIssue: SendIssue = async (create) => create();
+
+  /** What was sent to create an issue. */
+  readonly issueRequestList: CreateIssueOptions[] = [];
+
   readonly fetchQueue = vi.fn<BackendApi['fetchQueue']>(async () => this.getQueue());
 
   readonly fetchItem = vi.fn<BackendApi['fetchItem']>(async ({ number }) => this.getItem(number));
 
   private readonly markSet = new Set<string>();
+
+  private readonly issueByMark = new Map<string, number>();
 
   constructor(pullRequestList: FakePullRequest[]) {
     this.pullRequestList = pullRequestList;
@@ -69,6 +82,11 @@ export class MarkServer {
       fetchItem: this.fetchItem,
       markSeen: async (options: SeenMarkOptions) => this.answer('PUT', options),
       unmarkSeen: async (options: SeenMarkOptions) => this.answer('DELETE', options),
+      createIssue: async (options: CreateIssueOptions) => {
+        this.issueRequestList.push(options);
+
+        return this.sendIssue(() => this.addIssue(Number(options.number), options.itemKey));
+      },
     };
   }
 
@@ -76,6 +94,22 @@ export class MarkServer {
     keyList.forEach((itemKey) => {
       this.markSet.add(getMarkId(number, itemKey));
     });
+  }
+
+  /** As another tab does it too: the mark and the number, which stays when the mark is taken back. */
+  addIssue(
+    number: number,
+    itemKey: string,
+    issueNumber = FIRST_ISSUE_NUMBER + this.issueByMark.size,
+  ): number {
+    this.mark(number, itemKey);
+    this.issueByMark.set(getMarkId(number, itemKey), issueNumber);
+
+    return issueNumber;
+  }
+
+  private getIssueNumber(number: number, itemKey: string): number | null {
+    return this.issueByMark.get(getMarkId(number, itemKey)) ?? null;
   }
 
   private async answer(
@@ -154,8 +188,9 @@ export class MarkServer {
             key: text,
             heading: null,
             isTicked: this.getTickedList(pullRequest).includes(text),
-            issueNumber: null,
+            issueNumber: this.getIssueNumber(pullRequest.number, text),
           })),
+          issueNumber: this.getIssueNumber(pullRequest.number, WHOLE_ROW_KEY),
         });
   }
 
@@ -233,4 +268,27 @@ export const failMarks = (server: MarkServer): void => {
   server.sendMark = async () => {
     throw new Error('no answer');
   };
+};
+
+/** Lets a test answer each request for an issue when it wants to. */
+export const holdIssues = (server: MarkServer) => {
+  const heldList: {
+    confirm: () => void;
+    refuse: (refusal: IssueRefusalDto) => void;
+    fail: () => void;
+  }[] = [];
+  server.sendIssue = async (create) =>
+    new Promise((resolve, reject) => {
+      heldList.push({
+        confirm: () => {
+          resolve(create());
+        },
+        refuse: resolve,
+        fail: () => {
+          reject(new Error('no answer'));
+        },
+      });
+    });
+
+  return heldList;
 };

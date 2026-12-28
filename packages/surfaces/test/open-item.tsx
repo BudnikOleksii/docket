@@ -28,6 +28,11 @@ export const NEVER_MARK: Pick<BackendApi, 'markSeen' | 'unmarkSeen'> = {
   },
 };
 
+/** The same for an issue. */
+export const neverCreateIssue: BackendApi['createIssue'] = async () => {
+  throw new Error('nobody creates an issue here');
+};
+
 /** Shows the page of this answer instead of the one that was shown before. */
 export const openItem = async (answer: ItemAnswer, locale: LocaleCode = 'en'): Promise<void> => {
   cleanup();
@@ -41,6 +46,7 @@ export const openItem = async (answer: ItemAnswer, locale: LocaleCode = 'en'): P
           fetchItem: async () => answer,
           approveItem: neverApprove,
           commentOnItem: neverComment,
+          createIssue: neverCreateIssue,
           ...NEVER_MARK,
         }}
         drafts={prepareAnswerDrafts()}

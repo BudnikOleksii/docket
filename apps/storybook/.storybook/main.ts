@@ -13,6 +13,7 @@ const readNamespace = (locale: string, name: string): unknown =>
   JSON.parse(readFileSync(getPath(`apps/web/messages/${locale}/${name}.json`), 'utf8'));
 
 const readMessages = (locale: string) => ({
+  issueCreate: readNamespace(locale, 'issue-create'),
   itemAnswer: readNamespace(locale, 'item-answer'),
   itemApprove: readNamespace(locale, 'item-approve'),
   itemMarkSeen: readNamespace(locale, 'item-mark-seen'),

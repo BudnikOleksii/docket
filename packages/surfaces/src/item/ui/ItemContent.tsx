@@ -28,6 +28,7 @@ export interface ItemContentProps {
   isError: boolean;
   now: Date;
   onTick: MergedContentProps['onTick'];
+  getIssue: MergedContentProps['getIssue'];
   ItemLink: FC<ItemLinkProps>;
 }
 
@@ -38,6 +39,7 @@ export const ItemContent: FC<ItemContentProps> = ({
   isError,
   now,
   onTick,
+  getIssue,
   ItemLink,
 }) => {
   const translate = useTranslations(I18N_NAMESPACE.itemPage);
@@ -62,7 +64,7 @@ export const ItemContent: FC<ItemContentProps> = ({
   }
 
   return answer.state === ITEM_STATE.Merged ? (
-    <MergedContent item={answer} onTick={onTick} />
+    <MergedContent getIssue={getIssue} item={answer} onTick={onTick} />
   ) : (
     <>
       <ItemHead item={answer} now={now} />

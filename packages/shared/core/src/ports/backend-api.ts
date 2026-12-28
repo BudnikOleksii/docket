@@ -3,6 +3,7 @@ import type {
   ApprovalResponseDto,
   CommentRefusalDto,
   CommentResponseDto,
+  IssueRefusalDto,
   ItemNotKnownDto,
   ItemResponseDto,
   MergedItemResponseDto,
@@ -69,6 +70,15 @@ export interface SeenMarkOptions {
 /** Nothing when it is saved. As with an approval, a call that rejects says that nobody knows. */
 export type SeenMarkAnswer = SeenRefusalDto | undefined;
 
+export interface CreateIssueOptions extends SeenMarkOptions {
+  /** Sent to GitHub character by character, like the text. */
+  title: string;
+  body: string;
+}
+
+/** The number of the new issue, or a refusal. A call that rejects says that nobody knows. */
+export type IssueAnswer = IssueRefusalDto | number;
+
 export interface BackendApi {
   fetchQueue: (options: FetchQueueOptions) => Promise<QueueResponseDto>;
   fetchItem: (options: FetchItemOptions) => Promise<ItemAnswer>;
@@ -77,4 +87,6 @@ export interface BackendApi {
   markSeen: (options: SeenMarkOptions) => Promise<SeenMarkAnswer>;
   /** With the key of the whole row it removes every mark of the item. */
   unmarkSeen: (options: SeenMarkOptions) => Promise<SeenMarkAnswer>;
+  /** After a success the question or the row is marked too. */
+  createIssue: (options: CreateIssueOptions) => Promise<IssueAnswer>;
 }

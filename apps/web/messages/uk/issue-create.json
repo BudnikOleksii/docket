@@ -1,0 +1,41 @@
+{
+  "open": "Issue",
+  "link": "Issue #{number}",
+  "title": "Новий issue",
+  "close": "Закрити",
+  "label": {
+    "title": "Заголовок",
+    "text": "Текст"
+  },
+  "create": "Створити issue",
+  "running": "Створюється…",
+  "waitsForGitHub": "Створення чекає на GitHub",
+  "explanation": {
+    "question": "Створює issue на GitHub, без міток. Питання після цього буде позначено.",
+    "row": "Створює issue на GitHub, без міток. Pull request після цього вважатиметься переглянутим."
+  },
+  "problem": {
+    "titleTooLong": "Заголовок має понад {limit, number} символів.",
+    "marked": "Текст, що починається з «{marker}», вважався б текстом агента.",
+    "tooLong": "Текст має понад {limit, number} символів."
+  },
+  "message": {
+    "exists": "Issue вже існує.",
+    "notStored": "Issue створено, але Docket не зміг зберегти його номер.",
+    "notCreated": "Issue не створено.",
+    "notKnown": "Невідомо, чи існує issue. Перевір, перш ніж створювати знову."
+  },
+  "issueList": "Issues на GitHub",
+  "reason": {
+    "noAnswer": "API не відповідає.",
+    "changed": "Pull request змінився."
+  },
+  "gitHubFailure": {
+    "gitHubNotAnswering": "GitHub не відповідає.",
+    "tokenRefused": "GitHub відхиляє токен.",
+    "limitReached": "Ліміт запитів до GitHub вичерпано.",
+    "accessDenied": "Токен не має на це права.",
+    "configNotReadable": "Файл afk.config.json у репозиторії відсутній або неправильний.",
+    "answerNotReadable": "Відповідь GitHub не вдалося прочитати."
+  }
+}

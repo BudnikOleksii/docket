@@ -4,6 +4,8 @@ import type {
   CommentRefusalDto,
   CommentResponseDto,
   DecisionApproveData,
+  IssueRefusalDto,
+  IssueResponseDto,
   ItemNotKnownDto,
   SeenRefusalDto,
 } from '@docket/core/src/api-contract/types.gen';
@@ -52,6 +54,17 @@ const SEEN_REFUSAL_CODES: Record<SeenRefusalDto['code'], true> = {
   NOT_A_ROW: true,
   KEY_NOT_KNOWN: true,
   HAS_QUESTIONS: true,
+};
+const ISSUE_REFUSAL_CODES: Record<IssueRefusalDto['code'], true> = {
+  ...SEEN_REFUSAL_CODES,
+  ISSUE_EXISTS: true,
+  GITHUB_FAILED: true,
+  NOT_STORED: true,
+};
+const ISSUE_STATES: Record<IssueRefusalDto['issueState'], true> = {
+  CREATED: true,
+  NOT_CREATED: true,
+  NOT_KNOWN: true,
 };
 const COMMENT_STATES: Record<CommentRefusalDto['commentState'], true> = {
   POSTED: true,
@@ -102,6 +115,14 @@ const checkIsSeenRefusal = (error: unknown): error is SeenRefusalDto =>
   'code' in error &&
   checkHasKey(SEEN_REFUSAL_CODES, error.code);
 
+const checkIsIssueRefusal = (error: unknown): error is IssueRefusalDto =>
+  typeof error === 'object' &&
+  error !== null &&
+  'code' in error &&
+  checkHasKey(ISSUE_REFUSAL_CODES, error.code) &&
+  'issueState' in error &&
+  checkHasKey(ISSUE_STATES, error.issueState);
+
 const checkIsConfirmation = (answer: unknown): answer is ApprovalResponseDto =>
   typeof answer === 'object' &&
   answer !== null &&
@@ -113,6 +134,12 @@ const checkIsPosted = (answer: unknown): answer is CommentResponseDto =>
   answer !== null &&
   'isResumed' in answer &&
   typeof answer.isResumed === 'boolean';
+
+const checkIsCreated = (answer: unknown): answer is IssueResponseDto =>
+  typeof answer === 'object' &&
+  answer !== null &&
+  'issueNumber' in answer &&
+  typeof answer.issueNumber === 'number';
 
 export const createBackendApi = ({
   baseUrl = '',
@@ -229,5 +256,29 @@ export const createBackendApi = ({
     },
     markSeen: async (options) => sendMark(DecisionApiService.decisionMarkSeen, options),
     unmarkSeen: async (options) => sendMark(DecisionApiService.decisionUnmarkSeen, options),
+    createIssue: async ({ itemKey, title, body, ...path }) => {
+      try {
+        const { data } = await DecisionApiService.issueCreate({
+          client,
+          path,
+          body: { itemKey, title, body },
+          headers: WRITING_HEADERS,
+          signal: prepareLimitedSignal(decisionTimeLimitMs),
+          throwOnError: true,
+        });
+
+        if (!checkIsCreated(data)) {
+          throw new TypeError('The confirmation of the issue cannot be read');
+        }
+
+        return data.issueNumber;
+      } catch (error) {
+        if (checkIsIssueRefusal(error)) {
+          return error;
+        }
+
+        throw error;
+      }
+    },
   };
 };

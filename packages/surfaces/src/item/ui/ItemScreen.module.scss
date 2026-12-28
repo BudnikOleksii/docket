@@ -10,6 +10,9 @@
 
   margin: 0 auto;
   padding: var(--space-16) var(--space-16) var(--space-64);
+
+  // It gets the focus only from the page and is no control.
+  outline: none;
 }
 
 .back {

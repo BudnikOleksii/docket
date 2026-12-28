@@ -42,6 +42,7 @@ export const renderScreen = async ({
     <IntlProvider
       locale={locale}
       messages={{
+        ...readMessages(locale, I18N_NAMESPACE.issueCreate),
         ...readMessages(locale, I18N_NAMESPACE.item),
         ...readMessages(locale, I18N_NAMESPACE.itemAnswer),
         ...readMessages(locale, I18N_NAMESPACE.itemApprove),

@@ -1,5 +1,6 @@
 import type { FC, PropsWithChildren } from 'react';
 
+import { useRef } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
@@ -23,7 +24,7 @@ export type QueueLinkProps = PropsWithChildren<{ className?: string | undefined 
 export interface ItemScreenProps {
   backendApi: Pick<
     BackendApi,
-    'approveItem' | 'commentOnItem' | 'fetchItem' | 'markSeen' | 'unmarkSeen'
+    'approveItem' | 'commentOnItem' | 'createIssue' | 'fetchItem' | 'markSeen' | 'unmarkSeen'
   >;
   owner: string;
   repo: string;
@@ -37,6 +38,8 @@ export interface ItemScreenProps {
   /** The same for an answer or a comment. */
   onAnswered: (postedAnswer: PostedAnswer) => void;
 }
+
+const ONLY_BY_THE_PAGE = -1;
 
 export const ItemScreen: FC<ItemScreenProps> = ({
   backendApi,
@@ -56,13 +59,14 @@ export const ItemScreen: FC<ItemScreenProps> = ({
     repo,
     number,
   });
+  const mainRef = useRef<HTMLElement>(null);
   const age = useAgeText({ readAt, now });
   const failure = repository?.failure ?? null;
 
   return (
     <>
       <AgeBar isWide age={age} />
-      <main className={classes['page']}>
+      <main ref={mainRef} className={classes['page']} tabIndex={ONLY_BY_THE_PAGE}>
         <QueueLink className={classes['back']}>{translate('back')}</QueueLink>
         <div className={classes['notes']}>
           {isError && (
@@ -77,13 +81,15 @@ export const ItemScreen: FC<ItemScreenProps> = ({
           answer={answer}
           backendApi={backendApi}
           drafts={drafts}
+          mainRef={mainRef}
           number={number}
           owner={owner}
           repo={repo}
-          renderContent={({ answer: shownAnswer, tick }) => (
+          renderContent={({ answer: shownAnswer, tick, getIssue }) => (
             <ItemContent
               ItemLink={ItemLink}
               answer={shownAnswer}
+              getIssue={getIssue}
               isError={isError}
               name={repo}
               now={now}

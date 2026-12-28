@@ -26,11 +26,11 @@ const checkIsMerged = (answer: ItemAnswer | undefined): answer is MergedItemResp
 
 const markStoredItem = (
   queryClient: QueryClient,
-  { itemKey, isSeen, ...address }: ItemMark,
+  mark: ItemMark,
 ): MergedItemResponseDto | undefined =>
   queryClient
-    .setQueriesData<ItemAnswer>(prepareItemFilters(address), (answer) =>
-      checkIsMerged(answer) ? markItem(answer, { itemKey, isSeen }) : answer,
+    .setQueriesData<ItemAnswer>(prepareItemFilters(mark), (answer) =>
+      checkIsMerged(answer) ? markItem(answer, mark) : answer,
     )
     .map(([, answer]) => answer)
     .find((answer) => checkIsMerged(answer));
@@ -50,11 +50,11 @@ export const askAgainAfterMark = async (
  * shown, and that is after the next answer of the queue for a row that comes back.
  */
 export const applyMark = async (queryClient: QueryClient, mark: ItemMark): Promise<void> => {
-  const { itemKey, isSeen, ...address } = mark;
+  const { itemKey, isSeen } = mark;
   // An answer to an older request would undo the mark.
   await Promise.all([
     queryClient.cancelQueries(QUEUE_FILTERS),
-    queryClient.cancelQueries(prepareItemFilters(address)),
+    queryClient.cancelQueries(prepareItemFilters(mark)),
   ]);
 
   // Nothing may wait from here to the requests: a cancelled one puts back what was before it.
@@ -68,11 +68,11 @@ export const applyMark = async (queryClient: QueryClient, mark: ItemMark): Promi
     };
     queryClient.setQueriesData<QueueResponseDto>(
       QUEUE_FILTERS,
-      (queue) => queue && markRow(queue, { address, state }),
+      (queue) => queue && markRow(queue, { address: mark, state }),
     );
   }
 
-  const nextQueue = askAgainAfterMark(queryClient, address);
+  const nextQueue = askAgainAfterMark(queryClient, mark);
 
   if (isWholeRow && !isSeen) {
     await nextQueue;

@@ -13,7 +13,7 @@ import { prepareAnswerDrafts } from '@docket/features/src/item-answer/lib/answer
 import type { ItemScreenProps, QueueLinkProps } from './ItemScreen';
 
 import { ItemLink } from '../../../test/ItemLink';
-import { NEVER_MARK, neverComment } from '../../../test/open-item';
+import { NEVER_MARK, neverComment, neverCreateIssue } from '../../../test/open-item';
 import {
   prepareItem,
   prepareMergedItem,
@@ -83,6 +83,7 @@ const openPage = async (
               fetchItem,
               approveItem: approve,
               commentOnItem: neverComment,
+              createIssue: neverCreateIssue,
               ...NEVER_MARK,
             }}
             number={number}

@@ -1,0 +1,41 @@
+{
+  "open": "Issue",
+  "link": "Issue #{number}",
+  "title": "New issue",
+  "close": "Close",
+  "label": {
+    "title": "Title",
+    "text": "Text"
+  },
+  "create": "Create issue",
+  "running": "Creating…",
+  "waitsForGitHub": "Creating waits for GitHub",
+  "explanation": {
+    "question": "Creates an issue on GitHub, without a label. The question is then ticked.",
+    "row": "Creates an issue on GitHub, without a label. The pull request is then seen."
+  },
+  "problem": {
+    "titleTooLong": "The title has more than {limit, number} characters.",
+    "marked": "A text that begins with “{marker}” would count as one of an agent.",
+    "tooLong": "The text has more than {limit, number} characters."
+  },
+  "message": {
+    "exists": "There is an issue already.",
+    "notStored": "The issue is created, but Docket could not keep its number.",
+    "notCreated": "The issue is not created.",
+    "notKnown": "It is not known whether the issue exists. Check before you create it again."
+  },
+  "issueList": "Issues on GitHub",
+  "reason": {
+    "noAnswer": "The API does not answer.",
+    "changed": "The pull request has changed."
+  },
+  "gitHubFailure": {
+    "gitHubNotAnswering": "GitHub does not answer.",
+    "tokenRefused": "GitHub refuses the token.",
+    "limitReached": "The limit of requests to GitHub is reached.",
+    "accessDenied": "The token may not do this.",
+    "configNotReadable": "The afk.config.json of the repository is missing or not valid.",
+    "answerNotReadable": "An answer of GitHub cannot be read."
+  }
+}
