@@ -12,7 +12,7 @@ import type { BackendApi, ItemAnswer } from '@docket/core/src/ports/backend-api'
 import type { ItemScreenProps, QueueLinkProps } from './ItemScreen';
 
 import { ItemLink } from '../../../test/ItemLink';
-import { neverApprove } from '../../../test/open-item';
+import { NEVER_MARK, neverApprove } from '../../../test/open-item';
 import {
   prepareItem,
   prepareMergedItem,
@@ -61,6 +61,7 @@ const openPage = async (
         ...readMessages('en', I18N_NAMESPACE.item),
         ...readMessages('en', I18N_NAMESPACE.itemAnswer),
         ...readMessages('en', I18N_NAMESPACE.itemApprove),
+        ...readMessages('en', I18N_NAMESPACE.itemMarkSeen),
         ...readMessages('en', I18N_NAMESPACE.itemPage),
       }}
       timeZone="Europe/Kyiv"
@@ -70,7 +71,12 @@ const openPage = async (
           <ItemScreen
             ItemLink={ItemLink}
             QueueLink={QueueLink}
-            backendApi={{ fetchItem, approveItem: neverApprove, commentOnItem: comment }}
+            backendApi={{
+              fetchItem,
+              approveItem: neverApprove,
+              commentOnItem: comment,
+              ...NEVER_MARK,
+            }}
             drafts={drafts}
             number={number}
             owner="owner"

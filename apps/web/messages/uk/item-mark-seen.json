@@ -1,0 +1,17 @@
+{
+  "seen": "Бачив",
+  "bringBack": "Повернути",
+  "name": {
+    "seen": "Бачив: {pullRequest}",
+    "bringBack": "Повернути: {pullRequest}"
+  },
+  "progress": "Переглянуто {tickedCount} з {questionCount}",
+  "explanation": {
+    "questions": "Лише в Docket. На GitHub нічого не змінюється. Рядок зникне з черги, коли кожне питання буде позначено.",
+    "row": "Лише в Docket. На GitHub нічого не змінюється. Рядок перейде до тихих мерджів свого дня."
+  },
+  "failure": {
+    "noAnswer": "Зміну не збережено. API не відповідає.",
+    "refused": "Зміну не збережено. Pull request змінився."
+  }
+}

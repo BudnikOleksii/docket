@@ -1,6 +1,6 @@
 import type { FC, PropsWithChildren, ReactNode } from 'react';
 
-import { useId, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 
 import { joinClassNames } from '../class-names/join-class-names';
 import classes from './Disclosure.module.scss';
@@ -8,15 +8,20 @@ import classes from './Disclosure.module.scss';
 export type DisclosureProps = PropsWithChildren<{
   label: ReactNode;
   defaultOpen?: boolean;
+  /** The page opens it each time this number grows. The user can close it again. */
+  openRequestCount?: number;
   toggleClassName?: string | undefined;
   /** Makes the label a heading of the page. */
   headingElement?: 'h2' | 'h3';
   onToggle?: (isOpen: boolean) => void;
 }>;
 
+const NO_REQUEST = 0;
+
 export const Disclosure: FC<DisclosureProps> = ({
   label,
   defaultOpen = false,
+  openRequestCount = NO_REQUEST,
   toggleClassName,
   headingElement: Heading,
   onToggle,
@@ -24,6 +29,22 @@ export const Disclosure: FC<DisclosureProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const contentId = useId();
+  const lastRequestCountRef = useRef(NO_REQUEST);
+
+  const open = useEffectEvent(() => {
+    if (!isOpen) {
+      setIsOpen(true);
+      onToggle?.(true);
+    }
+  });
+
+  useEffect(() => {
+    if (openRequestCount > lastRequestCountRef.current) {
+      open();
+    }
+
+    lastRequestCountRef.current = openRequestCount;
+  }, [openRequestCount]);
 
   const handleClick = (): void => {
     setIsOpen(!isOpen);

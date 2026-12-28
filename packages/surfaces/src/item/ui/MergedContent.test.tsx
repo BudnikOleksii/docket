@@ -9,7 +9,7 @@ import type {
 import { prepareAnswerDrafts } from '@docket/features/src/item-answer/lib/answer-drafts';
 
 import { ItemLink } from '../../../test/ItemLink';
-import { neverApprove, neverComment } from '../../../test/open-item';
+import { NEVER_MARK, neverApprove, neverComment } from '../../../test/open-item';
 import {
   MARKED_PLACE_COUNT,
   PLACE_URL,
@@ -84,6 +84,7 @@ const openMerged = async ({ locale = 'en', ...item }: OpenOptions = {}) => {
           fetchItem: async () => answer,
           approveItem: neverApprove,
           commentOnItem: neverComment,
+          ...NEVER_MARK,
         }}
         number="196"
         owner="owner"
@@ -157,7 +158,7 @@ describe('the head of a merged pull request', () => {
     expect(screen.getByText(TITLE)).toHaveAttribute('lang', 'en');
     expect(screen.getByRole('link', { name: link })).toHaveAttribute('href', URL);
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
   it.each<{ headReview: MergedItemResponseDto['headReview']; en: string; uk: string }>([
@@ -250,6 +251,21 @@ describe('the questions', () => {
     ]);
   });
 
+  it('have a checkbox each, which has their text as its name', async () => {
+    const [first, ...otherList] = prepareQuestions([
+      { text: 'Is **it** [fine](https://example.com)?', heading: null },
+      { text: 'a\u200Bb', heading: HEADING },
+    ]).questionList;
+    await openMerged({
+      ...prepareQuestions([]),
+      questionList: first === undefined ? [] : [{ ...first, isTicked: true }, ...otherList],
+    });
+
+    expect(screen.getByRole('checkbox', { name: 'Is it fine?' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'aU+200Bb' })).not.toBeChecked();
+    expect(screen.getByRole('link', { name: 'fine' })).toBeVisible();
+  });
+
   it('show nothing dangerous and mark their language', async () => {
     const text = '<script>alert(1)</script> **bold** [click](javascript:alert(1))';
     await openMerged({ locale: 'uk', ...prepareQuestions([{ text, heading: null }]) });
@@ -316,7 +332,7 @@ describe('the deviated items', () => {
     expect(screen.getByText('The captures are not committed.')).toBeVisible();
     expect(getReviewLinkList()).toEqual([REVIEW_URL]);
     expect(screen.queryByText('B1')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 });
 

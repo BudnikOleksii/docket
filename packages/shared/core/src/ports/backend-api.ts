@@ -8,6 +8,7 @@ import type {
   MergedItemResponseDto,
   OpenIssueResponseDto,
   QueueResponseDto,
+  SeenRefusalDto,
 } from '../api-contract/types.gen';
 
 export interface FetchQueueOptions {
@@ -56,9 +57,24 @@ export interface CommentOnItemOptions {
 /** As with an approval, a refusal is an answer, and a call that rejects says that nobody knows. */
 export type CommentAnswer = CommentRefusalDto | CommentResponseDto;
 
+export interface SeenMarkOptions {
+  owner: string;
+  repo: string;
+  /** As it is in the address. */
+  number: string;
+  /** The key of a question, or the one of the whole row. */
+  itemKey: string;
+}
+
+/** Nothing when it is saved. As with an approval, a call that rejects says that nobody knows. */
+export type SeenMarkAnswer = SeenRefusalDto | undefined;
+
 export interface BackendApi {
   fetchQueue: (options: FetchQueueOptions) => Promise<QueueResponseDto>;
   fetchItem: (options: FetchItemOptions) => Promise<ItemAnswer>;
   approveItem: (options: ApproveItemOptions) => Promise<ApprovalAnswer>;
   commentOnItem: (options: CommentOnItemOptions) => Promise<CommentAnswer>;
+  markSeen: (options: SeenMarkOptions) => Promise<SeenMarkAnswer>;
+  /** With the key of the whole row it removes every mark of the item. */
+  unmarkSeen: (options: SeenMarkOptions) => Promise<SeenMarkAnswer>;
 }

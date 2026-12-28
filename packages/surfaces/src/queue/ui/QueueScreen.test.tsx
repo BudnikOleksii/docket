@@ -8,6 +8,7 @@ import type { BackendApi } from '@docket/core/src/ports/backend-api';
 import type { OpenDays } from '../lib/open-days';
 
 import { ItemLink } from '../../../test/ItemLink';
+import { NEVER_MARK } from '../../../test/open-item';
 import {
   prepareAnswer,
   prepareDay,
@@ -36,7 +37,11 @@ const openQueue = async (
   await renderScreen({
     locale,
     screenElement: (
-      <QueueScreen ItemLink={ItemLink} backendApi={{ fetchQueue }} openDays={openDays} />
+      <QueueScreen
+        ItemLink={ItemLink}
+        backendApi={{ fetchQueue, ...NEVER_MARK }}
+        openDays={openDays}
+      />
     ),
   });
 
@@ -49,7 +54,11 @@ const openFailingQueue = async () => {
   });
   await renderScreen({
     screenElement: (
-      <QueueScreen ItemLink={ItemLink} backendApi={{ fetchQueue }} openDays={prepareOpenDays()} />
+      <QueueScreen
+        ItemLink={ItemLink}
+        backendApi={{ fetchQueue, ...NEVER_MARK }}
+        openDays={prepareOpenDays()}
+      />
     ),
   });
 
@@ -114,30 +123,26 @@ describe('the days', () => {
     );
   });
 
-  it('offer nothing that is not built', async () => {
+  it('offer only what is built', async () => {
+    const reason = {
+      code: 'QUESTION_NOT_ANSWERED',
+      questionCount: 10,
+      tickedCount: 2,
+      firstQuestion: 'Ok?',
+    } as const;
     const day = prepareDay({
-      rowList: [
-        {
-          ...prepareRow({ number: 1 }),
-          reasonList: [
-            {
-              code: 'QUESTION_NOT_ANSWERED',
-              questionCount: 10,
-              tickedCount: 0,
-              firstQuestion: 'Ok?',
-            },
-          ],
-        },
-      ],
+      rowList: [{ ...prepareRow({ number: 1 }), reasonList: [reason] }, prepareRow({ number: 3 })],
       quietList: [preparePullRequest({ number: 2 })],
     });
     await openQueue(prepareAnswer({ dayList: [day] }));
 
     expect(screen.getAllByRole('button').map(({ textContent }) => textContent)).toEqual([
+      'Seen',
       '1 quiet merge',
     ]);
-    expect(screen.getAllByRole('link')).toHaveLength(ONE_LINK);
-    expect(document.body.textContent).not.toMatch(/Seen|Settings|\d+ \/ \d+/u);
+    expect(screen.getByRole('button', { name: 'Seen: #3' })).toBeVisible();
+    expect(screen.getByText('2 / 10')).toBeVisible();
+    expect(document.body.textContent).not.toMatch(/Issue|Settings/u);
   });
 
   it('name the repository of each pull request when there are two', async () => {
@@ -218,14 +223,15 @@ describe('the quiet line', () => {
   it('is missing on a day without quiet merges', async () => {
     await openQueue();
 
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /quiet/u })).not.toBeInTheDocument();
   });
 });
 
 describe('the states', () => {
   it('are a skeleton without an age until the first answer', async () => {
-    const backendApi: Pick<BackendApi, 'fetchQueue'> = {
-      fetchQueue: async () => new Promise(() => undefined),
+    const backendApi = {
+      ...NEVER_MARK,
+      fetchQueue: async () => new Promise<never>(() => undefined),
     };
     await renderScreen({
       screenElement: (
@@ -481,8 +487,9 @@ describe('what waits', () => {
     { locale: 'en', heading: 'h1 Queue' },
     { locale: 'uk', heading: 'h1 Черга' },
   ])('is not counted before the first answer in the language $locale', async (expected) => {
-    const backendApi: Pick<BackendApi, 'fetchQueue'> = {
-      fetchQueue: async () => new Promise(() => undefined),
+    const backendApi = {
+      ...NEVER_MARK,
+      fetchQueue: async () => new Promise<never>(() => undefined),
     };
     await renderScreen({
       locale: expected.locale,

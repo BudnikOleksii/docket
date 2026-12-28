@@ -6,7 +6,7 @@ import type { ItemResponseDto, ReviewItemDto } from '@docket/core/src/api-contra
 import { prepareAnswerDrafts } from '@docket/features/src/item-answer/lib/answer-drafts';
 
 import { ItemLink } from '../../../test/ItemLink';
-import { neverApprove, neverComment } from '../../../test/open-item';
+import { NEVER_MARK, neverApprove, neverComment } from '../../../test/open-item';
 import {
   MARKED_PLACE_COUNT,
   PLACE_URL,
@@ -56,6 +56,7 @@ const openItem = async ({ locale = 'en', ...item }: OpenOptions) => {
           fetchItem: async () => prepareItem(item),
           approveItem: neverApprove,
           commentOnItem: neverComment,
+          ...NEVER_MARK,
         }}
         number="229"
         owner="owner"

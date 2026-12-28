@@ -1,4 +1,4 @@
-import type { FC, PropsWithChildren } from 'react';
+import type { FC, PropsWithChildren, Ref } from 'react';
 
 import type { ObjectValuesUnion } from '@docket/core/src/primitives/utility-types/object-values-union';
 
@@ -17,6 +17,8 @@ export type AlertTone = ObjectValuesUnion<typeof ALERT_TONE>;
 export type AlertProps = PropsWithChildren<{
   tone: AlertTone;
   action?: { label: string; onClick: () => void };
+  /** With it a page can move the focus to the message. */
+  ref?: Ref<HTMLDivElement> | undefined;
 }>;
 
 const ROLE_BY_TONE = {
@@ -25,13 +27,20 @@ const ROLE_BY_TONE = {
   [ALERT_TONE.Error]: 'alert',
 } as const;
 
-export const Alert: FC<AlertProps> = ({ tone, action, children }) => {
+const ONLY_BY_THE_PAGE = -1;
+
+export const Alert: FC<AlertProps> = ({ tone, action, ref, children }) => {
   const handleClick = (): void => {
     action?.onClick();
   };
 
   return (
-    <div className={joinClassNames(classes['alert'], classes[tone])} role={ROLE_BY_TONE[tone]}>
+    <div
+      ref={ref}
+      className={joinClassNames(classes['alert'], classes[tone])}
+      role={ROLE_BY_TONE[tone]}
+      tabIndex={ref === undefined ? undefined : ONLY_BY_THE_PAGE}
+    >
       <span>{children}</span>
       {action !== undefined && (
         <Button className={classes['button']} variant="outline" onClick={handleClick}>

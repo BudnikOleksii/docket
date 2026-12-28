@@ -7,6 +7,7 @@ import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props
 import { useAgeText } from '@docket/entities/src/item/ui/use-age-text';
 import type { PostedAnswer } from '@docket/features/src/item-answer/ui/use-answer';
 import type { Approval } from '@docket/features/src/item-approve/ui/use-approval';
+import { useRowMarks } from '@docket/features/src/item-mark-seen/ui/use-row-marks';
 
 import type { OpenDays } from '../lib/open-days';
 
@@ -19,7 +20,7 @@ import { useQueue } from './use-queue';
 import { WaitingHeading } from './WaitingHeading';
 
 export interface QueueScreenProps {
-  backendApi: Pick<BackendApi, 'fetchQueue'>;
+  backendApi: Pick<BackendApi, 'fetchQueue' | 'markSeen' | 'unmarkSeen'>;
   ItemLink: FC<ItemLinkProps>;
   openDays: OpenDays;
   /** What was approved or answered right before the queue opened. */
@@ -33,6 +34,7 @@ export const QueueScreen: FC<QueueScreenProps> = ({ backendApi, ItemLink, openDa
     queue,
     isError,
   });
+  const rowMarks = useRowMarks(backendApi);
   const age = useAgeText({ readAt, now });
 
   return (
@@ -59,6 +61,7 @@ export const QueueScreen: FC<QueueScreenProps> = ({ backendApi, ItemLink, openDa
             now={now}
             openDays={openDays}
             queue={queue}
+            rowMarks={rowMarks}
             timeZone={timeZone}
           />
         )}

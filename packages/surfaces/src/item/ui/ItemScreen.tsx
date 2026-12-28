@@ -21,7 +21,10 @@ import { useItem } from './use-item';
 export type QueueLinkProps = PropsWithChildren<{ className?: string | undefined }>;
 
 export interface ItemScreenProps {
-  backendApi: Pick<BackendApi, 'approveItem' | 'commentOnItem' | 'fetchItem'>;
+  backendApi: Pick<
+    BackendApi,
+    'approveItem' | 'commentOnItem' | 'fetchItem' | 'markSeen' | 'unmarkSeen'
+  >;
   owner: string;
   repo: string;
   number: string;
@@ -77,18 +80,20 @@ export const ItemScreen: FC<ItemScreenProps> = ({
           number={number}
           owner={owner}
           repo={repo}
+          renderContent={({ answer: shownAnswer, tick }) => (
+            <ItemContent
+              ItemLink={ItemLink}
+              answer={shownAnswer}
+              isError={isError}
+              name={repo}
+              now={now}
+              number={number}
+              onTick={tick}
+            />
+          )}
           onAnswered={onAnswered}
           onApproved={onApproved}
-        >
-          <ItemContent
-            ItemLink={ItemLink}
-            answer={answer}
-            isError={isError}
-            name={repo}
-            now={now}
-            number={number}
-          />
-        </ItemDecision>
+        />
       </main>
     </>
   );

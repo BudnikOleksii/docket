@@ -2,23 +2,57 @@
 .stacked {
   display: grid;
 
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
+
+  align-items: start;
 }
 
 .number {
+  grid-column: 1 / -1;
+
   color: var(--on-surface-variant);
 }
 
 .content {
+  grid-column: 1;
+
   min-width: 0;
 
   overflow-wrap: anywhere;
 }
 
+.aside {
+  display: flex;
+
+  align-items: center;
+  gap: var(--space-12);
+
+  margin-inline-start: var(--space-12);
+
+  color: var(--on-surface-variant);
+  white-space: nowrap;
+}
+
+.message {
+  grid-column: 1 / -1;
+
+  margin-top: var(--space-8);
+}
+
 @media (min-width: 600px) {
   .line {
-    grid-template-columns: var(--number-column) minmax(0, 1fr);
+    grid-template-columns: calc(var(--number-column) + var(--space-12)) minmax(0, 1fr) auto;
 
-    gap: var(--space-12);
+    .number {
+      grid-column: 1;
+    }
+
+    .content {
+      grid-column: 2;
+    }
+
+    .message {
+      grid-column: 2 / -1;
+    }
   }
 }

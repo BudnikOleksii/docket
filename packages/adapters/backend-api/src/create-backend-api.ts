@@ -5,8 +5,13 @@ import type {
   CommentResponseDto,
   DecisionApproveData,
   ItemNotKnownDto,
+  SeenRefusalDto,
 } from '@docket/core/src/api-contract/types.gen';
-import type { BackendApi } from '@docket/core/src/ports/backend-api';
+import type {
+  BackendApi,
+  SeenMarkAnswer,
+  SeenMarkOptions,
+} from '@docket/core/src/ports/backend-api';
 
 import { createClient, createConfig } from './generated/client';
 import { DecisionApiService, ItemApiService, QueueApiService } from './generated/sdk.gen';
@@ -21,6 +26,7 @@ interface CreateBackendApiOptions {
 const DEFAULT_TIME_LIMIT_MS = 10_000;
 export const DEFAULT_DECISION_TIME_LIMIT_MS = 60_000;
 const WRITING_HEADERS: DecisionApproveData['headers'] = { 'X-Docket-Request': '1' };
+const NO_CONTENT = 204;
 const ITEM_NOT_KNOWN: ItemNotKnownDto['code'] = 'ITEM_NOT_KNOWN';
 // Objects and not lists, so that the compiler misses none.
 const APPROVAL_REFUSAL_CODES: Record<ApprovalRefusalDto['code'], true> = {
@@ -39,6 +45,13 @@ const COMMENT_REFUSAL_CODES: Record<CommentRefusalDto['code'], true> = {
   NOT_ANSWERED: true,
   COMMENT_NOT_VALID: true,
   GITHUB_FAILED: true,
+};
+const SEEN_REFUSAL_CODES: Record<SeenRefusalDto['code'], true> = {
+  ITEM_NOT_KNOWN: true,
+  NOT_MERGED: true,
+  NOT_A_ROW: true,
+  KEY_NOT_KNOWN: true,
+  HAS_QUESTIONS: true,
 };
 const COMMENT_STATES: Record<CommentRefusalDto['commentState'], true> = {
   POSTED: true,
@@ -83,6 +96,12 @@ const checkIsCommentRefusal = (error: unknown): error is CommentRefusalDto =>
   'labelState' in error &&
   checkHasKey(LABEL_STATES, error.labelState);
 
+const checkIsSeenRefusal = (error: unknown): error is SeenRefusalDto =>
+  typeof error === 'object' &&
+  error !== null &&
+  'code' in error &&
+  checkHasKey(SEEN_REFUSAL_CODES, error.code);
+
 const checkIsConfirmation = (answer: unknown): answer is ApprovalResponseDto =>
   typeof answer === 'object' &&
   answer !== null &&
@@ -101,6 +120,35 @@ export const createBackendApi = ({
   decisionTimeLimitMs = DEFAULT_DECISION_TIME_LIMIT_MS,
 }: CreateBackendApiOptions = {}): BackendApi => {
   const client = createClient(createConfig({ baseUrl }));
+
+  const sendMark = async (
+    send: typeof DecisionApiService.decisionMarkSeen | typeof DecisionApiService.decisionUnmarkSeen,
+    path: SeenMarkOptions,
+  ): Promise<SeenMarkAnswer> => {
+    try {
+      const { response } = await send({
+        client,
+        path,
+        // Without a body the client drops the media type, and the API then refuses the request.
+        body: {},
+        headers: WRITING_HEADERS,
+        signal: prepareLimitedSignal(timeLimitMs),
+        throwOnError: true,
+      });
+
+      if (response.status !== NO_CONTENT) {
+        throw new TypeError('The answer to the mark cannot be read');
+      }
+
+      return undefined;
+    } catch (error) {
+      if (checkIsSeenRefusal(error)) {
+        return error;
+      }
+
+      throw error;
+    }
+  };
 
   return {
     fetchQueue: async ({ timeZone, signal }) => {
@@ -179,5 +227,7 @@ export const createBackendApi = ({
         throw error;
       }
     },
+    markSeen: async (options) => sendMark(DecisionApiService.decisionMarkSeen, options),
+    unmarkSeen: async (options) => sendMark(DecisionApiService.decisionUnmarkSeen, options),
   };
 };

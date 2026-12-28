@@ -1,9 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query';
 
-import type { QueueResponseDto, WaitingItemDto } from '@docket/core/src/api-contract/types.gen';
+import type { QueueResponseDto } from '@docket/core/src/api-contract/types.gen';
 
 import type { ItemAddress } from './prepare-item-query';
 
+import { checkIsAtAddress } from '../lib/check-is-at-address';
 import { prepareItemKey } from './prepare-item-query';
 import { QUEUE_KEY_START } from './prepare-queue-query';
 
@@ -22,14 +23,6 @@ export type NextFocus =
 
 const NOTHING = 0;
 const NEXT = 1;
-
-const checkIsAtAddress = (
-  { repository, number }: WaitingItemDto,
-  { owner, repo, number: addressNumber }: ItemAddress,
-): boolean =>
-  repository.owner.toLowerCase() === owner.toLowerCase() &&
-  repository.name.toLowerCase() === repo.toLowerCase() &&
-  `${number}` === addressNumber;
 
 const getNextFocus = (queryClient: QueryClient, address: ItemAddress): NextFocus => {
   const waitingListList = queryClient

@@ -8,6 +8,8 @@ import { REASON_CODE } from '@docket/config/src/queue/reason-code';
 import type { MergedItemResponseDto } from '@docket/core/src/api-contract/types.gen';
 import { Typography } from '@docket/ui/src/typography/Typography';
 
+import type { QuestionsProps } from './Questions';
+
 import { ChangedSpecs } from './ChangedSpecs';
 import { DeviatedItems } from './DeviatedItems';
 import classes from './MergedContent.module.scss';
@@ -17,12 +19,13 @@ import { ReviewProblem } from './ReviewProblem';
 
 export interface MergedContentProps {
   item: MergedItemResponseDto;
+  onTick: QuestionsProps['onTick'];
 }
 
 const EMPTY_LENGTH = 0;
 
 /** The page of a merged pull request. Each part stands there because of a reason. */
-export const MergedContent: FC<MergedContentProps> = ({ item }) => {
+export const MergedContent: FC<MergedContentProps> = ({ item, onTick }) => {
   const translate = useTranslations(`${I18N_NAMESPACE.itemPage}.merged`);
   const { reasonList, questionList, changedSpecList, storyReview, headReview } = item;
 
@@ -35,7 +38,9 @@ export const MergedContent: FC<MergedContentProps> = ({ item }) => {
       {reasonList.length === EMPTY_LENGTH && (
         <Typography variant="text">{translate('noReason')}</Typography>
       )}
-      {checkHasReason(REASON_CODE.QuestionNotAnswered) && <Questions questionList={questionList} />}
+      {checkHasReason(REASON_CODE.QuestionNotAnswered) && (
+        <Questions questionList={questionList} onTick={onTick} />
+      )}
       {checkHasReason(REASON_CODE.UserCanNotice) && (
         <ChangedSpecs changedSpecList={changedSpecList} />
       )}

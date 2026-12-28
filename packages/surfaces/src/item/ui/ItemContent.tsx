@@ -9,6 +9,8 @@ import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props
 import { MarkedText } from '@docket/ui/src/hidden-characters/MarkedText';
 import { Typography } from '@docket/ui/src/typography/Typography';
 
+import type { MergedContentProps } from './MergedContent';
+
 import { AgentComment } from './AgentComment';
 import { ItemHead } from './ItemHead';
 import { ItemNotKnown } from './ItemNotKnown';
@@ -25,6 +27,7 @@ export interface ItemContentProps {
   number: string;
   isError: boolean;
   now: Date;
+  onTick: MergedContentProps['onTick'];
   ItemLink: FC<ItemLinkProps>;
 }
 
@@ -34,6 +37,7 @@ export const ItemContent: FC<ItemContentProps> = ({
   number,
   isError,
   now,
+  onTick,
   ItemLink,
 }) => {
   const translate = useTranslations(I18N_NAMESPACE.itemPage);
@@ -58,7 +62,7 @@ export const ItemContent: FC<ItemContentProps> = ({
   }
 
   return answer.state === ITEM_STATE.Merged ? (
-    <MergedContent item={answer} />
+    <MergedContent item={answer} onTick={onTick} />
   ) : (
     <>
       <ItemHead item={answer} now={now} />

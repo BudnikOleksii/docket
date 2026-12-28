@@ -16,6 +16,10 @@
       "databaseMigration": "database migration"
     }
   },
+  "mark": {
+    "progress": "{tickedCount} / {questionCount}",
+    "seen": "Seen"
+  },
   "time": {
     "justNow": "just now",
     "minutes": "{minutes} min",
