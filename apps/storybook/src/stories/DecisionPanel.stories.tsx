@@ -1,14 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { expect } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 
 import { Button } from '@docket/ui/src/button/Button';
+import { Checkbox } from '@docket/ui/src/checkbox/Checkbox';
 import { DecisionPanel } from '@docket/ui/src/decision-panel/DecisionPanel';
 import { TopBar } from '@docket/ui/src/top-bar/TopBar';
 
 const FIRST_LINE = 'Line 0';
 const LAST_LINE = 'Line 59';
 const LINE_LIST = [...Array.from({ length: 60 }).keys()].map((index) => `Line ${index}`);
+const getId = (line: string): string => line.replace(' ', '-');
 const EXPLANATION = 'It sets a label on GitHub.';
 const PANEL_WIDTH = 320;
 const HALF = 2;
@@ -32,7 +34,8 @@ const meta = {
         <DecisionPanel action={renderAction()} explanation={EXPLANATION}>
           {LINE_LIST.map((line) => (
             <p key={line} style={{ marginBlock: 'var(--space-12)' }}>
-              <a href="#line" style={{ color: 'inherit' }}>
+              <Checkbox isChecked={false} labelledBy={getId(line)} onChange={fn()} />
+              <a href="#line" id={getId(line)} style={{ color: 'inherit' }}>
                 {line}
               </a>
             </p>
@@ -148,14 +151,19 @@ export const PhoneDark: Story = {
 export const FocusAboveTheBar: Story = {
   globals: { theme: 'light', viewport: { value: 'phone' } },
   play: async ({ canvas }) => {
-    const behindTheBarList = LINE_LIST.filter((line) => {
-      const link = canvas.getByText(line);
-      link.focus();
-      const { top, bottom } = link.getBoundingClientRect();
+    const checkIsBehindTheBar = (element: HTMLElement): boolean => {
+      element.focus();
+      const { top, bottom } = element.getBoundingClientRect();
 
       return top < TOP || bottom > getPanelBox(canvas).top;
-    });
+    };
 
-    await expect(behindTheBarList).toEqual([]);
+    await expect(LINE_LIST.filter((line) => checkIsBehindTheBar(canvas.getByText(line)))).toEqual(
+      [],
+    );
+    window.scrollTo({ top: TOP, behavior: 'instant' });
+    await expect(
+      LINE_LIST.filter((name) => checkIsBehindTheBar(canvas.getByRole('checkbox', { name }))),
+    ).toEqual([]);
   },
 };

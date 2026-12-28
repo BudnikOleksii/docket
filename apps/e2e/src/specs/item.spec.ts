@@ -93,7 +93,7 @@ const getQuietLine = (page: Page): Locator =>
     .locator('section')
     .filter({ has: page.getByRole('heading', { level: 3, name: QUIET_DAY }) })
     .last()
-    .getByRole('button');
+    .getByRole('button', { name: /quiet merge/u });
 
 const getQuietLink = (page: Page): Locator => page.getByRole('link', { name: QUIET_TITLE });
 

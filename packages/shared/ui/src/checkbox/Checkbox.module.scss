@@ -1,0 +1,56 @@
+.area {
+  display: inline-flex;
+
+  flex: none;
+  align-items: center;
+  justify-content: center;
+
+  width: var(--control-height);
+  height: var(--control-height);
+
+  // The area is larger than the box, and must not move the text.
+  margin-block: calc((1lh - var(--control-height)) / 2);
+  margin-inline: calc((var(--checkbox-size) - var(--control-height)) / 2);
+
+  cursor: pointer;
+}
+
+.input {
+  display: grid;
+
+  place-content: center;
+
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+
+  margin: 0;
+
+  appearance: none;
+  cursor: pointer;
+
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-small);
+
+  &:checked {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+
+  &:checked::before {
+    width: var(--space-12);
+    height: var(--space-12);
+
+    content: "";
+
+    background: var(--on-primary);
+
+    clip-path: polygon(14% 47%, 4% 58%, 38% 90%, 97% 22%, 86% 12%, 37% 68%);
+  }
+}
+
+@media (forced-colors: active) {
+  .input {
+    appearance: auto;
+  }
+}

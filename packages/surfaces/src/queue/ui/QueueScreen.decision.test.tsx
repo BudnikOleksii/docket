@@ -10,6 +10,7 @@ import { prepareQueueQuery } from '@docket/entities/src/item/api/prepare-queue-q
 import type { QueueScreenProps } from './QueueScreen';
 
 import { ItemLink } from '../../../test/ItemLink';
+import { NEVER_MARK } from '../../../test/open-item';
 import { prepareAnswer, prepareWaitingItem } from '../../../test/prepare-queue';
 import { advanceTime, renderScreen } from '../../../test/render-screen';
 import { prepareOpenDays } from '../lib/open-days';
@@ -69,7 +70,7 @@ const openQueue = async ({
         <QueueScreen
           ItemLink={ItemLink}
           decision={{ ...decision, nextFocus }}
-          backendApi={{ fetchQueue }}
+          backendApi={{ fetchQueue, ...NEVER_MARK }}
           openDays={prepareOpenDays()}
         />
       </StrictMode>

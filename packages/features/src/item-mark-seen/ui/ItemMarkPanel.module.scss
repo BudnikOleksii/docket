@@ -1,0 +1,16 @@
+.state.state {
+  font-weight: var(--font-weight-strong);
+}
+
+// Only the column has room for it.
+.explanation.explanation {
+  display: none;
+
+  color: var(--on-surface-variant);
+}
+
+@media (min-width: 1024px) {
+  .explanation.explanation {
+    display: block;
+  }
+}

@@ -5,24 +5,49 @@ import type { UseAnswerOptions } from '@docket/features/src/item-answer/ui/use-a
 import { useAnswer } from '@docket/features/src/item-answer/ui/use-answer';
 import type { ItemApprovalProps } from '@docket/features/src/item-approve/ui/ItemApproval';
 import { ItemApproval } from '@docket/features/src/item-approve/ui/ItemApproval';
+import {
+  checkHasMarkPanel,
+  ItemMarkPanel,
+} from '@docket/features/src/item-mark-seen/ui/ItemMarkPanel';
+import type {
+  ItemMarks,
+  UseItemMarksOptions,
+} from '@docket/features/src/item-mark-seen/ui/use-item-marks';
+import { useItemMarks } from '@docket/features/src/item-mark-seen/ui/use-item-marks';
 
-export type ItemDecisionProps = Omit<ItemApprovalProps, 'otherAction'> & UseAnswerOptions;
+export type ItemDecisionProps = Omit<ItemApprovalProps, 'children' | 'otherAction'> &
+  UseAnswerOptions &
+  UseItemMarksOptions & {
+    /** The answer has the ticks that are not saved yet. */
+    renderContent: (marks: Pick<ItemMarks, 'answer' | 'tick'>) => ReactNode;
+  };
 
 /** The content of the page with everything that the user can do about the item, in one panel. */
 export const ItemDecision: FC<ItemDecisionProps> = ({
   drafts,
   onAnswered,
-  children,
+  renderContent,
   ...approvalProps
 }) => {
   const { answer, backendApi, owner, repo, number } = approvalProps;
   const openAnswer = useAnswer({ answer, backendApi, owner, repo, number, drafts, onAnswered });
+  const {
+    answer: shownAnswer,
+    tick,
+    ...marks
+  } = useItemMarks({ answer, backendApi, owner, repo, number });
 
-  const renderAnswer = (): ReactNode => openAnswer && <ItemAnswer answer={openAnswer} />;
+  const renderOtherAction = (): ReactNode => {
+    if (openAnswer) {
+      return <ItemAnswer answer={openAnswer} />;
+    }
+
+    return checkHasMarkPanel(marks) ? <ItemMarkPanel marks={marks} /> : null;
+  };
 
   return (
-    <ItemApproval {...approvalProps} otherAction={renderAnswer()}>
-      {children}
+    <ItemApproval {...approvalProps} otherAction={renderOtherAction()}>
+      {renderContent({ answer: shownAnswer, tick })}
     </ItemApproval>
   );
 };

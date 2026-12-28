@@ -16,6 +16,10 @@
       "databaseMigration": "міграції бази даних"
     }
   },
+  "mark": {
+    "progress": "{tickedCount} / {questionCount}",
+    "seen": "Бачив"
+  },
   "time": {
     "justNow": "щойно",
     "minutes": "{minutes} хв",

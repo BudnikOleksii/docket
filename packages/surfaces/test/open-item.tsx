@@ -18,6 +18,16 @@ export const neverComment: BackendApi['commentOnItem'] = async () => {
   throw new Error('nobody comments here');
 };
 
+/** The same for a mark, in the queue too. */
+export const NEVER_MARK: Pick<BackendApi, 'markSeen' | 'unmarkSeen'> = {
+  markSeen: async () => {
+    throw new Error('nobody marks here');
+  },
+  unmarkSeen: async () => {
+    throw new Error('nobody marks here');
+  },
+};
+
 /** Shows the page of this answer instead of the one that was shown before. */
 export const openItem = async (answer: ItemAnswer, locale: LocaleCode = 'en'): Promise<void> => {
   cleanup();
@@ -31,6 +41,7 @@ export const openItem = async (answer: ItemAnswer, locale: LocaleCode = 'en'): P
           fetchItem: async () => answer,
           approveItem: neverApprove,
           commentOnItem: neverComment,
+          ...NEVER_MARK,
         }}
         drafts={prepareAnswerDrafts()}
         number="230"

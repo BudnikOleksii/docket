@@ -172,7 +172,7 @@ A badge SHALL have one of the tones neutral, waiting, good and bad, or be the va
 
 ### Requirement: Disclosure
 
-A disclosure SHALL hide its content until it is opened, SHALL open and close with the mouse and with the keyboard, and SHALL show its state with a mark that changes its direction. It SHALL tell assistive technology whether it is open. It is closed at first unless the page asks for an open one.
+A disclosure SHALL hide its content until it is opened, SHALL open and close with the mouse and with the keyboard, and SHALL show its state with a mark that changes its direction. It SHALL tell assistive technology whether it is open. It is closed at first unless the page asks for an open one. The page SHALL also be able to open it after it was shown; the user can then close it as any other.
 
 #### Scenario: Mouse
 
@@ -199,6 +199,12 @@ A disclosure SHALL hide its content until it is opened, SHALL open and close wit
 - GIVEN a disclosure that the page asks to be open
 - WHEN it is shown
 - THEN its content is visible without an action
+
+#### Scenario: Opened by the page later
+
+- GIVEN a closed disclosure that is already shown
+- WHEN the page opens it, and the user then clicks its label
+- THEN its content is visible after the first and hidden after the second
 
 ### Requirement: Alert
 
@@ -772,3 +778,26 @@ A dialog SHALL lie above the page with a name and a button that closes it. While
 - GIVEN a dialog with a long text, a long message and a button, in a window of 412 × 500 px and in both themes
 - WHEN it is shown
 - THEN it is wholly inside the window, its content scrolls inside it, there is no sideways scroll and axe finds no violation
+
+### Requirement: Checkbox
+
+A checkbox SHALL take its name from a text of the page that the caller points to. Its area for the pointer SHALL be at least 36 by 36 px, and at least 44 by 44 px on a window narrower than 1024 px. It SHALL change with a click and with Space, and with the keyboard focus it SHALL have a visible ring. Its border and its mark SHALL have a contrast of at least 3:1 in both themes.
+
+#### Scenario: Name and state
+
+- GIVEN a checkbox that is not ticked and points to the text "First question"
+- WHEN the user clicks it, and then presses Space on it
+- THEN assistive technology gets a checkbox with the name "First question", first ticked and then not ticked
+- AND its action runs once each time, with the new state
+
+#### Scenario: Two widths
+
+- GIVEN windows 1024 and 1023 px wide
+- WHEN a checkbox is shown
+- THEN its area for the pointer is at least 36 by 36 px, and at least 44 by 44 px
+
+#### Scenario: Keyboard focus of a checkbox
+
+- GIVEN a ticked checkbox and one that is not, in each theme
+- WHEN the user moves the focus to them with Tab
+- THEN each has a visible ring

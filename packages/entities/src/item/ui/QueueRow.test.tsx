@@ -21,14 +21,17 @@ const EMOJI_TITLE = '\u26A0\uFE0F \u{1F469}\u200D\u{1F4BB}';
 const NOTICE: Reason = { code: 'USER_CAN_NOTICE', capabilityList: ['dashboard'] };
 
 const QUESTION_COUNT = 8;
+const NOT_TICKED = 0;
+const TICKED = 2;
 
 const prepareQuestionReason = ({
   questionCount = QUESTION_COUNT,
+  tickedCount = NOT_TICKED,
   firstQuestion = FIRST_QUESTION,
 } = {}): Reason => ({
   code: 'QUESTION_NOT_ANSWERED',
   questionCount,
-  tickedCount: 0,
+  tickedCount,
   firstQuestion,
 });
 
@@ -170,6 +173,30 @@ describe('QueueRow', () => {
 
     expect(screen.getByRole('paragraph').textContent).toBe(title);
     expect(screen.getByText(title)).toHaveAttribute('lang', 'en');
+  });
+});
+
+describe('the end of a row', () => {
+  it('shows how many questions are ticked in the place of the action', () => {
+    renderRow({
+      row: prepareRow({ reasonList: [prepareQuestionReason({ tickedCount: TICKED })] }),
+      action: <button type="button">Seen</button>,
+      message: 'Not saved',
+    });
+
+    expect(screen.getByText('2 / 8')).toBeVisible();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByText('Not saved')).toBeVisible();
+  });
+
+  it('has the action and no progress without questions', () => {
+    const { container } = renderRow({
+      row: prepareRow({ reasonList: [NOTICE] }),
+      action: <button type="button">Seen</button>,
+    });
+
+    expect(screen.getByRole('button', { name: 'Seen' })).toBeVisible();
+    expect(container.textContent).not.toMatch(/\d \/ \d/u);
   });
 });
 

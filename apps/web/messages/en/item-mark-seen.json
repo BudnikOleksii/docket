@@ -1,0 +1,17 @@
+{
+  "seen": "Seen",
+  "bringBack": "Bring back",
+  "name": {
+    "seen": "Seen: {pullRequest}",
+    "bringBack": "Bring back: {pullRequest}"
+  },
+  "progress": "{tickedCount} of {questionCount} looked at",
+  "explanation": {
+    "questions": "Kept in Docket only. GitHub does not change. The row leaves the queue when every question is ticked.",
+    "row": "Kept in Docket only. GitHub does not change. The row moves to the quiet merges of its day."
+  },
+  "failure": {
+    "noAnswer": "The change was not saved. The API does not answer.",
+    "refused": "The change was not saved. The pull request has changed."
+  }
+}

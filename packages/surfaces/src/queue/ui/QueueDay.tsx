@@ -1,12 +1,18 @@
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 
 import { useFormatter, useTranslations } from 'use-intl';
 
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
-import type { QueueDayDto } from '@docket/core/src/api-contract/types.gen';
+import type { QueueDayDto, QueuePullRequestDto } from '@docket/core/src/api-contract/types.gen';
+import type { ItemAddress } from '@docket/entities/src/item/api/prepare-item-query';
+import { getPullRequestName } from '@docket/entities/src/item/lib/get-pull-request-name';
 import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
 import { QueueRow } from '@docket/entities/src/item/ui/QueueRow';
 import { QuietPullRequest } from '@docket/entities/src/item/ui/QuietPullRequest';
+import type { MarkFailure } from '@docket/features/src/item-mark-seen/lib/mark-changes';
+import { MarkAlert } from '@docket/features/src/item-mark-seen/ui/MarkAlert';
+import { SeenButton } from '@docket/features/src/item-mark-seen/ui/SeenButton';
+import type { RowMarks } from '@docket/features/src/item-mark-seen/ui/use-row-marks';
 import { Disclosure } from '@docket/ui/src/disclosure/Disclosure';
 import { Typography } from '@docket/ui/src/typography/Typography';
 
@@ -14,6 +20,7 @@ import type { OpenDays } from '../lib/open-days';
 
 import { getDayName } from '../lib/get-day-name';
 import classes from './QueueDay.module.scss';
+import { prepareQuietLinePlace, prepareRowPlace } from './row-place';
 
 export interface QueueDayProps {
   day: QueueDayDto;
@@ -22,9 +29,16 @@ export interface QueueDayProps {
   isRepositoryShown: boolean;
   ItemLink: FC<ItemLinkProps>;
   openDays: OpenDays;
+  rowMarks: RowMarks;
 }
 
 const EMPTY_LENGTH = 0;
+
+const getAddress = ({ repository, number }: QueuePullRequestDto): ItemAddress => ({
+  owner: repository.owner,
+  repo: repository.name,
+  number: `${number}`,
+});
 
 export const QueueDay: FC<QueueDayProps> = ({
   day,
@@ -33,6 +47,7 @@ export const QueueDay: FC<QueueDayProps> = ({
   isRepositoryShown,
   ItemLink,
   openDays,
+  rowMarks,
 }) => {
   const translate = useTranslations(`${I18N_NAMESPACE.queue}.day`);
   const format = useFormatter();
@@ -43,6 +58,26 @@ export const QueueDay: FC<QueueDayProps> = ({
     day: 'numeric',
     month: 'long',
   });
+
+  const getFailure = (pullRequest: QueuePullRequestDto, isSeen: boolean): MarkFailure | undefined =>
+    rowMarks.getFailure(getAddress(pullRequest), isSeen);
+
+  const renderMessage = (pullRequest: QueuePullRequestDto, isSeen: boolean): ReactNode => {
+    const failure = getFailure(pullRequest, isSeen);
+
+    return failure !== undefined && <MarkAlert failure={failure} />;
+  };
+
+  const renderButton = (pullRequest: QueuePullRequestDto, isSeen: boolean): ReactNode => (
+    <SeenButton
+      isRunning={rowMarks.checkIsRunning(getAddress(pullRequest))}
+      isSeen={isSeen}
+      pullRequestName={getPullRequestName(pullRequest, isRepositoryShown)}
+      onPress={(isNowSeen) => {
+        rowMarks.mark(getAddress(pullRequest), isNowSeen);
+      }}
+    />
+  );
 
   return (
     <section className={classes['day']}>
@@ -57,16 +92,25 @@ export const QueueDay: FC<QueueDayProps> = ({
       {rowList.length > EMPTY_LENGTH && (
         <ul className={classes['list']}>
           {rowList.map((row) => (
-            <li key={row.url} className={classes['row']}>
-              <QueueRow ItemLink={ItemLink} isRepositoryShown={isRepositoryShown} row={row} />
+            <li key={row.url} className={classes['row']} {...prepareRowPlace(row.url)}>
+              <QueueRow
+                ItemLink={ItemLink}
+                action={renderButton(row, false)}
+                isRepositoryShown={isRepositoryShown}
+                message={renderMessage(row, false)}
+                row={row}
+              />
             </li>
           ))}
         </ul>
       )}
       {quietList.length > EMPTY_LENGTH && (
-        <div className={classes['quiet']}>
+        <div className={classes['quiet']} {...prepareQuietLinePlace(day.date)}>
           <Disclosure
             defaultOpen={openDays.checkIsOpen(day.date)}
+            openRequestCount={
+              quietList.filter((pullRequest) => getFailure(pullRequest, pullRequest.isSeen)).length
+            }
             label={translate('quietCount', { count: quietList.length })}
             toggleClassName={isRepositoryShown ? undefined : classes['toggle']}
             onToggle={(isOpen) => {
@@ -75,9 +119,11 @@ export const QueueDay: FC<QueueDayProps> = ({
           >
             <ul className={classes['quietList']}>
               {quietList.map((pullRequest) => (
-                <li key={pullRequest.url}>
+                <li key={pullRequest.url} {...prepareRowPlace(pullRequest.url)}>
                   <QuietPullRequest
                     ItemLink={ItemLink}
+                    action={renderButton(pullRequest, true)}
+                    message={renderMessage(pullRequest, pullRequest.isSeen)}
                     isRepositoryShown={isRepositoryShown}
                     pullRequest={pullRequest}
                   />

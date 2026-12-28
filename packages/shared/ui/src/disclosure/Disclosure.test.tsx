@@ -6,6 +6,8 @@ import { Disclosure } from './Disclosure';
 
 const LABEL = '26 quiet merges';
 const CONTENT = 'docs: add stories to the backlog';
+const NO_REQUEST = 0;
+const ONE_REQUEST = 1;
 
 describe('Disclosure', () => {
   it('opens and closes with the mouse', async () => {
@@ -59,6 +61,37 @@ describe('Disclosure', () => {
 
     expect(screen.getByText(CONTENT)).toBeVisible();
     expect(screen.getByRole('button', { name: LABEL })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  describe('that the page opens later', () => {
+    const handleToggle = vi.fn<(isOpen: boolean) => void>();
+    const renderWith = (openRequestCount: number) => (
+      <Disclosure label={LABEL} openRequestCount={openRequestCount} onToggle={handleToggle}>
+        {CONTENT}
+      </Disclosure>
+    );
+
+    it('opens and tells the page so', () => {
+      handleToggle.mockClear();
+      const { rerender } = render(renderWith(NO_REQUEST));
+      expect(screen.getByText(CONTENT)).not.toBeVisible();
+
+      rerender(renderWith(ONE_REQUEST));
+      expect(screen.getByText(CONTENT)).toBeVisible();
+      expect(handleToggle.mock.calls).toEqual([[true]]);
+    });
+
+    it('stays closed after the user has closed it', async () => {
+      const { rerender } = render(renderWith(ONE_REQUEST));
+      expect(screen.getByText(CONTENT)).toBeVisible();
+
+      await userEvent.setup().click(screen.getByRole('button', { name: LABEL }));
+      rerender(renderWith(ONE_REQUEST));
+      expect(screen.getByText(CONTENT)).not.toBeVisible();
+
+      rerender(renderWith(NO_REQUEST));
+      expect(screen.getByText(CONTENT)).not.toBeVisible();
+    });
   });
 
   it('tells the page each time whether it was opened or closed', async () => {

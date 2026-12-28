@@ -7,16 +7,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
   ApprovalRefusalDto,
   CommentRefusalDto,
+  SeenRefusalDto,
 } from '@docket/core/src/api-contract/types.gen';
 
 import { createBackendApi } from './create-backend-api';
-import { createClient, createConfig } from './generated/client';
-import { DecisionApiService } from './generated/sdk.gen';
 
 const ANSWER = { repositoryList: [], waitingList: [], dayList: [] };
 const TIME_ZONE = 'Europe/Kyiv';
 const SHORT_LIMIT_MS = 50;
 const OK = 200;
+const NO_CONTENT = 204;
 const NOT_FOUND = 404;
 
 let server: Server | undefined = undefined;
@@ -337,23 +337,23 @@ describe('commentOnItem', () => {
   });
 });
 
-describe('the generated calls for a mark', () => {
-  const PATH = { owner: 'owner', repo: 'demo', number: '5', itemKey: 'row' };
+describe.each([
+  { method: 'PUT', name: 'markSeen' },
+  { method: 'DELETE', name: 'unmarkSeen' },
+] as const)('$name', ({ method, name }) => {
+  const MARK = { owner: 'owner', repo: 'demo', number: '5', itemKey: 'row' };
+
+  const markAt = async (statusCode: number, answer: string) => {
+    const { requestList, backendApi } = await startDecisionServer(statusCode, answer);
+
+    return { requestList, promise: backendApi[name](MARK) };
+  };
 
   // Without a body the client drops the media type, and the API then refuses the request.
-  it.each([
-    { method: 'PUT', send: DecisionApiService.decisionMarkSeen },
-    { method: 'DELETE', send: DecisionApiService.decisionUnmarkSeen },
-  ])('send the media type JSON with $method and an empty object', async ({ method, send }) => {
-    const { requestList, baseUrl } = await startDecisionServer(OK, '{}');
-    await send({
-      client: createClient(createConfig({ baseUrl })),
-      path: PATH,
-      body: {},
-      headers: { 'X-Docket-Request': '1' },
-      throwOnError: true,
-    });
+  it('sends one request with an empty object, and 204 is a success', async () => {
+    const { requestList, promise } = await markAt(NO_CONTENT, '');
 
+    expect(await promise).toBeUndefined();
     expect(requestList).toEqual([
       {
         method,
@@ -363,6 +363,37 @@ describe('the generated calls for a mark', () => {
         body: {},
       },
     ]);
+  });
+
+  it.each<{ code: SeenRefusalDto['code']; statusCode: number }>([
+    { code: 'ITEM_NOT_KNOWN', statusCode: 404 },
+    { code: 'NOT_MERGED', statusCode: 409 },
+    { code: 'NOT_A_ROW', statusCode: 409 },
+    { code: 'KEY_NOT_KNOWN', statusCode: 404 },
+    { code: 'HAS_QUESTIONS', statusCode: 409 },
+  ])('returns the refusal $code', async ({ code, statusCode }) => {
+    const { promise } = await markAt(statusCode, JSON.stringify({ code }));
+
+    expect(await promise).toEqual({ code });
+  });
+
+  it.each([
+    { statusCode: 500, answer: '{"message":"Internal server error"}' },
+    { statusCode: 502, answer: '<html>' },
+    { statusCode: 409, answer: '{"code":"SOMETHING_ELSE"}' },
+    { statusCode: 200, answer: '{}' },
+  ])('rejects for $statusCode with $answer', async ({ statusCode, answer }) => {
+    const { promise } = await markAt(statusCode, answer);
+
+    await expect(promise).rejects.toBeDefined();
+  });
+
+  it('rejects when nothing answers within the time limit', async () => {
+    const baseUrl = await startServer(() => undefined);
+
+    await expect(
+      createBackendApi({ baseUrl, timeLimitMs: SHORT_LIMIT_MS })[name](MARK),
+    ).rejects.toMatchObject({ name: 'TimeoutError' });
   });
 });
 
@@ -389,10 +420,12 @@ describe('the time limit of a decision', () => {
     await backendApi.commentOnItem(COMMENT);
     await backendApi.fetchItem(REQUEST);
     await backendApi.fetchQueue({ timeZone: TIME_ZONE });
+    await backendApi.markSeen({ ...REQUEST, itemKey: 'row' }).catch(() => undefined);
 
     expect(setLimit.mock.calls).toEqual([
       [DECISION_LIMIT_MS],
       [DECISION_LIMIT_MS],
+      [DEFAULT_LIMIT_MS],
       [DEFAULT_LIMIT_MS],
       [DEFAULT_LIMIT_MS],
     ]);

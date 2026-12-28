@@ -6,7 +6,7 @@
 }
 
 // The bar is at most half as high as the window, so what gets the focus is never behind it.
-.content :where(a, button, [tabindex]) {
+.content :where(a, button, input, [tabindex]) {
   scroll-margin-bottom: 50dvh;
 }
 
@@ -57,7 +57,7 @@
     gap: var(--space-40);
   }
 
-  .content :where(a, button, [tabindex]) {
+  .content :where(a, button, input, [tabindex]) {
     scroll-margin-bottom: 0;
   }
 

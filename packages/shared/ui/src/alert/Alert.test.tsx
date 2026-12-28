@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Alert } from './Alert';
@@ -17,6 +18,21 @@ describe('Alert', () => {
     expect(screen.getByRole(testCase.role)).toHaveTextContent(TEXT);
     expect(screen.queryByRole(testCase.otherRole)).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('can get the focus from the page only when it is asked to', () => {
+    const ref = createRef<HTMLDivElement>();
+    render(<Alert tone="error">{TEXT}</Alert>);
+    expect(screen.getByRole('alert')).not.toHaveAttribute('tabindex');
+    cleanup();
+
+    render(
+      <Alert ref={ref} tone="error">
+        {TEXT}
+      </Alert>,
+    );
+    ref.current?.focus();
+    expect(screen.getByRole('alert')).toHaveFocus();
   });
 
   it('runs the action of its button once', async () => {

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-What is in the attention queue and why: the open pull requests and issues that wait for the owner, the oldest first, and the pull requests that were merged, by day, with the reasons why the owner may want to look at one. One that the owner has looked at is quiet. Today it is an answer of the API, on recorded data or on repositories read from GitHub, and the page `/` that shows it. The queue only shows; the gates of afk decide what may be merged.
+What is in the attention queue and why: the open pull requests and issues that wait for the owner, the oldest first, and the pull requests that were merged, by day, with the reasons why the owner may want to look at one. One that the owner has looked at is quiet. Today it is an answer of the API, on recorded data or on repositories read from GitHub, and the page `/` that shows it. The owner can mark a row there as seen; how is in `decisions`. The gates of afk decide what may be merged.
 
 ## Requirements
 
@@ -913,12 +913,12 @@ The page `/` SHALL show the days of `GET /api/queue`, requested with the time zo
 
 - GIVEN the recorded data
 - WHEN the user opens `/`
-- THEN the only buttons are the quiet lines
-- AND there is no "Seen", no progress like "0 / 10" and no link to settings
+- THEN the only buttons are the quiet lines and one "Seen" for each row without questions
+- AND there is no button for several rows at once, no "Issue" and no link to settings
 
 ### Requirement: Row of a merged pull request
 
-A row SHALL show the number of the pull request, its first reason as the title and a detail line. The title SHALL be a link to the page of the pull request in Docket. The detail line SHALL start with the first question in quotes when the first reason is "question not answered", and with the title of the pull request otherwise; the other reasons SHALL follow in their order. The whole detail SHALL be readable without an action. When the answer names two or more repositories, the name of the repository SHALL stand before each number, also in a quiet line.
+A row SHALL show the number of the pull request, its first reason as the title and a detail line. The title SHALL be a link to the page of the pull request in Docket. The detail line SHALL start with the first question in quotes when the first reason is "question not answered", and with the title of the pull request otherwise; the other reasons SHALL follow in their order. The whole detail SHALL be readable without an action. A row with "question not answered" SHALL show how many of its questions are ticked, as "2 / 10", and SHALL have no button. Any other row SHALL have the button "Seen", whose name for assistive technology also has the number of the pull request, and the repository when it stands before the number. What the button does is in `decisions`. When the answer names two or more repositories, the name of the repository SHALL stand before each number, also in a quiet line.
 
 #### Scenario: A row with questions
 
@@ -926,13 +926,20 @@ A row SHALL show the number of the pull request, its first reason as the title a
 - WHEN the row is shown in English
 - THEN its title is "8 questions to you, not answered" and links to `/owner/supertool/190`
 - AND its detail line has the first question in quotes, then "A user can notice it: dashboard"
-- AND it does not show the title of the pull request
+- AND it shows "0 / 8", has no button and does not show the title of the pull request
 
 #### Scenario: A row without questions
 
 - GIVEN #131 with only "merged past the review"
-- WHEN the row is shown in English
-- THEN its title is "Merged past the review" and its detail line is the title of the pull request
+- WHEN the row is shown in English, and in Ukrainian
+- THEN its title is "Merged past the review", and "Змерджено в обхід рев’ю", and its detail line is the title of the pull request
+- AND it has the button "Seen", and "Бачив", with the name "Seen: #131", and "Бачив: #131", and no progress
+
+#### Scenario: Some questions are ticked
+
+- GIVEN #196 with 10 questions, of which 2 are ticked
+- WHEN the row is shown
+- THEN it shows "2 / 10", and its title and its first question are the same as without a tick
 
 #### Scenario: The title of each reason
 
@@ -950,12 +957,12 @@ A row SHALL show the number of the pull request, its first reason as the title a
 #### Scenario: Two repositories
 
 - GIVEN an answer that names the repositories `supertool` and `docket`
-- WHEN #12 of `docket` is shown
-- THEN its number reads "docket #12"
+- WHEN #12 of `docket`, a row without questions, is shown in English
+- THEN its number reads "docket #12", and its button has the name "Seen: docket #12"
 
 ### Requirement: Quiet line
 
-A day with quiet pull requests SHALL end with one line that shows their number and is closed at first. It SHALL open and close with the mouse and with the keyboard. Its content SHALL be a list with the number and the title of each quiet pull request, and the title SHALL be a link to its page in Docket. A day without quiet pull requests SHALL have no such line. The number SHALL use the plural rules of the language.
+A day with quiet pull requests SHALL end with one line that shows their number and is closed at first. It SHALL open and close with the mouse and with the keyboard. Its content SHALL be a list with the number and the title of each quiet pull request, and the title SHALL be a link to its page in Docket. One that is seen SHALL say so and have the button "Bring back", whose name for assistive technology names the pull request as the one of "Seen" does; one that never was a row SHALL have neither. A day without quiet pull requests SHALL have no such line. The number SHALL use the plural rules of the language.
 
 #### Scenario: Open with the keyboard
 
@@ -974,6 +981,14 @@ A day with quiet pull requests SHALL end with one line that shows their number a
 - GIVEN a day with rows and no quiet pull request
 - WHEN the day is shown
 - THEN it has no quiet line
+
+#### Scenario: A seen one and one that never was a row
+
+- GIVEN the recorded data, in which #131 was marked as a whole
+- WHEN the quiet line of 2026-12-22 is opened in English, and in Ukrainian
+- THEN it says "2 quiet merges", and "2 тихі мерджі", and has #131 and #165
+- AND #131 has the word "Seen" and the button "Bring back", and "Бачив" and "Повернути", with the name "Bring back: #131", and "Повернути: #131"
+- AND #165 has no such word and no button
 
 ### Requirement: Loading, empty and failed queue
 

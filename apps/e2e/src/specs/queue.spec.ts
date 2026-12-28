@@ -15,6 +15,9 @@ const REFRESH_INTERVAL_MS = 60_000;
 const AFTER_TIME_LIMIT = { timeout: 15_000 };
 
 const tabToQuietLine = async (page: Page): Promise<void> => {
+  // Two cards, then the title and "Seen" of each of the two rows, then the line itself.
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');

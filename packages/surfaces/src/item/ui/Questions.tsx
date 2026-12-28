@@ -1,23 +1,29 @@
 import type { FC } from 'react';
 
+import { useId } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import type { MergedItemResponseDto } from '@docket/core/src/api-contract/types.gen';
 import { GITHUB_LANGUAGE } from '@docket/entities/src/item/ui/github-language';
+import { Checkbox } from '@docket/ui/src/checkbox/Checkbox';
 import { MarkdownLine } from '@docket/ui/src/markdown-line/MarkdownLine';
 import { Typography } from '@docket/ui/src/typography/Typography';
 
 import { groupQuestions } from '../lib/group-questions';
 import { GithubTextList } from './GithubTextList';
+import classes from './Questions.module.scss';
 
-export type QuestionsProps = Pick<MergedItemResponseDto, 'questionList'>;
+export interface QuestionsProps extends Pick<MergedItemResponseDto, 'questionList'> {
+  onTick: (questionKey: string, isTicked: boolean) => void;
+}
 
-export const Questions: FC<QuestionsProps> = ({ questionList }) => {
+export const Questions: FC<QuestionsProps> = ({ questionList: allQuestionList, onTick }) => {
   const translate = useTranslations(`${I18N_NAMESPACE.itemPage}.merged`);
+  const id = useId();
 
-  return groupQuestions(questionList).map(({ startIndex, heading, textList }) => (
-    <section key={startIndex}>
+  return groupQuestions(allQuestionList).map(({ id: groupId, heading, questionList }) => (
+    <section key={groupId}>
       {heading === null ? (
         <Typography variant="section">{translate('noHeading')}</Typography>
       ) : (
@@ -26,9 +32,22 @@ export const Questions: FC<QuestionsProps> = ({ questionList }) => {
         </Typography>
       )}
       <GithubTextList
-        itemList={textList.map((text, index) => ({
-          id: `${index}`,
-          content: <MarkdownLine text={text} />,
+        itemList={questionList.map(({ key, text, isTicked }) => ({
+          id: key,
+          content: (
+            <div className={classes['question']}>
+              <Checkbox
+                isChecked={isTicked}
+                labelledBy={`${id}${key}`}
+                onChange={(isNowTicked) => {
+                  onTick(key, isNowTicked);
+                }}
+              />
+              <span className={classes['text']} id={`${id}${key}`}>
+                <MarkdownLine text={text} />
+              </span>
+            </div>
+          ),
         }))}
       />
     </section>

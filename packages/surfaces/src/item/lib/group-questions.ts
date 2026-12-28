@@ -1,13 +1,17 @@
 interface Question {
+  key: string;
   text: string;
+  isTicked: boolean;
   heading: string | null;
 }
 
+type GroupedQuestion = Omit<Question, 'heading'>;
+
 export interface QuestionGroup {
-  /** The place of its first question in the answer. */
-  startIndex: number;
+  /** Its place, so that a changed question does not draw the others anew. */
+  id: string;
   heading: string | null;
-  textList: string[];
+  questionList: GroupedQuestion[];
 }
 
 const LAST = -1;
@@ -16,13 +20,14 @@ const LAST = -1;
 export const groupQuestions = (questionList: readonly Question[]): QuestionGroup[] => {
   const groupList: QuestionGroup[] = [];
 
-  questionList.forEach(({ heading, text }, startIndex) => {
+  questionList.forEach(({ heading, key, text, isTicked }) => {
     const lastGroup = groupList.at(LAST);
+    const question = { key, text, isTicked };
 
     if (lastGroup !== undefined && lastGroup.heading === heading) {
-      lastGroup.textList.push(text);
+      lastGroup.questionList.push(question);
     } else {
-      groupList.push({ startIndex, heading, textList: [text] });
+      groupList.push({ id: `${groupList.length}`, heading, questionList: [question] });
     }
   });
 

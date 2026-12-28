@@ -3,12 +3,14 @@ import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import enHomePage from '../../messages/en/home-page.json';
 import enItemAnswer from '../../messages/en/item-answer.json';
 import enItemApprove from '../../messages/en/item-approve.json';
+import enItemMarkSeen from '../../messages/en/item-mark-seen.json';
 import enItemPage from '../../messages/en/item-page.json';
 import enItem from '../../messages/en/item.json';
 import enQueue from '../../messages/en/queue.json';
 import ukHomePage from '../../messages/uk/home-page.json';
 import ukItemAnswer from '../../messages/uk/item-answer.json';
 import ukItemApprove from '../../messages/uk/item-approve.json';
+import ukItemMarkSeen from '../../messages/uk/item-mark-seen.json';
 import ukItemPage from '../../messages/uk/item-page.json';
 import ukItem from '../../messages/uk/item.json';
 import ukQueue from '../../messages/uk/queue.json';
@@ -18,6 +20,7 @@ const EN_MESSAGES = {
   item: enItem,
   itemAnswer: enItemAnswer,
   itemApprove: enItemApprove,
+  itemMarkSeen: enItemMarkSeen,
   itemPage: enItemPage,
   queue: enQueue,
 };
@@ -31,6 +34,7 @@ export const MESSAGES_BY_LOCALE: Record<LocaleCode, Messages> = {
     item: ukItem,
     itemAnswer: ukItemAnswer,
     itemApprove: ukItemApprove,
+    itemMarkSeen: ukItemMarkSeen,
     itemPage: ukItemPage,
     queue: ukQueue,
   },

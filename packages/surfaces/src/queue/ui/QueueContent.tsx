@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from 'use-intl';
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import type { QueueResponseDto } from '@docket/core/src/api-contract/types.gen';
 import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
+import type { RowMarks } from '@docket/features/src/item-mark-seen/ui/use-row-marks';
 
 import type { OpenDays } from '../lib/open-days';
 import type { FocusedCard } from './use-decision-focus';
@@ -21,6 +22,7 @@ export interface QueueContentProps {
   timeZone: string;
   ItemLink: FC<ItemLinkProps>;
   openDays: OpenDays;
+  rowMarks: RowMarks;
   focusedCard: FocusedCard;
 }
 
@@ -34,6 +36,7 @@ export const QueueContent: FC<QueueContentProps> = ({
   timeZone,
   ItemLink,
   openDays,
+  rowMarks,
   focusedCard,
 }) => {
   const translate = useTranslations(I18N_NAMESPACE.queue);
@@ -69,6 +72,7 @@ export const QueueContent: FC<QueueContentProps> = ({
           isRepositoryShown={isRepositoryShown}
           now={now}
           openDays={openDays}
+          rowMarks={rowMarks}
           timeZone={timeZone}
         />
       )}

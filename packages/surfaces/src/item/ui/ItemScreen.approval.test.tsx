@@ -13,7 +13,7 @@ import { prepareAnswerDrafts } from '@docket/features/src/item-answer/lib/answer
 import type { ItemScreenProps, QueueLinkProps } from './ItemScreen';
 
 import { ItemLink } from '../../../test/ItemLink';
-import { neverComment } from '../../../test/open-item';
+import { NEVER_MARK, neverComment } from '../../../test/open-item';
 import {
   prepareItem,
   prepareMergedItem,
@@ -69,6 +69,7 @@ const openPage = async (
         ...readMessages('en', I18N_NAMESPACE.item),
         ...readMessages('en', I18N_NAMESPACE.itemAnswer),
         ...readMessages('en', I18N_NAMESPACE.itemApprove),
+        ...readMessages('en', I18N_NAMESPACE.itemMarkSeen),
         ...readMessages('en', I18N_NAMESPACE.itemPage),
       }}
       timeZone="Europe/Kyiv"
@@ -78,7 +79,12 @@ const openPage = async (
           <ItemScreen
             ItemLink={ItemLink}
             QueueLink={QueueLink}
-            backendApi={{ fetchItem, approveItem: approve, commentOnItem: neverComment }}
+            backendApi={{
+              fetchItem,
+              approveItem: approve,
+              commentOnItem: neverComment,
+              ...NEVER_MARK,
+            }}
             number={number}
             owner="owner"
             repo="supertool"

@@ -1,3 +1,5 @@
+import type { QueryKey } from '@tanstack/react-query';
+
 import { queryOptions } from '@tanstack/react-query';
 
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
@@ -23,6 +25,15 @@ export const prepareItemKey = ({ owner, repo, number }: ItemAddress): string[] =
   repo,
   number,
 ];
+
+const getComparableKey = (queryKey: QueryKey): string => queryKey.join('/').toLowerCase();
+
+/** Finds the stored answers of an item whatever the case of their address is. */
+export const prepareItemFilters = (address: ItemAddress) => ({
+  queryKey: [ITEM_KEY],
+  predicate: ({ queryKey }: { queryKey: QueryKey }): boolean =>
+    getComparableKey(queryKey) === getComparableKey(prepareItemKey(address)),
+});
 
 export const prepareItemQuery = ({ backendApi, owner, repo, number }: PrepareItemQueryOptions) =>
   queryOptions({

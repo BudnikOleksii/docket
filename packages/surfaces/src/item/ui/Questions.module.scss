@@ -1,0 +1,10 @@
+.question {
+  display: flex;
+
+  align-items: start;
+  gap: var(--space-12);
+}
+
+.text {
+  min-width: 0;
+}
