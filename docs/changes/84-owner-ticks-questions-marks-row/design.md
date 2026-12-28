@@ -28,6 +28,7 @@ A refusal is followed by a new answer, which can take away the button, the row o
 - `HAS_QUESTIONS`: the panel changes from "Seen" to the progress, the row from the button to "0 / n"; the message stays in both.
 - `NOT_A_ROW`: the pull request is quiet now. The panel stands for the message alone, and the entry of the quiet line has it. `Disclosure` keeps its state to itself today, so it needs a way to be opened from outside; `openDays` has to learn it too.
 - `KEY_NOT_KNOWN` can do the same to the page: the question is gone, perhaps with the last reason.
+- `ITEM_NOT_KNOWN`, and the new answer does not know the pull request either: the page is the one of an unknown item, and the panel stands for the message alone, as with `NOT_A_ROW`. `ItemDecision` is still there, so nothing more is needed. The queue has no place left for a message and shows none.
 - A refused mark of a whole row keeps its message until the button is pressed again or the screen goes. For "Bring back" with `NOT_A_ROW` the new answer looks as wanted (`isSeen: false`), so comparing would hide the refusal. After no answer the comparison is right: the mark can have been saved.
 - The focus moves only when the new answer is there, the control is gone and nothing has the focus. On the page it goes to the message (`tabindex="-1"`), because the panel is always in view and the heading may not be.
 
@@ -45,7 +46,8 @@ One hook in `surfaces/queue/ui` for every way in which a row can go: it remember
 
 - `focus({ preventScroll: true })`, then `scrollIntoView({ block: 'nearest' })`, which does nothing when the place is in view. The top bar is sticky, so the titles and the quiet line need a `scroll-margin-top` for it.
 - Keep rows and quiet entries keyed by their address, so that nothing above is drawn anew. Do not set the scroll position by hand.
-- **Double click:** the next row moves under the pointer within milliseconds, so the second click would mark it. "Seen" ignores a click with `event.detail > 1`; a click from the keyboard has 0. jsdom shows nothing here: `dblclick()` in e2e is the proof.
+- **Double click:** the second click of a double click does nothing (owner comment C1). It would hit another button, because the API confirms within milliseconds: in the queue the next row moves under the pointer, in the quiet line another entry can, and on the page "Bring back" takes the place of "Seen" and the other way round. So `SeenButton` ignores a click with `event.detail > 1` in both directions, on both screens; a click from the keyboard has 0. The checkbox has no such guard: nothing takes its place, and two clicks are a tick and its way back.
+- **Proof of it:** `dblclick()` alone can be green without the guard, because its second click can come before the API has answered and hit the disabled button. So the tests also send the second click after the confirmation: `fireEvent.click(button, { detail: 2 })` in jsdom, and in e2e `mouse.click()`, wait for the result, then `mouse.down({ clickCount: 2 })` and `mouse.up({ clickCount: 2 })` at the same place.
 
 ## Parts
 

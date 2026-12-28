@@ -68,4 +68,4 @@ A merged pull request without a reason SHALL have a page too. Its main heading S
 - WHEN the user opens `/owner/supertool/219` in English, and in Ukrainian
 - THEN the main heading is "feat(ops): run the gates through one script (SDD-12)"
 - AND the page says "There was no reason for a row in the queue.", and "Для рядка в черзі не було причини."
-- AND it has "11 files, 459 lines" no section heading, no checkbox and no button
+- AND it has "11 files, 459 lines", and no section heading, no checkbox and no button

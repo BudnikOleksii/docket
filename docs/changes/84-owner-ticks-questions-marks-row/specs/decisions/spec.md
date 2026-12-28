@@ -2,7 +2,7 @@
 
 ### Requirement: Tick the questions on the page
 
-On the page of a merged pull request with questions the owner SHALL tick each question with its checkbox and take the tick back in the same way. The page SHALL show the change at once, before the API has answered, and SHALL say how many of the questions are ticked. No request SHALL hold up another question, and several changes of one question SHALL reach the API in the order in which they were made. A refresh SHALL NOT undo a change that is not answered yet. The page SHALL stay open after the last tick, and SHALL have no "Seen" button and no way to tick several questions at once. After the API has confirmed, the queue SHALL show the same number of ticks, and a row whose questions are all ticked SHALL be in the quiet line of its day, also when the user has left the page before the answer.
+On the page of a merged pull request with questions the owner SHALL tick each question with its checkbox and take the tick back in the same way. The page SHALL show the change at once, before the API has answered, and SHALL say how many of the questions are ticked. No request SHALL hold up another question, and several changes of one question SHALL reach the API in the order in which they were made. A double click on a checkbox SHALL act as two clicks. A refresh SHALL NOT undo a change that is not answered yet. The page SHALL stay open after the last tick, and SHALL have no "Seen" button and no way to tick several questions at once. After the API has confirmed, the queue SHALL show the same number of ticks, and a row whose questions are all ticked SHALL be in the quiet line of its day, also when the user has left the page before the answer.
 
 #### Scenario: Progress on the page
 
@@ -32,6 +32,12 @@ On the page of a merged pull request with questions the owner SHALL tick each qu
 - THEN the API gets first `PUT` and, after its answer, `DELETE`
 - AND the question is not ticked from the second click on
 
+#### Scenario: Double click on a checkbox
+
+- GIVEN a question that is not ticked
+- WHEN the user makes a double click on its checkbox
+- THEN the API gets first `PUT` and then `DELETE`, and the question is not ticked
+
 #### Scenario: Back in the queue with some ticks
 
 - GIVEN the recorded queue, from which the user opened #196
@@ -59,7 +65,7 @@ On the page of a merged pull request with questions the owner SHALL tick each qu
 
 ### Requirement: Mark a row as seen
 
-"Seen" SHALL mark a row without questions as a whole, in the queue and on the page of the pull request. While the request runs, the button SHALL be disabled without losing the focus, and another press SHALL send nothing. The row SHALL change only after the API has confirmed: in the queue it then SHALL move into the quiet line of its day, which stays open or closed as it was. The page SHALL stay open, SHALL say that the pull request is seen and SHALL have "Bring back" in the place of "Seen". From 1024 px on the page SHALL say beside "Seen" what it does; beside "Bring back" there is no explanation. A double click SHALL mark one row only.
+"Seen" SHALL mark a row without questions as a whole, in the queue and on the page of the pull request. While the request runs, the button SHALL be disabled without losing the focus, and another press SHALL send nothing. The row SHALL change only after the API has confirmed: in the queue it then SHALL move into the quiet line of its day, which stays open or closed as it was. The page SHALL stay open, SHALL say that the pull request is seen and SHALL have "Bring back" in the place of "Seen". From 1024 px on the page SHALL say beside "Seen" what it does; beside "Bring back" there is no explanation. The second click of a double click on "Seen" SHALL do nothing, in the queue and on the page, whatever stands under the pointer by then.
 
 #### Scenario: Seen in the queue
 
@@ -94,6 +100,12 @@ On the page of a merged pull request with questions the owner SHALL tick each qu
 - WHEN the user makes a double click on "Seen" of #226
 - THEN #226 is seen and #228 is still a row
 
+#### Scenario: Double click on the page
+
+- GIVEN the page of the recorded #131
+- WHEN the user makes a double click on "Seen", whose second click comes after the API has confirmed the first
+- THEN #131 is seen, the page has the button "Bring back", and no `DELETE` was sent
+
 #### Scenario: GitHub cannot be read
 
 - GIVEN a repository with the failure `GITHUB_NOT_ANSWERING` and stored data with a row
@@ -108,7 +120,7 @@ On the page of a merged pull request with questions the owner SHALL tick each qu
 
 ### Requirement: Bring a row back
 
-"Bring back" in the quiet line SHALL remove every mark of the pull request, with one request. The row SHALL be in its day again as soon as the API has given the queue with it; until then the button SHALL be disabled without losing the focus. The page of a seen pull request without questions SHALL have the same button; on the page of one with questions the owner takes back the ticks one by one.
+"Bring back" in the quiet line SHALL remove every mark of the pull request, with one request. The row SHALL be in its day again as soon as the API has given the queue with it; until then the button SHALL be disabled without losing the focus. The page of a seen pull request without questions SHALL have the same button; on the page of one with questions the owner takes back the ticks one by one. The second click of a double click on "Bring back" SHALL do nothing, in the quiet line and on the page, whatever stands under the pointer by then.
 
 #### Scenario: A row without questions comes back
 
@@ -128,6 +140,18 @@ On the page of a merged pull request with questions the owner SHALL tick each qu
 - WHEN the user presses "Bring back"
 - THEN the page has the button "Seen", which has the focus, and the queue has the row #131
 
+#### Scenario: Double click on "Bring back" on the page
+
+- GIVEN the page of #131, which is seen
+- WHEN the user makes a double click on "Bring back", whose second click comes after the page has "Seen" again
+- THEN #131 is not seen, the page has the button "Seen", and no `PUT` was sent
+
+#### Scenario: Double click on "Bring back" in the quiet line
+
+- GIVEN the open quiet line of 2026-12-24 with the seen #226 and #228 below each other
+- WHEN the user makes a double click on "Bring back" of #226
+- THEN #226 is a row again, #228 is still seen, and one `DELETE` was sent
+
 #### Scenario: The queue cannot be loaded after it
 
 - GIVEN a seen row, and an API that confirms "Bring back" and then stops answering
@@ -139,7 +163,7 @@ On the page of a merged pull request with questions the owner SHALL tick each qu
 
 When the API refuses a mark, answers with an error, or gives no answer within 10 seconds, the page SHALL show again what was there before, SHALL say with the role `alert` that the change was not saved and why, and SHALL ask the API again and show what it answers. A message SHALL go when the owner changes the same question or presses the button of the same pull request again. It SHALL also go when the API says that the question already is as the owner wanted, and, unless the API refused the change, that the pull request is. A failed change SHALL NOT give a message when the owner has made a newer change of the same question. On the page of the pull request the message SHALL be in view whatever the scroll position is; in the queue it SHALL stand in the row or in the entry of the quiet line.
 
-The message SHALL stay when the new answer takes away the button or the checkbox that was used, also when the pull request has no reason for a row any more. In the queue it then SHALL move with the pull request into the quiet line, which SHALL open for it. When the pull request is not in the new answer at all, there SHALL be no message. When the control that had the focus is gone but the row or the entry is still at its place, the focus SHALL go to its title; on the page of the pull request it SHALL go to the message. When the user has left the page of the pull request before the failure, the queue SHALL show the row as it is stored.
+The message SHALL stay when the new answer takes away the button or the checkbox that was used, also when the pull request has no reason for a row any more. In the queue it then SHALL move with the pull request into the quiet line, which SHALL open for it. When the new answer of the queue does not have the pull request at all, the queue SHALL show no message. When the API does not know the pull request any more, its page SHALL be the one of an item that Docket does not know, with the message and with nothing to mark. When the control that had the focus is gone but the row or the entry is still at its place, the focus SHALL go to its title; on the page of the pull request it SHALL go to the message. When the user has left the page of the pull request before the failure, the queue SHALL show the row as it is stored.
 
 #### Scenario: A tick is not saved
 
@@ -195,6 +219,14 @@ The message SHALL stay when the new answer takes away the button or the checkbox
 - THEN in the queue the pull request is in the quiet line of its day, which is open, without the word "Seen" and without a button, and its entry says "The change was not saved. The pull request has changed."
 - AND the focus is where "Focus and place after a mark" puts it when a row leaves
 - AND the page says that there was no reason for a row, has no button, and has the same message, which has the focus
+
+#### Scenario: Docket does not know the pull request any more
+
+- GIVEN a row without questions whose pull request Docket has stopped keeping since the queue and its page were loaded
+- WHEN the user presses "Seen" on the page, and in the queue, the API answers `ITEM_NOT_KNOWN`, and the new answer does not have the pull request
+- THEN the main heading of the page says that Docket does not know it, and the page has no button and says "The change was not saved. The pull request has changed.", and "Зміну не збережено. Pull request змінився."
+- AND this message has the focus
+- AND the queue has neither the pull request nor a message, and the focus is where "Focus and place after a mark" puts it when a row leaves
 
 #### Scenario: "Bring back" is not saved
 
