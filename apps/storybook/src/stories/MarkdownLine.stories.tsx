@@ -123,3 +123,32 @@ export const ReferencesLight: Story = {
 };
 
 export const ReferencesDark: Story = { ...ReferencesLight, globals: { theme: 'dark' } };
+
+export const TitlesLight: Story = {
+  args: {
+    text: [
+      `See [the story](https://a.example/x "A title of ${LONG_TEXT}")`,
+      '![a shot](https://a.example/a.png "The queue")',
+      '[![the page](https://a.example/b.png "In the link")](https://d.example/y "Behind the link")',
+    ].join(', '),
+  },
+  globals: { theme: 'light' },
+  play: async ({ canvas }) => {
+    const container = canvas.getByTestId('container');
+
+    await expect(canvas.getAllByRole('link').map(({ textContent }) => textContent)).toEqual([
+      'the story',
+      'a shot',
+      'the page (In the link)',
+    ]);
+    await expect(container).toHaveTextContent(
+      `See the story (A title of ${LONG_TEXT}), a shot (The queue), the page (In the link) (Behind the link)`,
+    );
+    await expect(container.scrollWidth).toBeLessThanOrEqual(CONTAINER_WIDTH);
+    await expect(getTextRectangle(container, LONG_TEXT).right).toBeLessThanOrEqual(
+      container.getBoundingClientRect().right,
+    );
+  },
+};
+
+export const TitlesDark: Story = { ...TitlesLight, globals: { theme: 'dark' } };

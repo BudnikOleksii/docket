@@ -7,6 +7,7 @@ import type { HeadingLevel } from './heading-list';
 
 import { getTokenOffsets } from '../markdown-line/get-token-offsets';
 import { MarkdownTokens } from '../markdown-line/MarkdownTokens';
+import { checkHasExtraCells } from './check-has-extra-cells';
 import { checkIsShown } from './check-is-shown';
 import { getNumberColumnWidth } from './get-number-column-width';
 import { MarkdownHeading } from './MarkdownHeading';
@@ -22,6 +23,10 @@ export interface MarkdownBlocksProps {
 }
 
 const NO_TOKENS: readonly Token[] = [];
+
+const renderAsWritten = (raw: string): ReactNode => (
+  <p className={classes['raw']}>{raw.trimEnd()}</p>
+);
 
 export const MarkdownBlocks: FC<MarkdownBlocksProps> = ({
   tokenList = NO_TOKENS,
@@ -104,19 +109,26 @@ export const MarkdownBlocks: FC<MarkdownBlocksProps> = ({
       }
       case 'code': {
         return (
-          <pre tabIndex={0}>
-            <code>{token.text}</code>
-          </pre>
+          <>
+            {Boolean(token.lang) && <p className={classes['codeWords']}>{token.lang}</p>}
+            <pre tabIndex={0}>
+              <code>{token.text}</code>
+            </pre>
+          </>
         );
       }
       case 'table': {
-        return <MarkdownTable headCellList={token.header} rowList={token.rows} />;
+        return checkHasExtraCells(token.raw, token.header.length) ? (
+          renderAsWritten(token.raw)
+        ) : (
+          <MarkdownTable headCellList={token.header} rowList={token.rows} />
+        );
       }
       case 'hr': {
         return <hr />;
       }
       default: {
-        return <p className={classes['raw']}>{token.raw.trimEnd()}</p>;
+        return renderAsWritten(token.raw);
       }
     }
   };

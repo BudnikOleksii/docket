@@ -67,6 +67,7 @@ export const MarkdownTokens: FC<MarkdownTokensProps> = ({
             isInLink={isInLink}
             isWithoutLinks={isWithoutLinks}
             raw={token.raw}
+            title={token.title}
             tokenList={token.tokens ?? NO_TOKENS}
           >
             {token.type === 'image' ? (

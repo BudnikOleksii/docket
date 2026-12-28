@@ -16,6 +16,15 @@ const ONE = 1;
 const MARKDOWN_ELEMENTS =
   'strong, em, code, a, br, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre, table, hr, input';
 
+const PLACE_LIST = [
+  { place: 'by itself', firstPrefix: '', prefix: '' },
+  { place: 'in an item', firstPrefix: '- ', prefix: '  ' },
+  { place: 'in a quote', firstPrefix: '> ', prefix: '> ' },
+];
+
+const prepareBlock = (block: string, prefix: string, firstPrefix: string): string =>
+  `${firstPrefix}${block.replaceAll('\n', `\n${prefix}`)}`;
+
 const getMarkList = () =>
   screen.queryAllByText(/^U\+[\dA-F]{4,6}$/u).map(({ textContent }) => textContent);
 
@@ -107,6 +116,18 @@ describe('MarkdownText', () => {
     );
   });
 
+  it('shows the title of a link in every place, and a definition as it is written', () => {
+    const link = '[a](https://a.example/x "t")';
+    const definition = '[r]: https://b.example "u"';
+    const container = renderText(
+      `${link}\n\n- ${link}\n\n# ${link}\n\n| h |\n|---|\n| ${link} |\n\n[b][r]\n\n${definition}`,
+    );
+
+    expect(
+      [...container.querySelectorAll('p, li, h3, tbody td')].map(({ textContent }) => textContent),
+    ).toEqual(['a (t)', 'a (t)', 'a (t)', 'a (t)', 'b (u)', definition]);
+  });
+
   describe('code blocks', () => {
     it.each(['```ts\n**a**\n  <b>x</b>\n```', '    **a**\n      <b>x</b>'])(
       'keeps the content of %j as it is written',
@@ -117,6 +138,31 @@ describe('MarkdownText', () => {
         expect(container.querySelector('strong, b')).toBeNull();
       },
     );
+
+    describe.each(PLACE_LIST)('$place', ({ prefix, firstPrefix }) => {
+      it.each([
+        { block: '```ts title="a" **b** &amp;\n**c**\n```', words: 'ts title="a" **b** &amp;' },
+        { block: '```ts\n**c**\n```', words: 'ts' },
+        { block: '~~~ts\n**c**', words: 'ts' },
+        { block: '```a  b\n**c**\n```', words: 'a  b' },
+      ])('shows the words of $block above it', ({ block, words }) => {
+        const container = renderText(prepareBlock(block, prefix, firstPrefix));
+        const codeBlock = container.querySelector('pre');
+
+        expect(codeBlock?.previousElementSibling?.tagName).toBe('P');
+        expect(codeBlock?.previousElementSibling?.textContent).toBe(words);
+        expect(codeBlock?.textContent).toBe('**c**');
+        expect(container.querySelector('strong')).toBeNull();
+      });
+
+      it.each(['```\na\n```', '```  \na\n```', '    a'])('shows no line above %j', (block) => {
+        const container = renderText(prepareBlock(`b\n\n${block}`, prefix, firstPrefix));
+
+        expect(container.querySelector('pre')?.previousElementSibling).toHaveTextContent('b');
+        expect(container.querySelector('pre')).toHaveTextContent('a');
+        expect(container.querySelectorAll('p')).toHaveLength(ONE);
+      });
+    });
   });
 
   describe('tables', () => {
@@ -142,6 +188,63 @@ describe('MarkdownText', () => {
 
       expect(screen.getByRole('columnheader')).toHaveTextContent('b');
       expect(container.querySelector('thead td')).toBeEmptyDOMElement();
+    });
+
+    it('fills a row that has fewer cells than the head', () => {
+      renderText('| a | b |\n|---|---|\n| c |');
+
+      expect(screen.getAllByRole('cell').map(({ textContent }) => textContent)).toEqual(['c', '']);
+    });
+
+    it.each(PLACE_LIST)(
+      'is as it is written $place when a row has more cells than the head',
+      ({ prefix, firstPrefix }) => {
+        const table = '| a | b |\n|---|---|\n| **c** | d |\n| e | f | g |';
+        const otherTable = '| h |\n|---|\n| i |';
+        const container = renderText(
+          prepareBlock(`${table}\n\n${otherTable}`, prefix, firstPrefix),
+        );
+        const asWritten = container.querySelector(`.${String(classes['raw'])}`);
+
+        expect(asWritten?.textContent).toBe(table);
+        expect(container.querySelector('strong')).toBeNull();
+        expect(screen.getByRole('table')).toHaveTextContent('hi');
+      },
+    );
+
+    it.each([
+      { row: String.raw`| c \| d |`, cell: 'c | d', code: undefined },
+      { row: '| `c\\|d` |', cell: 'c|d', code: 'c|d' },
+      { row: 'c', cell: 'c', code: undefined },
+    ])('keeps the row $row under a head of one cell', ({ row, cell, code }) => {
+      const container = renderText(`| a |\n|---|\n${row}`);
+
+      expect(screen.getByRole('cell').textContent).toBe(cell);
+      expect(container.querySelector('td code')?.textContent).toBe(code);
+    });
+
+    it.each([
+      String.raw`| c \| d | e |`,
+      '| `c\\|d` | e |',
+      '| `c|d` |',
+      String.raw`| c \\| d |`,
+      '| c | |',
+      'c | d',
+    ])('is as it is written with the row %s under a head of one cell', (row) => {
+      const text = `| a |\n|---|\n${row}`;
+      const container = renderText(text);
+
+      expect(container.textContent).toBe(text);
+      expect(container.querySelector('table, code')).toBeNull();
+    });
+
+    it('ends a cell at a line in code', () => {
+      renderText('| a | b |\n|---|---|\n| `c|d` |');
+
+      expect(screen.getAllByRole('cell').map(({ textContent }) => textContent)).toEqual([
+        '`c',
+        'd`',
+      ]);
     });
   });
 
@@ -340,7 +443,9 @@ describe('MarkdownText with a hidden character', () => {
     );
 
     expect(getHeadingList()).toEqual(['H3 \u26A0\uFE0F']);
-    expect(container.querySelector('li')?.textContent).toBe('\u{1F469}\u200D\u{1F4BB} a');
+    expect(container.querySelector('li')?.textContent).toBe(
+      '\u{1F469}\u200D\u{1F4BB} a (\u26A0\uFE0F)',
+    );
     expect(screen.getByRole('link')).toHaveAttribute('href', 'https://a.example/x');
     expect(getMarkList()).toEqual([]);
   });
