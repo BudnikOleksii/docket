@@ -36,7 +36,7 @@
 
 ### Requirement: The token stays in the API
 
-The token SHALL NOT be in an answer, a log line, an error or a row of the table `decision`, also when GitHub or the network layer repeats it in its own error.
+The token SHALL NOT be in an answer, a log line, an error or a row of the tables `decision` and `repository`, also when GitHub or the network layer repeats it in its own error.
 
 #### Scenario: Search for the token after failures
 

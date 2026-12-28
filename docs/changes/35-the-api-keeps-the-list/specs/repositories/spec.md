@@ -26,7 +26,7 @@
 
 ### Requirement: Adding a repository
 
-`POST /api/repositories` SHALL take a repository as `owner/name` or as its address on GitHub. Docket SHALL first read it completely once, and SHALL add it only after this reading succeeded, with the name that GitHub gives it now. Otherwise the list SHALL stay as it is and the answer SHALL say why, with the code of the failure that the queue uses. A text that is neither a name nor an address of a repository on GitHub SHALL get 400. Nothing SHALL be written to GitHub.
+`POST /api/repositories` SHALL take a repository as `owner/name` or as its address on GitHub. Docket SHALL first read it completely once, and SHALL add it only after this reading succeeded, with the name that GitHub gives it now. Otherwise the list SHALL stay as it is and the answer SHALL say why, with the code of the failure that the queue uses. While a limit of requests lasts that Docket has met since its start, or that is stored for a repository in the list, an adding SHALL be refused without asking GitHub. A text that is neither a name nor an address of a repository on GitHub SHALL get 400. Nothing SHALL be written to GitHub.
 
 #### Scenario: By name
 
@@ -72,6 +72,19 @@
 - WHEN another repository is added
 - THEN the answer is a refusal with `GITHUB_FAILED` and `LIMIT_REACHED`, and nothing is sent to GitHub
 
+#### Scenario: A limit that an adding met
+
+- GIVEN an adding of `owner/demo` that GitHub refused because of a limit of requests that ends at 13:10
+- WHEN `owner/demo` is added again before 13:10, and once more after it
+- THEN the first of these is refused with `GITHUB_FAILED` and `LIMIT_REACHED`, and nothing is sent to GitHub
+- AND the second is a success
+
+#### Scenario: The limit of a removed repository
+
+- GIVEN a repository whose last reading met a limit that has not ended, and which was removed after that
+- WHEN a repository is added
+- THEN the answer is a refusal with `GITHUB_FAILED` and `LIMIT_REACHED`, and nothing is sent to GitHub
+
 ### Requirement: A repository is in the list once
 
 The same repository SHALL NOT be in the list twice: not in another letter case, and not under a name it had before. Adding it again SHALL be refused with `ALREADY_LISTED` and the name it has in the list. When two entries turn out to be the same repository, only one SHALL stay, and what was marked as seen SHALL stay with it.
@@ -101,11 +114,17 @@ The same repository SHALL NOT be in the list twice: not in another letter case, 
 - WHEN `owner/demo` is added
 - THEN the answer is a refusal with `GITHUB_FAILED` and `GITHUB_NOT_ANSWERING`, and the list does not have `owner/demo`
 
+#### Scenario: Another repository is gone
+
+- GIVEN `owner/other` in the list, never read, and a GitHub that answers 404 or 410 for it
+- WHEN `owner/demo` is added
+- THEN it is a success, and the list has both
+
 #### Scenario: Two names in the environment
 
 - GIVEN `DOCKET_REPOSITORIES` is `owner/old,owner/new` at the first start, and both are the same repository, which is called `owner/new` now
 - WHEN the queue was requested and both were read
-- THEN the list has only `owner/new`
+- THEN the list has only `owner/new`, and this answer for the queue names only `owner/new` and has each item once
 
 #### Scenario: Two at the same time
 

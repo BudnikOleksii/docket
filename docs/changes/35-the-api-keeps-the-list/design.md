@@ -28,7 +28,7 @@ An error of the database is a plain 500, as today.
 
 The list is a part of `repository`, whose rows already have the name and what was read:
 
-- `listed_at`, `null` for a row that is not in the list. It is also the order of the list. `null` is right for every row of today, so what is only stored from earlier readings is not listed.
+- `listed_at`, `null` for a row that is not in the list. It is also the order of the list, so no two entries may have the same time: the import and an adding take the present time, but at least one millisecond after the latest `listed_at` in the list. Neither uses `now()` of the database, which is the same for every row of one transaction. Whoever reads the list sorts by `listed_at`, then `id`; `id` alone is wrong, because the import reuses stored rows. `null` is right for every row of today, so what is only stored from earlier readings is not listed.
 - `github_id` (`bigint`), the id that GitHub gives a repository for good; `null` until it is known.
 - Two partial unique indexes over the rows with a `listed_at`: lower-case owner and name, and `github_id`.
 
@@ -47,9 +47,9 @@ It runs in `main.ts` before the API accepts requests, and an error of the databa
 Addings run one after the other (`TaskQueue`), and the shutdown stops a running one, which then adds nothing. One adding:
 
 1. Refuse with `ALREADY_LISTED` when the name is in the list in any letter case. GitHub is not asked.
-2. Refuse with `LIMIT_REACHED` while the limit of any listed repository lasts: it belongs to the token.
+2. Refuse with `LIMIT_REACHED` while a limit lasts, because it belongs to the token: the one of any listed repository, or the latest end that the gateway keeps in its memory. It notes there every limit that a reading, a change or an adding meets. The memory is needed because a failed adding stores nothing and a removal empties the row. Only addings look at it; readings and changes keep the rule of today, the limit of their own repository. After a restart only the stored limits are known, which is accepted.
 3. `GET /repos/{owner}/{name}`. The reading client follows the 301 of a renamed repository, so `id` and `full_name` are the ones of today. A 404 is `ACCESS_DENIED`, as in the first request of a reading.
-4. Ask the same for each stored row without a `github_id` and keep it (below). A refusal of GitHub (404, 403) means only that this row is another repository. Without an answer, during a limit or with a refused token nobody knows, so the adding is refused.
+4. Ask the same for each stored row without a `github_id` and keep it (below). Any other status from 400 to 499 than a limit or a refused token (403, 404, 410, 451) means that this row is another repository: the old name of the one from step 3 would have led to it. The row keeps no id, and the adding goes on. In every other case nobody knows, so the adding is refused with the code of the failure: no answer, 500 and above, a limit, a refused token, or a success whose body cannot be read. The status decides, not the code, because `ANSWER_NOT_READABLE` stands for a 410 and for a body that cannot be read.
 5. Refuse with `ALREADY_LISTED` when the id or the name of today is in the list.
 6. Read the repository completely with `RepositoryReader` under its name of today, without stored answers and with the window of the queue. Its failure is the answer; nothing is stored.
 7. Move the marks from the other names of this id (below).
@@ -73,7 +73,18 @@ Not solved: when GitHub gives an old name to a new repository, Docket cannot tel
 
 The reading is not stopped; it loses its effect:
 
-- An answer for the queue or an item looks into the list after it waited, not only before.
+- An answer for the queue or an item looks into the list after it waited, not only before. The queue does it once, after all its readings ended or their 8 seconds passed, and takes the list and the stored data in one read-only transaction. A look after each single reading is not enough: with `owner/old,owner/new` the first could be taken into the answer before the second finds the same id.
 - `saveReading` and `saveFailure` write only when the row is in the list and its `read_at` is not newer than the beginning of the reading. The second condition is for a repository that was removed and added again while the old reading ran.
 
-An approval, an answer or a new issue that runs already is not stopped: the owner decided it before the removal.
+An approval, an answer or a new issue that runs already is not stopped: the owner decided it before the removal. One that still waits in the queue of changes finds the repository gone and is refused as for an item that is not known.
+
+## A change takes its place before it waits
+
+`IssueService.run` relies on the order of the queue of changes: of two creations for one question the first request must be the first in the queue too, because the second one waits, inside its own place, for the end of the first. Today `runChange` finds the repository in memory and enters the queue in the same tick. With a query before `changeQueue.run` the second could overtake the first. Then each waits for the other for good, with every other change of the item and the shutdown behind them.
+
+So `runChange` awaits nothing before `changeQueue.run`:
+
+- The key of the queue is owner, name and number of the request, owner and name in lower case. So two spellings share one place, and the key does not need the list. A repository that is not in the list takes a place too, which costs nothing.
+- The list is read as the first step inside the queued task. Without the repository the task ends with `undefined` and `change` is not called, as today. Otherwise the change gets the name as it is in the list, and the log uses that name.
+
+`modules/decision` stays as it is.
