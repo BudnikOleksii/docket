@@ -11,27 +11,28 @@ Port and adapter
 Design system (`packages/shared/ui`, with stories in both themes)
 
 - [ ] Test first: `Checkbox` with its delta; sizes, ring and colours in the `play` function, a new colour also in the contrast table.
+- [ ] Test first (`Disclosure.test.tsx`): it can be opened from outside, and the user can close it again.
 - [ ] Test first (`DecisionPanel.stories.tsx`, "Focus above the bar"): a checkbox of the content that gets the focus is above the bar. Then `input` in the scroll margin.
 
 Entities
 
 - [ ] Test first (`lib`): the changed item and the changed queue after a tick, a tick taken back, the last tick, "Seen" and "Bring back" (`design.md`, "Changing the stored answers"); two repositories with the same number, two time zones, a row that is not in the queue.
 - [ ] Test first (`api`): the same on the query cache: an older answer that arrives later changes nothing, an address in another case, no stored item, no stored queue, the queue asked for again from another page.
-- [ ] Test first (`QueueRow.test.tsx`, `QuietPullRequest.test.tsx`): progress, the word "Seen" and the slot for the button. Then both components.
+- [ ] Test first (`QueueRow.test.tsx`, `QuietPullRequest.test.tsx`): progress, the word "Seen", the slot for the button and the one for the message, which also stands without a button. Then both components.
 
 Feature `item-mark-seen`
 
 - [ ] Namespace `itemMarkSeen` in `I18N_NAMESPACE`, both locales and `apps/web/src/i18n/messages.ts`.
-- [ ] Test first (`lib`): the stored questions with pending marks over them, several of one question included; which failures are still shown.
+- [ ] Test first (`lib`): the stored questions with pending marks over them, several of one question included; which failures are still shown: a failed `PUT` followed by a `DELETE` that succeeds is none, a refusal of a whole row stays when the answer looks as wanted, no answer does not.
 - [ ] Test first (`api`): the mutation: order within one question, two questions at the same time, sent while offline, no retry, success and failure after the page is gone.
-- [ ] Test first (`ui`): the button in both directions, running, a second press, both messages of a failure in both languages; the panel with progress, with the button, seen, without a reason. Then the components.
+- [ ] Test first (`ui`): the button in both directions, running, a second press, both messages of a failure in both languages; the panel with progress, with the button, seen, each with its explanation or none, with a message next to the progress, with a message alone, and none at all without a reason. Then the components.
 - [ ] Stories (`Features/…`, both themes, phone and wide): progress, "Seen", running, seen, not saved in Ukrainian at 412 px.
 
 Screens
 
 - [ ] Test first (`groupQuestions`, `MergedContent.test.tsx`): the questions keep their key and their tick in the groups; each has a checkbox named by it, also with a hidden character and with a link.
-- [ ] Test first (`ItemScreen`): every scenario of "Tick the questions on the page", "A mark that is not saved" and the page parts of "Mark a row as seen" and "Bring a row back"; no panel on a quiet pull request.
-- [ ] Test first (`QueueScreen`): the button in rows without questions only, the move into the quiet line, "Bring back", the messages in the row, a failed refresh after it.
+- [ ] Test first (`ItemScreen`): every scenario of "Tick the questions on the page", "A mark that is not saved" and the page parts of "Mark a row as seen" and "Bring a row back"; no panel on a quiet pull request without a message. For `HAS_QUESTIONS`, `NOT_A_ROW` and `KEY_NOT_KNOWN` the API made by hand gives the changed pull request in its next answer: the message stays and has the focus.
+- [ ] Test first (`QueueScreen`): the button in rows without questions only, the move into the quiet line, "Bring back", the messages in the row and in the entry, a failed refresh after it. For `HAS_QUESTIONS` and `NOT_A_ROW` the next answer of the queue has the changed pull request: the message stays without the button, the quiet line opens, and the title or the next place has the focus; a pull request that is gone leaves no message.
 - [ ] Test first (`QueueScreen`): every scenario of "Focus and place after a mark" but the place in the window; also a row that a refresh moves. Then the hook.
 
 Browser (`apps/e2e`)

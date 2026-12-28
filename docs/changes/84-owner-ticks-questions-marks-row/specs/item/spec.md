@@ -60,7 +60,7 @@ With the reason "question not answered" the page of a merged pull request SHALL 
 
 ### Requirement: Page of a quiet pull request
 
-A merged pull request without a reason SHALL have a page too. Its main heading SHALL be its title, shown once, and the page SHALL say that there was no reason for a row. It SHALL offer nothing to mark.
+A merged pull request without a reason SHALL have a page too. Its main heading SHALL be its title, shown once, and the page SHALL say that there was no reason for a row. It SHALL offer nothing to mark. The one thing it can have beside its content is the message of `decisions`, "A mark that is not saved".
 
 #### Scenario: The recorded quiet merge
 

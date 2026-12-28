@@ -59,7 +59,7 @@ On the page of a merged pull request with questions the owner SHALL tick each qu
 
 ### Requirement: Mark a row as seen
 
-"Seen" SHALL mark a row without questions as a whole, in the queue and on the page of the pull request. While the request runs, the button SHALL be disabled without losing the focus, and another press SHALL send nothing. The row SHALL change only after the API has confirmed: in the queue it then SHALL move into the quiet line of its day, which stays open or closed as it was. The page SHALL stay open, SHALL say that the pull request is seen and SHALL have "Bring back" in the place of "Seen". A double click SHALL mark one row only.
+"Seen" SHALL mark a row without questions as a whole, in the queue and on the page of the pull request. While the request runs, the button SHALL be disabled without losing the focus, and another press SHALL send nothing. The row SHALL change only after the API has confirmed: in the queue it then SHALL move into the quiet line of its day, which stays open or closed as it was. The page SHALL stay open, SHALL say that the pull request is seen and SHALL have "Bring back" in the place of "Seen". From 1024 px on the page SHALL say beside "Seen" what it does; beside "Bring back" there is no explanation. A double click SHALL mark one row only.
 
 #### Scenario: Seen in the queue
 
@@ -74,6 +74,13 @@ On the page of a merged pull request with questions the owner SHALL tick each qu
 - WHEN the user presses "Seen", and "Бачив"
 - THEN the page stays open, says "Seen", and "Бачив", and has the button "Bring back", and "Повернути", which has the focus
 - AND after the way back the queue has #131 in the quiet line of 2026-12-22
+
+#### Scenario: What "Seen" does
+
+- GIVEN the page of the recorded #131 on a window 1024 px wide, in English, and in Ukrainian
+- WHEN it is shown
+- THEN it says "Kept in Docket only. GitHub does not change. The row moves to the quiet merges of its day.", and "Лише в Docket. На GitHub нічого не змінюється. Рядок перейде до тихих мерджів свого дня."
+- AND it says nothing about questions
 
 #### Scenario: While it runs
 
@@ -130,7 +137,9 @@ On the page of a merged pull request with questions the owner SHALL tick each qu
 
 ### Requirement: A mark that is not saved
 
-When the API refuses a mark, answers with an error, or gives no answer within 10 seconds, the page SHALL show again what was there before, SHALL say with the role `alert` that the change was not saved and why, and SHALL ask the API again. A message about a question SHALL go when the question is changed again or when the API says that it already is as the owner wanted. On the page of the pull request the message SHALL be in view whatever the scroll position is; in the queue it SHALL stand in the row or in the entry of the quiet line. When the user has left the page of the pull request before the failure, the queue SHALL show the row as it is stored.
+When the API refuses a mark, answers with an error, or gives no answer within 10 seconds, the page SHALL show again what was there before, SHALL say with the role `alert` that the change was not saved and why, and SHALL ask the API again and show what it answers. A message SHALL go when the owner changes the same question or presses the button of the same pull request again. It SHALL also go when the API says that the question already is as the owner wanted, and, unless the API refused the change, that the pull request is. A failed change SHALL NOT give a message when the owner has made a newer change of the same question. On the page of the pull request the message SHALL be in view whatever the scroll position is; in the queue it SHALL stand in the row or in the entry of the quiet line.
+
+The message SHALL stay when the new answer takes away the button or the checkbox that was used, also when the pull request has no reason for a row any more. In the queue it then SHALL move with the pull request into the quiet line, which SHALL open for it. When the pull request is not in the new answer at all, there SHALL be no message. When the control that had the focus is gone but the row or the entry is still at its place, the focus SHALL go to its title; on the page of the pull request it SHALL go to the message. When the user has left the page of the pull request before the failure, the queue SHALL show the row as it is stored.
 
 #### Scenario: A tick is not saved
 
@@ -150,12 +159,42 @@ When the API refuses a mark, answers with an error, or gives no answer within 10
 - GIVEN a question whose text was changed on GitHub since the page was loaded
 - WHEN it is ticked and the API answers `KEY_NOT_KNOWN`
 - THEN the page says "The change was not saved. The pull request has changed.", and "Зміну не збережено. Pull request змінився.", and shows the new question without a tick
+- AND the message has the focus, because the checkbox that had it is gone
+
+#### Scenario: Taken back before the first answer, which is a failure
+
+- GIVEN a question that was ticked and whose tick was taken back before the first answer
+- WHEN the API fails for the `PUT` and confirms the `DELETE`
+- THEN the question is not ticked, and there is no message at any time
 
 #### Scenario: "Seen" is not saved
 
-- GIVEN the queue, and an API that answers `HAS_QUESTIONS`, and one that does not answer
-- WHEN the user presses "Seen" of a row
-- THEN both times the row stays, has the message with its reason, and its button can be pressed again and has the focus
+- GIVEN an API that does not answer the mark
+- WHEN the user presses "Seen" of a row in the queue, and on the page of the pull request
+- THEN the row stays, and both places have the message "The change was not saved. The API does not answer."
+- AND the button can be pressed again and has the focus
+
+#### Scenario: The row has questions now
+
+- GIVEN the queue with a row without questions, whose pull request has got 1 question since the queue was loaded
+- WHEN the user presses "Seen" of it, the API answers `HAS_QUESTIONS`, and the queue is loaded again
+- THEN the row shows "0 / 1", has no button and still says "The change was not saved. The pull request has changed."
+- AND the title of the row has the focus
+
+#### Scenario: The page has questions now
+
+- GIVEN the page of the same pull request, loaded before it got the question
+- WHEN the user presses "Seen", the API answers `HAS_QUESTIONS`, and the page is loaded again
+- THEN the page says "0 of 1 looked at" in the place of the button, and still "The change was not saved. The pull request has changed."
+- AND the message has the focus
+
+#### Scenario: No reason for a row any more
+
+- GIVEN a row without questions whose pull request has lost its last reason since the queue and its page were loaded
+- WHEN the user presses "Seen" in the queue, and on the page, and the API answers `NOT_A_ROW`
+- THEN in the queue the pull request is in the quiet line of its day, which is open, without the word "Seen" and without a button, and its entry says "The change was not saved. The pull request has changed."
+- AND the focus is where "Focus and place after a mark" puts it when a row leaves
+- AND the page says that there was no reason for a row, has no button, and has the same message, which has the focus
 
 #### Scenario: "Bring back" is not saved
 
