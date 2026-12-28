@@ -1,6 +1,6 @@
 # A question becomes a GitHub issue
 
-Blocked by D12 and D13 (put the issue numbers here)
+Blocked by D12, D13 and D13b (put the issue numbers here)
 
 ## What
 
