@@ -19,7 +19,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-28 | D13b (#84) | The spec review reached its limit: the second click of a double click on "Seen" can hit "Bring back" and take the mark away. The owner answered that the second click does nothing. | owner; an orchestrator session proposed the text and restarted the runner | product decision | 4, all waiting | Nothing |
 | 2026-12-28 | D13b (#84) | The spec review reached its limit again: the second click can also open or close the quiet line. The session set `.afk/STOP`. The owner narrowed the rule: the second click must not mark a row or bring one back, and anything else may react. | the same | product decision; the text of the row above was too wide | 4, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81) and in D13 (#33).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81), in D13 (#33) and in D19 (#72).
 
 ## Trial story
 
@@ -790,6 +790,40 @@ What it showed:
 | permission | `git worktree remove --force` in one call with a `cd` was refused again. This time the role removed the scratch worktree in a later round, and no stale registration stayed. |
 
 The median cost of the team lead over the twenty-one stories D1 to D9c, D10 to D13b, D17, D18 and D20 is 11.75 USD, with the review 13.38. The median of its ticks is 34.3 minutes.
+
+## Story D19
+
+#72, a report shows the parts that Markdown leaves out. Merged by the runner in #92 on 2026-12-28. Its text was written from the findings of D18.
+
+| What | D19 (#72) |
+|---|---|
+| Cost of the team lead, USD | 7.09 |
+| Cost of the code reviewer, USD | 1.00 |
+| Cost together, USD | 8.09 |
+| Minutes from the claim to the merge | 34 |
+| Minutes of model ticks, team lead | 27.6 |
+| Rounds: spec review / local review / code review / fix | 2 / 1 / 1 / 0 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D19 (#72) | 0.16 | 2.11 | 1.80 | 1.66 | 1.15 | 0.21 | 0 |
+
+Counted separately: the session took `ready` from #34 and #35 for the time of this story and gave it back after the merge. While it ran, the session split both with the consent of the owner: #34 into the API and the dialog (#89), #35 into the API, the page (#90) and adding and removing (#91). It also changed the line "Blocked by" of #36. No risky path.
+
+It has 18 files and 446 new lines of code and tests, counted as for D6; 350 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| story | D18, about the same two components, needed three answers of the owner. This one needed none: its text says for each part what to show, and gives up on the hard case, a table with extra cells, instead of repairing it. |
+| role | The spec review found one must-fix: the spec wanted all existing tests unchanged, and two of them expect that the title of a link is not shown. It cost 1.43 USD before the code and no fix round after it. |
+| story | Before the split the session compared #34 and #35 with the code and found three gaps: the API does not know the merge commit that the text of an issue has to name, `DOCKET_REPOSITORIES` is required in the live mode, and the table `repository` keeps repositories that are no longer named. |
+
+Not proven: 10 of the 16 captures of the visual QA had only measurements and nobody looked at them. They were not compared with the mockups.
+
+The median cost of the team lead over the twenty-two stories D1 to D9c, D10 to D13b and D17 to D20 is 10.61 USD, with the review 12.89. The median of its ticks is 32.8 minutes.
 
 ## Carried over with changes
 

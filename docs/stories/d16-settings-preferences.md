@@ -1,6 +1,6 @@
 # Theme, language and the state of the connection
 
-Blocked by D15 (put the issue numbers here)
+Blocked by D15 and D15b (put the issue numbers here)
 
 ## What
 
