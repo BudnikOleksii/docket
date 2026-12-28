@@ -19,7 +19,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-28 | D13b (#84) | The spec review reached its limit: the second click of a double click on "Seen" can hit "Bring back" and take the mark away. The owner answered that the second click does nothing. | owner; an orchestrator session proposed the text and restarted the runner | product decision | 4, all waiting | Nothing |
 | 2026-12-28 | D13b (#84) | The spec review reached its limit again: the second click can also open or close the quiet line. The session set `.afk/STOP`. The owner narrowed the rule: the second click must not mark a row or bring one back, and anything else may react. | the same | product decision; the text of the row above was too wide | 4, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81), in D13 (#33), in D19 (#72) and in D14 (#34).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81), in D13 (#33), in D19 (#72), in D14 (#34) and in D14b (#89).
 
 ## Trial story
 
@@ -861,6 +861,52 @@ Not proven: whether a real token may create an issue. `docs/architecture.md` has
 Candidates for a story, both small: the comment in `change-reader.ts` does not name the creation of an issue; `pnpm generate:client` needs `DATABASE_URL` in a worktree without an environment file.
 
 The median cost of the team lead over the twenty-three stories D1 to D9c, D10 to D14 and D17 to D20 is 11.12 USD, with the review 13.24. The median of its ticks is 33.3 minutes.
+
+## Story D14b
+
+#89, the owner makes an issue from a question on the page. Merged by the runner in #96 on 2026-12-28. With D14 a question of a merged pull request can become a GitHub issue without leaving Docket.
+
+| What | D14b (#89) |
+|---|---|
+| Cost of the team lead, USD | 15.14 |
+| Cost of the code reviewer, USD | 1.98 |
+| Cost together, USD | 17.11 |
+| Minutes from the claim to the merge | 74 |
+| Minutes of model ticks, team lead | 66.8 |
+| Rounds: spec review / local review / code review / fix | 1 / 1 / 1 / 0 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D14b (#89) | 0.16 | 2.28 | 1.37 | 8.79 | 2.31 | 0.23 | 0 |
+
+Counted separately: the session took `ready` from #35 for the time of this story and gave it back after the merge, and removed one stale worktree registration. No risky path.
+
+It has 82 files and 3,473 new lines of code and tests, counted as for D6; 2,337 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| story | The two halves of D14 cost 30.35 USD together, those of D13 43.30. The page alone cost 17.11 instead of 32.12, with no stop and no fix round. It changes one screen, not two, and its text says about the second click only what must not happen: a second issue. |
+| environment | Four APIs with recorded data stayed on the ports 4300 to 4303 after an aborted visual QA run. They are the ports of `own-api.ts`, so local e2e specs that use it fail until the processes stop. The implementer moved the port for one run and moved it back. The runner removed the worktree under the running processes. |
+| environment | The forced `pnpm gates` of the local reviewer was red: 8 timeouts of 5 seconds in the tests of the scripts, at a load average of 126. The same tests passed when they ran again. The pull request says so. |
+| permission | `git worktree remove --force` was refused again. An `rm -r` of the scratch directory in the same batch went through, so the registration became stale. |
+| role | The tests of the feature and of the screen were written after the code again. Nine deliberate defects each failed at least one test. |
+
+Known and not fixed: on a merged row without questions the sentence "Kept in Docket only. GitHub does not change." stands directly above "Issue", which does change GitHub.
+
+Not proven: no issue was created on the real GitHub.
+
+Candidates for a story:
+
+- The sentence above "Issue" on a row without questions, and the height of the text field in the dialog, which hides the question at 412 px.
+- The second click of a double click on "Create issue" can hit a checkbox under the closed dialog; `Checkbox.tsx` has no guard like the one in `SeenButton.tsx`. Read from the code, not tried.
+- When issues are switched off in a repository, the page says that an answer of GitHub cannot be read.
+- A hidden character of a question goes into the text field without a mark.
+- What a role started on a port has to stop before the worktree goes away. `pnpm servers:stop` knows only 4000, 4001 and 4006. This one belongs to supertool first.
+
+The median cost of the team lead over the twenty-four stories D1 to D9c, D10 to D14b and D17 to D20 is 11.43 USD, with the review 13.31. The median of its ticks is 33.8 minutes.
 
 ## Carried over with changes
 
