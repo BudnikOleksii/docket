@@ -1,0 +1,35 @@
+.form {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr);
+
+  gap: var(--space-12);
+}
+
+.muted {
+  color: var(--on-surface-variant);
+}
+
+.lines {
+  display: grid;
+
+  gap: var(--space-4);
+
+  overflow-wrap: anywhere;
+
+  a {
+    color: inherit;
+  }
+}
+
+// As high as the button in whose place it stands.
+.link {
+  display: inline-flex;
+
+  align-items: center;
+
+  min-height: var(--control-height);
+
+  color: inherit;
+  white-space: nowrap;
+}

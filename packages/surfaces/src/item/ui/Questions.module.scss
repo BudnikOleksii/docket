@@ -1,10 +1,16 @@
 .question {
-  display: flex;
+  display: grid;
+
+  grid-template-columns: auto minmax(0, 1fr) auto;
 
   align-items: start;
-  gap: var(--space-12);
+  gap: var(--space-8) var(--space-12);
 }
 
 .text {
   min-width: 0;
+}
+
+.notice {
+  grid-column: 1 / -1;
 }

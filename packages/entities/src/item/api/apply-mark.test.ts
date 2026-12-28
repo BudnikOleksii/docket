@@ -27,6 +27,7 @@ const NO_DELAY = 0;
 const TWO_REQUESTS = 2;
 const TICKED_BEFORE = 1;
 const TICKED_AFTER = 2;
+const ISSUE_NUMBER = 232;
 
 const prepareItem = (...tickList: boolean[]): MergedItemResponseDto => ({
   ...PULL_REQUEST,
@@ -143,6 +144,29 @@ describe('a tick', () => {
     expect(checkIsQuiet(queryClient)).toBe(true);
   });
 
+  it('with the number of an issue brings it to the question', async () => {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(getItemKey(), prepareItem(true, false, false));
+    queryClient.setQueryData(getQueueKey('UTC'), prepareQueue());
+    await applyMark(queryClient, {
+      ...ADDRESS,
+      itemKey: 'q1',
+      isSeen: true,
+      issueNumber: ISSUE_NUMBER,
+    });
+
+    expect(
+      queryClient
+        .getQueryData<MergedItemResponseDto>(getItemKey())
+        ?.questionList.map(({ isTicked, issueNumber }) => ({ isTicked, issueNumber })),
+    ).toEqual([
+      { isTicked: true, issueNumber: null },
+      { isTicked: true, issueNumber: ISSUE_NUMBER },
+      { isTicked: false, issueNumber: null },
+    ]);
+    expect(getTickedCount(queryClient)).toBe(TICKED_AFTER);
+  });
+
   it('finds the item when its address is written in another case', async () => {
     const queryClient = new QueryClient();
     const key = getItemKey({ ...ADDRESS, owner: 'OWNER', repo: 'SuperTool' });
@@ -205,6 +229,25 @@ describe('a mark of the whole row', () => {
     queryClient.setQueryData(getQueueKey('UTC'), prepareQueue());
     await applyMark(queryClient, { ...ADDRESS, itemKey: WHOLE_ROW_KEY, isSeen: true });
 
+    expect(checkIsQuiet(queryClient)).toBe(true);
+  });
+
+  it('with the number of an issue brings it to the item', async () => {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(getItemKey(), prepareItem());
+    queryClient.setQueryData(getQueueKey('UTC'), prepareQueue());
+    await applyMark(queryClient, {
+      ...ADDRESS,
+      itemKey: WHOLE_ROW_KEY,
+      isSeen: true,
+      issueNumber: ISSUE_NUMBER,
+    });
+
+    expect(queryClient.getQueryData(getItemKey())).toEqual({
+      ...prepareItem(),
+      isSeen: true,
+      issueNumber: ISSUE_NUMBER,
+    });
     expect(checkIsQuiet(queryClient)).toBe(true);
   });
 });

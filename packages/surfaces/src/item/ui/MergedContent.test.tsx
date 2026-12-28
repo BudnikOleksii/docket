@@ -9,7 +9,7 @@ import type {
 import { prepareAnswerDrafts } from '@docket/features/src/item-answer/lib/answer-drafts';
 
 import { ItemLink } from '../../../test/ItemLink';
-import { NEVER_MARK, neverApprove, neverComment } from '../../../test/open-item';
+import { NEVER_MARK, neverApprove, neverComment, neverCreateIssue } from '../../../test/open-item';
 import {
   MARKED_PLACE_COUNT,
   PLACE_URL,
@@ -89,6 +89,7 @@ const openMerged = async ({ locale = 'en', ...item }: OpenOptions = {}) => {
           fetchItem: async () => answer,
           approveItem: neverApprove,
           commentOnItem: neverComment,
+          createIssue: neverCreateIssue,
           ...NEVER_MARK,
         }}
         number="196"
@@ -126,6 +127,7 @@ afterEach(() => {
 });
 
 describe('the head of a merged pull request', () => {
+  const QUESTION_NAME_LIST = ['Issue Q1', 'Issue Q2'];
   const { questionList, reasonList: questionReasonList } = prepareQuestions([
     { text: 'Q1', heading: null },
     { text: 'Q2', heading: null },
@@ -162,7 +164,9 @@ describe('the head of a merged pull request', () => {
     expect(getMainText()).toContain(`${heading}${TITLE}${expected.otherReasons}${expected.facts}`);
     expect(screen.getByText(TITLE)).toHaveAttribute('lang', 'en');
     expect(screen.getByRole('link', { name: link })).toHaveAttribute('href', URL);
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button')).toEqual(
+      QUESTION_NAME_LIST.map((name) => screen.getByRole('button', { name })),
+    );
   });
 
   it.each<{ headReview: MergedItemResponseDto['headReview']; en: string; uk: string }>([
@@ -204,6 +208,17 @@ describe('a quiet pull request', () => {
     expect(screen.getByText(sentence)).toBeVisible();
     expect(getHeadingList()).toEqual([]);
     expect(getReviewLinkList()).toEqual([]);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('keeps the link to an issue from the time when it was a row', async () => {
+    await openMerged({ issueNumber: 12 });
+
+    expect(screen.getByRole('link', { name: 'Issue #12' })).toHaveAttribute(
+      'href',
+      'https://github.com/owner/supertool/issues/12',
+    );
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('is the only one with this sentence', async () => {
@@ -234,14 +249,14 @@ describe('the questions', () => {
 
     expect(outline).toEqual([
       none,
-      'Q1',
+      'Q1Issue',
       'In Settings',
-      'Q2',
-      'Q3',
+      'Q2Issue',
+      'Q3Issue',
       none,
-      'Q4',
+      'Q4Issue',
       'In Settings',
-      'Q5',
+      'Q5Issue',
     ]);
     expect(headingList.map((heading) => heading.getAttribute('lang'))).toEqual([
       null,
@@ -268,6 +283,26 @@ describe('the questions', () => {
     expect(screen.getByRole('checkbox', { name: 'Is it fine?' })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'aU+200Bb' })).not.toBeChecked();
     expect(screen.getByRole('link', { name: 'fine' })).toBeVisible();
+  });
+
+  it('have the link to their issue in the place of the button', async () => {
+    const [first, ...otherList] = prepareQuestions([
+      { text: 'Q1', heading: null },
+      { text: 'Q2', heading: null },
+    ]).questionList;
+    await openMerged({
+      ...prepareQuestions([]),
+      questionList: first === undefined ? [] : [{ ...first, issueNumber: 232 }, ...otherList],
+    });
+    const [withIssue, without] = screen.getAllByRole('listitem').map((item) => within(item));
+
+    expect(withIssue?.getByRole('link', { name: 'Issue #232' })).toHaveAttribute(
+      'href',
+      'https://github.com/owner/supertool/issues/232',
+    );
+    expect(withIssue?.queryByRole('button')).not.toBeInTheDocument();
+    expect(without?.getByRole('button', { name: 'Issue Q2' })).toBeVisible();
+    expect(without?.queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('show nothing dangerous and mark their language', async () => {
@@ -301,7 +336,7 @@ describe('the changed specs', () => {
 
     expect(getHeadingList()).toEqual(['Open', heading]);
     expect(screen.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
-      'Q1',
+      'Q1Issue',
       'categories',
       'settings',
     ]);
@@ -444,8 +479,9 @@ describe('a hidden character on the page of a merged pull request', () => {
     await openMerged(prepareQuestions([{ text: 'Q\u200B1', heading: 'In **a\u200Bb**' }]));
 
     expect(getHeadingList()).toEqual(['In **aU+200Bb**']);
-    expect(screen.getByRole('listitem').textContent).toBe('QU+200B1');
+    expect(screen.getByRole('listitem').textContent).toBe('QU+200B1Issue');
     expect(screen.getAllByText('U+200B')).toHaveLength(QUESTION_PLACE_COUNT);
+    expect(screen.getByRole('button', { name: 'Issue QU+200B1' })).toBeVisible();
   });
 
   it('is a mark in each text of a deviated item', async () => {

@@ -11,7 +11,7 @@ import { prepareAnswerDrafts } from '@docket/features/src/item-answer/lib/answer
 import type { QueueLinkProps } from './ItemScreen';
 
 import { ItemLink } from '../../../test/ItemLink';
-import { NEVER_MARK, neverApprove, neverComment } from '../../../test/open-item';
+import { NEVER_MARK, neverApprove, neverComment, neverCreateIssue } from '../../../test/open-item';
 import {
   prepareFile,
   prepareItem,
@@ -60,7 +60,13 @@ const openItem = async ({
       <ItemScreen
         ItemLink={ItemLink}
         QueueLink={QueueLink}
-        backendApi={{ fetchItem, approveItem, commentOnItem: neverComment, ...NEVER_MARK }}
+        backendApi={{
+          fetchItem,
+          approveItem,
+          commentOnItem: neverComment,
+          createIssue: neverCreateIssue,
+          ...NEVER_MARK,
+        }}
         number={number}
         owner="owner"
         repo={repo}
@@ -379,6 +385,7 @@ describe('the states', () => {
             fetchItem: async () => new Promise(() => undefined),
             approveItem: neverApprove,
             commentOnItem: neverComment,
+            createIssue: neverCreateIssue,
             ...NEVER_MARK,
           }}
           number="229"
@@ -409,6 +416,7 @@ describe('the states', () => {
             fetchItem,
             approveItem: neverApprove,
             commentOnItem: neverComment,
+            createIssue: neverCreateIssue,
             ...NEVER_MARK,
           }}
           number="229"
@@ -592,6 +600,7 @@ describe('a hidden character outside the diff', () => {
             fetchItem: async () => new Promise(() => undefined),
             approveItem: neverApprove,
             commentOnItem: neverComment,
+            createIssue: neverCreateIssue,
             ...NEVER_MARK,
           }}
           number={'22\u200B9'}

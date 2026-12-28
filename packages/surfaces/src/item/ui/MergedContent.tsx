@@ -20,12 +20,13 @@ import { ReviewProblem } from './ReviewProblem';
 export interface MergedContentProps {
   item: MergedItemResponseDto;
   onTick: QuestionsProps['onTick'];
+  getIssue: QuestionsProps['getIssue'];
 }
 
 const EMPTY_LENGTH = 0;
 
 /** The page of a merged pull request. Each part stands there because of a reason. */
-export const MergedContent: FC<MergedContentProps> = ({ item, onTick }) => {
+export const MergedContent: FC<MergedContentProps> = ({ item, onTick, getIssue }) => {
   const translate = useTranslations(`${I18N_NAMESPACE.itemPage}.merged`);
   const { reasonList, questionList, changedSpecList, storyReview, headReview } = item;
 
@@ -39,7 +40,7 @@ export const MergedContent: FC<MergedContentProps> = ({ item, onTick }) => {
         <Typography variant="text">{translate('noReason')}</Typography>
       )}
       {checkHasReason(REASON_CODE.QuestionNotAnswered) && (
-        <Questions questionList={questionList} onTick={onTick} />
+        <Questions getIssue={getIssue} questionList={questionList} onTick={onTick} />
       )}
       {checkHasReason(REASON_CODE.UserCanNotice) && (
         <ChangedSpecs changedSpecList={changedSpecList} />

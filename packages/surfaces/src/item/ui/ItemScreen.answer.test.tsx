@@ -12,7 +12,7 @@ import type { BackendApi, ItemAnswer } from '@docket/core/src/ports/backend-api'
 import type { ItemScreenProps, QueueLinkProps } from './ItemScreen';
 
 import { ItemLink } from '../../../test/ItemLink';
-import { NEVER_MARK, neverApprove } from '../../../test/open-item';
+import { NEVER_MARK, neverApprove, neverCreateIssue } from '../../../test/open-item';
 import {
   prepareItem,
   prepareMergedItem,
@@ -75,6 +75,7 @@ const openPage = async (
               fetchItem,
               approveItem: neverApprove,
               commentOnItem: comment,
+              createIssue: neverCreateIssue,
               ...NEVER_MARK,
             }}
             drafts={drafts}

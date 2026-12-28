@@ -7,8 +7,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
   ApprovalRefusalDto,
   CommentRefusalDto,
+  IssueRefusalDto,
   SeenRefusalDto,
 } from '@docket/core/src/api-contract/types.gen';
+import type { BackendApi } from '@docket/core/src/ports/backend-api';
 
 import { createBackendApi } from './create-backend-api';
 
@@ -18,6 +20,7 @@ const SHORT_LIMIT_MS = 50;
 const OK = 200;
 const NO_CONTENT = 204;
 const NOT_FOUND = 404;
+const ISSUE_NUMBER = 12;
 
 let server: Server | undefined = undefined;
 
@@ -397,6 +400,97 @@ describe.each([
   });
 });
 
+const ISSUE = {
+  owner: 'owner',
+  repo: 'demo',
+  number: '5',
+  itemKey: 'row',
+  title: ' Fix "it" ',
+  body: TEXT,
+};
+
+const prepareIssueRefusal = (refusal: Partial<IssueRefusalDto>): IssueRefusalDto => ({
+  code: 'GITHUB_FAILED',
+  issueState: 'NOT_CREATED',
+  issueNumber: null,
+  gitHubFailureCode: null,
+  ...refusal,
+});
+
+const createIssueAt = async (statusCode: number, answer: string) => {
+  const { requestList, backendApi } = await startDecisionServer(statusCode, answer);
+
+  return { requestList, promise: backendApi.createIssue(ISSUE) };
+};
+
+describe('createIssue', () => {
+  it('sends the title and the text unchanged once and returns the number', async () => {
+    const { requestList, promise } = await createIssueAt(OK, '{"issueNumber":12}');
+
+    expect(await promise).toBe(ISSUE_NUMBER);
+    expect(requestList).toEqual([
+      {
+        method: 'POST',
+        url: '/api/items/owner/demo/5/issues',
+        contentType: 'application/json',
+        mark: '1',
+        body: { itemKey: 'row', title: ' Fix "it" ', body: TEXT },
+      },
+    ]);
+  });
+
+  it.each<{ statusCode: number; refusal: IssueRefusalDto }>([
+    { statusCode: 404, refusal: prepareIssueRefusal({ code: 'ITEM_NOT_KNOWN' }) },
+    { statusCode: 404, refusal: prepareIssueRefusal({ code: 'KEY_NOT_KNOWN' }) },
+    { statusCode: 409, refusal: prepareIssueRefusal({ code: 'NOT_MERGED' }) },
+    { statusCode: 409, refusal: prepareIssueRefusal({ code: 'NOT_A_ROW' }) },
+    { statusCode: 409, refusal: prepareIssueRefusal({ code: 'HAS_QUESTIONS' }) },
+    {
+      statusCode: 409,
+      refusal: prepareIssueRefusal({ code: 'ISSUE_EXISTS', issueNumber: ISSUE_NUMBER }),
+    },
+    {
+      statusCode: 500,
+      refusal: prepareIssueRefusal({
+        code: 'NOT_STORED',
+        issueState: 'CREATED',
+        issueNumber: ISSUE_NUMBER,
+      }),
+    },
+    {
+      statusCode: 502,
+      refusal: prepareIssueRefusal({
+        issueState: 'NOT_KNOWN',
+        gitHubFailureCode: 'GITHUB_NOT_ANSWERING',
+      }),
+    },
+  ])('returns the refusal $refusal.code', async ({ statusCode, refusal }) => {
+    const { promise } = await createIssueAt(statusCode, JSON.stringify(refusal));
+
+    expect(await promise).toEqual(refusal);
+  });
+
+  it.each([
+    { statusCode: 400, answer: '{"statusCode":400}' },
+    { statusCode: 500, answer: '{"statusCode":500}' },
+    { statusCode: 409, answer: '{"code":"CLOSED","issueState":"NOT_CREATED"}' },
+    { statusCode: 409, answer: '{"code":"ISSUE_EXISTS"}' },
+    { statusCode: 409, answer: '{"code":"ISSUE_EXISTS","issueState":"SOMETHING_ELSE"}' },
+    { statusCode: 200, answer: '{}' },
+    { statusCode: 200, answer: '{"issueNumber":"12"}' },
+  ])('rejects for $statusCode with $answer', async ({ statusCode, answer }) => {
+    const { promise } = await createIssueAt(statusCode, answer);
+
+    await expect(promise).rejects.toBeDefined();
+  });
+});
+
+const decideThreeTimes = async (backendApi: BackendApi): Promise<void> => {
+  await backendApi.approveItem(REQUEST);
+  await backendApi.commentOnItem(COMMENT);
+  await backendApi.createIssue(ISSUE);
+};
+
 describe('the time limit of a decision', () => {
   const DEFAULT_LIMIT_MS = 10_000;
   const DECISION_LIMIT_MS = 60_000;
@@ -407,22 +501,25 @@ describe('the time limit of a decision', () => {
 
     await expect(backendApi.approveItem(REQUEST)).rejects.toMatchObject({ name: 'TimeoutError' });
     await expect(backendApi.commentOnItem(COMMENT)).rejects.toMatchObject({ name: 'TimeoutError' });
+    await expect(backendApi.createIssue(ISSUE)).rejects.toMatchObject({ name: 'TimeoutError' });
   });
 
   it('waits 60 seconds, and every other request 10', async () => {
     const setLimit = vi.spyOn(AbortSignal, 'timeout');
     const baseUrl = await startServer((_request, response) => {
       response.writeHead(OK, { 'Content-Type': 'application/json' });
-      response.end(JSON.stringify({ headSha: HEAD_SHA, isResumed: false }));
+      response.end(
+        JSON.stringify({ headSha: HEAD_SHA, isResumed: false, issueNumber: ISSUE_NUMBER }),
+      );
     });
     const backendApi = createBackendApi({ baseUrl });
-    await backendApi.approveItem(REQUEST);
-    await backendApi.commentOnItem(COMMENT);
+    await decideThreeTimes(backendApi);
     await backendApi.fetchItem(REQUEST);
     await backendApi.fetchQueue({ timeZone: TIME_ZONE });
     await backendApi.markSeen({ ...REQUEST, itemKey: 'row' }).catch(() => undefined);
 
     expect(setLimit.mock.calls).toEqual([
+      [DECISION_LIMIT_MS],
       [DECISION_LIMIT_MS],
       [DECISION_LIMIT_MS],
       [DEFAULT_LIMIT_MS],

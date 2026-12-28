@@ -44,6 +44,9 @@ const openPage = async (number: number, locale: LocaleCode = 'en') => {
   return { server, ...tab };
 };
 
+/** "Issue" is in `ItemScreen.issue.test.tsx`. */
+const getMarkButton = () => screen.queryByRole('button', { name: /^(?!Issue)/u });
+
 const getAlert = () => screen.queryByRole('alert');
 
 const getTickedList = (): string[] =>
@@ -77,13 +80,13 @@ describe('the progress', () => {
     await openPage(WITH_QUESTIONS, locale);
     expect(screen.getByText(before)).toBeInTheDocument();
     expect(screen.getByText(explanation)).toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(getMarkButton()).not.toBeInTheDocument();
 
     await click(getCheckbox('Q1'));
     await click(getCheckbox('Q3'));
 
     expect(screen.getByText(after)).toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(getMarkButton()).not.toBeInTheDocument();
   });
 
   it('is on the row too after the way back', async () => {
@@ -383,7 +386,7 @@ describe('a pull request that has changed since the page was loaded', () => {
     await click(getButton('Seen'));
 
     expect(getMainText()).toContain('0 of 1 looked at');
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(getMarkButton()).not.toBeInTheDocument();
     expect(getAlert()?.textContent).toBe(REFUSED);
     expect(getAlert()).toHaveFocus();
   });
