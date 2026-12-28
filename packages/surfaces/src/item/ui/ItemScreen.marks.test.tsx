@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
@@ -14,6 +14,7 @@ import {
   getCheckbox,
   getPlaceList,
   prepareTab,
+  pressTwice,
   SECOND_CLICK,
 } from '../../../test/open-marks';
 import { advanceTime } from '../../../test/render-screen';
@@ -143,8 +144,10 @@ describe('a tick', () => {
     const { server } = await openPage(WITH_QUESTIONS);
     const checkbox = getCheckbox('Q1');
     // Without a render between them.
-    checkbox.click();
-    checkbox.click();
+    act(() => {
+      checkbox.click();
+      checkbox.click();
+    });
     await advanceTime();
 
     expect(server.requestList).toEqual(['PUT 196/Q1', 'DELETE 196/Q1']);
@@ -232,14 +235,14 @@ describe('"Seen" and "Bring back" on the page', () => {
   it('send one request, whatever is pressed while it runs', async () => {
     const { server } = await openPage(WITHOUT_QUESTIONS);
     const heldList = holdMarks(server);
+    pressTwice(getButton('Seen'));
     await click(getButton('Seen'));
-    await click(getButton('Seen'));
-    expect(server.requestList).toEqual(['PUT 131/row']);
     expect(getButton('Seen')).toHaveAttribute('aria-disabled', 'true');
     expect(getButton('Seen')).toHaveFocus();
 
     await answer(heldList.at(FIRST)?.confirm);
     expect(getButton('Bring back')).toHaveAttribute('aria-disabled', 'false');
+    expect(server.requestList).toEqual(['PUT 131/row']);
   });
 
   it('do nothing for the second click of a double click', async () => {

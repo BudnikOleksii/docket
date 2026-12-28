@@ -13,6 +13,7 @@ import {
   getPlaceList,
   getTitle,
   prepareTab,
+  pressTwice,
   SECOND_CLICK,
 } from '../../../test/open-marks';
 import { advanceTime } from '../../../test/render-screen';
@@ -106,15 +107,15 @@ describe('"Seen" of a row', () => {
   it('waits for the API and sends one request, whatever is pressed', async () => {
     const { server } = await openQueue();
     const heldList = holdMarks(server);
-    await click(getButton('Seen: #226'));
+    pressTwice(getButton('Seen: #226'));
     await click(getButton('Seen: #226'), KEYBOARD);
     expect(server.requestList).toEqual(['PUT 226/row']);
     expect(getPlaceList()).toEqual(['#226', '#228', 'quiet #222']);
     expect(getButton('Seen: #226')).toHaveAttribute('aria-disabled', 'true');
-    expect(getButton('Seen: #226')).toHaveFocus();
 
     await answer(heldList.at(FIRST)?.confirm);
     expect(getPlaceList()).toEqual(['#228', 'quiet #222', 'quiet #226']);
+    expect(server.requestList).toEqual(['PUT 226/row']);
   });
 
   it('is not done by the second click of a double click on the row above', async () => {

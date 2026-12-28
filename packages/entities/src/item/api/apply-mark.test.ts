@@ -89,7 +89,7 @@ const checkIsQuiet = (queryClient: QueryClient, timeZone = 'UTC'): boolean =>
     ?.dayList.some(({ quietList }) => quietList.some(({ isSeen }) => isSeen)) === true;
 
 /** Nothing is answered before the test does it. */
-const watchQueue = (queryClient: QueryClient, storedQueue: QueueResponseDto) => {
+const watchQueue = (queryClient: QueryClient, storedQueue?: QueueResponseDto) => {
   const answerList: ((queue: QueueResponseDto) => void)[] = [];
   const failList: ((error: Error) => void)[] = [];
   const fetchQueue = vi.fn<BackendApi['fetchQueue']>(
@@ -203,6 +203,24 @@ describe('a mark of the whole row', () => {
     await applyMark(queryClient, { ...ADDRESS, itemKey: WHOLE_ROW_KEY, isSeen: true });
 
     expect(checkIsQuiet(queryClient)).toBe(true);
+  });
+});
+
+describe('a mark while the queue is loaded for the first time', () => {
+  it('is in the queue, because the request is sent again', async () => {
+    const queryClient = new QueryClient();
+    const { answerList, fetchQueue, unsubscribe } = watchQueue(queryClient);
+    await applyMark(queryClient, { ...ADDRESS, itemKey: WHOLE_ROW_KEY, isSeen: true });
+    expect(fetchQueue).toHaveBeenCalledTimes(TWO_REQUESTS);
+
+    await answerFirst(answerList, prepareQueue());
+    expect(queryClient.getQueryData(getQueueKey('UTC'))).toBeUndefined();
+
+    answerList.at(LAST)?.(prepareQueue(true));
+    await vi.waitFor(() => {
+      expect(checkIsQuiet(queryClient)).toBe(true);
+    });
+    unsubscribe();
   });
 });
 

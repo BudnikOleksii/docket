@@ -105,11 +105,8 @@ export const useItemMarks = ({
   };
 
   const tick = (itemKey: string, isTicked: boolean): void => {
-    const target = { ...address, itemKey };
-    const pendingMark = getPendingMark(queryClient, target);
     rememberControl();
-    // The second click of a double click can come before the first one is drawn.
-    send({ ...target, isSeen: pendingMark === undefined ? isTicked : !pendingMark.isSeen });
+    send({ ...address, itemKey, isSeen: isTicked });
   };
 
   return {

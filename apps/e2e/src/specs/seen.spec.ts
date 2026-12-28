@@ -259,6 +259,18 @@ test('ticks a question with the keyboard only', async ({ page }) => {
   });
 });
 
+test('a double click on a checkbox ticks it and takes the tick back', async ({ page }) => {
+  const methodList = watchMarks(page);
+  await page.goto(MERGED_PATH);
+  await page.getByRole('checkbox').first().dblclick();
+
+  await expect(() => {
+    expect(methodList).toEqual(['PUT', 'DELETE']);
+  }).toPass();
+  await page.reload();
+  await expect(page.getByRole('checkbox', { checked: false })).toHaveCount(QUESTION_COUNT);
+});
+
 test('does not move what stands above the row in a low window', async ({ page }) => {
   const heading = await openLowQueue(page);
 
