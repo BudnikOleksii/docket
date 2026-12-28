@@ -39,7 +39,7 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-    # The 60 seconds that the page waits for an approval or an answer, and 10 more to end it.
+    # The 60 seconds that the page waits for an approval, an answer or a new issue, and 10 more to end it.
     stop_grace_period: 70s
     depends_on:
       live-postgres:

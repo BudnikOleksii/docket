@@ -28,7 +28,7 @@ const MAX_HEAD_COUNT = 3;
 const PULL_REQUEST_PATH = '/repos/owner/demo/pulls/5';
 const FILES_PATH = `${PULL_REQUEST_PATH}/files?per_page=100&page=1`;
 
-const { github, start, setPullList, getDatabaseUrl } = useLiveQueue();
+const { github, start, setPullList, getDatabaseUrl, queryRows } = useLiveQueue();
 
 const readAgainAt = (time: string): void => {
   github.requestList = [];
@@ -450,6 +450,61 @@ describe('a merge stored without line counts', () => {
         },
       },
     });
+  });
+});
+
+describe('the merge commit', () => {
+  const TEST_MERGE = 'cccccccccccccccccccccccccccccccccccccccc';
+  const MERGE = 'dddddddddddddddddddddddddddddddddddddddd';
+  const STORED_QUERY =
+    "select answers::text like '%merge_commit_sha%' as has_it from item_snapshot";
+
+  it('is not stored for an open pull request, and is there after the merge', async () => {
+    setPullList(preparePushed(HEAD_A, { mergeCommitSha: TEST_MERGE }));
+    const app = await start();
+    const { item } = await app.fetchItem(ITEM_PATH);
+
+    expect(item).not.toHaveProperty('mergeCommitSha');
+    expect(await queryRows(STORED_QUERY)).toEqual([{ has_it: false }]);
+
+    setPullList(
+      preparePushed(HEAD_A, {
+        isOpen: false,
+        updatedAt: CHANGED_LATER,
+        mergedAt: CHANGED_LATER,
+        mergeCommitSha: MERGE,
+      }),
+    );
+    setTime('13:02:00');
+
+    expect(await app.fetchMergedItem(ITEM_PATH)).toMatchObject({
+      item: { headSha: HEAD_A, mergeCommitSha: MERGE },
+    });
+  });
+
+  it('is not known for a merge that was stored without it, and GitHub is not asked for it', async () => {
+    setPullList(preparePull({ number: 5 }));
+    const app = await start();
+
+    expect(await app.fetchMergedItem(ITEM_PATH)).toMatchObject({
+      item: { mergeCommitSha: 'merge-5' },
+    });
+
+    await updateDatabase("update item_snapshot set answers = answers #- '{pull,merge_commit_sha}'");
+    await updateDatabase(
+      "update repository set answers = answers #- '{pullPageList,0,data,0,merge_commit_sha}'",
+    );
+    readAgainAt('13:02:00');
+
+    expect(await app.fetchMergedItem(ITEM_PATH)).toMatchObject({
+      status: OK,
+      item: {
+        state: 'MERGED',
+        mergeCommitSha: null,
+        repository: { readAt: formatTime('13:02:00'), failure: null },
+      },
+    });
+    expect(github.pathList.filter((path) => path.includes('/5'))).toEqual([]);
   });
 });
 

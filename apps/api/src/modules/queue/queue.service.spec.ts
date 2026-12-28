@@ -7,10 +7,15 @@ import { QueueService } from './queue.service';
 
 // SHA-256 of `Right?`.
 const RIGHT_KEY = 'f8745aeeb34dfb4c40614faa8d555801d4714199f4041e4eca72702d2dfaeb49';
-const prepareSeenService = (markList: object[] = []) => {
+const prepareSeenService = (markList: object[] = [], issueList: object[] = []) => {
   const findMarkList = vi.fn(async () => markList);
+  const findIssueList = vi.fn(async () => issueList);
 
-  return { findMarkList, seenService: { findMarkList } as unknown as SeenService };
+  return {
+    findMarkList,
+    findIssueList,
+    seenService: { findMarkList, findIssueList } as unknown as SeenService,
+  };
 };
 const { seenService: NO_MARKS } = prepareSeenService();
 const NOTHING_OPEN = {
@@ -83,6 +88,7 @@ const MERGED_PULL = {
   authorLogin: 'owner',
   mergedAt: '2026-12-24T11:00:00Z',
   headSha: HEAD_SHA,
+  mergeCommitSha: null,
   fileList: [
     { path: 'docs/specs/auth/spec.md', status: 'modified', lineCount: 1 },
     { path: 'src/a.ts', status: 'modified', lineCount: null },
@@ -92,7 +98,7 @@ const MERGED_PULL = {
 
 const prepareService = (
   marker = `sha=${HEAD_SHA} verdict=pass`,
-  { findMarkList, seenService } = prepareSeenService(),
+  { findMarkList, findIssueList, seenService } = prepareSeenService(),
 ) => {
   const findRepository = async ({ name }: { name: string }) =>
     name === 'demo'
@@ -120,6 +126,7 @@ const prepareService = (
   return {
     fetchRepository,
     findStoredRepository,
+    findIssueList,
     findMarkList,
     service: new QueueService(gitHubService, seenService),
   };
@@ -360,7 +367,10 @@ describe('one merged pull request', () => {
           },
           { code: 'USER_CAN_NOTICE', capabilityList: ['auth'] },
         ],
-        questionList: [{ text: 'Right?', heading: 'Open', key: RIGHT_KEY, isTicked: false }],
+        questionList: [
+          { text: 'Right?', heading: 'Open', key: RIGHT_KEY, isTicked: false, issueNumber: null },
+        ],
+        issueNumber: null,
         isSeen: false,
         changedSpecList: [{ capability: 'auth', path: 'docs/specs/auth/spec.md' }],
         headReview: { state: 'PASSED', createdAt: '2026-12-24T10:00:00Z' },
@@ -388,6 +398,33 @@ describe('one merged pull request', () => {
       },
     });
     expect(findMarkList).toHaveBeenCalledWith([{ owner: 'owner', name: 'demo' }]);
+  });
+});
+
+describe('the issues of a merged pull request', () => {
+  const ROW_ISSUE = { itemKey: 'row', issueNumber: 12 };
+
+  it('stand at their question and at the row, also when the row got a question later', async () => {
+    const { findIssueList, service } = prepareService(
+      undefined,
+      prepareSeenService([], [ROW_ISSUE, { itemKey: 'gone', issueNumber: 13 }]),
+    );
+
+    expect(await service.fetchItem({ ...KEY, number: '7' })).toMatchObject({
+      state: { issueNumber: 12, questionList: [{ issueNumber: null }], isSeen: false },
+    });
+    expect(findIssueList).toHaveBeenCalledWith({ owner: 'owner', name: 'demo', number: 7 });
+  });
+
+  it('do not make a question ticked by themselves', async () => {
+    const { service } = prepareService(
+      undefined,
+      prepareSeenService([], [{ itemKey: RIGHT_KEY, issueNumber: 14 }]),
+    );
+
+    expect(await service.fetchItem({ ...KEY, number: '7' })).toMatchObject({
+      state: { issueNumber: null, questionList: [{ issueNumber: 14, isTicked: false }] },
+    });
   });
 });
 

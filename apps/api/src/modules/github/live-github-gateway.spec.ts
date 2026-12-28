@@ -1,14 +1,19 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { GitHubClient } from './github-client';
 import type { GitHubRepository } from './github.repository';
 
+import { GitHubError } from './github-error';
 import { LiveGitHubGateway } from './live-github-gateway';
 
 const KEY = { owner: 'owner', name: 'demo', number: 5 };
 
 const REQUEST = { body: 'Yes.', isResuming: true };
+
+const ISSUE_REQUEST = { title: 'Fix it', body: 'Broken.' };
+
+const ISSUE_NUMBER = 12;
 
 const CHANGE_MS = 20;
 
@@ -18,9 +23,9 @@ const CONFIG = {
   riskyPaths: [],
 };
 
-const createGateway = (gitHubRepository: object = {}): LiveGitHubGateway =>
+const createGateway = (gitHubRepository: object = {}, client: object = {}): LiveGitHubGateway =>
   new LiveGitHubGateway({
-    client: {} as unknown as GitHubClient,
+    client: client as unknown as GitHubClient,
     gitHubRepository: gitHubRepository as unknown as GitHubRepository,
     repositoryList: [{ owner: 'owner', name: 'demo' }],
     maxWaitMs: 0,
@@ -73,6 +78,7 @@ describe('LiveGitHubGateway', () => {
       await createGateway().answerItem({ ...KEY, name: 'other' }, REQUEST, async () => 'answered'),
     ).toBeUndefined();
   });
+
   it('gives the stored data of a repository, however old it is, and asks GitHub for nothing', async () => {
     const readAt = new Date('2026-01-01T00:00:00Z');
     const config = Buffer.from(JSON.stringify(CONFIG)).toString('base64');
@@ -94,5 +100,145 @@ describe('LiveGitHubGateway', () => {
     });
     expect(findOrCreate).toHaveBeenCalledTimes(1);
     expect(await gateway.findStoredRepository({ ...options, name: 'other' })).toBeUndefined();
+  });
+});
+
+const NOW = new Date('2026-12-24T13:00:00Z');
+const LIMIT_END = new Date('2026-12-24T13:10:00Z');
+
+const startCreation = ({
+  limitEndsAt = null,
+  create = async () => ISSUE_NUMBER,
+}: { limitEndsAt?: Date | null; create?: () => Promise<number> } = {}) => {
+  const saveFailure = vi.fn();
+  const createIssueClient = vi.fn(() => ({ create }));
+  const failure = limitEndsAt && { code: 'LIMIT_REACHED', since: NOW, limitEndsAt };
+  const gateway = createGateway(
+    { findOrCreate: async () => ({ id: 1, failure, itemList: [] }), saveFailure },
+    { createIssueClient },
+  );
+
+  return { gateway, createIssueClient, saveFailure };
+};
+
+/** What the creation gave or threw, and what it says about the issue. */
+const createIssue = async (gateway: LiveGitHubGateway) =>
+  gateway.createIssue({ ...KEY, owner: 'Owner' }, ISSUE_REQUEST, async (creation) => {
+    const before = creation.issueState;
+    const result = await creation.create().catch((error: unknown) => error);
+
+    return { before, result, after: creation.issueState, repository: creation.repository };
+  });
+
+describe('the creation of an issue', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('is one write in the repository as Docket is told to read it', async () => {
+    const { gateway, createIssueClient, saveFailure } = startCreation();
+
+    expect(await createIssue(gateway)).toEqual({
+      before: 'NOT_CREATED',
+      result: ISSUE_NUMBER,
+      after: 'CREATED',
+      repository: { owner: 'owner', name: 'demo' },
+    });
+    expect(createIssueClient).toHaveBeenCalledTimes(1);
+    expect(createIssueClient).toHaveBeenCalledWith({
+      owner: 'owner',
+      name: 'demo',
+      ...ISSUE_REQUEST,
+    });
+    expect(saveFailure).not.toHaveBeenCalled();
+  });
+
+  it('waits for a change of the same pull request, and the shutdown waits for it', async () => {
+    const stepList: string[] = [];
+    const { gateway } = startCreation({
+      create: async () => {
+        stepList.push('the creation begins');
+        await wait(CHANGE_MS);
+        stepList.push('the creation ends');
+
+        return ISSUE_NUMBER;
+      },
+    });
+    const approval = gateway.changePullRequest(KEY, async () => {
+      await wait(CHANGE_MS);
+      stepList.push('the approval ends');
+    });
+    const creation = createIssue(gateway);
+    await gateway.beforeApplicationShutdown();
+    stepList.push('the shutdown goes on');
+    await Promise.all([approval, creation]);
+
+    expect(stepList).toEqual([
+      'the approval ends',
+      'the creation begins',
+      'the creation ends',
+      'the shutdown goes on',
+    ]);
+  });
+
+  it('sends nothing during a limit', async () => {
+    const create = vi.fn(async () => ISSUE_NUMBER);
+    const { gateway } = startCreation({ limitEndsAt: LIMIT_END, create });
+
+    expect(await createIssue(gateway)).toMatchObject({
+      result: { code: 'LIMIT_REACHED' },
+      after: 'NOT_CREATED',
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('keeps a limit that it meets', async () => {
+    const { gateway, saveFailure } = startCreation({
+      create: async () => {
+        throw new GitHubError({ code: 'LIMIT_REACHED', status: 403, limitEndsAt: LIMIT_END });
+      },
+    });
+
+    expect(await createIssue(gateway)).toMatchObject({
+      result: { code: 'LIMIT_REACHED' },
+      after: 'NOT_CREATED',
+    });
+    expect(saveFailure).toHaveBeenCalledWith({
+      repositoryId: 1,
+      code: 'LIMIT_REACHED',
+      failedAt: NOW,
+      limitEndsAt: LIMIT_END,
+    });
+  });
+
+  it.each([
+    { status: 307, issueState: 'NOT_CREATED' },
+    { status: 422, issueState: 'NOT_CREATED' },
+    { status: 201, issueState: 'NOT_KNOWN' },
+    { status: 502, issueState: 'NOT_KNOWN' },
+    { status: undefined, issueState: 'NOT_KNOWN' },
+  ])('is $issueState after a failure with the status $status', async ({ status, issueState }) => {
+    const { gateway } = startCreation({
+      create: async () => {
+        throw new GitHubError({ code: 'ANSWER_NOT_READABLE', status });
+      },
+    });
+
+    expect(await createIssue(gateway)).toMatchObject({ after: issueState });
+  });
+
+  it('is nothing in a repository that Docket does not read', async () => {
+    const { gateway, createIssueClient } = startCreation();
+
+    expect(
+      await gateway.createIssue({ ...KEY, name: 'other' }, ISSUE_REQUEST, async (creation) =>
+        creation.create(),
+      ),
+    ).toBeUndefined();
+    expect(createIssueClient).not.toHaveBeenCalled();
   });
 });

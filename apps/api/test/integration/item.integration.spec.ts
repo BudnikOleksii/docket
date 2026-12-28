@@ -266,6 +266,8 @@ describe('a merged pull request', () => {
         'refactor(features): move the categories, the profile and the account delete into slices (ARCH-08)',
       url: `${PULL_URL}/196`,
       headSha: '285ada714547a45184c1f25dd86193c3ac71c3e5',
+      mergeCommitSha: '6ac359535809a1bb5ac02feb70741d8b1225a4da',
+      issueNumber: null,
       mergedAt: '2026-12-23T07:08:04Z',
       fileCount: 97,
       lineCount: 4486,
@@ -299,6 +301,7 @@ describe('a merged pull request', () => {
     expect(firstQuestion?.text).toBe(
       'The form of a category offers only main categories as parents.',
     );
+    expect(item.questionList.filter(({ issueNumber }) => issueNumber !== null)).toEqual([]);
     expect(new Set(item.questionList.map(({ heading }) => heading))).toEqual(
       new Set(['What a user can notice']),
     );

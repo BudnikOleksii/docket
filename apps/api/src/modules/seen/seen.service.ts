@@ -1,10 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import type { ItemKey, RepositoryKey, SeenMark } from './seen.repository';
+import type {
+  CreatedIssue,
+  ItemKey,
+  MarkedIssue,
+  RepositoryKey,
+  SeenMark,
+} from './seen.repository';
 
 import { SeenRepository } from './seen.repository';
 
-/** Keeps the marks. What one means for a row is a rule of the queue. */
+/** Keeps the marks and the numbers of the created issues. What one means for a row is a rule of the queue. */
 @Injectable()
 export class SeenService {
   constructor(@Inject(SeenRepository) private readonly seenRepository: SeenRepository) {}
@@ -13,8 +19,18 @@ export class SeenService {
     return this.seenRepository.findMarkList(repositoryList);
   }
 
+  /** Of the questions of one item and of its whole row. */
+  async findIssueList(item: ItemKey): Promise<CreatedIssue[]> {
+    return this.seenRepository.findIssueList(item);
+  }
+
   async add(mark: SeenMark): Promise<void> {
     await this.seenRepository.add(mark, new Date());
+  }
+
+  /** Also marks what the issue was created from. */
+  async addIssue(issue: MarkedIssue): Promise<void> {
+    await this.seenRepository.addIssue(issue, new Date());
   }
 
   async remove(mark: SeenMark): Promise<void> {

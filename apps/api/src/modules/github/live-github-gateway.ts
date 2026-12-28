@@ -9,6 +9,8 @@ import type {
   AnswerRequest,
   FetchRepositoryOptions,
   GitHubGateway,
+  IssueCreation,
+  IssueRequest,
   ItemAnswer,
   ItemKey,
   PullRequestChange,
@@ -20,6 +22,7 @@ import { checkIsPaused } from './check-is-paused';
 import { checkIsSameRepository } from './check-is-same-repository';
 import { decodeAfkConfig } from './decode-afk-config';
 import { GitHubError } from './github-error';
+import { LiveIssueCreation } from './live-issue-creation';
 import { LiveItemAnswer } from './live-item-answer';
 import { LivePullRequestChange } from './live-pull-request-change';
 import { prepareStoredItems } from './prepare-stored-items';
@@ -152,12 +155,22 @@ export class LiveGitHubGateway implements GitHubGateway, BeforeApplicationShutdo
     );
   }
 
+  async createIssue<T>(
+    key: ItemKey,
+    request: IssueRequest,
+    create: (creation: IssueCreation) => Promise<T>,
+  ): Promise<T | undefined> {
+    return this.runChange(key, async (options) =>
+      create(new LiveIssueCreation({ ...options, request })),
+    );
+  }
+
   async beforeApplicationShutdown(): Promise<void> {
     this.shutdown.abort();
     await Promise.all([...this.refreshByRepository.values(), this.changeQueue.waitForAll()]);
   }
 
-  /** Approvals and answers of one item share its place in the queue. */
+  /** Approvals, answers and new issues of one item share its place in the queue. */
   private async runChange<T>(
     { number, ...key }: ItemKey,
     change: (options: ChangeReaderOptions) => Promise<T>,

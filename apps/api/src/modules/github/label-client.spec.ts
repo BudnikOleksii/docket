@@ -172,6 +172,10 @@ describe('the octokit of an approval', () => {
       name: 'a comment',
       request: { method: 'POST', url: '/repos/owner/demo/issues/5/comments', body: 'text' },
     },
+    {
+      name: 'the creation of an issue',
+      request: { method: 'POST', url: '/repos/owner/demo/issues', title: 'title', body: 'text' },
+    },
     { name: 'a merge', request: { method: 'PUT', url: '/repos/owner/demo/pulls/5/merge' } },
     { name: 'a reading', request: { method: 'GET', url: LABEL_PATH } },
     {

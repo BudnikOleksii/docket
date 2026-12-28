@@ -38,6 +38,8 @@ export interface MergedPullRequest {
   authorLogin: string | null;
   mergedAt: string;
   headSha: string;
+  /** The commit on the base branch; null when it is not known. */
+  mergeCommitSha: string | null;
   fileList: MergedFile[];
   commentList: PullRequestComment[];
 }

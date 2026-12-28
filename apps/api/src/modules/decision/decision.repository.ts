@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 
 import type { ApprovalRefusalCode } from '@docket/config/src/decision/approval-refusal-code';
 import type { CommentRefusalCode } from '@docket/config/src/decision/comment-refusal-code';
+import type { IssueRefusalCode } from '@docket/config/src/decision/issue-refusal-code';
 import type { ObjectValuesUnion } from '@docket/core/src/primitives/utility-types/object-values-union';
 
 import type { Database } from '../../database/database.types';
@@ -49,6 +50,16 @@ export class DecisionRepository {
       id,
       refusalCode ?? (hasText ? DECISION_RESULT.Posted : DECISION_RESULT.Resumed),
     );
+  }
+
+  /** Neither the title nor the text is a part of the row. */
+  async startIssue(decision: Omit<StartedDecision, 'headSha'>): Promise<number> {
+    return this.start(DECISION_KIND.Issue, decision);
+  }
+
+  /** Without the code of a refusal it is created and its number is stored. */
+  async finishIssue(id: number, refusalCode?: IssueRefusalCode): Promise<void> {
+    await this.finish(id, refusalCode ?? DECISION_RESULT.Created);
   }
 
   private async start(kind: DecisionKind, decision: StartedDecision): Promise<number> {

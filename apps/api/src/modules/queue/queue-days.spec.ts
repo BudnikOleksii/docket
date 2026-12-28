@@ -77,6 +77,7 @@ const preparePullRequest = (overrides: Partial<MergedPullRequest> = {}): MergedP
   authorLogin: 'owner',
   mergedAt: '2026-12-23T12:00:00Z',
   headSha: HEAD_SHA,
+  mergeCommitSha: null,
   fileList: [],
   commentList: [prepareReview()],
   ...overrides,

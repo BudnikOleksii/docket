@@ -4,6 +4,7 @@ import { and, eq, or } from 'drizzle-orm';
 import type { Database } from '../../database/database.types';
 
 import { DRIZZLE } from '../../database/database.constants';
+import { createdIssueTable } from '../../database/schemas/created-issue.schema';
 import { seenMarkTable } from '../../database/schemas/seen-mark.schema';
 
 export interface RepositoryKey {
@@ -19,11 +20,35 @@ export interface SeenMark extends ItemKey {
   itemKey: string;
 }
 
+export interface CreatedIssue {
+  itemKey: string;
+  issueNumber: number;
+}
+
+export interface MarkedIssue extends CreatedIssue, SeenMark {}
+
+type MarkWriter = Pick<Database, 'insert'>;
+
 const checkIsRepository = ({ owner, name }: RepositoryKey) =>
   and(eq(seenMarkTable.owner, owner.toLowerCase()), eq(seenMarkTable.name, name.toLowerCase()));
 
 const checkIsItem = (item: ItemKey) =>
   and(checkIsRepository(item), eq(seenMarkTable.number, item.number));
+
+const prepareKey = ({ owner, name, number, itemKey }: SeenMark): SeenMark => ({
+  owner: owner.toLowerCase(),
+  name: name.toLowerCase(),
+  number,
+  itemKey,
+});
+
+/** A mark that is there keeps its time. */
+const addMark = async (database: MarkWriter, mark: SeenMark, markedAt: Date): Promise<void> => {
+  await database
+    .insert(seenMarkTable)
+    .values({ ...prepareKey(mark), markedAt })
+    .onConflictDoNothing();
+};
 
 @Injectable()
 export class SeenRepository {
@@ -46,18 +71,33 @@ export class SeenRepository {
       .where(or(...repositoryList.map((repository) => checkIsRepository(repository))));
   }
 
-  /** A mark that is there keeps its time. */
-  async add({ owner, name, number, itemKey }: SeenMark, markedAt: Date): Promise<void> {
-    await this.database
-      .insert(seenMarkTable)
-      .values({
-        owner: owner.toLowerCase(),
-        name: name.toLowerCase(),
-        number,
-        itemKey,
-        markedAt,
-      })
-      .onConflictDoNothing();
+  async findIssueList({ owner, name, number }: ItemKey): Promise<CreatedIssue[]> {
+    const { owner: ownerColumn, name: nameColumn, number: numberColumn } = createdIssueTable;
+    const isItem = and(
+      eq(ownerColumn, owner.toLowerCase()),
+      eq(nameColumn, name.toLowerCase()),
+      eq(numberColumn, number),
+    );
+
+    return this.database
+      .select({ itemKey: createdIssueTable.itemKey, issueNumber: createdIssueTable.issueNumber })
+      .from(createdIssueTable)
+      .where(isItem)
+      .orderBy(createdIssueTable.itemKey);
+  }
+
+  async add(mark: SeenMark, markedAt: Date): Promise<void> {
+    await addMark(this.database, mark, markedAt);
+  }
+
+  /** The number and the mark, or neither. It throws for a key that has a number already. */
+  async addIssue({ issueNumber, ...mark }: MarkedIssue, createdAt: Date): Promise<void> {
+    await this.database.transaction(async (transaction) => {
+      await transaction
+        .insert(createdIssueTable)
+        .values({ ...prepareKey(mark), issueNumber, createdAt });
+      await addMark(transaction, mark, createdAt);
+    });
   }
 
   async remove(mark: SeenMark): Promise<void> {

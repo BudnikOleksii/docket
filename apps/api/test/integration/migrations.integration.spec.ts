@@ -15,6 +15,7 @@ import {
 } from '../helpers/postgres-container';
 
 const TABLE_LIST = [
+  { name: 'created_issue' },
   { name: 'decision' },
   { name: 'item_snapshot' },
   { name: 'repository' },
@@ -30,10 +31,12 @@ const MIGRATION_LIST = [
   '0001_open_items',
   '0002_decision',
   '0003_comment',
+  '0004_seen_mark',
 ];
 const COUNT_BEFORE_DECISIONS = 2;
 const COUNT_BEFORE_COMMENTS = 3;
 const COUNT_BEFORE_MARKS = 4;
+const COUNT_BEFORE_ISSUES = 5;
 const SKELETON_JOURNAL = JSON.stringify({ version: '7', dialect: 'postgresql', entries: [] });
 
 let container: StartedTestContainer | undefined = undefined;
@@ -227,6 +230,16 @@ describe('the migrations on a database that has only approvals', () => {
   });
 });
 
+const fillEarlierTables = async (): Promise<void> => {
+  await queryRows("insert into repository (owner, name) values ('owner', 'demo')");
+  await queryRows(
+    `insert into item_snapshot select id, 1, 'sha', now(), now(), now(), '{"pull": 1}' from repository`,
+  );
+  await queryRows(
+    "insert into decision (kind, owner, name, number, started_at, result) values ('COMMENT', 'owner', 'demo', 6, now(), 'POSTED')",
+  );
+};
+
 const readEarlierTables = async () => [
   await queryRows('select * from repository'),
   await queryRows('select * from item_snapshot'),
@@ -246,13 +259,7 @@ describe('the migrations on a database without marks', () => {
 
   it('add the table of the marks and keep everything that is stored', async () => {
     await runMigrations({ databaseUrl, migrationsFolder: earlierFolder });
-    await queryRows("insert into repository (owner, name) values ('owner', 'demo')");
-    await queryRows(
-      `insert into item_snapshot select id, 1, 'sha', now(), now(), now(), '{"pull": 1}' from repository`,
-    );
-    await queryRows(
-      "insert into decision (kind, owner, name, number, started_at, result) values ('COMMENT', 'owner', 'demo', 6, now(), 'POSTED')",
-    );
+    await fillEarlierTables();
     const storedList = await readEarlierTables();
 
     expect(storedList).toMatchObject([{ length: 1 }, { length: 1 }, { length: 1 }]);
@@ -262,5 +269,36 @@ describe('the migrations on a database without marks', () => {
     expect(await queryRows(TABLE_QUERY)).toEqual(TABLE_LIST);
     expect(await readEarlierTables()).toEqual(storedList);
     expect(await queryRows('select * from seen_mark')).toEqual([]);
+  });
+});
+
+describe('the migrations on a database without issues', () => {
+  let earlierFolder = '';
+
+  beforeAll(async () => {
+    earlierFolder = await prepareEarlierFolder(COUNT_BEFORE_ISSUES);
+  });
+
+  afterAll(async () => {
+    await rm(earlierFolder, { recursive: true, force: true });
+  });
+
+  it('add the table of the issues and keep everything that is stored', async () => {
+    await runMigrations({ databaseUrl, migrationsFolder: earlierFolder });
+    await fillEarlierTables();
+    await queryRows("insert into seen_mark values ('owner', 'demo', 1, 'row', now())");
+    const readAll = async () => [
+      ...(await readEarlierTables()),
+      await queryRows('select * from seen_mark'),
+    ];
+    const storedList = await readAll();
+
+    expect(storedList.map(({ length }) => length)).toEqual([1, 1, 1, 1]);
+
+    await runMigrations({ databaseUrl, migrationsFolder: MIGRATIONS_FOLDER });
+
+    expect(await queryRows(TABLE_QUERY)).toEqual(TABLE_LIST);
+    expect(await readAll()).toEqual(storedList);
+    expect(await queryRows('select * from created_issue')).toEqual([]);
   });
 });

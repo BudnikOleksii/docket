@@ -27,6 +27,7 @@ const preparePullRequest = (authorLogin: string) => ({
   authorLogin,
   mergedAt: '2026-12-23T12:00:00Z',
   headSha: 'abc',
+  mergeCommitSha: null,
   fileList: [
     {
       path: 'docs/specs/new/spec.md',

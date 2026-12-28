@@ -88,12 +88,14 @@ const prepareMergedItem = (
   repository: CheckedRepositoryDto,
   state: StateOf<typeof ITEM_STATE.Merged>,
 ): MergedItemResponseDto => {
-  const { kind, pullRequest, reasonList, questionList, changedSpecList, isSeen } = state;
+  const { kind, pullRequest, reasonList, questionList, changedSpecList, isSeen, issueNumber } =
+    state;
 
   return {
     ...preparePullRequestItem(repository, state),
     state: kind,
     mergedAt: pullRequest.mergedAt,
+    mergeCommitSha: pullRequest.mergeCommitSha,
     lineCount: getMergedLineCount(pullRequest.fileList),
     reasonList,
     questionList,
@@ -102,6 +104,7 @@ const prepareMergedItem = (
       url: getFileDiffUrl({ url: pullRequest.url, path }),
     })),
     isSeen,
+    issueNumber,
   };
 };
 

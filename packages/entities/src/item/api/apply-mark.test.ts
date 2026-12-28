@@ -31,6 +31,8 @@ const TICKED_AFTER = 2;
 const prepareItem = (...tickList: boolean[]): MergedItemResponseDto => ({
   ...PULL_REQUEST,
   state: 'MERGED',
+  mergeCommitSha: null,
+  issueNumber: null,
   repository: { ...PULL_REQUEST.repository, readAt: '2026-12-24T13:00:00Z', failure: null },
   headSha: 'abc',
   headReview: null,
@@ -43,6 +45,7 @@ const prepareItem = (...tickList: boolean[]): MergedItemResponseDto => ({
     heading: null,
     key: `q${index}`,
     isTicked,
+    issueNumber: null,
   })),
   changedSpecList: [],
   isSeen: false,

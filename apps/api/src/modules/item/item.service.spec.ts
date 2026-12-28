@@ -181,14 +181,21 @@ describe('ItemService', () => {
   });
 
   describe('of a merged pull request', () => {
+    const MERGE_SHA = '6ac359535809a1bb5ac02feb70741d8b1225a4da';
     const prepareMerged = (state: object = {}, fileList: object[] = []) =>
       prepareService({
         repository: REPOSITORY,
         state: {
           kind: 'MERGED',
-          pullRequest: { ...PULL_REQUEST, mergedAt: '2026-12-24T11:00:00Z', fileList },
+          pullRequest: {
+            ...PULL_REQUEST,
+            mergedAt: '2026-12-24T11:00:00Z',
+            mergeCommitSha: MERGE_SHA,
+            fileList,
+          },
           reasonList: [],
           questionList: [],
+          issueNumber: null,
           changedSpecList: [],
           isSeen: false,
           headReview: HEAD_REVIEW,
@@ -208,6 +215,8 @@ describe('ItemService', () => {
       lineCount: 0,
       reasonList: [],
       questionList: [],
+      mergeCommitSha: MERGE_SHA,
+      issueNumber: null,
       changedSpecList: [],
       isSeen: false,
       headReview: HEAD_REVIEW,
@@ -216,6 +225,13 @@ describe('ItemService', () => {
 
     it('returns a quiet one', async () => {
       expect(await prepareMerged().find(KEY)).toEqual(QUIET_ITEM);
+    });
+
+    it('has the number of the issue that was created from its row', async () => {
+      expect(await prepareMerged({ issueNumber: 13 }).find(KEY)).toEqual({
+        ...QUIET_ITEM,
+        issueNumber: 13,
+      });
     });
 
     it('says that a seen one is seen', async () => {
@@ -237,9 +253,15 @@ describe('ItemService', () => {
         { code: 'USER_CAN_NOTICE', capabilityList: ['categories', 'old'] },
       ];
       const questionList = [
-        { text: 'First?', heading: null, key: 'a', isTicked: false },
-        { text: 'Second?', heading: 'What a user sees', key: 'b', isTicked: true },
-        { text: 'Third?', heading: 'In **Settings**', key: 'c', isTicked: false },
+        { text: 'First?', heading: null, key: 'a', isTicked: false, issueNumber: null },
+        { text: 'Second?', heading: 'What a user sees', key: 'b', isTicked: true, issueNumber: 12 },
+        {
+          text: 'Third?',
+          heading: 'In **Settings**',
+          key: 'c',
+          isTicked: false,
+          issueNumber: null,
+        },
       ];
       const service = prepareMerged({
         reasonList,

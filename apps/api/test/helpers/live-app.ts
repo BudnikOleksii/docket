@@ -68,6 +68,16 @@ interface CommentOptions {
   resume?: unknown;
 }
 
+interface IssueOptions {
+  /** `owner/repo/number` */
+  item?: string;
+  itemKey?: unknown;
+  title?: unknown;
+  body?: unknown;
+  /** Instead of the ones of the web app. */
+  headers?: Record<string, string>;
+}
+
 interface SeenOptions {
   /** `owner/repo/number` */
   item?: string;
@@ -147,6 +157,20 @@ export class LiveApp {
 
   async comment({ item = 'owner/demo/6', ...fields }: CommentOptions): Promise<DecisionAnswer> {
     return this.write({ path: `/api/items/${item}/comments`, method: 'POST', fields });
+  }
+
+  /** From the whole row, unless `itemKey` says something else; `undefined` leaves a field out. */
+  async createIssue({
+    item = 'owner/demo/1',
+    headers,
+    ...fields
+  }: IssueOptions = {}): Promise<DecisionAnswer> {
+    return this.write({
+      path: `/api/items/${item}/issues`,
+      method: 'POST',
+      fields: { itemKey: 'row', title: 'Fix it', body: 'Broken.', ...fields },
+      headers,
+    });
   }
 
   async markSeen(options: SeenOptions): Promise<DecisionAnswer> {
@@ -300,7 +324,7 @@ export const useLiveApp = (): LiveAppContext => {
   }, CONTAINER_START_TIMEOUT_MS);
 
   beforeEach(async () => {
-    await queryRows('truncate repository, decision, seen_mark cascade');
+    await queryRows('truncate repository, decision, seen_mark, created_issue cascade');
   });
 
   afterEach(async () => {

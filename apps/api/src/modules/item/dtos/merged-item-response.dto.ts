@@ -18,6 +18,14 @@ export class MergedItemResponseDto extends PullRequestItemDto {
   mergedAt!: string;
 
   @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'The full SHA of the commit that the merge made on the base branch; null when it is not known',
+  })
+  mergeCommitSha!: string | null;
+
+  @ApiProperty({
     type: 'integer',
     nullable: true,
     description: 'Added and deleted lines of all files; null when one of them has no count',
@@ -47,4 +55,12 @@ export class MergedItemResponseDto extends PullRequestItemDto {
     description: 'It has a reason and the owner has looked at it, by the rule of the queue',
   })
   isSeen!: boolean;
+
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    description:
+      'The issue that Docket created from the whole row, also when it was brought back or has questions now',
+  })
+  issueNumber!: number | null;
 }

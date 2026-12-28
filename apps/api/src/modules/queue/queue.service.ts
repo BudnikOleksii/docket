@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
+import { WHOLE_ROW_KEY } from '@docket/config/src/decision/whole-row-key';
 import { ITEM_STATE } from '@docket/config/src/item/item-state';
 
 import type { ApprovalCase } from '../../shared/approval-case';
@@ -51,9 +52,20 @@ interface OpenPullRequestState
   riskyFileList: DiffFile[];
 }
 
-interface MergedPullRequestState extends PullRequestReviews, ReturnType<typeof getMergeFindings> {
+type MergeFindings = ReturnType<typeof getMergeFindings>;
+
+type MarkedQuestion = MergeFindings['questionList'][number];
+
+interface QuestionWithIssue extends MarkedQuestion {
+  issueNumber: number | null;
+}
+
+interface MergedPullRequestState extends PullRequestReviews, Omit<MergeFindings, 'questionList'> {
   kind: typeof ITEM_STATE.Merged;
   pullRequest: MergedPullRequest;
+  questionList: QuestionWithIssue[];
+  /** Of the issue that was created from the whole row, also when it has questions now. */
+  issueNumber: number | null;
 }
 
 interface OpenIssueState extends ReturnType<typeof getIssueDetails> {
@@ -69,6 +81,13 @@ interface ItemStateAnswer {
   repository: CheckedRepositoryDto;
   /** Undefined when nothing that Docket keeps has the number. */
   state: ItemState | undefined;
+}
+
+interface PrepareMergedStateOptions {
+  pullRequest: MergedPullRequest;
+  repository: RepositoryItems;
+  seenKeySet: ReadonlySet<string>;
+  issueList: Awaited<ReturnType<SeenService['findIssueList']>>;
 }
 
 /** One window for every request: a reading deletes the stored merges that are outside of its own. */
@@ -102,16 +121,37 @@ const prepareOpenState = (
   }),
 });
 
-const prepareMergedState = (
-  pullRequest: MergedPullRequest,
-  repository: RepositoryItems,
-  seenKeySet: ReadonlySet<string>,
-): MergedPullRequestState => ({
-  kind: ITEM_STATE.Merged,
+const prepareQuestion = (
+  question: MarkedQuestion,
+  issueNumber: number | null = null,
+): QuestionWithIssue => ({ ...question, issueNumber });
+
+const prepareMergedState = ({
   pullRequest,
-  ...getMergeFindings({ pullRequest, humanLoginList: repository.humanLoginList, seenKeySet }),
-  ...prepareReviews(pullRequest, repository),
-});
+  repository,
+  seenKeySet,
+  issueList,
+}: PrepareMergedStateOptions): MergedPullRequestState => {
+  const { questionList, ...findings } = getMergeFindings({
+    pullRequest,
+    humanLoginList: repository.humanLoginList,
+    seenKeySet,
+  });
+  const issueNumberByKey = new Map(
+    issueList.map(({ itemKey, issueNumber }) => [itemKey, issueNumber]),
+  );
+
+  return {
+    kind: ITEM_STATE.Merged,
+    pullRequest,
+    ...findings,
+    questionList: questionList.map((question) =>
+      prepareQuestion(question, issueNumberByKey.get(question.key)),
+    ),
+    issueNumber: issueNumberByKey.get(WHOLE_ROW_KEY) ?? null,
+    ...prepareReviews(pullRequest, repository),
+  };
+};
 
 const prepareIssueState = (issue: OpenIssue, repository: RepositoryItems): OpenIssueState => ({
   kind: ITEM_STATE.OpenIssue,
@@ -213,13 +253,17 @@ export class QueueService {
       return undefined;
     }
 
-    const findSeenKeys = await this.fetchSeenKeyFinder([repository]);
+    const [findSeenKeys, issueList] = await Promise.all([
+      this.fetchSeenKeyFinder([repository]),
+      this.seenService.findIssueList({ ...repository.repository, number: pullRequest.number }),
+    ]);
 
-    return prepareMergedState(
+    return prepareMergedState({
       pullRequest,
       repository,
-      findSeenKeys(repository.repository, pullRequest.number),
-    );
+      seenKeySet: findSeenKeys(repository.repository, pullRequest.number),
+      issueList,
+    });
   }
 
   private async fetchSeenKeyFinder(

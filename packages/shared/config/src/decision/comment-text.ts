@@ -17,9 +17,11 @@ export type CommentProblem = ObjectValuesUnion<typeof COMMENT_PROBLEM>;
 // `trim` would let invisible characters such as U+200B through.
 const EMPTY_PATTERN = /^[\p{White_Space}\p{Cc}\p{Cf}]*$/u;
 
+export const checkIsEmptyText = (text: string): boolean => EMPTY_PATTERN.test(text);
+
 /** Why a text cannot be sent as a comment of the owner; nothing when it can. */
 export const getCommentProblem = (text: string): CommentProblem | undefined => {
-  if (EMPTY_PATTERN.test(text)) {
+  if (checkIsEmptyText(text)) {
     return COMMENT_PROBLEM.Empty;
   }
 

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DecisionApproveData, DecisionApproveErrors, DecisionApproveResponses, DecisionCommentData, DecisionCommentErrors, DecisionCommentResponses, DecisionMarkSeenData, DecisionMarkSeenErrors, DecisionMarkSeenResponses, DecisionUnmarkSeenData, DecisionUnmarkSeenErrors, DecisionUnmarkSeenResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, ItemFindData, ItemFindErrors, ItemFindResponses, QueueListData, QueueListErrors, QueueListResponses } from '@docket/core/src/api-contract/types.gen';
+import type { DecisionApproveData, DecisionApproveErrors, DecisionApproveResponses, DecisionCommentData, DecisionCommentErrors, DecisionCommentResponses, DecisionMarkSeenData, DecisionMarkSeenErrors, DecisionMarkSeenResponses, DecisionUnmarkSeenData, DecisionUnmarkSeenErrors, DecisionUnmarkSeenResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, IssueCreateData, IssueCreateErrors, IssueCreateResponses, ItemFindData, ItemFindErrors, ItemFindResponses, QueueListData, QueueListErrors, QueueListResponses } from '@docket/core/src/api-contract/types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -73,6 +73,17 @@ export class DecisionApiService {
     public static decisionMarkSeen<ThrowOnError extends boolean = false>(options: Options<DecisionMarkSeenData, ThrowOnError>): RequestResult<DecisionMarkSeenResponses, DecisionMarkSeenErrors, ThrowOnError> {
         return (options.client ?? client).put<DecisionMarkSeenResponses, DecisionMarkSeenErrors, ThrowOnError>({
             url: '/api/items/{owner}/{repo}/{number}/seen/{itemKey}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    public static issueCreate<ThrowOnError extends boolean = false>(options: Options<IssueCreateData, ThrowOnError>): RequestResult<IssueCreateResponses, IssueCreateErrors, ThrowOnError> {
+        return (options.client ?? client).post<IssueCreateResponses, IssueCreateErrors, ThrowOnError>({
+            url: '/api/items/{owner}/{repo}/{number}/issues',
             ...options,
             headers: {
                 'Content-Type': 'application/json',

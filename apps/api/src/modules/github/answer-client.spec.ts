@@ -176,6 +176,10 @@ describe('the octokit of an answer', () => {
       name: 'the addition of a label',
       request: { method: 'POST', url: `${ISSUE_PATH}/labels`, labels: ['approved'] },
     },
+    {
+      name: 'the creation of an issue',
+      request: { method: 'POST', url: '/repos/owner/demo/issues', title: 'title', body: TEXT },
+    },
     { name: 'a merge', request: { method: 'PUT', url: '/repos/owner/demo/pulls/6/merge' } },
     { name: 'a reading', request: { method: 'GET', url: COMMENT_PATH } },
     { name: 'another host', request: { ...comment, url: `https://example.com${COMMENT_PATH}` } },
