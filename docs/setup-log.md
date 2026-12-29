@@ -19,7 +19,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-28 | D13b (#84) | The spec review reached its limit: the second click of a double click on "Seen" can hit "Bring back" and take the mark away. The owner answered that the second click does nothing. | owner; an orchestrator session proposed the text and restarted the runner | product decision | 4, all waiting | Nothing |
 | 2026-12-28 | D13b (#84) | The spec review reached its limit again: the second click can also open or close the quiet line. The session set `.afk/STOP`. The owner narrowed the rule: the second click must not mark a row or bring one back, and anything else may react. | the same | product decision; the text of the row above was too wide | 4, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81), in D13 (#33), in D19 (#72), in D14 (#34), in D14b (#89), in D15 (#35) and in D15b (#90).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81), in D13 (#33), in D19 (#72), in D14 (#34), in D14b (#89), in D15 (#35), in D15b (#90) and in D15c (#91).
 
 ## Trial story
 
@@ -989,6 +989,48 @@ Candidates for a story:
 - `RepositoryFailure` prints the name of a repository without a mark for a hidden character, on the settings and on the page of an item.
 
 The median cost of the team lead over the twenty-six stories D1 to D9c, D10 to D15b and D17 to D20 is 11.56 USD, with the review 13.30. The median of its ticks is 35.4 minutes.
+
+## Story D15c
+
+#91, the owner adds and removes repositories on the settings page, and an empty queue leads there. Merged by the runner in #102 on 2026-12-29. With it the three parts of D15 are done.
+
+| What | D15c (#91) |
+|---|---|
+| Cost of the team lead, USD | 14.25 |
+| Cost of the code reviewer, USD | 3.82 |
+| Cost together, USD | 18.06 |
+| Minutes from the claim to the merge | 59 |
+| Minutes of model ticks, team lead | 49.2 |
+| Rounds: spec review / local review / code review / fix | 2 / 1 / 2 / 1 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D15c (#91) | 0.16 | 2.98 | 2.67 | 5.55 | 2.01 | 0.23 | 0.65 |
+
+Counted separately: the session took `ready` from #36 for the time of this story and gave it back after the merge. No risky path.
+
+It has 90 files, 8 of them pictures, and 3,665 new lines of code and tests, counted as for D6; 2,560 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| story | The three parts of D15 cost 50.80 USD together: the API 19.51, the page 13.23, adding and removing 18.06. None of them reached the limit of 30 USD. |
+| role | The first spec review found a stale queue: when the answer to a change is lost but the change took place, the queue would show the items of a removed repository for up to a minute. The spec now covers that case. |
+| role | The code reviewer again found a missing test that the local review had passed: nothing tested that a removal is sent while the browser is offline. The same test existed for adding. The fix and the second review cost 2.36 USD. |
+| role | For the feature and the screens the code came before the tests. The implementer tried 16 deliberate defects: 14 were caught, one after a test was added, one is hidden by a second request. |
+| permission | The bash guard refused a `kill` of the implementer's own stuck `cat` together with an `rm` of `/tmp/x`. The role reported it and did not work around it. The process ended by itself. |
+
+Not proven: the live mode was answered in the browser with made-up answers. Nobody added or removed a repository on the page against the real GitHub.
+
+Candidates for a story:
+
+- "Add" pressed again with the same wrong text keeps the same alert, so a screen reader probably does not say it again. Read from the code, not tried.
+- No test keeps `gcTime: Infinity` of adding and removing. Without it the typed text and the reason are forgotten some minutes after the owner left the settings.
+- No test covers a window that loses the focus while a removal runs (`use-entry-focus.ts`).
+
+The median cost of the team lead over the twenty-seven stories D1 to D9c, D10 to D15c and D17 to D20 is 11.75 USD, with the review 13.38. The median of its ticks is 36.4 minutes.
 
 ## Carried over with changes
 
