@@ -40,6 +40,16 @@ const prepareList = (
   isRecorded = false,
 ): RepositoryListResponseDto => ({ isRecorded, repositoryList });
 
+/** For a page on which nobody changes the list. */
+const NEVER_CHANGE: Pick<BackendApi, 'addRepository' | 'removeRepository'> = {
+  addRepository: async () => {
+    throw new Error('nobody adds here');
+  },
+  removeRepository: async () => {
+    throw new Error('nobody removes here');
+  },
+};
+
 const openWith = async (fetchRepositoryList: FetchRepositoryList, locale: LocaleCode = 'en') => {
   cleanup();
   await renderScreen({
@@ -48,7 +58,7 @@ const openWith = async (fetchRepositoryList: FetchRepositoryList, locale: Locale
       <SettingsScreen
         QueueLink={QueueLink}
         SettingsLink={SettingsLink}
-        backendApi={{ fetchRepositoryList }}
+        backendApi={{ fetchRepositoryList, ...NEVER_CHANGE }}
       />
     ),
   });
@@ -101,18 +111,18 @@ describe('the list', () => {
       locale: 'en',
       headingList: ['h1 Settings', 'h2 Repositories'],
       expected: [
-        'owner/demoRead 2 minutes ago',
-        'owner/freshRead just now',
-        'other/demoNot read yet',
+        'owner/demoRead 2 minutes agoRemove',
+        'owner/freshRead just nowRemove',
+        'other/demoNot read yetRemove',
       ],
     },
     {
       locale: 'uk',
       headingList: ['h1 Налаштування', 'h2 Репозиторії'],
       expected: [
-        'owner/demoПрочитано 2 хвилини тому',
-        'owner/freshПрочитано щойно',
-        'other/demoЩе не прочитано',
+        'owner/demoПрочитано 2 хвилини томуПрибрати',
+        'owner/freshПрочитано щойноПрибрати',
+        'other/demoЩе не прочитаноПрибрати',
       ],
     },
   ])(
@@ -142,19 +152,20 @@ describe('the list', () => {
     await openSettings(prepareList([failed, prepareRepository({ name: 'other' })]));
 
     expect(getEntryList()).toEqual([
-      'owner/demoRead 12 minutes agoGitHub does not answer. This is the data of December 24 at 2:50 PM.',
-      'owner/otherRead 2 minutes ago',
+      'owner/demoRead 12 minutes agoRemoveGitHub does not answer. This is the data of December 24 at 2:50 PM.',
+      'owner/otherRead 2 minutes agoRemove',
     ]);
   });
 
   it.each<{ locale: LocaleCode; expected: string }>([
     {
       locale: 'en',
-      expected: 'owner/demoNot read yetThe afk.config.json of demo is missing or not valid.',
+      expected: 'owner/demoNot read yetRemoveThe afk.config.json of demo is missing or not valid.',
     },
     {
       locale: 'uk',
-      expected: 'owner/demoЩе не прочитаноФайл afk.config.json у demo відсутній або неправильний.',
+      expected:
+        'owner/demoЩе не прочитаноПрибратиФайл afk.config.json у demo відсутній або неправильний.',
     },
   ])('gives no time without any data in $locale', async ({ locale, expected }) => {
     const repository = prepareRepository({
@@ -205,31 +216,43 @@ describe('the list', () => {
 });
 
 describe('demo data', () => {
-  it.each<{ locale: LocaleCode; note: string; entry: string }>([
+  it.each<{ locale: LocaleCode; note: string; liveModeNote: string; entry: string }>([
     {
       locale: 'en',
       note: 'This is demo data: Docket reads recorded files, not GitHub.',
+      liveModeNote: 'Repositories can be added and removed only in the live mode.',
       entry: 'owner/supertoolRead 2 minutes ago',
     },
     {
       locale: 'uk',
       note: 'Це демодані: Docket читає записані файли, а не GitHub.',
+      liveModeNote: 'Додавати й прибирати репозиторії можна лише в живому режимі.',
       entry: 'owner/supertoolПрочитано 2 хвилини тому',
     },
-  ])('is named above the list in $locale', async ({ locale, note, entry }) => {
+  ])('is named above the list in $locale', async ({ locale, note, liveModeNote, entry }) => {
     await openSettings(prepareList([prepareRepository()], true), locale);
     const list = within(screen.getByRole('main')).getByRole('list');
 
     expect(getEntryList()).toEqual([entry]);
-    expect(screen.getByText(note).compareDocumentPosition(list)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
+    [note, liveModeNote].forEach((text) => {
+      expect(screen.getByText(text).compareDocumentPosition(list)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+  });
+
+  it('cannot be changed', async () => {
+    await openSettings(prepareList([prepareRepository()], true));
+    const main = within(screen.getByRole('main'));
+
+    expect(main.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(main.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('is not named for the data of GitHub', async () => {
     await openSettings();
 
-    expect(document.body.textContent).not.toMatch(/demo data/u);
+    expect(document.body.textContent).not.toMatch(/demo data|live mode/u);
   });
 });
 
@@ -250,6 +273,8 @@ describe('the states', () => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(heading);
       expect(screen.getByRole('status', { name: loading })).toBeVisible();
       expect(screen.queryByText(empty)).not.toBeInTheDocument();
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
       expect(screen.queryByText(/Updated|Оновлено/u)).not.toBeInTheDocument();
     },
   );
@@ -265,19 +290,24 @@ describe('the states', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
-  it('offer another try when the first answer fails', async () => {
-    const fetchRepositoryList = await openFailingSettings();
+  it('have only the failure when the first answer fails', async () => {
+    await openFailingSettings();
 
     expect(screen.getByRole('alert')).toHaveTextContent(NO_ANSWER);
     expect(screen.queryByText(EMPTY)).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add' })).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.queryByText(/Updated/u)).not.toBeInTheDocument();
+  });
 
+  it('offer another try when the first answer fails', async () => {
+    const fetchRepositoryList = await openFailingSettings();
     fetchRepositoryList.mockResolvedValue(prepareList());
     fireEvent.click(screen.getByRole('button', { name: TRY_AGAIN }));
     await advanceTime();
 
-    expect(getEntryList()).toEqual(['owner/demoRead 2 minutes ago']);
+    expect(getEntryList()).toEqual(['owner/demoRead 2 minutes agoRemove']);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
@@ -313,7 +343,7 @@ describe('the states', () => {
     await advanceTime({ minutes: 1 });
 
     expect(screen.getByRole('status').textContent).toBe(`${NO_ANSWER}${TRY_AGAIN}`);
-    expect(getEntryList()).toEqual(['owner/demoNot read yet']);
+    expect(getEntryList()).toEqual(['owner/demoNot read yetRemove']);
   });
 });
 
@@ -364,8 +394,8 @@ describe('the age and the refresh', () => {
 
     expect(getAge()).toBe('Updated 8 minutes ago');
     expect(getEntryList()).toEqual([
-      'owner/demoRead 5 minutes ago',
-      'owner/olderRead 8 minutes ago',
+      'owner/demoRead 5 minutes agoRemove',
+      'owner/olderRead 8 minutes agoRemove',
     ]);
   });
 

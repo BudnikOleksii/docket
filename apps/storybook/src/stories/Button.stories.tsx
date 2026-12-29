@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { expect, fn } from 'storybook/test';
 
-import { Button } from '@docket/ui/src/button/Button';
+import { Button, getButtonClassName } from '@docket/ui/src/button/Button';
 
 const DESKTOP_HEIGHT = 36;
 const NARROW_HEIGHT = 44;
@@ -23,6 +23,9 @@ const meta = {
       <Button href="#settings" variant="outline">
         Settings
       </Button>
+      <a className={getButtonClassName('primary')} href="#repositories">
+        Add a repository
+      </a>
     </div>
   ),
 } satisfies Meta<typeof Button>;
@@ -40,7 +43,7 @@ export const DesktopLight: Story = {
   play: async ({ canvasElement }) => {
     await expect(
       getControlList(canvasElement).map((control) => control.getBoundingClientRect().height),
-    ).toEqual([DESKTOP_HEIGHT, DESKTOP_HEIGHT, DESKTOP_HEIGHT, DESKTOP_HEIGHT]);
+    ).toEqual([DESKTOP_HEIGHT, DESKTOP_HEIGHT, DESKTOP_HEIGHT, DESKTOP_HEIGHT, DESKTOP_HEIGHT]);
   },
 };
 
@@ -54,7 +57,7 @@ export const NarrowLight: Story = {
   play: async ({ canvasElement }) => {
     await expect(
       getControlList(canvasElement).map((control) => control.getBoundingClientRect().height),
-    ).toEqual([NARROW_HEIGHT, NARROW_HEIGHT, NARROW_HEIGHT, NARROW_HEIGHT]);
+    ).toEqual([NARROW_HEIGHT, NARROW_HEIGHT, NARROW_HEIGHT, NARROW_HEIGHT, NARROW_HEIGHT]);
   },
 };
 

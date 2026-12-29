@@ -879,7 +879,7 @@ The page `/` SHALL start with the waiting items, above the merged pull requests.
 
 ### Requirement: Nothing waits
 
-When no item waits and every repository was read, the page SHALL say "Nothing waits for you", when it was checked and in which repositories. When no item waits and at least one repository was never read or has a failure, the page SHALL NOT say that nothing waits; it SHALL say that this is not known and name the repositories that could not be read.
+When no item waits, at least one repository is in the list and every one was read, the page SHALL say "Nothing waits for you", when it was checked and in which repositories. When no item waits and at least one repository was never read or has a failure, the page SHALL NOT say that nothing waits; it SHALL say that this is not known and name the repositories that could not be read.
 
 #### Scenario: Nothing waits anywhere
 
@@ -906,6 +906,35 @@ When no item waits and every repository was read, the page SHALL say "Nothing wa
 - GIVEN an answer without waiting items and with a day of merges
 - WHEN the user opens `/`
 - THEN the day stands below "Nothing waits for you" as before
+
+### Requirement: Queue without a repository
+
+When the answer names no repository, the page `/` SHALL have the main heading "No repository yet" ("Ще немає репозиторію"), below it the sentence "Docket reads repositories that have an afk.config.json." ("Docket читає репозиторії, у яких є afk.config.json.") and the link "Add a repository" ("Додати репозиторій") to `/settings`, with the look of the main button. It SHALL NOT say that nothing waits or that nothing was merged, and the top bar SHALL have no age. When the next request fails, all this SHALL stay below the message that the API does not answer.
+
+#### Scenario: No repository
+
+- GIVEN an answer without repositories, items and days
+- WHEN the user opens `/` in English, and in Ukrainian
+- THEN the page has this heading, this sentence and this link, and no other heading
+- AND it does not say that nothing waits or that nothing was merged, and has no age
+
+#### Scenario: To the settings
+
+- GIVEN the queue without a repository
+- WHEN the user clicks "Add a repository"
+- THEN `/settings` is open, without a new load of the app
+
+#### Scenario: A refresh fails without a repository
+
+- GIVEN the queue without a repository on the screen
+- WHEN the next request fails
+- THEN the page says that the API does not answer and offers "Try again", and the sentence and the link stay
+
+#### Scenario: A repository was added
+
+- GIVEN the queue without a repository on the screen
+- WHEN the next answer names `owner/demo`, read a moment ago, without items
+- THEN the main heading is "Nothing waits for you", and the link "Add a repository" is gone
 
 ### Requirement: List of merged pull requests
 
@@ -1020,7 +1049,7 @@ A day with quiet pull requests SHALL end with one line that shows their number a
 
 ### Requirement: Loading, empty and failed queue
 
-Until the first answer the page SHALL show a skeleton that tells assistive technology that the queue is loading. When no day has a merge, the page SHALL say so and name the repositories that were read. A repository that was never read SHALL be named in a line "Not read yet" above the days, and the page SHALL NOT say that nothing was merged when no listed repository was read. When the API does not answer or answers with an error, the page SHALL say so and offer "Try again"; an answer that was loaded before SHALL stay on the screen, together with the time of its data, if any of its repositories has one. A request that has no complete answer after 10 seconds SHALL be given up and count as "does not answer".
+Until the first answer the page SHALL show a skeleton that tells assistive technology that the queue is loading. When no day has a merge and the answer names a repository, the page SHALL say so and name the repositories that were read. A repository that was never read SHALL be named in a line "Not read yet" above the days, and the page SHALL NOT say that nothing was merged when no listed repository was read. When the API does not answer or answers with an error, the page SHALL say so and offer "Try again"; an answer that was loaded before SHALL stay on the screen, together with the time of its data, if any of its repositories has one. A request that has no complete answer after 10 seconds SHALL be given up and count as "does not answer".
 
 #### Scenario: First load
 

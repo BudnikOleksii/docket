@@ -8,6 +8,7 @@ import type {
   ApprovalRefusalDto,
   CommentRefusalDto,
   IssueRefusalDto,
+  RepositoryRefusalDto,
   SeenRefusalDto,
 } from '@docket/core/src/api-contract/types.gen';
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
@@ -534,10 +535,145 @@ describe('createIssue', () => {
   });
 });
 
-const decideThreeTimes = async (backendApi: BackendApi): Promise<void> => {
+const REPOSITORY = { owner: 'owner', name: 'demo' };
+const ENTRY = { ...REPOSITORY, readAt: '2026-12-24T13:00:00Z', failure: null };
+
+const prepareRepositoryRefusal = (
+  refusal: Partial<RepositoryRefusalDto>,
+): RepositoryRefusalDto => ({
+  code: 'GITHUB_FAILED',
+  repository: null,
+  gitHubFailureCode: null,
+  ...refusal,
+});
+
+const addAt = async (statusCode: number, answer: string) => {
+  const { requestList, backendApi } = await startDecisionServer(statusCode, answer);
+
+  return { requestList, promise: backendApi.addRepository(REPOSITORY) };
+};
+
+const removeAt = async (statusCode: number, answer: string) => {
+  const { requestList, backendApi } = await startDecisionServer(statusCode, answer);
+
+  return { requestList, promise: backendApi.removeRepository(REPOSITORY) };
+};
+
+describe('addRepository', () => {
+  it('sends the name once and returns the entry', async () => {
+    const { requestList, promise } = await addAt(OK, JSON.stringify(ENTRY));
+
+    expect(await promise).toEqual(ENTRY);
+    expect(requestList).toEqual([
+      {
+        method: 'POST',
+        url: '/api/repositories',
+        contentType: 'application/json',
+        mark: '1',
+        body: { repository: 'owner/demo' },
+      },
+    ]);
+  });
+
+  it.each<{ statusCode: number; refusal: RepositoryRefusalDto }>([
+    { statusCode: 409, refusal: prepareRepositoryRefusal({ code: 'RECORDED_DATA' }) },
+    {
+      statusCode: 409,
+      refusal: prepareRepositoryRefusal({ code: 'ALREADY_LISTED', repository: REPOSITORY }),
+    },
+    {
+      statusCode: 502,
+      refusal: prepareRepositoryRefusal({ gitHubFailureCode: 'CONFIG_NOT_READABLE' }),
+    },
+  ])('returns the refusal $refusal.code', async ({ statusCode, refusal }) => {
+    const { promise } = await addAt(statusCode, JSON.stringify(refusal));
+
+    expect(await promise).toEqual(refusal);
+  });
+
+  it.each([
+    { statusCode: 400, answer: '{"statusCode":400}' },
+    { statusCode: 403, answer: '{"statusCode":403}' },
+    { statusCode: 500, answer: '{"statusCode":500}' },
+    { statusCode: 502, answer: '<html>' },
+    {
+      statusCode: 409,
+      answer: '{"code":"SOMETHING_ELSE","repository":null,"gitHubFailureCode":null}',
+    },
+    {
+      statusCode: 502,
+      answer: '{"code":"GITHUB_FAILED","repository":null,"gitHubFailureCode":"SOMETHING_ELSE"}',
+    },
+    {
+      statusCode: 409,
+      answer: '{"code":"ALREADY_LISTED","repository":{"owner":"owner"},"gitHubFailureCode":null}',
+    },
+    { statusCode: 200, answer: '{}' },
+    { statusCode: 200, answer: '{"owner":"owner","name":"demo"}' },
+    { statusCode: 200, answer: '{"owner":"owner","readAt":null,"failure":null}' },
+  ])('rejects for $statusCode with $answer', async ({ statusCode, answer }) => {
+    const { promise } = await addAt(statusCode, answer);
+
+    await expect(promise).rejects.toBeDefined();
+  });
+});
+
+describe('removeRepository', () => {
+  // Without a body the client drops the media type, and the API then refuses the request.
+  it('sends one request with an empty object, and 204 is a success', async () => {
+    const { requestList, promise } = await removeAt(NO_CONTENT, '');
+
+    expect(await promise).toBeUndefined();
+    expect(requestList).toEqual([
+      {
+        method: 'DELETE',
+        url: '/api/repositories/owner/demo',
+        contentType: 'application/json',
+        mark: '1',
+        body: {},
+      },
+    ]);
+  });
+
+  it('returns a refusal', async () => {
+    const CONFLICT = 409;
+    const refusal = prepareRepositoryRefusal({ code: 'RECORDED_DATA' });
+    const { promise } = await removeAt(CONFLICT, JSON.stringify(refusal));
+
+    expect(await promise).toEqual(refusal);
+  });
+
+  it.each([
+    { statusCode: 403, answer: '{"statusCode":403}' },
+    { statusCode: 500, answer: '{"statusCode":500}' },
+    { statusCode: 409, answer: '{"code":"SOMETHING_ELSE"}' },
+    { statusCode: 200, answer: '{}' },
+  ])('rejects for $statusCode with $answer', async ({ statusCode, answer }) => {
+    const { promise } = await removeAt(statusCode, answer);
+
+    await expect(promise).rejects.toBeDefined();
+  });
+
+  it('rejects when nothing answers within the time limit of a mark', async () => {
+    const baseUrl = await startServer(() => undefined);
+
+    await expect(
+      createBackendApi({ baseUrl, timeLimitMs: SHORT_LIMIT_MS }).removeRepository(REPOSITORY),
+    ).rejects.toMatchObject({ name: 'TimeoutError' });
+  });
+});
+
+const decideFourTimes = async (backendApi: BackendApi): Promise<void> => {
   await backendApi.approveItem(REQUEST);
   await backendApi.commentOnItem(COMMENT);
   await backendApi.createIssue(ISSUE);
+  await backendApi.addRepository(REPOSITORY);
+};
+
+/** The answer of the test is none for them. */
+const changeTwice = async (backendApi: BackendApi): Promise<void> => {
+  await backendApi.markSeen({ ...REQUEST, itemKey: 'row' }).catch(() => undefined);
+  await backendApi.removeRepository(REPOSITORY).catch(() => undefined);
 };
 
 describe('the time limit of a decision', () => {
@@ -551,6 +687,9 @@ describe('the time limit of a decision', () => {
     await expect(backendApi.approveItem(REQUEST)).rejects.toMatchObject({ name: 'TimeoutError' });
     await expect(backendApi.commentOnItem(COMMENT)).rejects.toMatchObject({ name: 'TimeoutError' });
     await expect(backendApi.createIssue(ISSUE)).rejects.toMatchObject({ name: 'TimeoutError' });
+    await expect(backendApi.addRepository(REPOSITORY)).rejects.toMatchObject({
+      name: 'TimeoutError',
+    });
   });
 
   it('waits 60 seconds, and every other request 10', async () => {
@@ -558,20 +697,27 @@ describe('the time limit of a decision', () => {
     const baseUrl = await startServer((_request, response) => {
       response.writeHead(OK, { 'Content-Type': 'application/json' });
       response.end(
-        JSON.stringify({ headSha: HEAD_SHA, isResumed: false, issueNumber: ISSUE_NUMBER }),
+        JSON.stringify({
+          ...ENTRY,
+          headSha: HEAD_SHA,
+          isResumed: false,
+          issueNumber: ISSUE_NUMBER,
+        }),
       );
     });
     const backendApi = createBackendApi({ baseUrl });
-    await decideThreeTimes(backendApi);
+    await decideFourTimes(backendApi);
     await backendApi.fetchItem(REQUEST);
     await backendApi.fetchQueue({ timeZone: TIME_ZONE });
     await backendApi.fetchRepositoryList();
-    await backendApi.markSeen({ ...REQUEST, itemKey: 'row' }).catch(() => undefined);
+    await changeTwice(backendApi);
 
     expect(setLimit.mock.calls).toEqual([
       [DECISION_LIMIT_MS],
       [DECISION_LIMIT_MS],
       [DECISION_LIMIT_MS],
+      [DECISION_LIMIT_MS],
+      [DEFAULT_LIMIT_MS],
       [DEFAULT_LIMIT_MS],
       [DEFAULT_LIMIT_MS],
       [DEFAULT_LIMIT_MS],

@@ -28,6 +28,8 @@ const LAST = -1;
 const ONE_LINK = 1;
 const TWO_REQUESTS = 2;
 const TRY_AGAIN = 'Try again';
+const ADD_REPOSITORY = 'Add a repository';
+const NO_REPOSITORY = prepareAnswer({ repositoryList: [], dayList: [] });
 
 const openQueue = async (
   answer: QueueResponseDto = prepareAnswer(),
@@ -269,11 +271,57 @@ describe('the states', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
-  it('claim no check and no age without a repository', async () => {
-    await openQueue(prepareAnswer({ repositoryList: [], dayList: [] }));
+  it.each<{ locale: LocaleCode; heading: string; text: string; link: string }>([
+    {
+      locale: 'en',
+      heading: 'No repository yet',
+      text: 'Docket reads repositories that have an afk.config.json.',
+      link: 'Add a repository',
+    },
+    {
+      locale: 'uk',
+      heading: 'Ще немає репозиторію',
+      text: 'Docket читає репозиторії, у яких є afk.config.json.',
+      link: 'Додати репозиторій',
+    },
+  ])(
+    'claim nothing without a repository and lead to the settings in $locale',
+    async ({ locale, heading, text, link }) => {
+      await openQueue(NO_REPOSITORY, locale);
+      const main = within(screen.getByRole('main'));
 
-    expect(screen.getByText('Nothing was merged in the last seven days')).toBeVisible();
-    expect(document.body.textContent).not.toMatch(/Checked|Updated/u);
+      expect(main.getAllByRole('heading').map(({ textContent }) => textContent)).toEqual([heading]);
+      expect(main.getByRole('heading', { level: 1 })).toBeVisible();
+      expect(main.getByRole('link', { name: link })).toHaveAttribute('href', '/settings');
+      expect(screen.getByRole('main').textContent).toBe(`${heading}${text}${link}`);
+      expect(screen.queryByText(/Updated|Оновлено/u)).not.toBeInTheDocument();
+    },
+  );
+
+  it('keep the way to the settings below the message when a refresh fails', async () => {
+    const fetchQueue = await openQueue(NO_REPOSITORY);
+    fetchQueue.mockRejectedValue(new Error('no answer'));
+    await advanceTime({ minutes: 1 });
+    const link = screen.getByRole('link', { name: ADD_REPOSITORY });
+
+    expect(screen.getByRole('status')).toHaveTextContent(`${NO_ANSWER}${TRY_AGAIN}`);
+    expect(screen.getByRole('status').compareDocumentPosition(link)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(
+      screen.getByText('Docket reads repositories that have an afk.config.json.'),
+    ).toBeVisible();
+  });
+
+  it('have the queue as soon as there is a repository', async () => {
+    const fetchQueue = await openQueue(NO_REPOSITORY);
+    fetchQueue.mockResolvedValue(
+      prepareAnswer({ repositoryList: [prepareRepository({ name: 'demo' })], dayList: [] }),
+    );
+    await advanceTime({ minutes: 1 });
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Nothing waits for you');
+    expect(screen.queryByRole('link', { name: ADD_REPOSITORY })).not.toBeInTheDocument();
   });
 
   it('offer another try when the first answer fails', async () => {

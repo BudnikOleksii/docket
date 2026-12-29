@@ -2,6 +2,7 @@
   "documentTitle": "Docket: settings",
   "title": "Settings",
   "recorded": "This is demo data: Docket reads recorded files, not GitHub.",
+  "liveModeOnly": "Repositories can be added and removed only in the live mode.",
   "loading": "Loading the repositories",
   "repositories": {
     "title": "Repositories",

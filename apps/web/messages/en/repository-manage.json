@@ -1,0 +1,30 @@
+{
+  "field": {
+    "label": "Add a repository",
+    "note": "As owner/name or as its address on GitHub. It needs an afk.config.json.",
+    "add": "Add",
+    "adding": "Adding…",
+    "reading": "Docket reads <repository></repository> now. This can take a minute."
+  },
+  "reason": {
+    "notARepository": "This is neither owner/name nor the address of a repository on GitHub.",
+    "alreadyListed": "<repository></repository> is in the list already.",
+    "recordedData": "Repositories can be added and removed only in the live mode.",
+    "gitHubNotAnswering": "GitHub does not answer.",
+    "tokenRefused": "GitHub refuses the token.",
+    "limitReached": "The limit of requests to GitHub is reached.",
+    "accessDenied": "The token has no access to <repository></repository>, or there is no such repository.",
+    "configNotReadable": "The afk.config.json of <repository></repository> is missing or not valid.",
+    "answerNotReadable": "An answer of GitHub cannot be read.",
+    "notKnown": "The API does not answer. It is not known whether <repository></repository> is added. If it is, it appears in the list."
+  },
+  "removal": {
+    "remove": "Remove",
+    "removing": "Removing…",
+    "title": "Remove a repository",
+    "explanation": "<repository></repository> leaves the list, and its items leave the queue. Nothing changes on GitHub.",
+    "cancel": "Cancel",
+    "recordedData": "Repositories can be added and removed only in the live mode.",
+    "notKnown": "The API does not answer. It is not known whether <repository></repository> is removed."
+  }
+}

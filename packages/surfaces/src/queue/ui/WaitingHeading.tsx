@@ -23,6 +23,10 @@ export const WaitingHeading: FC<WaitingHeadingProps> = ({ queue, headingRef }) =
       return translate('title');
     }
 
+    if (queue.repositoryList.length === EMPTY_LENGTH) {
+      return translate('noRepository.title');
+    }
+
     if (queue.waitingList.length > EMPTY_LENGTH) {
       return translate('waiting.title', { count: queue.waitingList.length });
     }

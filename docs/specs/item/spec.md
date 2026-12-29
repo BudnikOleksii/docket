@@ -979,7 +979,7 @@ When the repository cannot be read now, the page SHALL keep the last known pull 
 
 ### Requirement: Way to the page and back
 
-The page SHALL have a link back to the queue. With this link and with the back button of the browser the queue SHALL be at the place where the user left it, and a quiet line that was open SHALL still be open. Opened by its address, the page SHALL lead back to the queue as well. A page opened from the queue SHALL start at its top.
+The page SHALL have a link back to the queue. With this link and with the back button of the browser the queue SHALL be at the place where the user left it, and a quiet line that was open SHALL still be open. Only after a repository was added or removed the queue SHALL load again instead. Opened by its address, the page SHALL lead back to the queue as well. A page opened from the queue SHALL start at its top.
 
 #### Scenario: From the queue and back
 

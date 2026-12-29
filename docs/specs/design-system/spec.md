@@ -915,7 +915,7 @@ A checkbox SHALL take its name from a text of the page that the caller points to
 
 The top bar of every page SHALL have a navigation with the links "Queue" and "Settings" ("Черга" and "Налаштування"), in this order, after the name "Docket" and before the age of the data. They SHALL be there also while a page loads, when the API does not answer and when an item is not known. The link of the open screen SHALL be marked for the eye by more than its colour and for assistive technology with `aria-current`: `page` on the queue and on the settings. The page of a pull request or of an issue belongs to the queue, so "Queue" SHALL be marked there, with the value `true`. The other link SHALL have no mark.
 
-The way over the links SHALL keep the queue as the user left it, as the link back on the page of an item does. The settings SHALL start at their top.
+The way over the links SHALL keep the queue as the user left it, as the link back on the page of an item does. Only after a repository was added or removed the queue SHALL load again instead. The settings SHALL start at their top.
 
 On a window 412 px wide each link SHALL stay on one line and be at least 44 px high, the bar SHALL be as high as on a wide window, and nothing SHALL be cut off.
 

@@ -11,6 +11,7 @@ export const SETTINGS_LANGUAGE_LIST = [
     documentTitle: 'Docket: settings',
     queueLink: 'Queue',
     demoNote: 'This is demo data: Docket reads recorded files, not GitHub.',
+    liveModeNote: 'Repositories can be added and removed only in the live mode.',
     readAt: 'Read 2 minutes ago',
   },
   {
@@ -20,6 +21,7 @@ export const SETTINGS_LANGUAGE_LIST = [
     documentTitle: 'Docket: налаштування',
     queueLink: 'Черга',
     demoNote: 'Це демодані: Docket читає записані файли, а не GitHub.',
+    liveModeNote: 'Додавати й прибирати репозиторії можна лише в живому режимі.',
     readAt: 'Прочитано 2 хвилини тому',
   },
 ] as const;

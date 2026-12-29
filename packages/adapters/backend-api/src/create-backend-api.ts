@@ -1,12 +1,14 @@
 import type {
   ApprovalRefusalDto,
   ApprovalResponseDto,
+  CheckedRepositoryDto,
   CommentRefusalDto,
   CommentResponseDto,
   DecisionApproveData,
   IssueRefusalDto,
   IssueResponseDto,
   ItemNotKnownDto,
+  RepositoryRefusalDto,
   SeenRefusalDto,
 } from '@docket/core/src/api-contract/types.gen';
 import type {
@@ -82,6 +84,20 @@ const LABEL_STATES: Record<ApprovalRefusalDto['labelState'], true> = {
   NOT_KNOWN: true,
 };
 
+const REPOSITORY_REFUSAL_CODES: Record<RepositoryRefusalDto['code'], true> = {
+  RECORDED_DATA: true,
+  ALREADY_LISTED: true,
+  GITHUB_FAILED: true,
+};
+const GITHUB_FAILURE_CODES: Record<NonNullable<RepositoryRefusalDto['gitHubFailureCode']>, true> = {
+  GITHUB_NOT_ANSWERING: true,
+  TOKEN_REFUSED: true,
+  LIMIT_REACHED: true,
+  ACCESS_DENIED: true,
+  CONFIG_NOT_READABLE: true,
+  ANSWER_NOT_READABLE: true,
+};
+
 const prepareLimitedSignal = (timeLimitMs: number, callerSignal?: AbortSignal): AbortSignal => {
   const timeLimitSignal = AbortSignal.timeout(timeLimitMs);
 
@@ -145,6 +161,31 @@ const checkIsCreated = (answer: unknown): answer is IssueResponseDto =>
   answer !== null &&
   'issueNumber' in answer &&
   typeof answer.issueNumber === 'number';
+
+const checkHasRepositoryName = (value: unknown): value is { owner: string; name: string } =>
+  typeof value === 'object' &&
+  value !== null &&
+  'owner' in value &&
+  typeof value.owner === 'string' &&
+  'name' in value &&
+  typeof value.name === 'string';
+
+const checkIsRepositoryRefusal = (error: unknown): error is RepositoryRefusalDto =>
+  typeof error === 'object' &&
+  error !== null &&
+  'code' in error &&
+  checkHasKey(REPOSITORY_REFUSAL_CODES, error.code) &&
+  'repository' in error &&
+  (error.repository === null || checkHasRepositoryName(error.repository)) &&
+  'gitHubFailureCode' in error &&
+  (error.gitHubFailureCode === null || checkHasKey(GITHUB_FAILURE_CODES, error.gitHubFailureCode));
+
+const checkIsEntry = (answer: unknown): answer is CheckedRepositoryDto =>
+  checkHasRepositoryName(answer) &&
+  'readAt' in answer &&
+  (answer.readAt === null || typeof answer.readAt === 'string') &&
+  'failure' in answer &&
+  typeof answer.failure === 'object';
 
 export const createBackendApi = ({
   baseUrl = '',
@@ -219,6 +260,54 @@ export const createBackendApi = ({
       });
 
       return data;
+    },
+    addRepository: async ({ owner, name }) => {
+      try {
+        const { data } = await RepositoryApiService.repositoryAdd({
+          client,
+          body: { repository: `${owner}/${name}` },
+          headers: WRITING_HEADERS,
+          signal: prepareLimitedSignal(decisionTimeLimitMs),
+          throwOnError: true,
+        });
+
+        if (!checkIsEntry(data)) {
+          throw new TypeError('The entry of the added repository cannot be read');
+        }
+
+        return data;
+      } catch (error) {
+        if (checkIsRepositoryRefusal(error)) {
+          return error;
+        }
+
+        throw error;
+      }
+    },
+    removeRepository: async ({ owner, name }) => {
+      try {
+        const { response } = await RepositoryApiService.repositoryRemove({
+          client,
+          path: { owner, name },
+          // Without a body the client drops the media type, and the API then refuses the request.
+          body: {},
+          headers: WRITING_HEADERS,
+          signal: prepareLimitedSignal(timeLimitMs),
+          throwOnError: true,
+        });
+
+        if (response.status !== NO_CONTENT) {
+          throw new TypeError('The answer to the removal cannot be read');
+        }
+
+        return undefined;
+      } catch (error) {
+        if (checkIsRepositoryRefusal(error)) {
+          return error;
+        }
+
+        throw error;
+      }
     },
     approveItem: async ({ headSha, ...path }) => {
       try {

@@ -18,6 +18,7 @@
 
 - `Alert`: the tone decides the role, `status` for a success and a warning and `alert` for an error. Its button takes the text colour of the tone. With a `ref` it can take the focus.
 - `Button` with `aria-disabled` does nothing, looks disabled and keeps the focus. Use it for a button that is disabled by its own press; `disabled` would take the focus away.
+- `getButtonClassName` gives a link of the app the look of a button. `Button` with `href` is a plain link and loads the app again.
 - `Checkbox` stands before a text of the caller and takes its name from it (`labelledBy`). Its area is larger than its box and does not move the text.
 - `DecisionPanel` stands around the content of a page: a column beside it from 1024 px on, below that a bar at the bottom. The bar goes over the padding of the page, `--space-16` at the sides and `--space-64` below, and is at most half as high as the window; the scroll margin of the content relies on that. `otherAction` comes after the action and its explanation; two buttons share a line of the bar when both fit.
 - `Dialog` is open for as long as it is rendered. It is the native modal dialog, so the browser keeps the page behind it out of reach, closes it with Escape and gives the focus back. jsdom has none: `vitest.setup.ts` has a small stand-in, and the behaviour is checked in Storybook and e2e.
@@ -26,7 +27,7 @@
 - **What is hidden stands once, in `src/hidden-characters/hidden-characters.ts`, with two readers.** `MarkedText` takes the one for a text: a line break and a part of a whole emoji (the list `RGI_Emoji` of Unicode) are not hidden. `DiffFile` passes `isEveryCharacterMarked` and marks them too. Where only plain text is possible, as in a label, `formatHiddenCharacters` puts the code there.
 - In a path, a line and the context of a hunk `DiffFile` shows a hidden character as a mark with its code (`MarkedText`); the character itself never reaches the page. The mark is not isolated and no `inline-block`, or words of a right-to-left language would change their order around it. `renderHunkTitle` gets the context as a node with its marks. `getHiddenCharacterNote` gives the words for the head; what surrounds the file counts with `getHiddenCharacterCount`.
 - `ItemList` shows either the proofs of an item or the badge of a claim, never both; its type says so. The heading and the fold belong to the caller.
-- `TextInput` is one line with a label and a note, by the rules of `Textarea`. It sends nothing: Enter belongs to the caller.
+- `TextInput` is one line with a label and a note, by the rules of `Textarea`. Its note can be an element, for example an alert. It sends nothing: Enter belongs to the caller.
 - `Textarea` has its label and its note. `readOnly` keeps the focus, `disabled` would take it away.
 - `TopBar`: a page wider than the queue passes `isWide`. The caller gives each link its word, the component that renders it and its `aria-current`; the bar knows no router.
 - `MarkdownLine` shows one line of Markdown from GitHub. It makes React elements from the tokens of `marked`, never HTML, and links only an `http` or `https` address. The element around it and its `lang` belong to the caller. Inside a link the caller passes `isWithoutLinks`: the line then has the same words and no link.

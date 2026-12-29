@@ -4,7 +4,30 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Button } from './Button';
+import { Button, getButtonClassName } from './Button';
+
+describe('getButtonClassName', () => {
+  it.each(['primary', 'outline'] as const)(
+    'gives a link of the caller the look of a button that is %s',
+    (variant) => {
+      render(
+        <>
+          <Button href="/settings" variant={variant}>
+            Settings
+          </Button>
+          <a className={getButtonClassName(variant)} href="/">
+            Queue
+          </a>
+        </>,
+      );
+
+      expect(screen.getByRole('link', { name: 'Queue' }).className).toBe(
+        screen.getByRole('link', { name: 'Settings' }).className,
+      );
+      expect(getButtonClassName(variant)).not.toBe('');
+    },
+  );
+});
 
 describe('Button', () => {
   it('is a link when it has an address', () => {

@@ -34,6 +34,13 @@ export const prepareItemFilters = (address: ItemAddress) => ({
     getComparableKey(queryKey) === getComparableKey(prepareItemKey(address)),
 });
 
+/** Finds the stored answers of every item of a repository, whatever the case of their address is. */
+export const prepareRepositoryItemFilters = ({ owner, repo }: Omit<ItemAddress, 'number'>) => ({
+  queryKey: [ITEM_KEY],
+  predicate: ({ queryKey }: { queryKey: QueryKey }): boolean =>
+    getComparableKey(queryKey).startsWith(getComparableKey([ITEM_KEY, owner, repo, ''])),
+});
+
 export const prepareItemQuery = ({ backendApi, owner, repo, number }: PrepareItemQueryOptions) =>
   queryOptions({
     queryKey: prepareItemKey({ owner, repo, number }),
