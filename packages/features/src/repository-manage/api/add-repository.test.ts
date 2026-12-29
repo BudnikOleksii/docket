@@ -158,6 +158,18 @@ describe('addRepository', () => {
     expect(tab.getNameList()).toEqual(TWO_NAMES);
   });
 
+  it('is not undone by such an answer without a page', async () => {
+    const tab = await prepare();
+    const { hold, release } = prepareHeldAnswer(tab.server.getAnswer());
+    tab.server.fetchRepositoryList.mockImplementationOnce(hold);
+    void tab.queryClient
+      .query({ ...prepareRepositoryListQuery(tab.server), staleTime: 0 })
+      .catch(() => undefined);
+    await addDuring(tab, release);
+
+    expect(tab.getNameList()).toEqual(TWO_NAMES);
+  });
+
   it('leaves no answer to an older request for the queue', async () => {
     const tab = await prepare();
     const { hold, release } = prepareHeldAnswer('an old queue');
