@@ -412,9 +412,21 @@
       "mode": "same",
       "hash": "c1ad47b047408a21409226724d725de620ac7d71d1eae44536fec8c860c6a38b"
     },
+    "packages/lint-config/fixtures/adapter-boundaries/web-storage/bad/other-adapter-storage/packages/adapters/error-reporter/src/read-last-error.ts": {
+      "mode": "same",
+      "hash": "f81807ac1e6456bcc8dc9c5cbeae34c80f7b1700c4d1c57bfa0e398b56c99055"
+    },
     "packages/lint-config/fixtures/adapter-boundaries/web-storage/bad/window-session-storage/packages/widgets/src/app-frame/ui/save-draft.ts": {
       "mode": "same",
       "hash": "3fa4731972955cce2ca59246f538945d87cb8376bd1158a16c8074533b6763a7"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/web-storage/good/adapter-key-value-store/packages/adapters/key-value-store/src/create-key-value-store.ts": {
+      "mode": "same",
+      "hash": "a5a1c51fd671c7e154122727da9aa77150a645d379ca485bee27c36e50e90f96"
+    },
+    "packages/lint-config/fixtures/adapter-boundaries/web-storage/good/adapter-key-value-store/packages/adapters/key-value-store/src/stores.ts": {
+      "mode": "same",
+      "hash": "935e41ef70f3a49542eadf10b5d377b014e6416666136d64f8f5371b3fc9fe90"
     },
     "packages/lint-config/fixtures/adapter-boundaries/web-storage/good/no-storage-use/packages/features/src/theme/ui/read-theme.ts": {
       "mode": "same",
@@ -2069,11 +2081,11 @@
     },
     "packages/lint-config/rules/adapter-boundaries/web-storage.mjs": {
       "mode": "same",
-      "hash": "5aa962aae4165c4ffd08a937b56afb34c6684ba9b483935be89229a29a61cd7c"
+      "hash": "0e07613ad78f5bf5f3d8237a1e439431ecb08648e7f6e40cacc7e4dd4143bac1"
     },
     "packages/lint-config/rules/adapter-boundaries/web-storage.test.mjs": {
       "mode": "same",
-      "hash": "7911638766dfd860e195067652b20f893632635519e8bb18a3a9b9fc663e222a"
+      "hash": "da17325944e00329d8027b7b6110a836048a1723dff6b40f63f9335f601c57d8"
     },
     "packages/lint-config/rules/api-boundaries/api-import.mjs": {
       "mode": "same",
