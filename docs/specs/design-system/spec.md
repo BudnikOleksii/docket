@@ -1029,7 +1029,7 @@ Without a choice the theme SHALL be "System" and the language the first one of t
 
 #### Scenario: Unknown stored value
 
-- GIVEN a browser in English with a system in the light theme, and a stored record that is not readable, or one with a theme and a language that Docket does not have
+- GIVEN a browser in English with a system in the light theme, and a stored theme and language that Docket does not have
 - WHEN the user opens `/settings`
 - THEN the page is light and in English, "System" and "English" are chosen, and a new choice works and stays after a reload
 
@@ -1045,19 +1045,20 @@ A page SHALL be drawn in the chosen theme from the start. The theme SHALL be on 
 
 #### Scenario: Nothing to fix
 
-- GIVEN the chosen theme "System", no choice, or a stored record that is not readable
+- GIVEN the chosen theme "System", no choice, or a stored theme that Docket does not have
 - WHEN the user opens `/` and no script file of the app has arrived yet
 - THEN `html` has no `data-theme`, and no error is thrown
 
 ### Requirement: Choice without storage
 
-When the browser does not allow Docket to store anything, or a write fails, a choice SHALL work on every screen until the tab is closed, also after a reload. The page SHALL throw no error, and everything else SHALL work as with storage. A choice that could not be stored SHALL win in its tab over an older one that is stored.
+When the browser does not allow Docket to store anything, or a write fails, a choice SHALL work on every screen until the page is reloaded. After the reload what is stored SHALL count again, and without a stored choice the system and the browser SHALL decide. The page SHALL throw no error, and everything else SHALL work as with storage.
 
 #### Scenario: Storage is blocked
 
 - GIVEN a browser in English with a system in the light theme that throws an error whenever `localStorage` or `sessionStorage` is touched
-- WHEN the user chooses "Dark" and "Українська", opens the queue and the page of #229, and reloads
-- THEN each is dark and in Ukrainian, also after the reload
+- WHEN the user chooses "Dark" and "Українська" and opens the queue and the page of #229
+- THEN each is dark and in Ukrainian
+- AND after a reload the page is light and in English
 - AND no error reaches the page
 
 #### Scenario: Nothing chosen without storage
@@ -1069,8 +1070,9 @@ When the browser does not allow Docket to store anything, or a write fails, a ch
 #### Scenario: Only the write fails
 
 - GIVEN the stored theme "Light", and storage that can be read and refuses every write
-- WHEN the user chooses "Dark" and reloads
-- THEN the page is dark
+- WHEN the user chooses "Dark" and opens the queue
+- THEN the queue is dark
+- AND after a reload the page is light
 
 ### Requirement: Group of choices
 

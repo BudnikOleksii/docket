@@ -25,7 +25,6 @@ pnpm --filter @docket/lint-config test
 - `next-boundaries/*` is gone. `router-boundaries/allowed-places` keeps `@tanstack/react-router` in `apps/web` and `lib/src/navigation`.
 - `segment-imports` lists `use-intl` and `@tanstack/react-query` instead of the Next.js modules.
 - `no-state-no-transport` lets a surface import from an `api` segment: query options are read there, because TanStack Query is the home of server data.
-- `adapter-boundaries/web-storage` allows `localStorage` in `packages/adapters/preferences`; `sessionStorage` stays forbidden everywhere.
 - An app may import `@docket/ui`, but only `src/styles` (`shared-subpaths`).
 - Comments and messages name decisions (`T-…`) and sections (`§…`) of supertool's documents. The rules of Docket are in `docs/architecture.md`.
 - `@docket/money-tracker` exists only in fixtures.

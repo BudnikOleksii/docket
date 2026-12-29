@@ -6,9 +6,9 @@ declare module 'jsdom' {
 
   export interface JsdomOptions {
     url: string;
-    runScripts: 'dangerously';
-    virtualConsole: VirtualConsole;
-    beforeParse: (window: Window) => void;
+    runScripts?: 'dangerously';
+    virtualConsole?: VirtualConsole;
+    beforeParse?: (window: Window) => void;
   }
 
   export class JSDOM {

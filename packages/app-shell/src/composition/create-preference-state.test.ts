@@ -1,20 +1,33 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Preferences, StoredPreferences } from '@docket/core/src/ports/preferences';
+import type { KeyValueStore } from '@docket/core/src/ports/key-value-store';
 
 import { createPreferenceState } from './create-preference-state';
 
 const ENGLISH_BROWSER = ['en-US'];
 const UKRAINIAN_BROWSER = ['uk-UA', 'en'];
 
+interface StoredPreferences {
+  theme?: string;
+  locale?: string;
+}
+
 const prepareState = (stored: StoredPreferences = {}, languageTagList = ENGLISH_BROWSER) => {
-  const save = vi.fn<Preferences['save']>();
+  const textByKey = new Map<string, string | undefined>([
+    ['docket.theme', stored.theme],
+    ['docket.locale', stored.locale],
+  ]);
+  const set = vi.fn<KeyValueStore['set']>();
   const state = createPreferenceState({
-    preferences: { read: () => stored, save },
+    keyValueStore: {
+      get: (key) => textByKey.get(key) ?? null,
+      set,
+      remove: () => undefined,
+    },
     languageTagList,
   });
 
-  return { state, save };
+  return { state, set };
 };
 
 const getDocumentState = () => {
@@ -68,45 +81,45 @@ describe('the start', () => {
   ])(
     'takes $current from $stored and $languageTagList, and saves nothing',
     ({ stored, languageTagList, current, shownTheme }) => {
-      const { state, save } = prepareState(stored, languageTagList);
+      const { state, set } = prepareState(stored, languageTagList);
 
       expect(state.getCurrent()).toEqual(current);
       expect(getDocumentState()).toEqual({ theme: shownTheme, lang: current.locale });
-      expect(save).not.toHaveBeenCalled();
+      expect(set).not.toHaveBeenCalled();
     },
   );
 });
 
 describe('a change', () => {
   it('of the theme is saved, shown and told, and leaves the language', () => {
-    const { state, save } = prepareState({ locale: 'uk' });
+    const { state, set } = prepareState({ locale: 'uk' });
     const handleChange = vi.fn<() => void>();
     state.subscribe(handleChange);
     state.changeTheme('dark');
 
     expect(state.getCurrent()).toEqual({ theme: 'dark', locale: 'uk' });
     expect(getDocumentState()).toEqual({ theme: 'dark', lang: 'uk' });
-    expect(save).toHaveBeenCalledExactlyOnceWith({ theme: 'dark' });
+    expect(set).toHaveBeenCalledExactlyOnceWith({ key: 'docket.theme', value: 'dark' });
     expect(handleChange).toHaveBeenCalledOnce();
   });
 
   it('back to the system is saved too and frees the page', () => {
-    const { state, save } = prepareState({ theme: 'dark' });
+    const { state, set } = prepareState({ theme: 'dark' });
     state.changeTheme('system');
 
     expect(document.documentElement).not.toHaveAttribute('data-theme');
-    expect(save).toHaveBeenCalledExactlyOnceWith({ theme: 'system' });
+    expect(set).toHaveBeenCalledExactlyOnceWith({ key: 'docket.theme', value: 'system' });
   });
 
   it('of the language is saved, shown and told, and leaves the theme', () => {
-    const { state, save } = prepareState({ theme: 'light' });
+    const { state, set } = prepareState({ theme: 'light' });
     const handleChange = vi.fn<() => void>();
     state.subscribe(handleChange);
     state.changeLocale('uk');
 
     expect(state.getCurrent()).toEqual({ theme: 'light', locale: 'uk' });
     expect(getDocumentState()).toEqual({ theme: 'light', lang: 'uk' });
-    expect(save).toHaveBeenCalledExactlyOnceWith({ locale: 'uk' });
+    expect(set).toHaveBeenCalledExactlyOnceWith({ key: 'docket.locale', value: 'uk' });
     expect(handleChange).toHaveBeenCalledOnce();
   });
 

@@ -27,10 +27,10 @@ The layers, segments and import rules of supertool stay. A package is created by
 | `apps/api` | modules `queue`, `item`, `decision`, `seen`, `repository`; the GitHub gateway in `src/modules/github`; DTOs of two modules in `src/shared/dtos` |
 | `apps/storybook`, `apps/e2e` | as in supertool |
 | `packages/shared/core` | `AppError`, port interfaces, API contract types |
-| `packages/shared/config` | routes, locales, limits, reason codes, how often a screen refreshes |
+| `packages/shared/config` | routes, locales, themes, limits, reason codes, how often a screen refreshes |
 | `packages/shared/ui`, `packages/shared/lib` | design system; strict context |
 | `packages/adapters/backend-api` | the generated client behind the `BackendApi` port; gives up a request after 10 seconds, and an approval or a comment, which is many requests to GitHub, after 60 |
-| `packages/adapters/preferences` | theme and language in one record in `localStorage`, behind the port `Preferences`; what cannot be stored stays in `window.name`, which belongs to the tab and survives a reload. A small script in `apps/web/index.html` reads the same record before the first paint; a test of this package keeps both together |
+| `packages/adapters/key-value-store` | texts by key in `localStorage`, behind the port `KeyValueStore`; the only user of the browser storage ([D-07](decisions.md)). What the browser refuses to store stays in memory until the page is reloaded. One exception: a small script in `apps/web/index.html` reads the stored theme before the first paint; a test of `app-shell` runs it on what the adapter stored |
 | `packages/adapters/error-reporter` | the only user of `console` |
 | `packages/app-shell` | composition root, query client, `IntlProvider`, the state of the theme and the language; the ports and this state reach a surface as a prop, through the context of the router. A link to another screen is a prop too: the route passes a component of `apps/web/src/navigation` |
 | `packages/entities` | `item` (reasons, proofs), `repository` |
@@ -45,7 +45,7 @@ No `widgets`, no `env` adapter: the web app has one origin and no environment.
 |---|---|
 | Server components read through ports | TanStack Query is the only home of server data (`entities/*/api`, `surfaces`) |
 | Server actions return `ActionState` | a mutation in the `api` segment of the feature; errors stay `AppError` codes |
-| `next-intl` with locale routes | `use-intl`, language in `Preferences`, no locale in the address |
+| `next-intl` with locale routes | `use-intl`, the chosen language behind the port `KeyValueStore`, no locale in the address |
 | `next-boundaries/*` lint rules | a rule that keeps `@tanstack/react-router` in `apps/web` and one `lib` directory |
 
 ## Capabilities

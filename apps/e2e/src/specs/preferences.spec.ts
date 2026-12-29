@@ -10,7 +10,6 @@ const LIGHT_BACKGROUND = 'rgb(245, 246, 248)';
 const DARK_BACKGROUND = 'rgb(16, 19, 25)';
 const QUEUE_PATH = '/';
 const SCRIPT_PATTERN = '**/*.js';
-const RECORD_KEY = 'docket.preferences';
 const ENGLISH = 'English';
 const UKRAINIAN = 'Українська';
 const ENGLISH_QUEUE = '2 wait for you';
@@ -184,15 +183,19 @@ test('two tabs do not undo the choice of each other', async ({ context, page: fi
   );
 });
 
-['{', '{"theme":"purple","locale":"de"}'].forEach((record) => {
-  test(`the stored record ${record} counts as no choice`, async ({ page }) => {
+[
+  { theme: 'purple', locale: 'de' },
+  { theme: '', locale: '{' },
+].forEach(({ theme, locale }) => {
+  test(`the stored texts "${theme}" and "${locale}" count as no choice`, async ({ page }) => {
     const errorList = collectErrors(page);
     await page.goto(SETTINGS_PATH);
     await page.evaluate(
-      ({ key, value }) => {
-        localStorage.setItem(key, value);
+      (stored) => {
+        localStorage.setItem('docket.theme', stored.theme);
+        localStorage.setItem('docket.locale', stored.locale);
       },
-      { key: RECORD_KEY, value: record },
+      { theme, locale },
     );
     await page.reload();
     await expectChosen(page, 'System', ENGLISH);
@@ -306,7 +309,7 @@ test.describe('blocked storage', () => {
     });
   });
 
-  test('keeps both choices in the tab, also after a reload', async ({ page }) => {
+  test('keeps both choices on every screen until the reload', async ({ page }) => {
     const errorList = collectErrors(page);
     await page.goto(SETTINGS_PATH);
     await choose(page, 'Dark');
@@ -321,8 +324,8 @@ test.describe('blocked storage', () => {
 
     await page.reload();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expectBackground(page, DARK_BACKGROUND);
-    await expectLanguage(page, 'uk');
+    await expectSystemTheme(page);
+    await expectLanguage(page, 'en');
     expect(errorList).toEqual([]);
   });
 
@@ -336,7 +339,7 @@ test.describe('blocked storage', () => {
   });
 });
 
-test('a choice that cannot be written wins over the stored one', async ({ page }) => {
+const openLightWithoutWrites = async (page: Page): Promise<void> => {
   await page.goto(SETTINGS_PATH);
   await choose(page, 'Light');
   await page.addInitScript(() => {
@@ -346,9 +349,17 @@ test('a choice that cannot be written wins over the stored one', async ({ page }
   });
   await page.reload();
   await expectChosen(page, 'Light', ENGLISH);
-  await choose(page, 'Dark');
-  await page.reload();
+};
 
-  await expectChosen(page, 'Dark', ENGLISH);
+test('a choice that cannot be written works until the reload, then the stored one is back', async ({
+  page,
+}) => {
+  await openLightWithoutWrites(page);
+  await choose(page, 'Dark');
+  await goToQueue(page, 'Queue');
   await expectBackground(page, DARK_BACKGROUND);
+
+  await page.goto(SETTINGS_PATH);
+  await expectChosen(page, 'Light', ENGLISH);
+  await expectBackground(page, LIGHT_BACKGROUND);
 });

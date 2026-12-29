@@ -14,10 +14,10 @@ apps/
   e2e/          Playwright suite in a pinned browser container            → apps/e2e/AGENTS.md
 packages/
   shared/core/     @docket/core: API contract types, ports, pure primitives; also used by the API
-  shared/config/   @docket/config: locales and message namespaces; also used by the API
+  shared/config/   @docket/config: locales, themes and message namespaces; also used by the API
   shared/ui/       @docket/ui: tokens, fonts, global styles, components  → packages/shared/ui/AGENTS.md
   adapters/backend-api/  @docket/adapter-backend-api: the generated API client behind the port `BackendApi`
-  adapters/preferences/  @docket/adapter-preferences: theme and language in the browser behind the port `Preferences`
+  adapters/key-value-store/  @docket/adapter-key-value-store: the browser storage behind the port `KeyValueStore`
   entities/        @docket/entities: the slices `item`, `repository`     → packages/entities/AGENTS.md
   features/        @docket/features: the slices `item-approve`, `item-answer`, `item-mark-seen`, `issue-create`, `repository-manage` → packages/features/AGENTS.md
   surfaces/        @docket/surfaces: one slice per screen                → packages/surfaces/AGENTS.md

@@ -24,5 +24,5 @@ export const getSupportedLocale = (languageTagList: readonly string[]): LocaleCo
 };
 
 /** For a stored text: nothing when Docket does not have such a language. */
-export const parseLocale = (text: string | undefined): LocaleCode | undefined =>
+export const parseLocale = (text: string | null): LocaleCode | undefined =>
   LOCALE_CODE_LIST.find((localeCode) => localeCode === text);

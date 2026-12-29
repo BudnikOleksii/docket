@@ -19,7 +19,7 @@ describe('parseLocale', () => {
     expect(parseLocale(text)).toBe(text);
   });
 
-  it.each(['de', 'uk-UA', '', undefined])('does not know %s', (text) => {
+  it.each(['de', 'uk-UA', '', null])('does not know %s', (text) => {
     expect(parseLocale(text)).toBeUndefined();
   });
 });

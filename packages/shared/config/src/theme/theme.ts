@@ -14,5 +14,5 @@ export type Theme = ObjectValuesUnion<typeof THEME>;
 export const DEFAULT_THEME = THEME.System;
 
 /** For a stored text: nothing when Docket does not have such a theme. */
-export const parseTheme = (text: string | undefined): Theme | undefined =>
+export const parseTheme = (text: string | null): Theme | undefined =>
   THEME_LIST.find((theme) => theme === text);

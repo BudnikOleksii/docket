@@ -7,7 +7,7 @@ describe('parseTheme', () => {
     expect(parseTheme(text)).toBe(text);
   });
 
-  it.each(['purple', 'Dark', '', undefined])('does not know %s', (text) => {
+  it.each(['purple', 'Dark', '', null])('does not know %s', (text) => {
     expect(parseTheme(text)).toBeUndefined();
   });
 });

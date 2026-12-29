@@ -1,8 +1,8 @@
 {
-  "name": "@docket/adapter-preferences",
+  "name": "@docket/adapter-key-value-store",
   "version": "0.0.0",
   "private": true,
-  "description": "Docket adapter of the preferences: theme and language in the browser behind the port Preferences",
+  "description": "Docket adapter of the browser storage: texts by key behind the port KeyValueStore",
   "scripts": {
     "type-check": "tsc --noEmit -p tsconfig.json",
     "lint": "oxlint",
@@ -15,7 +15,6 @@
   },
   "devDependencies": {
     "@docket/typescript-config": "workspace:*",
-    "@types/node": "catalog:",
     "jsdom": "31.3.0",
     "oxlint": "catalog:",
     "typescript": "catalog:",

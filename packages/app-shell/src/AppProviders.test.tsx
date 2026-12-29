@@ -39,7 +39,7 @@ const Page: FC = () => {
 
 const prepareState = () =>
   createPreferenceState({
-    preferences: { read: () => ({}), save: () => undefined },
+    keyValueStore: { get: () => null, set: () => undefined, remove: () => undefined },
     languageTagList: ['en'],
   });
 
