@@ -4,6 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Docket</title>
+    <script>
+      // Before the first paint, so no module and no file of its own. The key is the one of
+      // create-preference-state.ts in packages/app-shell; a test there runs this page.
+      (() => {
+        try {
+          const theme = localStorage.getItem('docket.theme');
+
+          if (theme === 'light' || theme === 'dark') {
+            document.documentElement.dataset.theme = theme;
+          }
+        } catch {
+          // The browser blocks storage: the system decides.
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

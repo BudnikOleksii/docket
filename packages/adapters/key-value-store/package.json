@@ -1,0 +1,23 @@
+{
+  "name": "@docket/adapter-key-value-store",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Docket adapter of the browser storage: texts by key behind the port KeyValueStore",
+  "scripts": {
+    "type-check": "tsc --noEmit -p tsconfig.json",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@docket/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@docket/typescript-config": "workspace:*",
+    "jsdom": "31.3.0",
+    "oxlint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

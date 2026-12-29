@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getSupportedLocale } from './locales';
+import { getSupportedLocale, parseLocale } from './locales';
 
 describe('getSupportedLocale', () => {
   it.each([
@@ -11,5 +11,15 @@ describe('getSupportedLocale', () => {
     [[], 'en'],
   ])('takes from %j the locale %s', (languageTagList, expected) => {
     expect(getSupportedLocale(languageTagList)).toBe(expected);
+  });
+});
+
+describe('parseLocale', () => {
+  it.each(['en', 'uk'])('knows %s', (text) => {
+    expect(parseLocale(text)).toBe(text);
+  });
+
+  it.each(['de', 'uk-UA', '', null])('does not know %s', (text) => {
+    expect(parseLocale(text)).toBeUndefined();
   });
 });

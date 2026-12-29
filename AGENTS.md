@@ -2,7 +2,7 @@
 
 A local attention queue for repositories that a coding agent works in. pnpm + Turborepo monorepo: a React app built by Vite, a NestJS API, PostgreSQL. It runs on one machine for one user, without a sign-in. The GitHub repository is **public**: commit nothing internal, no token and no personal data.
 
-This file says what is where and which file to read for which task. Today it has three screens: the queue (what waits for the owner and what was merged), the page of an item, and the settings, which show the repositories that Docket reads and where the owner adds and removes them (only in live mode). An open pull request shows what the review says about the story and the lines on risky paths, a merged one the questions that nobody answered and the changed specs, an open issue which requirement is not met and what the agent asks. It reads GitHub, or recorded files, which is the default. An open pull request that needs it has a button that approves exactly the commit on the page. On an issue that waits, and on every open pull request, the owner can also write a comment; on an issue where the agent stopped, sending it also removes the label that stops the agent. From a question of a merged pull request, or from a row without questions, the owner can create an issue in a dialog. Docket writes nothing else to GitHub. On a merged pull request the owner ticks the questions, or marks a row without questions as seen; both are kept only in the database of Docket and can be taken back.
+This file says what is where and which file to read for which task. Today it has three screens: the queue (what waits for the owner and what was merged), the page of an item, and the settings, which show the repositories that Docket reads and where the owner adds and removes them (only in live mode) and chooses the theme and the language. An open pull request shows what the review says about the story and the lines on risky paths, a merged one the questions that nobody answered and the changed specs, an open issue which requirement is not met and what the agent asks. It reads GitHub, or recorded files, which is the default. An open pull request that needs it has a button that approves exactly the commit on the page. On an issue that waits, and on every open pull request, the owner can also write a comment; on an issue where the agent stopped, sending it also removes the label that stops the agent. From a question of a merged pull request, or from a row without questions, the owner can create an issue in a dialog. Docket writes nothing else to GitHub. On a merged pull request the owner ticks the questions, or marks a row without questions as seen; both are kept only in the database of Docket and can be taken back.
 
 ## Map
 
@@ -14,9 +14,10 @@ apps/
   e2e/          Playwright suite in a pinned browser container            → apps/e2e/AGENTS.md
 packages/
   shared/core/     @docket/core: API contract types, ports, pure primitives; also used by the API
-  shared/config/   @docket/config: locales and message namespaces; also used by the API
+  shared/config/   @docket/config: locales, themes and message namespaces; also used by the API
   shared/ui/       @docket/ui: tokens, fonts, global styles, components  → packages/shared/ui/AGENTS.md
   adapters/backend-api/  @docket/adapter-backend-api: the generated API client behind the port `BackendApi`
+  adapters/key-value-store/  @docket/adapter-key-value-store: the browser storage behind the port `KeyValueStore` → packages/adapters/key-value-store/AGENTS.md
   entities/        @docket/entities: the slices `item`, `repository`     → packages/entities/AGENTS.md
   features/        @docket/features: the slices `item-approve`, `item-answer`, `item-mark-seen`, `issue-create`, `repository-manage` → packages/features/AGENTS.md
   surfaces/        @docket/surfaces: one slice per screen                → packages/surfaces/AGENTS.md

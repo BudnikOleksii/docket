@@ -8,6 +8,7 @@ import type {
 } from '@docket/core/src/api-contract/types.gen';
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
 
+import { UNCHANGED_PREFERENCES } from '../../../test/preferences';
 import { prepareRepository } from '../../../test/prepare-queue';
 import { advanceTime, renderScreen, setVisibility } from '../../../test/render-screen';
 import { getBarLinkList, QueueLink, SettingsLink } from '../../../test/screen-links';
@@ -56,6 +57,7 @@ const openWith = async (fetchRepositoryList: FetchRepositoryList, locale: Locale
     locale,
     screenElement: (
       <SettingsScreen
+        {...UNCHANGED_PREFERENCES}
         QueueLink={QueueLink}
         SettingsLink={SettingsLink}
         backendApi={{ fetchRepositoryList, ...NEVER_CHANGE }}
