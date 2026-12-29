@@ -19,7 +19,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-28 | D13b (#84) | The spec review reached its limit: the second click of a double click on "Seen" can hit "Bring back" and take the mark away. The owner answered that the second click does nothing. | owner; an orchestrator session proposed the text and restarted the runner | product decision | 4, all waiting | Nothing |
 | 2026-12-28 | D13b (#84) | The spec review reached its limit again: the second click can also open or close the quiet line. The session set `.afk/STOP`. The owner narrowed the rule: the second click must not mark a row or bring one back, and anything else may react. | the same | product decision; the text of the row above was too wide | 4, all waiting | Nothing |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81), in D13 (#33), in D19 (#72), in D14 (#34), in D14b (#89) and in D15 (#35).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81), in D13 (#33), in D19 (#72), in D14 (#34), in D14b (#89), in D15 (#35) and in D15b (#90).
 
 ## Trial story
 
@@ -949,6 +949,46 @@ Candidates for a story:
 - `pnpm generate:client` needs `DATABASE_URL` in a worktree without an environment file. D14 found it too.
 
 The median cost of the team lead over the twenty-five stories D1 to D9c, D10 to D15 and D17 to D20 is 11.75 USD, with the review 13.38. The median of its ticks is 34.3 minutes.
+
+## Story D15b
+
+#90, the page `/settings` with the list of repositories, and the links Queue and Settings in the top bar of every screen. Merged by the runner in #100 on 2026-12-29. Adding and removing is D15c (#91).
+
+| What | D15b (#90) |
+|---|---|
+| Cost of the team lead, USD | 11.38 |
+| Cost of the code reviewer, USD | 1.85 |
+| Cost together, USD | 13.23 |
+| Minutes from the claim to the merge | 45 |
+| Minutes of model ticks, team lead | 39.0 |
+| Rounds: spec review / local review / code review / fix | 2 / 1 / 1 / 0 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D15b (#90) | 0.17 | 2.36 | 2.43 | 4.10 | 2.09 | 0.22 | 0 |
+
+No risky path, no label was changed for the start.
+
+It has 122 files, 48 of them pictures, and 1,601 new lines of code and tests, counted as for D6; 1,114 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| role | The first spec review found that the living spec of the queue and one test still said that `/` has no link to the settings. The story would have contradicted both. The second round passed. |
+| story | A link in the top bar is on every page, so 40 visual baselines were rewritten and 8 added. The implementer looked at them, most as scaled-down sheets; the local reviewer opened two and the code reviewer three. The pull request asks for a look at them, but without a risky path the runner merged it seven minutes after it was opened. |
+| role | The link tests of the queue and item screens and the e2e specs were written after the code. Three tests of `settings.spec.ts` and `settings-look.spec.ts` were not shown to fail on a defect. |
+| environment | The runners of supertool started in the same minute, after the check that they were idle. No clash was seen. |
+
+Not proven: nobody compared the settings page with a mockup, because there is none.
+
+Candidates for a story:
+
+- After a reload the scroll position of the queue is not fully restored: 350 px before, 110 px after. It was so before this story. The e2e tests scroll only 60 px and do not see it.
+- `RepositoryFailure` prints the name of a repository without a mark for a hidden character, on the settings and on the page of an item.
+
+The median cost of the team lead over the twenty-six stories D1 to D9c, D10 to D15b and D17 to D20 is 11.56 USD, with the review 13.30. The median of its ticks is 35.4 minutes.
 
 ## Carried over with changes
 
