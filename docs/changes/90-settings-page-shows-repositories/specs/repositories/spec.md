@@ -6,7 +6,7 @@
 
 The page `/settings` SHALL have the main heading "Settings" ("Налаштування") and below it the section "Repositories" ("Репозиторії") with every repository of `GET /api/repositories`, in the order of the answer. Each SHALL have its owner and its name as `owner/name` and the age of its last complete reading, or that it was not read yet. When something is wrong with it, its entry SHALL say what, with the sentences of the page of an item, and from when the data is if there is any. The title of the browser tab SHALL be "Docket: settings", and "Docket: налаштування".
 
-A name SHALL be plain text inside an element with `lang="en"`, with a mark in the place of each hidden character.
+The `owner/name` of an entry SHALL be plain text inside an element with `lang="en"`, with a mark in the place of each hidden character. The sentence that says what is wrong SHALL be the same as on the page of an item, also for the name in it.
 
 #### Scenario: Read and not read yet
 
@@ -40,7 +40,7 @@ A name SHALL be plain text inside an element with `lang="en"`, with a mark in th
 
 - GIVEN a repository whose name in the answer has U+200B
 - WHEN the user opens `/settings`
-- THEN the name has a mark with "U+200B" in its place, inside an element with `lang="en"`
+- THEN the `owner/name` of its entry has a mark with "U+200B" in its place, inside an element with `lang="en"`
 
 #### Scenario: Title of the tab
 
@@ -56,7 +56,7 @@ Until the first answer the page SHALL show a skeleton that tells assistive techn
 
 - GIVEN the API has not answered yet
 - WHEN the user opens `/settings` in English, and in Ukrainian
-- THEN the page has its main heading and a skeleton with the status "Loading the repositories", and "Завантаження репозиторіїв"
+- THEN the page has its main heading and a skeleton with the status "Loading the repositories", and "Репозиторії завантажуються"
 - AND it does not say that the list is empty
 
 #### Scenario: No repository
@@ -72,6 +72,12 @@ Until the first answer the page SHALL show a skeleton that tells assistive techn
 - WHEN the user opens `/settings`
 - THEN the page says that the API does not answer, has the button "Try again" and does not say that the list is empty
 - AND after the API works again, a click on the button shows the list
+
+#### Scenario: The first request stays open
+
+- GIVEN the API takes the request and never answers
+- WHEN the user opens `/settings` and 10 seconds pass
+- THEN the page says that the API does not answer and has the button "Try again"
 
 #### Scenario: A refresh fails
 

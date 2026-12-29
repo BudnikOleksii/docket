@@ -22,6 +22,7 @@ Entities
 Screens
 
 - [ ] `QueueScreen` and `ItemScreen` take the two links and pass them to `AgeBar`; test in both that the links are there, also while the data loads and after a failure. The helpers in `packages/surfaces/test/` get them too.
+- [ ] `QueueScreen.test.tsx`: in "offer only what is built" only `Settings` leaves the pattern `/Issue|Settings/u`; `Issue` and the list of buttons stay (delta of `queue`). The tests that count every link of the screen, or expect none, look only at the content below the top bar and stay as strict there.
 - [ ] Namespace `settings`: `I18N_NAMESPACE`, both locales, `apps/web/src/i18n/messages.ts`, `test/render-screen.tsx`.
 - [ ] Test first (`SettingsScreen.test.tsx`), one group after the other: the list with its times, failures and hidden characters; demo data; loading, failed and empty; the age, the refresh and the hidden tab. Every scenario of the delta of `repositories`, with the texts in both languages. Then the slice `settings` with `SettingsScreen`.
 - [ ] `apps/web`: `SettingsLink` next to `QueueLink`, both with `prepareHistoryState`; the route `src/routes/settings.tsx` with its `<title>`; the links in the three routes; `routeTree.gen.ts` written by the build.
@@ -37,5 +38,5 @@ Browser (`apps/e2e`)
 Documents and proof
 
 - [ ] Update what is no longer true: root `AGENTS.md` ("two screens", the slices in the map), `docs/architecture.md` ("No screen uses the three routes yet"), `docs/ai/knowledge/visual-qa.md` (the baselines), `AGENTS.md` of entities, surfaces, ui, `apps/web` and `apps/e2e`. Name them in the `Knowledge delta:` line of the PR body.
-- [ ] Archive (`docs/sdd/spec.md` §9.3): apply the deltas to `repositories` and `design-system`; the purpose of `repositories` also names the page `/settings`. Then move this folder to `docs/changes/archive/<YYYY-MM-DD>-settings-page-shows-repositories/`.
+- [ ] Archive (`docs/sdd/spec.md` §9.3): apply the deltas to `repositories`, `design-system` and `queue`; the purpose of `repositories` also names the page `/settings`. Then move this folder to `docs/changes/archive/<YYYY-MM-DD>-settings-page-shows-repositories/`.
 - [ ] Gates: `pnpm turbo run test --filter=@docket/ui --filter=@docket/entities --filter=@docket/surfaces --filter=@docket/adapter-backend-api --filter=@docket/storybook --force`; `pnpm lint:arch` with `packages/lint-config/architecture-limits.json` unchanged; then `pnpm gates` green on the last commit; hand its last line over for the PR body.
