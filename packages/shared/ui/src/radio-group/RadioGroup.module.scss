@@ -1,0 +1,83 @@
+.group {
+  // A fieldset is as wide as its longest word otherwise.
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+}
+
+.title {
+  padding: 0;
+
+  font: var(--type-section);
+  overflow-wrap: anywhere;
+}
+
+.options {
+  display: flex;
+
+  flex-wrap: wrap;
+  gap: 0 var(--space-24);
+
+  margin-top: var(--space-4);
+}
+
+.option {
+  display: flex;
+
+  align-items: center;
+  gap: var(--space-8);
+
+  min-width: 0;
+  min-height: var(--control-height);
+
+  cursor: pointer;
+}
+
+.label {
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.input {
+  display: grid;
+
+  place-content: center;
+
+  flex: none;
+
+  width: var(--radio-size);
+  height: var(--radio-size);
+
+  margin: 0;
+
+  appearance: none;
+  cursor: pointer;
+
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: 50%;
+
+  &:checked {
+    border-color: var(--primary);
+  }
+
+  &:checked::before {
+    width: var(--radio-mark-size);
+    height: var(--radio-mark-size);
+
+    content: "";
+
+    background: var(--primary);
+    border-radius: 50%;
+  }
+}
+
+@media (forced-colors: active) {
+  .input {
+    appearance: auto;
+  }
+}

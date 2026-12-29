@@ -9,5 +9,16 @@
     "read": "Read {age}",
     "notRead": "Not read yet",
     "empty": "Docket reads no repository yet."
+  },
+  "theme": {
+    "title": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "language": {
+    "title": "Language",
+    "en": "English",
+    "uk": "Українська"
   }
 }

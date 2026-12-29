@@ -5,17 +5,18 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { AppProviders } from '@docket/app-shell/src/AppProviders';
-import { createPorts } from '@docket/app-shell/src/composition/create-ports';
-import { getSupportedLocale } from '@docket/config/src/i18n/locales';
+import { createAppContext } from '@docket/app-shell/src/composition/create-app-context';
 
 import { MESSAGES_BY_LOCALE } from './i18n/messages';
 import { getScrollKey } from './navigation/get-scroll-key';
 import { setQueuePlace } from './navigation/queue-place';
 import { routeTree } from './routeTree.gen';
 
+const context = createAppContext(navigator.languages);
+
 const router = createRouter({
   routeTree,
-  context: createPorts(),
+  context,
   scrollRestoration: true,
   getScrollRestorationKey: getScrollKey,
 });
@@ -34,13 +35,9 @@ if (rootElement === null) {
   throw new Error('index.html has no #root element');
 }
 
-const locale = getSupportedLocale(navigator.languages);
-
-document.documentElement.lang = locale;
-
 createRoot(rootElement).render(
   <StrictMode>
-    <AppProviders locale={locale} messages={MESSAGES_BY_LOCALE[locale]}>
+    <AppProviders messagesByLocale={MESSAGES_BY_LOCALE} preferenceState={context.preferenceState}>
       <RouterProvider router={router} />
     </AppProviders>
   </StrictMode>,

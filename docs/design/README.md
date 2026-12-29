@@ -88,6 +88,7 @@ Written from scratch in `@docket/ui`. supertool's `@supertool/ui` is the example
 | Alert, Dialog, Skeleton, Toaster | `Disclosure` (quiet line, files) |
 | | `ItemList`: numbered requirements with status and proof |
 | | `DecisionPanel`: side panel on desktop, bar on a phone |
+| | `RadioGroup`: a named group of options, one is chosen (theme, language) |
 
 `QueueRow` knows the reasons and has texts, so it is a component of the entity `item` in `@docket/entities`, not of the design system.
 

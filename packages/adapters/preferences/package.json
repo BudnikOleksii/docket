@@ -1,0 +1,24 @@
+{
+  "name": "@docket/adapter-preferences",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Docket adapter of the preferences: theme and language in the browser behind the port Preferences",
+  "scripts": {
+    "type-check": "tsc --noEmit -p tsconfig.json",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@docket/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@docket/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "jsdom": "31.3.0",
+    "oxlint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

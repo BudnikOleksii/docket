@@ -2068,12 +2068,14 @@
       "hash": "c73ad2db7c01c06750a215ccab706e124f3217ef1626ce8a6ec565522bee3086"
     },
     "packages/lint-config/rules/adapter-boundaries/web-storage.mjs": {
-      "mode": "same",
-      "hash": "5aa962aae4165c4ffd08a937b56afb34c6684ba9b483935be89229a29a61cd7c"
+      "mode": "edited",
+      "reason": "adapter-preferences may use localStorage: supertool has no port for it; story #36",
+      "sourceHash": "5aa962aae4165c4ffd08a937b56afb34c6684ba9b483935be89229a29a61cd7c"
     },
     "packages/lint-config/rules/adapter-boundaries/web-storage.test.mjs": {
-      "mode": "same",
-      "hash": "7911638766dfd860e195067652b20f893632635519e8bb18a3a9b9fc663e222a"
+      "mode": "edited",
+      "reason": "adapter-preferences may use localStorage: supertool has no port for it; story #36",
+      "sourceHash": "7911638766dfd860e195067652b20f893632635519e8bb18a3a9b9fc663e222a"
     },
     "packages/lint-config/rules/api-boundaries/api-import.mjs": {
       "mode": "same",

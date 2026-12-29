@@ -12,6 +12,7 @@ import { prepareOpenDays } from '../src/queue/lib/open-days';
 import { QueueScreen } from '../src/queue/ui/QueueScreen';
 import { SettingsScreen } from '../src/settings/ui/SettingsScreen';
 import { ItemLink } from './ItemLink';
+import { UNCHANGED_PREFERENCES } from './preferences';
 import { renderScreen } from './render-screen';
 import { QueueLink, SettingsLink } from './screen-links';
 
@@ -36,7 +37,7 @@ export const prepareRepositoryTab = ({ backendApi }: RepositoryServer) => {
         />,
       ),
     openSettings: async (): Promise<void> =>
-      open(<SettingsScreen {...linkProps} backendApi={backendApi} />),
+      open(<SettingsScreen {...linkProps} {...UNCHANGED_PREFERENCES} backendApi={backendApi} />),
     openItem: async (repo: string): Promise<void> =>
       open(
         <ItemScreen

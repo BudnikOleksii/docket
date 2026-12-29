@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { checkIsStorageReference } from './web-storage.mjs';
+import { getFrontendLocation } from '../support/frontend-location.mjs';
+import { checkIsStorageReference, getForbiddenStorageNameList } from './web-storage.mjs';
 
 const prepareIdentifier = (prepareParent) => {
   const node = { type: 'Identifier', name: 'localStorage' };
@@ -70,6 +71,25 @@ describe('checkIsStorageReference', () => {
       const node = prepareIdentifier((self) => ({ type, key: self }));
 
       expect(checkIsStorageReference(node)).toBe(false);
+    });
+  });
+});
+
+describe('getForbiddenStorageNameList', () => {
+  it('leaves localStorage to adapter-preferences, and sessionStorage to nobody', () => {
+    expect(
+      getForbiddenStorageNameList(getFrontendLocation('packages/adapters/preferences/src/x.ts')),
+    ).toEqual(['sessionStorage']);
+    [
+      'packages/adapters/backend-api/src/x.ts',
+      'packages/app-shell/src/composition/x.ts',
+      'packages/features/src/preferences/ui/x.ts',
+      'apps/web/src/main.tsx',
+    ].forEach((path) => {
+      expect(getForbiddenStorageNameList(getFrontendLocation(path))).toEqual([
+        'localStorage',
+        'sessionStorage',
+      ]);
     });
   });
 });

@@ -30,9 +30,9 @@ The layers, segments and import rules of supertool stay. A package is created by
 | `packages/shared/config` | routes, locales, limits, reason codes, how often a screen refreshes |
 | `packages/shared/ui`, `packages/shared/lib` | design system; strict context |
 | `packages/adapters/backend-api` | the generated client behind the `BackendApi` port; gives up a request after 10 seconds, and an approval or a comment, which is many requests to GitHub, after 60 |
-| `packages/adapters/preferences` | theme and language in `localStorage`, behind a port |
+| `packages/adapters/preferences` | theme and language in one record in `localStorage`, behind the port `Preferences`; what cannot be stored stays in `window.name`, which belongs to the tab and survives a reload. A small script in `apps/web/index.html` reads the same record before the first paint; a test of this package keeps both together |
 | `packages/adapters/error-reporter` | the only user of `console` |
-| `packages/app-shell` | composition root, query client, `IntlProvider`; the ports reach a surface as a prop, through the context of the router. A link to another screen is a prop too: the route passes a component of `apps/web/src/navigation` |
+| `packages/app-shell` | composition root, query client, `IntlProvider`, the state of the theme and the language; the ports and this state reach a surface as a prop, through the context of the router. A link to another screen is a prop too: the route passes a component of `apps/web/src/navigation` |
 | `packages/entities` | `item` (reasons, proofs), `repository` |
 | `packages/features` | `item-approve`, `item-answer`, `item-mark-seen`, `issue-create`, `repository-manage` |
 | `packages/surfaces` | `queue`, `item`, `settings` |

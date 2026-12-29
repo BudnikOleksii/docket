@@ -34,6 +34,7 @@
 - **`MarkdownLine` and `MarkdownText` show a text with a hidden character whole as it is written**, with marks and without Markdown. They decide on the original text, before the lexer, because `marked` replaces a lone U+000D. The lexer itself stays unchanged. In every other text only a `text` token can still give a hidden character, from a character reference or an emoji that Markdown splits, so `MarkdownTokens` passes it to `MarkedText`.
 - `MarkdownText` shows a whole Markdown text by the same rules; it takes the marks of a line from `markdown-line`. The caller passes `startHeadingLevel`, the level of the highest heading, and owns the element around the text and its `lang`. A new line in a paragraph is a line break, as in a comment on GitHub.
 - **What Markdown leaves out is shown as text.** The title of a link or an image stands behind its words in parentheses, outside the link; that of an image in a link stays inside it. The words behind the opening of a code block are a line above it. `marked` drops the cells that a row has more than the head, so such a table is shown as it is written; `get-cell-count.ts` counts by the rule of the library, and its test asks the library too.
+- `RadioGroup` is a `fieldset` with native radio buttons, so the browser gives the arrow keys and the one stop of Tab. Its title looks like a section and is a `legend`, no heading. An option can have a `lang` of its own.
 - `Skeleton` is hidden from assistive technology: the caller puts a `role="status"` with a name around the group.
 
 ## Tests

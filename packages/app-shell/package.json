@@ -7,10 +7,13 @@
   "scripts": {
     "type-check": "tsc --noEmit -p tsconfig.json",
     "lint": "oxlint",
-    "lint:fix": "oxlint --fix"
+    "lint:fix": "oxlint --fix",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@docket/adapter-backend-api": "workspace:*",
+    "@docket/adapter-preferences": "workspace:*",
     "@docket/config": "workspace:*",
     "@docket/core": "workspace:*",
     "@tanstack/react-query": "5.108.9",
@@ -19,8 +22,15 @@
   },
   "devDependencies": {
     "@docket/typescript-config": "workspace:*",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
     "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "jsdom": "31.3.0",
     "oxlint": "catalog:",
-    "typescript": "catalog:"
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
