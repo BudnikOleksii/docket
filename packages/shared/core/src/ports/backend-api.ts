@@ -9,6 +9,7 @@ import type {
   MergedItemResponseDto,
   OpenIssueResponseDto,
   QueueResponseDto,
+  RepositoryListResponseDto,
   SeenRefusalDto,
 } from '../api-contract/types.gen';
 
@@ -22,6 +23,10 @@ export interface FetchItemOptions {
   repo: string;
   /** As it is in the address. */
   number: string;
+  signal?: AbortSignal;
+}
+
+export interface FetchRepositoryListOptions {
   signal?: AbortSignal;
 }
 
@@ -82,6 +87,7 @@ export type IssueAnswer = IssueRefusalDto | number;
 export interface BackendApi {
   fetchQueue: (options: FetchQueueOptions) => Promise<QueueResponseDto>;
   fetchItem: (options: FetchItemOptions) => Promise<ItemAnswer>;
+  fetchRepositoryList: (options?: FetchRepositoryListOptions) => Promise<RepositoryListResponseDto>;
   approveItem: (options: ApproveItemOptions) => Promise<ApprovalAnswer>;
   commentOnItem: (options: CommentOnItemOptions) => Promise<CommentAnswer>;
   markSeen: (options: SeenMarkOptions) => Promise<SeenMarkAnswer>;

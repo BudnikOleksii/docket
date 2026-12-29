@@ -28,6 +28,10 @@
     "days": "{days} d",
     "daysAndHours": "{days} d {hours} h"
   },
+  "navigation": {
+    "queue": "Queue",
+    "settings": "Settings"
+  },
   "age": {
     "updated": "Updated {age}",
     "justNow": "just now"

@@ -7,6 +7,7 @@ import { prepareAnswerDrafts } from '@docket/features/src/item-answer/lib/answer
 import { ItemScreen } from '../src/item/ui/ItemScreen';
 import { ItemLink } from './ItemLink';
 import { renderScreen } from './render-screen';
+import { QueueLink, SettingsLink } from './screen-links';
 
 /** For a page on which nobody approves. */
 export const neverApprove: BackendApi['approveItem'] = async () => {
@@ -41,7 +42,8 @@ export const openItem = async (answer: ItemAnswer, locale: LocaleCode = 'en'): P
     screenElement: (
       <ItemScreen
         ItemLink={ItemLink}
-        QueueLink={({ children }) => <a href="/">{children}</a>}
+        QueueLink={QueueLink}
+        SettingsLink={SettingsLink}
         backendApi={{
           fetchItem: async () => answer,
           approveItem: neverApprove,

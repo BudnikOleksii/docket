@@ -1,0 +1,16 @@
+.section {
+  margin-top: var(--space-32);
+}
+
+.empty.empty {
+  margin-top: var(--space-8);
+
+  color: var(--on-surface-variant);
+}
+
+.list {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+
+  list-style: none;
+}

@@ -20,6 +20,7 @@ const SHORT_LIMIT_MS = 50;
 const OK = 200;
 const NO_CONTENT = 204;
 const NOT_FOUND = 404;
+const INTERNAL_ERROR = 500;
 const ISSUE_NUMBER = 12;
 
 let server: Server | undefined = undefined;
@@ -161,6 +162,54 @@ describe('fetchItem', () => {
     await expect(
       createBackendApi({ baseUrl, timeLimitMs: SHORT_LIMIT_MS }).fetchItem(ITEM),
     ).rejects.toMatchObject({ name: 'TimeoutError' });
+  });
+});
+
+describe('fetchRepositoryList', () => {
+  const LIST = {
+    isRecorded: false,
+    repositoryList: [{ owner: 'owner', name: 'demo', readAt: null, failure: null }],
+  };
+
+  it('asks for the list of repositories and returns the answer', async () => {
+    const requestList: string[] = [];
+    const baseUrl = await startServer((request, response) => {
+      requestList.push(`${request.method} ${request.url}`);
+      response.setHeader('Content-Type', 'application/json');
+      response.end(JSON.stringify(LIST));
+    });
+
+    expect(await createBackendApi({ baseUrl }).fetchRepositoryList()).toEqual(LIST);
+    expect(requestList).toEqual(['GET /api/repositories']);
+  });
+
+  it('rejects when the API answers with an error', async () => {
+    const baseUrl = await startServer((_request, response) => {
+      response.writeHead(INTERNAL_ERROR, { 'Content-Type': 'application/json' });
+      response.end('{"statusCode":500}');
+    });
+
+    await expect(createBackendApi({ baseUrl }).fetchRepositoryList()).rejects.toEqual({
+      statusCode: INTERNAL_ERROR,
+    });
+  });
+
+  it('rejects after the time limit', async () => {
+    const baseUrl = await startServer(() => undefined);
+
+    await expect(
+      createBackendApi({ baseUrl, timeLimitMs: SHORT_LIMIT_MS }).fetchRepositoryList({
+        signal: new AbortController().signal,
+      }),
+    ).rejects.toMatchObject({ name: 'TimeoutError' });
+  });
+
+  it('stops the request when the caller gives up', async () => {
+    const baseUrl = await startServer(() => undefined);
+
+    await expect(
+      createBackendApi({ baseUrl }).fetchRepositoryList({ signal: AbortSignal.abort() }),
+    ).rejects.toMatchObject({ name: 'AbortError' });
   });
 });
 
@@ -516,12 +565,14 @@ describe('the time limit of a decision', () => {
     await decideThreeTimes(backendApi);
     await backendApi.fetchItem(REQUEST);
     await backendApi.fetchQueue({ timeZone: TIME_ZONE });
+    await backendApi.fetchRepositoryList();
     await backendApi.markSeen({ ...REQUEST, itemKey: 'row' }).catch(() => undefined);
 
     expect(setLimit.mock.calls).toEqual([
       [DECISION_LIMIT_MS],
       [DECISION_LIMIT_MS],
       [DECISION_LIMIT_MS],
+      [DEFAULT_LIMIT_MS],
       [DEFAULT_LIMIT_MS],
       [DEFAULT_LIMIT_MS],
       [DEFAULT_LIMIT_MS],

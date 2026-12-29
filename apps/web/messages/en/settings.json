@@ -1,0 +1,12 @@
+{
+  "documentTitle": "Docket: settings",
+  "title": "Settings",
+  "recorded": "This is demo data: Docket reads recorded files, not GitHub.",
+  "loading": "Loading the repositories",
+  "repositories": {
+    "title": "Repositories",
+    "read": "Read {age}",
+    "notRead": "Not read yet",
+    "empty": "Docket reads no repository yet."
+  }
+}

@@ -1,5 +1,3 @@
-import type { FC } from 'react';
-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { IntlProvider } from 'use-intl';
@@ -10,7 +8,7 @@ import type { ItemResponseDto } from '@docket/core/src/api-contract/types.gen';
 import type { ApprovalAnswer, BackendApi, ItemAnswer } from '@docket/core/src/ports/backend-api';
 import { prepareAnswerDrafts } from '@docket/features/src/item-answer/lib/answer-drafts';
 
-import type { ItemScreenProps, QueueLinkProps } from './ItemScreen';
+import type { ItemScreenProps } from './ItemScreen';
 
 import { ItemLink } from '../../../test/ItemLink';
 import { NEVER_MARK, neverComment, neverCreateIssue } from '../../../test/open-item';
@@ -23,6 +21,7 @@ import {
 import { prepareRepository } from '../../../test/prepare-queue';
 import { readMessages } from '../../../test/read-messages';
 import { advanceTime } from '../../../test/render-screen';
+import { QueueLink, SettingsLink } from '../../../test/screen-links';
 import { ItemScreen } from './ItemScreen';
 
 const NOW = new Date('2026-12-24T13:02:00Z');
@@ -52,8 +51,6 @@ const REASON_LIST: ItemResponseDto['reason'][] = [
   { code: 'QUESTION_TO_ANSWER' },
 ];
 
-const QueueLink: FC<QueueLinkProps> = ({ children }) => <a href="/">{children}</a>;
-
 const openPage = async (
   answer: ItemAnswer = prepareItem(),
   approveItem: BackendApi['approveItem'] = async () => new Promise(() => undefined),
@@ -79,6 +76,7 @@ const openPage = async (
           <ItemScreen
             ItemLink={ItemLink}
             QueueLink={QueueLink}
+            SettingsLink={SettingsLink}
             backendApi={{
               fetchItem,
               approveItem: approve,

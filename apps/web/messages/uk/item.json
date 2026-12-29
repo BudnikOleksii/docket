@@ -28,6 +28,10 @@
     "days": "{days} дн",
     "daysAndHours": "{days} дн {hours} год"
   },
+  "navigation": {
+    "queue": "Черга",
+    "settings": "Налаштування"
+  },
   "age": {
     "updated": "Оновлено {age}",
     "justNow": "щойно"

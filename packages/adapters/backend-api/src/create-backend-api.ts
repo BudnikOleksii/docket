@@ -16,7 +16,12 @@ import type {
 } from '@docket/core/src/ports/backend-api';
 
 import { createClient, createConfig } from './generated/client';
-import { DecisionApiService, ItemApiService, QueueApiService } from './generated/sdk.gen';
+import {
+  DecisionApiService,
+  ItemApiService,
+  QueueApiService,
+  RepositoryApiService,
+} from './generated/sdk.gen';
 
 interface CreateBackendApiOptions {
   baseUrl?: string;
@@ -205,6 +210,15 @@ export const createBackendApi = ({
 
         throw error;
       }
+    },
+    fetchRepositoryList: async ({ signal } = {}) => {
+      const { data } = await RepositoryApiService.repositoryList({
+        client,
+        signal: prepareLimitedSignal(timeLimitMs, signal),
+        throwOnError: true,
+      });
+
+      return data;
     },
     approveItem: async ({ headSha, ...path }) => {
       try {

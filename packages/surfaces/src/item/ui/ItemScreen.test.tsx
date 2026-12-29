@@ -1,5 +1,3 @@
-import type { FC } from 'react';
-
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,8 +5,6 @@ import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { ItemResponseDto } from '@docket/core/src/api-contract/types.gen';
 import type { BackendApi, ItemAnswer } from '@docket/core/src/ports/backend-api';
 import { prepareAnswerDrafts } from '@docket/features/src/item-answer/lib/answer-drafts';
-
-import type { QueueLinkProps } from './ItemScreen';
 
 import { ItemLink } from '../../../test/ItemLink';
 import { NEVER_MARK, neverApprove, neverComment, neverCreateIssue } from '../../../test/open-item';
@@ -20,6 +16,7 @@ import {
 } from '../../../test/prepare-item';
 import { prepareRepository } from '../../../test/prepare-queue';
 import { advanceTime, renderScreen, setVisibility } from '../../../test/render-screen';
+import { getBarLinkList, QueueLink, SettingsLink } from '../../../test/screen-links';
 import { ItemScreen } from './ItemScreen';
 
 const NOW = new Date('2026-12-24T13:02:00Z');
@@ -35,8 +32,6 @@ const FAILURE = {
   since: '2026-12-24T12:57:00Z',
   limitEndsAt: null,
 } as const;
-
-const QueueLink: FC<QueueLinkProps> = ({ children }) => <a href="/">{children}</a>;
 
 interface OpenOptions {
   answer?: ItemAnswer;
@@ -60,6 +55,7 @@ const openItem = async ({
       <ItemScreen
         ItemLink={ItemLink}
         QueueLink={QueueLink}
+        SettingsLink={SettingsLink}
         backendApi={{
           fetchItem,
           approveItem,
@@ -79,6 +75,11 @@ const openItem = async ({
 
   return fetchItem;
 };
+
+const BAR_LINK_LIST = [
+  { name: 'Queue', href: '/', current: 'true' },
+  { name: 'Settings', href: '/settings', current: null },
+];
 
 const getMainHeading = () => screen.getByRole('heading', { level: 1 }).textContent;
 
@@ -381,6 +382,7 @@ describe('the states', () => {
         <ItemScreen
           ItemLink={ItemLink}
           QueueLink={QueueLink}
+          SettingsLink={SettingsLink}
           backendApi={{
             fetchItem: async () => new Promise(() => undefined),
             approveItem: neverApprove,
@@ -401,6 +403,7 @@ describe('the states', () => {
     expect(screen.getByRole('status', { name: 'Loading #229' })).toBeVisible();
     expect(getMainHeading()).toBe('supertool #229');
     expect(screen.getByRole('link', { name: 'Back to the queue' })).toBeVisible();
+    expect(getBarLinkList()).toEqual(BAR_LINK_LIST);
   });
 
   it('offer another try when the API does not answer', async () => {
@@ -412,6 +415,7 @@ describe('the states', () => {
         <ItemScreen
           ItemLink={ItemLink}
           QueueLink={QueueLink}
+          SettingsLink={SettingsLink}
           backendApi={{
             fetchItem,
             approveItem: neverApprove,
@@ -465,6 +469,56 @@ describe('the states', () => {
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
     expect(screen.getByRole('banner')).toHaveTextContent('Updated 12 minutes ago');
+  });
+});
+
+describe('the links of the top bar', () => {
+  it.each<{ locale: LocaleCode; expected: string[]; back: string }>([
+    { locale: 'en', expected: ['Queue', 'Settings'], back: 'Back to the queue' },
+    { locale: 'uk', expected: ['Черга', 'Налаштування'], back: 'Назад до черги' },
+  ])('mark the queue in the language $locale', async ({ locale, expected, back }) => {
+    await openItem({ locale });
+
+    expect(getBarLinkList()).toEqual(
+      BAR_LINK_LIST.map((link, index) => ({ ...link, name: expected[index] })),
+    );
+    expect(screen.getByRole('link', { name: back })).not.toHaveAttribute('aria-current');
+  });
+
+  it('are there when the API does not answer', async () => {
+    await renderScreen({
+      screenElement: (
+        <ItemScreen
+          ItemLink={ItemLink}
+          QueueLink={QueueLink}
+          SettingsLink={SettingsLink}
+          backendApi={{
+            fetchItem: async () => {
+              throw new Error('no answer');
+            },
+            approveItem: neverApprove,
+            commentOnItem: neverComment,
+            createIssue: neverCreateIssue,
+            ...NEVER_MARK,
+          }}
+          number="229"
+          owner="owner"
+          repo="supertool"
+          drafts={prepareAnswerDrafts()}
+          onAnswered={() => undefined}
+          onApproved={() => undefined}
+        />
+      ),
+    });
+
+    expect(screen.getByRole('alert')).toHaveTextContent(NO_ANSWER);
+    expect(getBarLinkList()).toEqual(BAR_LINK_LIST);
+  });
+
+  it('are there for an item that Docket does not know', async () => {
+    await openItem({ answer: prepareNotKnown(prepareRepository()), number: '999' });
+
+    expect(getBarLinkList()).toEqual(BAR_LINK_LIST);
   });
 });
 
@@ -596,6 +650,7 @@ describe('a hidden character outside the diff', () => {
         <ItemScreen
           ItemLink={ItemLink}
           QueueLink={QueueLink}
+          SettingsLink={SettingsLink}
           backendApi={{
             fetchItem: async () => new Promise(() => undefined),
             approveItem: neverApprove,

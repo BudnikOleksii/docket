@@ -18,6 +18,7 @@ import {
   REVIEW_URL,
 } from '../../../test/prepare-item';
 import { renderScreen } from '../../../test/render-screen';
+import { QueueLink, SettingsLink } from '../../../test/screen-links';
 import { ItemScreen } from './ItemScreen';
 
 const HTML_TEXT = '<img src=x onerror=alert(1)> **bold** &amp;';
@@ -51,7 +52,8 @@ const openItem = async ({ locale = 'en', ...item }: OpenOptions) => {
     screenElement: (
       <ItemScreen
         ItemLink={ItemLink}
-        QueueLink={({ children }) => <a href="/">{children}</a>}
+        QueueLink={QueueLink}
+        SettingsLink={SettingsLink}
         backendApi={{
           fetchItem: async () => prepareItem(item),
           approveItem: neverApprove,

@@ -1,5 +1,3 @@
-import type { FC } from 'react';
-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { IntlProvider } from 'use-intl';
@@ -9,7 +7,7 @@ import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import type { ItemResponseDto } from '@docket/core/src/api-contract/types.gen';
 import type { BackendApi, ItemAnswer } from '@docket/core/src/ports/backend-api';
 
-import type { ItemScreenProps, QueueLinkProps } from './ItemScreen';
+import type { ItemScreenProps } from './ItemScreen';
 
 import { ItemLink } from '../../../test/ItemLink';
 import { NEVER_MARK, neverApprove, neverCreateIssue } from '../../../test/open-item';
@@ -22,6 +20,7 @@ import {
 import { prepareRepository } from '../../../test/prepare-queue';
 import { readMessages } from '../../../test/read-messages';
 import { advanceTime } from '../../../test/render-screen';
+import { QueueLink, SettingsLink } from '../../../test/screen-links';
 import { ItemScreen } from './ItemScreen';
 import { prepareItemDrafts } from './prepare-item-drafts';
 
@@ -41,8 +40,6 @@ const REASON_LIST: ItemResponseDto['reason'][] = [
   STOPPED,
   { code: 'QUESTION_TO_ANSWER' },
 ];
-
-const QueueLink: FC<QueueLinkProps> = ({ children }) => <a href="/">{children}</a>;
 
 /** `goTo` without a number is the way to the queue. */
 const openPage = async (
@@ -71,6 +68,7 @@ const openPage = async (
           <ItemScreen
             ItemLink={ItemLink}
             QueueLink={QueueLink}
+            SettingsLink={SettingsLink}
             backendApi={{
               fetchItem,
               approveItem: neverApprove,

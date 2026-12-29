@@ -49,6 +49,7 @@ export const renderScreen = async ({
         ...readMessages(locale, I18N_NAMESPACE.itemMarkSeen),
         ...readMessages(locale, I18N_NAMESPACE.itemPage),
         ...readMessages(locale, I18N_NAMESPACE.queue),
+        ...readMessages(locale, I18N_NAMESPACE.settings),
       }}
       timeZone="Europe/Kyiv"
     >
