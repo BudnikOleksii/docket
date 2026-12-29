@@ -17,7 +17,7 @@ packages/
   shared/config/   @docket/config: locales, themes and message namespaces; also used by the API
   shared/ui/       @docket/ui: tokens, fonts, global styles, components  → packages/shared/ui/AGENTS.md
   adapters/backend-api/  @docket/adapter-backend-api: the generated API client behind the port `BackendApi`
-  adapters/key-value-store/  @docket/adapter-key-value-store: the browser storage behind the port `KeyValueStore`
+  adapters/key-value-store/  @docket/adapter-key-value-store: the browser storage behind the port `KeyValueStore` → packages/adapters/key-value-store/AGENTS.md
   entities/        @docket/entities: the slices `item`, `repository`     → packages/entities/AGENTS.md
   features/        @docket/features: the slices `item-approve`, `item-answer`, `item-mark-seen`, `issue-create`, `repository-manage` → packages/features/AGENTS.md
   surfaces/        @docket/surfaces: one slice per screen                → packages/surfaces/AGENTS.md
