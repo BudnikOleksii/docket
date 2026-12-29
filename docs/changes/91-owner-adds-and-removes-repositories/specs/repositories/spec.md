@@ -50,9 +50,9 @@ After a success the repository SHALL be in the list on the page at once, with th
 
 ### Requirement: Why a repository was not added
 
-When the repository is not added, the typed text SHALL stay, and the reason SHALL stand at the field instead of its note. The reason SHALL be the description of the field, and assistive technology SHALL get it at once, without a move of the focus. It SHALL stand there for as long as the text is the one that was sent. A text that is neither `owner/name` nor the address of a repository on GitHub, also an empty one, SHALL NOT be sent, and only it SHALL mark the field as not valid.
+When the repository is not added, the typed text SHALL stay, and the reason SHALL stand at the field instead of its note. The reason SHALL be the description of the field, and assistive technology SHALL get it at once, without a move of the focus. It SHALL stand there for as long as the field has the text that was typed for this attempt, also when that was an address. A text that is neither `owner/name` nor the address of a repository on GitHub, also an empty one, SHALL NOT be sent, and only it SHALL mark the field as not valid.
 
-An answer that cannot be read, and none within 60 seconds, SHALL count as not known. After every refusal and every such answer the page SHALL ask for the list again. When the list then has a repository whose adding was not known, the reason and the text SHALL go away, and the reason SHALL NOT come back.
+An answer that cannot be read, and none within 60 seconds, SHALL count as not known. After every refusal and every such answer the page SHALL ask for the list again. When the list then has a repository whose adding was not known, the reason and the text SHALL go away, and the reason SHALL NOT come back. The queue SHALL then be loaded again as after a success, also when the user has left the page.
 
 | Why | English | Ukrainian |
 |---|---|---|
@@ -92,6 +92,12 @@ An answer that cannot be read, and none within 60 seconds, SHALL count as not kn
 - WHEN the user changes the text
 - THEN the reason is gone and the note is there again
 
+#### Scenario: The reason for an address
+
+- GIVEN an API that refuses `owner/demo` with `ACCESS_DENIED`
+- WHEN the user adds `https://github.com/owner/demo`
+- THEN the field keeps the address and says "The token has no access to owner/demo, or there is no such repository."
+
 #### Scenario: Not known
 
 - GIVEN an API that answers 500 without a refusal, one that breaks the connection, one whose success has no repository, and one that has not answered after 60 seconds
@@ -104,6 +110,12 @@ An answer that cannot be read, and none within 60 seconds, SHALL count as not kn
 - WHEN the next answer for the list has it
 - THEN the reason and the text are gone
 - AND they do not come back when `owner/demo` is removed after that
+
+#### Scenario: The queue when it was added after all
+
+- GIVEN a queue without a repository that was on the screen a moment ago, and an adding of `owner/demo` that is not known
+- WHEN an answer for the list has `owner/demo`, the first one after the failure or a later one, and the user opens the queue
+- THEN the page never says that there is no repository, and it shows the items of `owner/demo`
 
 ### Requirement: Remove a repository on the page
 
@@ -152,7 +164,7 @@ After a success the repository SHALL leave the list on the page at once. The que
 
 ### Requirement: A removal that fails
 
-When the API refuses a removal, or gives no answer that can be read within 10 seconds, the repository SHALL stay in the list until an answer for the list does not have it. Its entry SHALL say why as an alert, its button SHALL work again, and the page SHALL ask for the list again. The alert SHALL go away with the next attempt. When the repository leaves the list, the alert SHALL go too, and it SHALL NOT come back when the repository is added again.
+When the API refuses a removal, or gives no answer that can be read within 10 seconds, the repository SHALL stay in the list until an answer for the list does not have it. Its entry SHALL say why as an alert: after a refusal with `RECORDED_DATA` "Repositories can be added and removed only in the live mode." ("Додавати й прибирати репозиторії можна лише в живому режимі."), otherwise that it is not known whether the repository is removed. Its button SHALL work again, and the page SHALL ask for the list again. The alert SHALL go away with the next attempt. When the repository leaves the list, the alert SHALL go too, and it SHALL NOT come back when the repository is added again. The queue and the pages of its items SHALL then be loaded again as after a success, also when the user has left the page.
 
 #### Scenario: No answer
 
@@ -169,11 +181,19 @@ When the API refuses a removal, or gives no answer that can be read within 10 se
 - THEN the entry and the alert are gone
 - AND the alert is not there when `owner/demo` is added again
 
+#### Scenario: The queue when it was removed after all
+
+- GIVEN a queue with items of `owner/demo` and `owner/other`, and the page of an item of `owner/demo`, both opened a moment ago, and a removal of `owner/demo` that got no answer
+- WHEN an answer for the list does not have `owner/demo`, the first one after the failure or a later one, and the user opens the queue, and the page of the item
+- THEN the queue never shows an item or the name of `owner/demo`, and it has the items of `owner/other`
+- AND the page of the item says that Docket does not know it
+
 #### Scenario: The API has recorded data now
 
 - GIVEN a page with a list that is not recorded, and an API that refuses the removal with `RECORDED_DATA` and then answers with recorded data
 - WHEN the user removes a repository
-- THEN the page shows the recorded list and says that repositories can be added and removed only in the live mode
+- THEN until the answer for the list its entry says that repositories can be added and removed only in the live mode
+- AND after it the page shows the recorded list and says that repositories can be added and removed only in the live mode
 
 ## MODIFIED Requirements
 
