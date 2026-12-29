@@ -1,0 +1,17 @@
+.form {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr);
+
+  justify-items: start;
+  gap: var(--space-12);
+
+  > :first-child {
+    justify-self: stretch;
+  }
+}
+
+.reason,
+.explanation.explanation {
+  overflow-wrap: anywhere;
+}

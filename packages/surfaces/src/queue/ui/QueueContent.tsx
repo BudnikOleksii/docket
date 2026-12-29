@@ -45,8 +45,7 @@ export const QueueContent: FC<QueueContentProps> = ({
   const { readNameList } = getRepositoryNames(repositoryList);
   const isRepositoryShown = repositoryList.length > ONE_REPOSITORY;
   const isNothingWaiting = checkIsNothingWaiting(queue);
-  const isNothingRead =
-    repositoryList.length > EMPTY_LENGTH && readNameList.length === EMPTY_LENGTH;
+  const isNothingRead = readNameList.length === EMPTY_LENGTH;
   const checkedText =
     age === undefined
       ? undefined

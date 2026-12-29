@@ -16,6 +16,7 @@ const LOW_WINDOW = { width: 1440, height: 400 };
 const QUIET_LINE_NAME = '2 quiet merges';
 const QUIET_TITLE = 'docs(sdd): add stories 15 to 19 to the pilot backlog';
 const TOP = 0;
+const NONE = 0;
 const AFTER_TIME_LIMIT = { timeout: 15_000 };
 
 const getScroll = async (page: Page): Promise<number> => page.evaluate(() => window.scrollY);
@@ -123,7 +124,7 @@ test('says that the API does not answer when the first request stays open', asyn
 });
 
 SETTINGS_LANGUAGE_LIST.forEach(
-  ({ code, locale, title, documentTitle, queueLink, demoNote, readAt }) => {
+  ({ code, locale, title, documentTitle, queueLink, demoNote, liveModeNote, readAt }) => {
     test.describe(`a browser in ${locale}`, () => {
       test.use({ locale });
 
@@ -133,12 +134,21 @@ SETTINGS_LANGUAGE_LIST.forEach(
         await expect(page).toHaveTitle(documentTitle);
         await expect(page.locator('html')).toHaveAttribute('lang', code);
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
-        await expect(page.getByText(demoNote)).toBeVisible();
         await expect(page.getByRole('main').getByRole('listitem')).toHaveText([
           `${REPOSITORY}${readAt}`,
         ]);
         await expect(getBarLink(page, queueLink)).toHaveAttribute('href', QUEUE_PATH);
         await expectMarked(page, title, 'page');
+      });
+
+      test('says that recorded data cannot be changed, and offers nothing', async ({ page }) => {
+        await page.goto(SETTINGS_PATH);
+        const main = page.getByRole('main');
+
+        await expect(main.getByText(demoNote)).toBeVisible();
+        await expect(main.getByText(liveModeNote)).toBeVisible();
+        await expect(main.getByRole('textbox')).toHaveCount(NONE);
+        await expect(main.getByRole('button')).toHaveCount(NONE);
       });
     });
   },

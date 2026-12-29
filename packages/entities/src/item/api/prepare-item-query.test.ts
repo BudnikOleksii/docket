@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
 
-import { prepareItemQuery } from './prepare-item-query';
+import {
+  prepareItemKey,
+  prepareItemQuery,
+  prepareRepositoryItemFilters,
+} from './prepare-item-query';
 
 const ANSWER = { code: 'ITEM_NOT_KNOWN', repository: null } as const;
 const ITEM = { owner: 'owner', repo: 'demo', number: '5' };
@@ -68,5 +72,32 @@ describe('prepareItemQuery', () => {
 
     expect(result.isError).toBe(true);
     expect(fetchItem).toHaveBeenCalledOnce();
+  });
+});
+
+describe('prepareRepositoryItemFilters', () => {
+  it('finds the stored items of one repository in any letter case', () => {
+    const queryClient = new QueryClient();
+    const addressList = [
+      ITEM,
+      { ...ITEM, number: '6' },
+      { owner: 'OWNER', repo: 'Demo', number: '7' },
+      { ...ITEM, repo: 'demo-2' },
+      { ...ITEM, owner: 'other' },
+    ];
+    addressList.forEach((address) => {
+      queryClient.setQueryData(prepareItemKey(address), ANSWER);
+    });
+    queryClient.setQueryData(['queue', 'owner', 'demo'], ANSWER);
+
+    const foundList = queryClient
+      .getQueryCache()
+      .findAll(prepareRepositoryItemFilters({ owner: 'Owner', repo: 'demo' }));
+
+    expect(foundList.map(({ queryKey }) => queryKey.join('/'))).toEqual([
+      'item/owner/demo/5',
+      'item/owner/demo/6',
+      'item/OWNER/Demo/7',
+    ]);
   });
 });

@@ -2,7 +2,7 @@
 
 ## Attempts live in the mutation cache
 
-As in `issue-create`: the page can go away while Docket reads a repository, so the running and the last attempt are read from the mutation cache (`gcTime` infinite, `retry: false`, `networkMode: 'always'`), and what follows an attempt is in the options of the mutation. One adding runs at a time; a removal has the lower-case `owner/name` in its key. The guard against a second request asks the cache, not the screen.
+As in `issue-create`: the page can go away while Docket reads a repository, so the running and the last attempt are read from the mutation cache (`gcTime` infinite, `retry: false`, `networkMode: 'always'`), and what follows an attempt is in `api/` and not on the page: a success in the mutation, a failure in the function that sent it, because the attempt counts as ended only after the callbacks of its mutation. One adding runs at a time; a removal has the lower-case `owner/name` in its key. The guard against a second request asks the cache, not the screen.
 
 An attempt also keeps the text as it was typed, because the field compares its text with that and not with the parsed `owner/name`.
 
@@ -14,8 +14,10 @@ One function, `settleAttempts(queryClient)`, compares every ended attempt in the
 
 It runs in two places, which together see every answer for the list:
 
-- in the options of the mutation, after the list that a failure asks for again. This works without a page, so the request is made also when nothing shows the list (`refetchType: 'all'`; the default asks only for what is on the screen);
+- after a failure, with the list that it asks for again. This works without a page, so the request is made also when nothing shows the list (`refetchType: 'all'`; the default asks only for what is on the screen), and once more when the page goes away and takes the running request with it;
 - in the hook of the feature, for each later answer, for example of the refresh once a minute. Only the settings ask for the list, so no answer is missed.
+
+A new adding hides the older ones from the field for good (`replaceAddings`), so that none of them comes back when the newest one is settled. They stay in the cache, because the list can still settle them.
 
 Two cases are left to the next answer for the queue, at most a minute later: the change takes place after the user left the settings, and a not known adding of a repository that GitHub has renamed, which the list has under another name.
 

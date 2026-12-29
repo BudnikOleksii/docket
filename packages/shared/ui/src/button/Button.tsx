@@ -17,13 +17,17 @@ type LinkElementProps = ComponentProps<'a'> & { href: string };
 
 export type ButtonProps = { variant: ButtonVariant } & (ButtonElementProps | LinkElementProps);
 
+/** For a link that the app renders itself, so that it does not load the app again. */
+export const getButtonClassName = (variant: ButtonVariant): string =>
+  joinClassNames(classes['button'], classes[variant]);
+
 const handleDisabledClick: MouseEventHandler = (event) => {
   event.preventDefault();
 };
 
 /** With `aria-disabled` it does nothing and keeps the focus, which `disabled` would take from it. */
 export const Button: FC<ButtonProps> = ({ variant, className, ...props }) => {
-  const buttonClassName = joinClassNames(classes['button'], classes[variant], className);
+  const buttonClassName = joinClassNames(getButtonClassName(variant), className);
 
   if (props.href === undefined) {
     const isDisabledWithFocus = `${props['aria-disabled']}` === 'true';

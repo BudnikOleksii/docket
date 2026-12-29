@@ -16,6 +16,11 @@
     "mergedCount": "{count, number} змерджено",
     "quietCount": "{count, plural, one {# тихий мердж} few {# тихі мерджі} many {# тихих мерджів} other {# тихого мерджу}}"
   },
+  "noRepository": {
+    "title": "Ще немає репозиторію",
+    "text": "Docket читає репозиторії, у яких є afk.config.json.",
+    "add": "Додати репозиторій"
+  },
   "empty": {
     "title": "За останні сім днів нічого не змерджено",
     "checked": "Перевірено {age} в {repositories}."

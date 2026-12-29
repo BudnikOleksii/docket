@@ -13,6 +13,7 @@ import { useRowMarks } from '@docket/features/src/item-mark-seen/ui/use-row-mark
 import type { OpenDays } from '../lib/open-days';
 
 import { DecisionMessage } from './DecisionMessage';
+import { NoRepository } from './NoRepository';
 import { QueueContent } from './QueueContent';
 import classes from './QueueScreen.module.scss';
 import { QueueSkeleton } from './QueueSkeleton';
@@ -27,6 +28,8 @@ export interface QueueScreenProps extends ScreenLinks {
   /** What was approved or answered right before the queue opened. */
   decision?: Approval | PostedAnswer | undefined;
 }
+
+const EMPTY_LENGTH = 0;
 
 export const QueueScreen: FC<QueueScreenProps> = ({
   backendApi,
@@ -61,7 +64,10 @@ export const QueueScreen: FC<QueueScreenProps> = ({
           </div>
         )}
         {queue === undefined && !isError && <QueueSkeleton />}
-        {queue !== undefined && (
+        {queue?.repositoryList.length === EMPTY_LENGTH && (
+          <NoRepository SettingsLink={SettingsLink} />
+        )}
+        {queue !== undefined && queue.repositoryList.length > EMPTY_LENGTH && (
           <QueueContent
             ItemLink={ItemLink}
             age={age}

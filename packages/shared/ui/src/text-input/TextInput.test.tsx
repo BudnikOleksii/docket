@@ -6,6 +6,11 @@ import { TextInput } from './TextInput';
 
 const LABEL = 'Title';
 const NOTE = 'The title is too long.';
+const NOTE_ELEMENT = (
+  <span role="alert">
+    <span lang="en">owner/demo</span> is in the list.
+  </span>
+);
 
 describe('TextInput', () => {
   it('has the label as its name and nothing else to say', () => {
@@ -23,6 +28,13 @@ describe('TextInput', () => {
 
     expect(field).toHaveAccessibleDescription(NOTE);
     expect(field).toBeInvalid();
+  });
+
+  it('has a note that is an element as its description', () => {
+    render(<TextInput label={LABEL} note={NOTE_ELEMENT} />);
+
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription('owner/demo is in the list.');
+    expect(screen.getByRole('alert')).toBeVisible();
   });
 
   it('keeps the focus and the text when it becomes read only', async () => {

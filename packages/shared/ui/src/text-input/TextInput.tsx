@@ -1,4 +1,4 @@
-import type { ComponentProps, FC } from 'react';
+import type { ComponentProps, FC, ReactNode } from 'react';
 
 import { useId } from 'react';
 
@@ -11,8 +11,8 @@ export interface TextInputProps extends Omit<
   'aria-describedby' | 'children' | 'id' | 'type'
 > {
   label: string;
-  /** About the text in it. */
-  note?: string | undefined;
+  /** About the text in it, also as its description. */
+  note?: ReactNode;
 }
 
 /** One line. With `readOnly` it keeps the focus, which `disabled` would take from it. */

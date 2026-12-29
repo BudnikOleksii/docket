@@ -1,6 +1,7 @@
 import type {
   ApprovalRefusalDto,
   ApprovalResponseDto,
+  CheckedRepositoryDto,
   CommentRefusalDto,
   CommentResponseDto,
   IssueRefusalDto,
@@ -10,6 +11,7 @@ import type {
   OpenIssueResponseDto,
   QueueResponseDto,
   RepositoryListResponseDto,
+  RepositoryRefusalDto,
   SeenRefusalDto,
 } from '../api-contract/types.gen';
 
@@ -84,10 +86,25 @@ export interface CreateIssueOptions extends SeenMarkOptions {
 /** The number of the new issue, or a refusal. A call that rejects says that nobody knows. */
 export type IssueAnswer = IssueRefusalDto | number;
 
+export interface RepositoryOptions {
+  owner: string;
+  name: string;
+}
+
+/** The new entry, maybe with another name. A call that rejects says that nobody knows. */
+export type AddRepositoryAnswer = CheckedRepositoryDto | RepositoryRefusalDto;
+
+/** Nothing when it is not in the list. A call that rejects says that nobody knows. */
+export type RemoveRepositoryAnswer = RepositoryRefusalDto | undefined;
+
 export interface BackendApi {
   fetchQueue: (options: FetchQueueOptions) => Promise<QueueResponseDto>;
   fetchItem: (options: FetchItemOptions) => Promise<ItemAnswer>;
   fetchRepositoryList: (options?: FetchRepositoryListOptions) => Promise<RepositoryListResponseDto>;
+  /** Docket reads the repository completely before it answers. */
+  addRepository: (options: RepositoryOptions) => Promise<AddRepositoryAnswer>;
+  /** Changes nothing on GitHub. */
+  removeRepository: (options: RepositoryOptions) => Promise<RemoveRepositoryAnswer>;
   approveItem: (options: ApproveItemOptions) => Promise<ApprovalAnswer>;
   commentOnItem: (options: CommentOnItemOptions) => Promise<CommentAnswer>;
   markSeen: (options: SeenMarkOptions) => Promise<SeenMarkAnswer>;

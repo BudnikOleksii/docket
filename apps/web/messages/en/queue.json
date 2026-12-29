@@ -16,6 +16,11 @@
     "mergedCount": "{count, number} merged",
     "quietCount": "{count, plural, one {# quiet merge} other {# quiet merges}}"
   },
+  "noRepository": {
+    "title": "No repository yet",
+    "text": "Docket reads repositories that have an afk.config.json.",
+    "add": "Add a repository"
+  },
   "empty": {
     "title": "Nothing was merged in the last seven days",
     "checked": "Checked {age} in {repositories}."

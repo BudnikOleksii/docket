@@ -17,6 +17,7 @@ const readMessages = (locale: string) => ({
   itemAnswer: readNamespace(locale, 'item-answer'),
   itemApprove: readNamespace(locale, 'item-approve'),
   itemMarkSeen: readNamespace(locale, 'item-mark-seen'),
+  repositoryManage: readNamespace(locale, 'repository-manage'),
 });
 
 const config: StorybookConfig = {

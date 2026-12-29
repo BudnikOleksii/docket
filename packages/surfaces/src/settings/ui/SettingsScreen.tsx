@@ -16,7 +16,7 @@ import { SettingsSkeleton } from './SettingsSkeleton';
 import { useRepositoryList } from './use-repository-list';
 
 export interface SettingsScreenProps extends ScreenLinks {
-  backendApi: Pick<BackendApi, 'fetchRepositoryList'>;
+  backendApi: Pick<BackendApi, 'addRepository' | 'fetchRepositoryList' | 'removeRepository'>;
 }
 
 export const SettingsScreen: FC<SettingsScreenProps> = ({
@@ -40,12 +40,17 @@ export const SettingsScreen: FC<SettingsScreenProps> = ({
         )}
         {answer === undefined && !isError && <SettingsSkeleton />}
         {answer?.isRecorded === true && (
-          <Typography className={classes['note']} variant="text">
-            {translate('recorded')}
-          </Typography>
+          <>
+            <Typography className={classes['note']} variant="text">
+              {translate('recorded')}
+            </Typography>
+            <Typography className={classes['note']} variant="text">
+              {translate('liveModeOnly')}
+            </Typography>
+          </>
         )}
         {answer !== undefined && (
-          <RepositorySection now={now} repositoryList={answer.repositoryList} />
+          <RepositorySection answer={answer} backendApi={backendApi} now={now} />
         )}
       </main>
     </>
