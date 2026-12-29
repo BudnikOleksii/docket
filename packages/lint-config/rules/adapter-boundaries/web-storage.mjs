@@ -7,21 +7,15 @@ import {
 
 export const RULE_ID = 'adapter-boundaries/web-storage';
 
-const PREFERENCES_ADAPTER = 'preferences';
-const LOCAL_STORAGE = 'localStorage';
-const SESSION_STORAGE = 'sessionStorage';
+export const STORAGE_NAME_LIST = ['localStorage', 'sessionStorage'];
 
-const MESSAGE_BY_STORAGE = {
-  [LOCAL_STORAGE]:
-    'localStorage is used only in @docket/adapter-preferences. Keep the state on the server, or a choice of the user behind the port Preferences.',
-  [SESSION_STORAGE]:
-    'sessionStorage is not used anywhere: no port has it. Keep the state on the server or in memory.',
-};
+const KEY_VALUE_STORE_ADAPTER = 'key-value-store';
 
-export const getForbiddenStorageNameList = (location) =>
-  location.unit === UNIT.ADAPTER && location.name === PREFERENCES_ADAPTER
-    ? [SESSION_STORAGE]
-    : [LOCAL_STORAGE, SESSION_STORAGE];
+const prepareMessage = (name) =>
+  `${name} is used only in packages/adapters/${KEY_VALUE_STORE_ADAPTER}. Use the port KeyValueStore; when it does not exist yet, create it together with its adapter.`;
+
+export const checkMayUseStorage = (location) =>
+  location.unit === UNIT.ADAPTER && location.name === KEY_VALUE_STORE_ADAPTER;
 
 export const checkIsStorageReference = (node) => {
   const { parent } = node;
@@ -44,31 +38,29 @@ export const webStorage = {
   meta: {
     type: 'problem',
     docs: {
-      description:
-        'Forbids sessionStorage in every form, and localStorage outside adapter-preferences.',
+      description: 'Forbids localStorage and sessionStorage outside the adapter key-value-store.',
     },
     schema: [],
   },
   create(context) {
     const location = getContextLocation(context);
 
-    if (location === undefined) {
+    if (location === undefined || checkMayUseStorage(location)) {
       return {};
     }
 
-    const forbiddenNameList = getForbiddenStorageNameList(location);
-    const report = (name, node) => context.report({ message: MESSAGE_BY_STORAGE[name], node });
+    const report = (name, node) => context.report({ message: prepareMessage(name), node });
 
     return {
       Identifier(node) {
-        if (forbiddenNameList.includes(node.name) && checkIsStorageReference(node)) {
+        if (STORAGE_NAME_LIST.includes(node.name) && checkIsStorageReference(node)) {
           report(node.name, node);
         }
       },
       MemberExpression(node) {
         const name = getPropertyName(node);
 
-        if (forbiddenNameList.includes(name) && checkIsGlobalObject(node.object)) {
+        if (STORAGE_NAME_LIST.includes(name) && checkIsGlobalObject(node.object)) {
           report(name, node);
         }
       },
@@ -78,7 +70,7 @@ export const webStorage = {
         }
 
         getPatternKeyNameList(node.id)
-          .filter((name) => forbiddenNameList.includes(name))
+          .filter((name) => STORAGE_NAME_LIST.includes(name))
           .forEach((name) => report(name, node));
       },
     };

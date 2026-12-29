@@ -1083,7 +1083,7 @@ What had to be edited in a file taken from supertool while the skeleton was buil
 | 2026-12-25 | `afk.config.json` | `envExamplePaths` is `apps/api/.env.example`; `.mcp.json` is a risky path. | afk no longer needs the root `.env.example`. The finding of 2026-12-24 is closed. The file stays until the owner removes it. |
 | 2026-12-25 | `playwright-cli` | `pnpm playwright-cli` runs the CLI of the pinned Playwright. | Closes the finding of the trial story: the command was not installed. |
 | 2026-12-26 | `.claude/rules/javascript.md` | A comment may give a reason, a limit, the meaning of a value or a guarantee; one that says what the code does stays forbidden. | The owner decided it ([D-06](decisions.md)); supertool still forbids every comment. |
-| 2026-12-29 | Lint contour: `web-storage` | `localStorage` is allowed in `packages/adapters/preferences`; `sessionStorage` stays forbidden. The rule and its test are `edited`, three fixtures are new. | Docket keeps the theme and the language in the browser (#36); supertool has no port for it. |
+| 2026-12-29 | Lint contour: `web-storage` | Nothing: the rule, its test and two new fixtures are those of supertool at `8a3f4d9c`, taken without a `setup:pull`. The `commit` in `setup-manifest.json` stays the one of the last pull. | #36 needs the browser storage, and the old rule forbade it everywhere ([decisions](decisions.md), D-07). |
 
 ## Stack notes
 
