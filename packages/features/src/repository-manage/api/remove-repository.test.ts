@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { onlineManager } from '@tanstack/react-query';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   ALL_KEPT_LIST,
@@ -27,6 +28,10 @@ const prepare = async () => {
   return { ...tab, server, send };
 };
 
+afterEach(() => {
+  onlineManager.setOnline(true);
+});
+
 describe('removeRepository', () => {
   it('sends one request for a repository in any case, and those of two side by side', async () => {
     const { server, send } = await prepare();
@@ -38,6 +43,15 @@ describe('removeRepository', () => {
     await waitForAnswers();
 
     expect(server.removeRepository.mock.calls).toEqual([[DEMO], [OTHER]]);
+  });
+
+  it('sends while the browser is offline, because the API is on this machine', async () => {
+    const { server, send } = await prepare();
+    onlineManager.setOnline(false);
+    send();
+    await waitForAnswers();
+
+    expect(server.removeRepository).toHaveBeenCalledOnce();
   });
 
   it('takes the entry out of the list and forgets the queue and its items', async () => {

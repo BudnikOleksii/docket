@@ -5,7 +5,7 @@ import { MutationObserver, mutationOptions } from '@tanstack/react-query';
 import type { RepositoryName } from '@docket/config/src/repository/repository-name';
 import type { AddRepositoryAnswer, BackendApi } from '@docket/core/src/ports/backend-api';
 
-import { ADDING_MUTATION_KEY, askAgainAfterFailure, replaceAddings } from './attempts';
+import { ADDING_KEY, askAgainAfterFailure, replaceAddings } from './attempts';
 import { applyAdding } from './stored-answers';
 
 export interface AddingRequest extends RepositoryName {
@@ -26,7 +26,7 @@ const prepareAddingMutation = ({
   queryClient,
 }: Omit<AddRepositoryOptions, 'request'>) =>
   mutationOptions({
-    mutationKey: ADDING_MUTATION_KEY,
+    mutationKey: ADDING_KEY,
     networkMode: 'always',
     retry: false,
     // The page reads the last attempt from here for as long as the tab is open.
@@ -49,7 +49,7 @@ const prepareAddingMutation = ({
 export const addRepository = async (options: AddRepositoryOptions): Promise<void> => {
   const { queryClient, request } = options;
 
-  if (queryClient.isMutating({ mutationKey: ADDING_MUTATION_KEY }) !== NOTHING) {
+  if (queryClient.isMutating({ mutationKey: ADDING_KEY }) !== NOTHING) {
     return;
   }
 

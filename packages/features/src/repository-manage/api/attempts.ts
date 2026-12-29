@@ -6,13 +6,12 @@ import { checkIsListed, getRepositoryId } from '../lib/repository-id';
 import { askForList, getStoredList, resetAnswers } from './stored-answers';
 
 const NOTHING = 0;
-const ADDING_KEY = ['repository-adding'];
 const REMOVAL_KEY = ['repository-removal'];
+
+export const ADDING_KEY = ['repository-adding'];
 
 /** Older addings than the last one. The field never shows them again, and the list can settle them. */
 const replacedAddingSet = new WeakSet<Mutation>();
-
-export const ADDING_MUTATION_KEY = ADDING_KEY;
 
 export const prepareRemovalKey = (repository: RepositoryName): string[] => [
   ...REMOVAL_KEY,
