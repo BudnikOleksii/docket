@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
+import type { ScreenLinks } from '@docket/entities/src/item/ui/AgeBar';
 import { AgeBar } from '@docket/entities/src/item/ui/AgeBar';
 import { ApiFailure } from '@docket/entities/src/item/ui/ApiFailure';
 import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
@@ -19,7 +20,7 @@ import { useDecisionFocus } from './use-decision-focus';
 import { useQueue } from './use-queue';
 import { WaitingHeading } from './WaitingHeading';
 
-export interface QueueScreenProps {
+export interface QueueScreenProps extends ScreenLinks {
   backendApi: Pick<BackendApi, 'fetchQueue' | 'markSeen' | 'unmarkSeen'>;
   ItemLink: FC<ItemLinkProps>;
   openDays: OpenDays;
@@ -27,7 +28,14 @@ export interface QueueScreenProps {
   decision?: Approval | PostedAnswer | undefined;
 }
 
-export const QueueScreen: FC<QueueScreenProps> = ({ backendApi, ItemLink, openDays, decision }) => {
+export const QueueScreen: FC<QueueScreenProps> = ({
+  backendApi,
+  QueueLink,
+  SettingsLink,
+  ItemLink,
+  openDays,
+  decision,
+}) => {
   const { queue, readAt, isError, now, timeZone, tryAgain } = useQueue(backendApi);
   const { headingRef, focusedCard } = useDecisionFocus({
     nextFocus: decision?.nextFocus,
@@ -39,7 +47,7 @@ export const QueueScreen: FC<QueueScreenProps> = ({ backendApi, ItemLink, openDa
 
   return (
     <>
-      <AgeBar age={age} />
+      <AgeBar QueueLink={QueueLink} SettingsLink={SettingsLink} age={age} openScreen="queue" />
       <main className={classes['page']}>
         <WaitingHeading headingRef={headingRef} queue={queue} />
         {decision !== undefined && (

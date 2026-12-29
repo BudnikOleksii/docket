@@ -12,6 +12,7 @@ import { QueueScreen } from '../src/queue/ui/QueueScreen';
 import { ItemLink } from './ItemLink';
 import { neverApprove, neverComment } from './open-item';
 import { advanceTime, renderScreen } from './render-screen';
+import { QueueLink, SettingsLink } from './screen-links';
 
 interface GoToOptions {
   number?: number;
@@ -32,7 +33,13 @@ export const prepareTab = ({ backendApi }: MarkServer) => {
       locale,
       queryClient,
       screenElement: (
-        <QueueScreen ItemLink={ItemLink} backendApi={backendApi} openDays={openDays} />
+        <QueueScreen
+          ItemLink={ItemLink}
+          QueueLink={QueueLink}
+          SettingsLink={SettingsLink}
+          backendApi={backendApi}
+          openDays={openDays}
+        />
       ),
     });
   };
@@ -45,7 +52,8 @@ export const prepareTab = ({ backendApi }: MarkServer) => {
       screenElement: (
         <ItemScreen
           ItemLink={ItemLink}
-          QueueLink={({ children }) => <a href="/">{children}</a>}
+          QueueLink={QueueLink}
+          SettingsLink={SettingsLink}
           backendApi={{ ...backendApi, approveItem: neverApprove, commentOnItem: neverComment }}
           drafts={prepareAnswerDrafts()}
           number={`${number}`}

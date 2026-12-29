@@ -1,8 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 
+import { REFRESH_OPTIONS } from '@docket/config/src/refresh/refresh-options';
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
-
-import { REFRESH_OPTIONS } from './refresh-options';
 
 interface PrepareQueueQueryOptions {
   backendApi: Pick<BackendApi, 'fetchQueue'>;

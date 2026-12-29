@@ -62,11 +62,12 @@ export const prepareWaitingItem = ({
 });
 
 export const prepareRepository = ({
+  owner = 'owner',
   name = 'supertool',
   readAt = '2026-12-24T13:00:00Z',
   failure = null,
-}: Partial<Omit<CheckedRepositoryDto, 'owner'>> = {}): CheckedRepositoryDto => ({
-  owner: 'owner',
+}: Partial<CheckedRepositoryDto> = {}): CheckedRepositoryDto => ({
+  owner,
   name,
   readAt,
   failure,

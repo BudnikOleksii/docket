@@ -20,6 +20,7 @@ import {
   REVIEW_URL,
 } from '../../../test/prepare-item';
 import { renderScreen } from '../../../test/render-screen';
+import { QueueLink, SettingsLink } from '../../../test/screen-links';
 import { ItemScreen } from './ItemScreen';
 
 type Reason = MergedItemResponseDto['reasonList'][number];
@@ -84,7 +85,8 @@ const openMerged = async ({ locale = 'en', ...item }: OpenOptions = {}) => {
     screenElement: (
       <ItemScreen
         ItemLink={ItemLink}
-        QueueLink={({ children }) => <a href="/">{children}</a>}
+        QueueLink={QueueLink}
+        SettingsLink={SettingsLink}
         backendApi={{
           fetchItem: async () => answer,
           approveItem: neverApprove,
@@ -264,10 +266,11 @@ describe('the questions', () => {
       null,
       'en',
     ]);
-    expect(screen.getAllByText('Settings').map(({ tagName }) => tagName)).toEqual([
-      'STRONG',
-      'STRONG',
-    ]);
+    expect(
+      within(screen.getByRole('main'))
+        .getAllByText('Settings')
+        .map(({ tagName }) => tagName),
+    ).toEqual(['STRONG', 'STRONG']);
   });
 
   it('have a checkbox each, which has their text as its name', async () => {

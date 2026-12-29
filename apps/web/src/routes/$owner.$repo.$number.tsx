@@ -14,6 +14,7 @@ import { ItemLink } from '../navigation/ItemLink';
 import { setLastDecision } from '../navigation/last-decision';
 import { prepareHistoryState } from '../navigation/queue-place';
 import { QueueLink } from '../navigation/QueueLink';
+import { SettingsLink } from '../navigation/SettingsLink';
 
 /** Kept for as long as the tab is open, so that no typed text is lost on the way to the queue. */
 const drafts = prepareItemDrafts();
@@ -35,6 +36,7 @@ const ItemPage: FC = () => {
       <ItemScreen
         ItemLink={ItemLink}
         QueueLink={QueueLink}
+        SettingsLink={SettingsLink}
         backendApi={backendApi}
         drafts={drafts}
         number={number}

@@ -43,6 +43,13 @@ const tabTo = async (page: Page, name: string): Promise<void> => {
   }).toPass({ intervals: [NO_DELAY] });
 };
 
+/** Over the two links of the top bar. */
+const tabToFirstCard = async (page: Page): Promise<void> => {
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+};
+
 /** The answer to the first attempts, which do not reach the API. */
 const answerApproval = async (
   page: Page,
@@ -128,11 +135,22 @@ test('keeps the place of the queue also when the page of an item is reloaded', a
   await expect.poll(async () => getScroll(page)).toBe(QUEUE_SCROLL);
 });
 
+test('keeps the place of the queue also when the settings are reloaded', async ({ page }) => {
+  await openScrolledQueueAfterApproval(page);
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  await expect(page).toHaveTitle('Docket: settings');
+  await page.reload();
+  await page.getByRole('link', { name: 'Queue', exact: true }).click();
+
+  await expect(page.getByRole('link', { name: CARD_NAME })).toBeVisible();
+  await expect.poll(async () => getScroll(page)).toBe(QUEUE_SCROLL);
+});
+
 test('approves #229 with the keyboard only', async ({ page }) => {
   await page.goto('/');
   const card = page.getByRole('link', { name: CARD_NAME });
   await expect(card).toBeVisible();
-  await page.keyboard.press('Tab');
+  await tabToFirstCard(page);
   await expect(card).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(ITEM_PATH);

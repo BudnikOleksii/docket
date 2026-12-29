@@ -13,6 +13,7 @@ import { ItemLink } from '../../../test/ItemLink';
 import { NEVER_MARK } from '../../../test/open-item';
 import { prepareAnswer, prepareWaitingItem } from '../../../test/prepare-queue';
 import { advanceTime, renderScreen } from '../../../test/render-screen';
+import { QueueLink, SettingsLink } from '../../../test/screen-links';
 import { prepareOpenDays } from '../lib/open-days';
 import { QueueScreen } from './QueueScreen';
 
@@ -69,6 +70,8 @@ const openQueue = async ({
       <StrictMode>
         <QueueScreen
           ItemLink={ItemLink}
+          QueueLink={QueueLink}
+          SettingsLink={SettingsLink}
           decision={{ ...decision, nextFocus }}
           backendApi={{ fetchQueue, ...NEVER_MARK }}
           openDays={prepareOpenDays()}

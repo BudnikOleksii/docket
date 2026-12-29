@@ -28,7 +28,7 @@
 - `ItemList` shows either the proofs of an item or the badge of a claim, never both; its type says so. The heading and the fold belong to the caller.
 - `TextInput` is one line with a label and a note, by the rules of `Textarea`. It sends nothing: Enter belongs to the caller.
 - `Textarea` has its label and its note. `readOnly` keeps the focus, `disabled` would take it away.
-- `TopBar`: a page wider than the queue passes `isWide`.
+- `TopBar`: a page wider than the queue passes `isWide`. The caller gives each link its word, the component that renders it and its `aria-current`; the bar knows no router.
 - `MarkdownLine` shows one line of Markdown from GitHub. It makes React elements from the tokens of `marked`, never HTML, and links only an `http` or `https` address. The element around it and its `lang` belong to the caller. Inside a link the caller passes `isWithoutLinks`: the line then has the same words and no link.
 - **`MarkdownLine` and `MarkdownText` show a text with a hidden character whole as it is written**, with marks and without Markdown. They decide on the original text, before the lexer, because `marked` replaces a lone U+000D. The lexer itself stays unchanged. In every other text only a `text` token can still give a hidden character, from a character reference or an emoji that Markdown splits, so `MarkdownTokens` passes it to `MarkedText`.
 - `MarkdownText` shows a whole Markdown text by the same rules; it takes the marks of a line from `markdown-line`. The caller passes `startHeadingLevel`, the level of the highest heading, and owns the element around the text and its `lang`. A new line in a paragraph is a line break, as in a comment on GitHub.

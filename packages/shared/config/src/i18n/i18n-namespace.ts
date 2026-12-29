@@ -8,4 +8,5 @@ export const I18N_NAMESPACE = {
   itemMarkSeen: 'itemMarkSeen',
   itemPage: 'itemPage',
   queue: 'queue',
+  settings: 'settings',
 } as const;

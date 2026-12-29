@@ -942,7 +942,7 @@ The page `/` SHALL show the days of `GET /api/queue`, requested with the time zo
 - GIVEN the recorded data
 - WHEN the user opens `/`
 - THEN the only buttons are the quiet lines and one "Seen" for each row without questions
-- AND there is no button for several rows at once, no "Issue" and no link to settings
+- AND there is no button for several rows at once and no "Issue"
 
 ### Requirement: Row of a merged pull request
 

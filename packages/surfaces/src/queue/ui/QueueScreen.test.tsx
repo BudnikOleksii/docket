@@ -18,6 +18,7 @@ import {
   prepareWaitingItem,
 } from '../../../test/prepare-queue';
 import { advanceTime, renderScreen, setVisibility } from '../../../test/render-screen';
+import { getBarLinkList, QueueLink, SettingsLink } from '../../../test/screen-links';
 import { prepareOpenDays } from '../lib/open-days';
 import { QueueScreen } from './QueueScreen';
 
@@ -39,6 +40,8 @@ const openQueue = async (
     screenElement: (
       <QueueScreen
         ItemLink={ItemLink}
+        QueueLink={QueueLink}
+        SettingsLink={SettingsLink}
         backendApi={{ fetchQueue, ...NEVER_MARK }}
         openDays={openDays}
       />
@@ -56,6 +59,8 @@ const openFailingQueue = async () => {
     screenElement: (
       <QueueScreen
         ItemLink={ItemLink}
+        QueueLink={QueueLink}
+        SettingsLink={SettingsLink}
         backendApi={{ fetchQueue, ...NEVER_MARK }}
         openDays={prepareOpenDays()}
       />
@@ -142,7 +147,7 @@ describe('the days', () => {
     ]);
     expect(screen.getByRole('button', { name: 'Seen: #3' })).toBeVisible();
     expect(screen.getByText('2 / 10')).toBeVisible();
-    expect(document.body.textContent).not.toMatch(/Issue|Settings/u);
+    expect(document.body.textContent).not.toMatch(/Issue/u);
   });
 
   it('name the repository of each pull request when there are two', async () => {
@@ -183,7 +188,7 @@ describe('the quiet line', () => {
     const quietList = [preparePullRequest({ number: 222 }), preparePullRequest({ number: 224 })];
     await openQueue(prepareAnswer({ dayList: [prepareDay({ quietList })] }), 'uk');
 
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(within(screen.getByRole('main')).queryByRole('link')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button'));
     const linkList = within(screen.getByRole('list')).getAllByRole('link');
@@ -235,7 +240,13 @@ describe('the states', () => {
     };
     await renderScreen({
       screenElement: (
-        <QueueScreen ItemLink={ItemLink} backendApi={backendApi} openDays={prepareOpenDays()} />
+        <QueueScreen
+          ItemLink={ItemLink}
+          QueueLink={QueueLink}
+          SettingsLink={SettingsLink}
+          backendApi={backendApi}
+          openDays={prepareOpenDays()}
+        />
       ),
     });
 
@@ -305,6 +316,52 @@ describe('the states', () => {
 
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Merged past the review' })).toBeVisible();
+  });
+});
+
+describe('the links of the top bar', () => {
+  const LINK_LIST = [
+    { name: 'Queue', href: '/', current: 'page' },
+    { name: 'Settings', href: '/settings', current: null },
+  ];
+
+  it('mark the queue in both languages', async () => {
+    await openQueue();
+
+    expect(getBarLinkList()).toEqual(LINK_LIST);
+    cleanup();
+
+    await openQueue(prepareAnswer(), 'uk');
+
+    expect(getBarLinkList()).toEqual([
+      { name: 'Черга', href: '/', current: 'page' },
+      { name: 'Налаштування', href: '/settings', current: null },
+    ]);
+  });
+
+  it('are there while the queue loads and when it fails', async () => {
+    const fetchQueue = vi.fn<BackendApi['fetchQueue']>(
+      async () => new Promise<never>(() => undefined),
+    );
+    await renderScreen({
+      screenElement: (
+        <QueueScreen
+          ItemLink={ItemLink}
+          QueueLink={QueueLink}
+          SettingsLink={SettingsLink}
+          backendApi={{ ...NEVER_MARK, fetchQueue }}
+          openDays={prepareOpenDays()}
+        />
+      ),
+    });
+
+    expect(getBarLinkList()).toEqual(LINK_LIST);
+    cleanup();
+
+    await openFailingQueue();
+
+    expect(screen.getByRole('alert')).toBeVisible();
+    expect(getBarLinkList()).toEqual(LINK_LIST);
   });
 });
 
@@ -479,7 +536,7 @@ describe('what waits', () => {
   it('offers no action but the link', async () => {
     await openQueue(prepareAnswer({ waitingList: [prepareWaitingItem()], dayList: [] }));
 
-    expect(screen.getAllByRole('link')).toHaveLength(ONE_LINK);
+    expect(within(screen.getByRole('main')).getAllByRole('link')).toHaveLength(ONE_LINK);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
@@ -494,7 +551,13 @@ describe('what waits', () => {
     await renderScreen({
       locale: expected.locale,
       screenElement: (
-        <QueueScreen ItemLink={ItemLink} backendApi={backendApi} openDays={prepareOpenDays()} />
+        <QueueScreen
+          ItemLink={ItemLink}
+          QueueLink={QueueLink}
+          SettingsLink={SettingsLink}
+          backendApi={backendApi}
+          openDays={prepareOpenDays()}
+        />
       ),
     });
 

@@ -9,6 +9,8 @@ import { QueueScreen } from '@docket/surfaces/src/queue/ui/QueueScreen';
 
 import { ItemLink } from '../navigation/ItemLink';
 import { takeLastDecision } from '../navigation/last-decision';
+import { QueueLink } from '../navigation/QueueLink';
+import { SettingsLink } from '../navigation/SettingsLink';
 
 /** Kept for as long as the tab is open, because the page goes away when the user opens an item. */
 const openDays = prepareOpenDays();
@@ -22,6 +24,8 @@ const HomePage: FC = () => {
       <title>{translate('documentTitle')}</title>
       <QueueScreen
         ItemLink={ItemLink}
+        QueueLink={QueueLink}
+        SettingsLink={SettingsLink}
         backendApi={backendApi}
         decision={decision}
         openDays={openDays}

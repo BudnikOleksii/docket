@@ -1,10 +1,11 @@
-import type { FC, PropsWithChildren } from 'react';
+import type { FC } from 'react';
 
 import { useRef } from 'react';
 import { useTranslations } from 'use-intl';
 
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
+import type { ScreenLinks } from '@docket/entities/src/item/ui/AgeBar';
 import { AgeBar } from '@docket/entities/src/item/ui/AgeBar';
 import { ApiFailure } from '@docket/entities/src/item/ui/ApiFailure';
 import type { ItemLinkProps } from '@docket/entities/src/item/ui/item-link-props';
@@ -19,9 +20,7 @@ import { ItemDecision } from './ItemDecision';
 import classes from './ItemScreen.module.scss';
 import { useItem } from './use-item';
 
-export type QueueLinkProps = PropsWithChildren<{ className?: string | undefined }>;
-
-export interface ItemScreenProps {
+export interface ItemScreenProps extends ScreenLinks {
   backendApi: Pick<
     BackendApi,
     'approveItem' | 'commentOnItem' | 'createIssue' | 'fetchItem' | 'markSeen' | 'unmarkSeen'
@@ -29,7 +28,6 @@ export interface ItemScreenProps {
   owner: string;
   repo: string;
   number: string;
-  QueueLink: FC<QueueLinkProps>;
   ItemLink: FC<ItemLinkProps>;
   /** They stay when the page goes away. */
   drafts: AnswerDrafts;
@@ -47,6 +45,7 @@ export const ItemScreen: FC<ItemScreenProps> = ({
   repo,
   number,
   QueueLink,
+  SettingsLink,
   ItemLink,
   drafts,
   onApproved,
@@ -65,7 +64,13 @@ export const ItemScreen: FC<ItemScreenProps> = ({
 
   return (
     <>
-      <AgeBar isWide age={age} />
+      <AgeBar
+        isWide
+        QueueLink={QueueLink}
+        SettingsLink={SettingsLink}
+        age={age}
+        openScreen="item"
+      />
       <main ref={mainRef} className={classes['page']} tabIndex={ONLY_BY_THE_PAGE}>
         <QueueLink className={classes['back']}>{translate('back')}</QueueLink>
         <div className={classes['notes']}>
