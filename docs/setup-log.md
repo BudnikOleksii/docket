@@ -18,6 +18,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-27 | D12 (#32) | CI on `main` was red after the merge: `own-api.ts` stopped the API of an e2e test while its page still waited for an answer. Fixed outside afk in #80, and the failed job was run again before that. | orchestrator session, with the consent of the owner | environment | about 20 | The fixture waits for the open requests first |
 | 2026-12-28 | D13b (#84) | The spec review reached its limit: the second click of a double click on "Seen" can hit "Bring back" and take the mark away. The owner answered that the second click does nothing. | owner; an orchestrator session proposed the text and restarted the runner | product decision | 4, all waiting | Nothing |
 | 2026-12-28 | D13b (#84) | The spec review reached its limit again: the second click can also open or close the quiet line. The session set `.afk/STOP`. The owner narrowed the rule: the second click must not mark a row or bring one back, and anything else may react. | the same | product decision; the text of the row above was too wide | 4, all waiting | Nothing |
+| 2026-12-29 | D16 (#36) | The session stopped the runner after `implement`: the story could only be built with a lint rule that is edited in Docket alone. The owner decided that the browser storage is used through a general wrapper and that the architecture rules are the same files as in supertool. The rule was changed there first and carried over in #105, and the text of #36 was changed. | owner; an orchestrator session stopped the runner, wrote the texts and carried the files | product decision | 74 between two ticks, most of it waiting for supertool | [D-07](decisions.md) and the rule `adapter-boundaries/web-storage` |
 
 None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81), in D13 (#33), in D19 (#72), in D14 (#34), in D14b (#89), in D15 (#35), in D15b (#90) and in D15c (#91).
 
@@ -1031,6 +1032,46 @@ Candidates for a story:
 - No test covers a window that loses the focus while a removal runs (`use-entry-focus.ts`).
 
 The median cost of the team lead over the twenty-seven stories D1 to D9c, D10 to D15c and D17 to D20 is 11.75 USD, with the review 13.38. The median of its ticks is 36.4 minutes.
+
+## Story D16
+
+#36, the theme and the language in the settings. Merged by the runner in #106 on 2026-12-29. Before the start the state of the connection to GitHub was split off as D16b (#104).
+
+| What | D16 (#36) |
+|---|---|
+| Cost of the team lead, USD | 12.78 |
+| Cost of the code reviewer, USD | 2.66 |
+| Cost together, USD | 15.43 |
+| Minutes from the claim to the merge | 138, of them 74 stopped |
+| Minutes of model ticks, team lead | 48.5 |
+| Rounds: spec review / local review / code review / fix | 1 / 2 / 2 / 1 |
+| Interventions | 1 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D16 (#36) | 0.15 | 2.09 | 1.09 | 5.20 | 3.38 | 0.24 | 0.64 |
+
+Counted separately: the work on the rule in supertool, and #105, which carried it over. No risky path was left in the pull request.
+
+It has 70 files, 8 of them pictures, and 1,830 new lines of code and tests, counted as for D6; 1,343 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| story | The first text named an adapter `preferences`, while the lint rule forbade the browser storage everywhere. Nobody had compared the two. The implementer solved it by editing the rule in Docket, which the manifest allows with a reason. |
+| role | After the text of the story had changed, the local review compared the branch with it and asked for all of the rework by itself. The second round of `implement` and of the review cost 3.22 USD. The interface and most of the tests stayed. |
+| role | The code reviewer found that the new package had no `AGENTS.md`, which the root `AGENTS.md` asks for. The local review had passed it. The fix and the second review cost 1.77 USD. |
+| permission | The bash guard refused a `git checkout --force --detach` in a scratch worktree. The role reported it and left the experiment out. |
+| environment | The first run of `pnpm gates` for #105 failed in `writing-requests.integration.spec.ts`, "the longest text", with `write ECONNRESET`, on a busy machine. The file then passed 8 times out of 8 alone, and the second full run was green. |
+
+Not proven: that `index-html.test.ts` fails when the key in `apps/web/index.html` is wrong. The code reviewer concluded it from the code; the refused command above was part of the try.
+
+Candidates for a story:
+
+- `writing-requests.integration.spec.ts` can fail under load. A possible cause, not proven: the server refuses the request while the client still writes the long body.
+
+The median cost of the team lead over the twenty-eight stories D1 to D9c, D10 to D16 and D17 to D20 is 11.92 USD, with the review 14.19. The median of its ticks is 37.7 minutes.
 
 ## Carried over with changes
 
