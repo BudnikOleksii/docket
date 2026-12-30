@@ -19,6 +19,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-28 | D13b (#84) | The spec review reached its limit: the second click of a double click on "Seen" can hit "Bring back" and take the mark away. The owner answered that the second click does nothing. | owner; an orchestrator session proposed the text and restarted the runner | product decision | 4, all waiting | Nothing |
 | 2026-12-28 | D13b (#84) | The spec review reached its limit again: the second click can also open or close the quiet line. The session set `.afk/STOP`. The owner narrowed the rule: the second click must not mark a row or bring one back, and anything else may react. | the same | product decision; the text of the row above was too wide | 4, all waiting | Nothing |
 | 2026-12-29 | D16 (#36) | The session stopped the runner after `implement`: the story could only be built with a lint rule that is edited in Docket alone. The owner decided that the browser storage is used through a general wrapper and that the architecture rules are the same files as in supertool. The rule was changed there first and carried over in #105, and the text of #36 was changed. | owner; an orchestrator session stopped the runner, wrote the texts and carried the files | product decision | 74 between two ticks, most of it waiting for supertool | [D-07](decisions.md) and the rule `adapter-boundaries/web-storage` |
+| 2026-12-30 | D16b (#104) | The story stopped after `spec` for a deviation from `B2`: the page cannot show a sentence for a missing token, because the live mode does not start without one. The owner accepted it, and also decided that `permissions` of a repository is not used, because nobody knows whose rights it shows. | owner; an orchestrator session proposed the text and restarted the runner | product decision | 18, all waiting | [D-08](decisions.md) |
 
 None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81), in D13 (#33), in D19 (#72), in D14 (#34), in D14b (#89), in D15 (#35), in D15b (#90) and in D15c (#91).
 
@@ -1065,6 +1066,8 @@ What it showed:
 | permission | The bash guard refused a `git checkout --force --detach` in a scratch worktree. The role reported it and left the experiment out. |
 | environment | The first run of `pnpm gates` for #105 failed in `writing-requests.integration.spec.ts`, "the longest text", with `write ECONNRESET`, on a busy machine. The file then passed 8 times out of 8 alone, and the second full run was green. |
 
+After the merge the owner asked whether the script in `index.html` is needed, and kept it. Measured on the built app in Chromium, with a dark choice on a light system and 20 loads each at full speed and with a processor six times slower: with the script no first paint had the wrong theme, without it 21 of 40 had, for at most 26 ms and only as an empty background. `blocking="render"` on the module also gave none, but Vite drops the attribute in the build.
+
 Not proven: that `index-html.test.ts` fails when the key in `apps/web/index.html` is wrong. The code reviewer concluded it from the code; the refused command above was part of the try.
 
 Candidates for a story:
@@ -1072,6 +1075,48 @@ Candidates for a story:
 - `writing-requests.integration.spec.ts` can fail under load. A possible cause, not proven: the server refuses the request while the client still writes the long body.
 
 The median cost of the team lead over the twenty-eight stories D1 to D9c, D10 to D16 and D17 to D20 is 11.92 USD, with the review 14.19. The median of its ticks is 37.7 minutes.
+
+## Story D16b
+
+#104, the settings show the state of the connection to GitHub. Merged by the runner in #108 on 2026-12-30, with the owner's `approved`. With it the settings are complete, and no story is open.
+
+| What | D16b (#104) |
+|---|---|
+| Cost of the team lead, USD | 13.68 |
+| Cost of the code reviewer, USD | 1.79 |
+| Cost together, USD | 15.48 |
+| Minutes from the claim to the merge | 72 |
+| Minutes of model ticks, team lead | 39.1 |
+| Rounds: spec review / local review / code review / fix | 2 / 1 / 1 / 0 |
+| Interventions | 1 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D16b (#104) | 0.33 | 2.86 | 2.15 | 6.24 | 1.87 | 0.24 | 0 |
+
+The claim was paid twice, because the story was claimed again after the owner's answer. Counted separately: the `approved` of the owner. The risky path is the gateway.
+
+It has 83 files, 8 of them pictures, and 2,277 new lines of code and tests, counted as for D6; 1,545 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| story | The two parts of D16 cost 30.91 USD together: the theme and the language 15.43, the connection 15.48. |
+| story | `B2` asked for a sentence on a page that cannot exist: the live mode does not start without a token, and the spec `operations` had said so since D4. The spec writer found it. |
+| role | After the owner's answer the runner went to the review of the spec and not back to its writer, although the answer asked for a correction. So the first of two rounds was spent on what the owner had already said. A finding for supertool. |
+| role | The first spec review also found that a repository added and removed again within a minute would leave an old state of the connection on the page. The spec now covers it. |
+| role | The integration tests came after the code. With seven deliberate defects 15 of the 22 tests of the live connection failed; the others were never seen failing, among them the one that `permissions` decides nothing. |
+| permission | A compound read command of the spec reviewer was refused. It read the rest with separate commands and named the two files it had not read. |
+
+Not proven: nobody tried the check with a real fine-grained token, also not that `GET /user` needs no right for it.
+
+Candidates for a story:
+
+- Adding or removing a repository can start two checks of GitHub, each with 13 requests for three repositories: the page asks again for the old list too, and the API goes on with a check whose request was closed.
+- A live answer with neither a login nor a failure code would be shown as demo data (`ConnectionDetails.tsx`). The API cannot send it today.
+
+The median cost of the team lead over the twenty-nine stories D1 to D9c, D10 to D16b and D17 to D20 is 12.08 USD, with the review 14.99. The median of its ticks is 39.0 minutes.
 
 ## Carried over with changes
 
