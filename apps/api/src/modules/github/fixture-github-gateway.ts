@@ -9,6 +9,7 @@ import { REPOSITORY_REFUSAL_CODE } from '@docket/config/src/repository/repositor
 import type {
   AnswerRequest,
   CheckedRepository,
+  Connection,
   FetchRepositoryOptions,
   GitHubGateway,
   IssueCreation,
@@ -181,6 +182,11 @@ export class FixtureGitHubGateway implements GitHubGateway {
 
   async findCheckedList(): Promise<CheckedRepository[]> {
     return [{ ...REPOSITORY, readAt: RECORDED_AT, failure: null }];
+  }
+
+  /** There is no token, so nothing is known and nothing is wrong. */
+  async fetchConnection(): Promise<Connection> {
+    return { login: null, failureCode: null, repositoryList: [] };
   }
 
   async addRepository(): Promise<RepositoryAddition> {

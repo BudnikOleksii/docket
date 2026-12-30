@@ -52,7 +52,7 @@ One layout, three variants. The page opens on what needs the owner. The rest is 
 
 ## Settings
 
-Repositories (add, remove, last read), the GitHub connection (which login, which rights are missing), theme (system, light, dark) and language. The token is never shown or typed here: it lives in the `.env` file of the API.
+Repositories (add, remove, last read), the GitHub connection (which login, and for each repository whether reading works and whether writing is known to be impossible; Docket never says that writing works, because it does not try), theme (system, light, dark) and language. The token is never shown or typed here: it lives in the `.env` file of the API.
 
 ## States
 
@@ -63,7 +63,7 @@ Repositories (add, remove, last read), the GitHub connection (which login, which
 | No repository yet | one sentence and "Add a repository" |
 | No token (not in the mockup) | the queue with demo data and a line that says so |
 | GitHub does not answer | the last known queue, its time, "Try again"; reading works, decisions wait |
-| Token refused | where to put a new one; the last known queue stays |
+| Token refused | where to put a new one; the last known queue stays. The settings say the same in the section GitHub, with a button that checks again |
 | One repository fails | its name and the reason in one line; the others work |
 | Commit changed while reading | see "Approve names the commit" |
 | Decision failed | what GitHub answered, next to the button; the typed text stays |

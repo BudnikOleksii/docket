@@ -102,18 +102,20 @@ describe('addRepository', () => {
     expect(server.addRepository).toHaveBeenCalledOnce();
   });
 
-  it('puts the entry of the answer into the list and forgets the queue and its items', async () => {
-    const { server, send, getNameList, getKeptList } = await prepare();
+  it('puts the entry of the answer into the list and forgets the queue, its items and the connection', async () => {
+    const { server, send, getNameList, getKeptList, getConnectionList } = await prepare();
     send();
     await waitForAnswers();
 
     expect(getKeptList()).toEqual(ALL_KEPT_LIST);
+    expect(getConnectionList()).toEqual([false, false]);
 
     server.addingList.at(FIRST)?.resolve(prepareEntry());
     await waitForAnswers();
 
     expect(getNameList()).toEqual(TWO_NAMES);
     expect(getKeptList()).toEqual(KEPT_WITHOUT_DEMO_LIST);
+    expect(getConnectionList()).toEqual([true, true]);
   });
 
   it('takes the name of the answer and forgets the items of both names', async () => {
@@ -184,8 +186,8 @@ describe('addRepository', () => {
   it.each([
     { name: 'a refusal', refusal: prepareRefusal({ gitHubFailureCode: 'ACCESS_DENIED' }) },
     { name: 'no answer', refusal: undefined },
-  ])('asks for the list after $name and keeps the queue and the items', async ({ refusal }) => {
-    const { server, send, getNameList, getKeptList } = await prepare();
+  ])('asks for the list after $name and keeps the rest', async ({ refusal }) => {
+    const { server, send, getNameList, getKeptList, getConnectionList } = await prepare();
     send();
     await waitForAnswers();
     server.failAdding(refusal);
@@ -195,5 +197,6 @@ describe('addRepository', () => {
     expect(server.addRepository).toHaveBeenCalledTimes(ONE_REQUEST);
     expect(getNameList()).toEqual(['owner/other']);
     expect(getKeptList()).toEqual(ALL_KEPT_LIST);
+    expect(getConnectionList()).toEqual([false, false]);
   });
 });

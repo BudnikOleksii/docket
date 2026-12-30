@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DecisionApproveData, DecisionApproveErrors, DecisionApproveResponses, DecisionCommentData, DecisionCommentErrors, DecisionCommentResponses, DecisionMarkSeenData, DecisionMarkSeenErrors, DecisionMarkSeenResponses, DecisionUnmarkSeenData, DecisionUnmarkSeenErrors, DecisionUnmarkSeenResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, IssueCreateData, IssueCreateErrors, IssueCreateResponses, ItemFindData, ItemFindErrors, ItemFindResponses, QueueListData, QueueListErrors, QueueListResponses, RepositoryAddData, RepositoryAddErrors, RepositoryAddResponses, RepositoryListData, RepositoryListResponses, RepositoryRemoveData, RepositoryRemoveErrors, RepositoryRemoveResponses } from '@docket/core/src/api-contract/types.gen';
+import type { ConnectionCheckData, ConnectionCheckResponses, DecisionApproveData, DecisionApproveErrors, DecisionApproveResponses, DecisionCommentData, DecisionCommentErrors, DecisionCommentResponses, DecisionMarkSeenData, DecisionMarkSeenErrors, DecisionMarkSeenResponses, DecisionUnmarkSeenData, DecisionUnmarkSeenErrors, DecisionUnmarkSeenResponses, HealthCheckData, HealthCheckErrors, HealthCheckResponses, IssueCreateData, IssueCreateErrors, IssueCreateResponses, ItemFindData, ItemFindErrors, ItemFindResponses, QueueListData, QueueListErrors, QueueListResponses, RepositoryAddData, RepositoryAddErrors, RepositoryAddResponses, RepositoryListData, RepositoryListResponses, RepositoryRemoveData, RepositoryRemoveErrors, RepositoryRemoveResponses } from '@docket/core/src/api-contract/types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -118,5 +118,11 @@ export class RepositoryApiService {
                 ...options.headers
             }
         });
+    }
+}
+
+export class ConnectionApiService {
+    public static connectionCheck<ThrowOnError extends boolean = false>(options?: Options<ConnectionCheckData, ThrowOnError>): RequestResult<ConnectionCheckResponses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<ConnectionCheckResponses, unknown, ThrowOnError>({ url: '/api/connection', ...options });
     }
 }

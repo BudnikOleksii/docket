@@ -7,6 +7,7 @@ import type {
 } from '@docket/core/src/api-contract/types.gen';
 import { prepareRepositoryItemFilters } from '@docket/entities/src/item/api/prepare-item-query';
 import { QUEUE_KEY_START } from '@docket/entities/src/item/api/prepare-queue-query';
+import { CONNECTION_KEY_START } from '@docket/entities/src/repository/api/prepare-connection-query';
 import { REPOSITORY_LIST_KEY } from '@docket/entities/src/repository/api/prepare-repository-list-query';
 
 import { getRepositoryId } from '../lib/repository-id';
@@ -27,6 +28,8 @@ export const resetAnswers = (
   repositoryList: readonly RepositoryName[],
 ): void => {
   void queryClient.resetQueries({ queryKey: QUEUE_KEY_START });
+  // Asked for again, but not forgotten: it still is the answer for the same names.
+  void queryClient.invalidateQueries({ queryKey: CONNECTION_KEY_START });
   repositoryList.forEach(({ owner, name }) => {
     void queryClient.resetQueries(prepareRepositoryItemFilters({ owner, repo: name }));
   });

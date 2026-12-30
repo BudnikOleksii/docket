@@ -48,6 +48,16 @@ describe('the list of FixtureGitHubGateway', () => {
   });
 });
 
+describe('the connection of FixtureGitHubGateway', () => {
+  it('has nothing, because there is no token', async () => {
+    expect(await new FixtureGitHubGateway().fetchConnection()).toEqual({
+      login: null,
+      failureCode: null,
+      repositoryList: [],
+    });
+  });
+});
+
 describe('FixtureGitHubGateway', () => {
   it('has the time of the recording as the current time', () => {
     expect(new FixtureGitHubGateway().getNow()).toEqual(new Date('2026-12-24T13:00:00Z'));

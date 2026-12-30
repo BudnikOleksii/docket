@@ -32,6 +32,15 @@ export const labelListSchema = z.array(labelSchema);
 /** The id stays for good, the name is the one of today. */
 export const repositorySchema = z.object({ id: z.int().positive(), full_name: z.string() });
 
+/** Who the token belongs to. */
+export const tokenUserSchema = z.object({ login: z.string() });
+
+/** Its `permissions` are left out: nobody knows whether they are the rights of the token. */
+export const connectedRepositorySchema = z.object({ archived: z.boolean() });
+
+/** Only whether the token can read such a list, whatever is in it. */
+export const anyListSchema = z.array(z.unknown());
+
 const pullRepositorySchema = z.object({ full_name: z.string() });
 
 export const openPullSchema = basePullSchema.extend({

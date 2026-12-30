@@ -9,8 +9,14 @@ import type {
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
 
 import { UNCHANGED_PREFERENCES } from '../../../test/preferences';
+import { fetchPlainConnection, RECORDED_CONNECTION } from '../../../test/prepare-connection';
 import { prepareRepository } from '../../../test/prepare-queue';
-import { advanceTime, renderScreen, setVisibility } from '../../../test/render-screen';
+import {
+  advanceTime,
+  renderScreen,
+  setVisibility,
+  waitForConnection,
+} from '../../../test/render-screen';
 import { getBarLinkList, QueueLink, SettingsLink } from '../../../test/screen-links';
 import { SettingsScreen } from './SettingsScreen';
 
@@ -51,7 +57,11 @@ const NEVER_CHANGE: Pick<BackendApi, 'addRepository' | 'removeRepository'> = {
   },
 };
 
-const openWith = async (fetchRepositoryList: FetchRepositoryList, locale: LocaleCode = 'en') => {
+const openWith = async (
+  fetchRepositoryList: FetchRepositoryList,
+  locale: LocaleCode = 'en',
+  fetchConnection = fetchPlainConnection,
+) => {
   cleanup();
   await renderScreen({
     locale,
@@ -60,10 +70,11 @@ const openWith = async (fetchRepositoryList: FetchRepositoryList, locale: Locale
         {...UNCHANGED_PREFERENCES}
         QueueLink={QueueLink}
         SettingsLink={SettingsLink}
-        backendApi={{ fetchRepositoryList, ...NEVER_CHANGE }}
+        backendApi={{ fetchRepositoryList, fetchConnection, ...NEVER_CHANGE }}
       />
     ),
   });
+  await waitForConnection();
 };
 
 const openSettings = async (
@@ -71,7 +82,11 @@ const openSettings = async (
   locale: LocaleCode = 'en',
 ) => {
   const fetchRepositoryList = vi.fn<FetchRepositoryList>(async () => answer);
-  await openWith(fetchRepositoryList, locale);
+  await openWith(
+    fetchRepositoryList,
+    locale,
+    answer.isRecorded ? async () => RECORDED_CONNECTION : fetchPlainConnection,
+  );
 
   return fetchRepositoryList;
 };
@@ -111,7 +126,7 @@ describe('the list', () => {
   it.each<{ locale: LocaleCode; headingList: string[]; expected: string[] }>([
     {
       locale: 'en',
-      headingList: ['h1 Settings', 'h2 Repositories'],
+      headingList: ['h1 Settings', 'h2 Repositories', 'h2 GitHub'],
       expected: [
         'owner/demoRead 2 minutes agoRemove',
         'owner/freshRead just nowRemove',
@@ -120,7 +135,7 @@ describe('the list', () => {
     },
     {
       locale: 'uk',
-      headingList: ['h1 Налаштування', 'h2 Репозиторії'],
+      headingList: ['h1 Налаштування', 'h2 Репозиторії', 'h2 GitHub'],
       expected: [
         'owner/demoПрочитано 2 хвилини томуПрибрати',
         'owner/freshПрочитано щойноПрибрати',
@@ -404,7 +419,8 @@ describe('the age and the refresh', () => {
   it('ask once a minute and show the new answer', async () => {
     const fetchRepositoryList = await openSettings();
     fetchRepositoryList.mockResolvedValue(prepareList([prepareRepository({ name: 'new' })]));
-    await advanceTime({ milliseconds: 59_999 });
+    // With the millisecond of `waitForConnection` it is one less than a minute.
+    await advanceTime({ milliseconds: 59_998 });
 
     expect(fetchRepositoryList).toHaveBeenCalledOnce();
 

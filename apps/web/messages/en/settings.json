@@ -10,6 +10,31 @@
     "notRead": "Not read yet",
     "empty": "Docket reads no repository yet."
   },
+  "connection": {
+    "title": "GitHub",
+    "demo": "This is demo data: Docket uses no token.",
+    "loading": "Checking the connection",
+    "connected": "Connected as <login></login>.",
+    "reading": {
+      "works": "Read: works",
+      "noAccess": "Read: no access",
+      "notKnown": "Read: not known"
+    },
+    "writing": {
+      "noAccess": "Write: no access",
+      "notKnown": "Write: not known"
+    },
+    "whyNotKnown": "Docket sends nothing to GitHub just to try whether it can write.",
+    "failure": {
+      "tokenRefused": "GitHub refused the token. Create a new one and put it into <code>apps/api/.env</code>, then restart Docket.",
+      "gitHubNotAnswering": "GitHub does not answer. The state of the connection is not known.",
+      "limitReached": "The limit of requests to GitHub is reached. The state of the connection is not known.",
+      "noLogin": "GitHub did not say whose token this is. The state of the connection is not known.",
+      "apiNotAnswering": "The API does not answer. The state of the connection is not known."
+    },
+    "checkAgain": "Check again",
+    "checking": "Checking…"
+  },
   "theme": {
     "title": "Theme",
     "system": "System",

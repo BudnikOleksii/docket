@@ -4,6 +4,7 @@ import type {
   CheckedRepositoryDto,
   CommentRefusalDto,
   CommentResponseDto,
+  ConnectionResponseDto,
   IssueRefusalDto,
   ItemNotKnownDto,
   ItemResponseDto,
@@ -29,6 +30,10 @@ export interface FetchItemOptions {
 }
 
 export interface FetchRepositoryListOptions {
+  signal?: AbortSignal;
+}
+
+export interface FetchConnectionOptions {
   signal?: AbortSignal;
 }
 
@@ -101,6 +106,8 @@ export interface BackendApi {
   fetchQueue: (options: FetchQueueOptions) => Promise<QueueResponseDto>;
   fetchItem: (options: FetchItemOptions) => Promise<ItemAnswer>;
   fetchRepositoryList: (options?: FetchRepositoryListOptions) => Promise<RepositoryListResponseDto>;
+  /** A refused token is an answer too. Docket asks GitHub every time, so it is not asked often. */
+  fetchConnection: (options?: FetchConnectionOptions) => Promise<ConnectionResponseDto>;
   /** Docket reads the repository completely before it answers. */
   addRepository: (options: RepositoryOptions) => Promise<AddRepositoryAnswer>;
   /** Changes nothing on GitHub. */

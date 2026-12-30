@@ -1,3 +1,5 @@
+import type { ReadingState } from '@docket/config/src/connection/reading-state';
+import type { WritingState } from '@docket/config/src/connection/writing-state';
 import type { CommentState } from '@docket/config/src/decision/comment-state';
 import type { IssueState } from '@docket/config/src/decision/issue-state';
 import type { LabelState } from '@docket/config/src/decision/label-state';
@@ -213,11 +215,27 @@ export interface IssueCreation {
   create: () => Promise<number>;
 }
 
+export interface ConnectedRepository extends RepositoryName {
+  reading: ReadingState;
+  writing: WritingState;
+}
+
+/** What the token can do now. */
+export interface Connection {
+  /** Null with recorded data and after a failure. */
+  login: string | null;
+  /** Why nothing is known. */
+  failureCode: RepositoryFailureCode | null;
+  repositoryList: ConnectedRepository[];
+}
+
 export interface GitHubGateway {
   readonly isRecorded: boolean;
   getNow: () => Date;
   /** The list as it is kept: GitHub is not asked. */
   findCheckedList: () => Promise<CheckedRepository[]>;
+  /** Asks GitHub every time, only with reads, and stores nothing. */
+  fetchConnection: () => Promise<Connection>;
   /** Reads the repository completely and adds it only then. */
   addRepository: (options: FetchRepositoryOptions) => Promise<RepositoryAddition>;
   /** Gives nothing when the repository is not in the list any more, or was not before. */

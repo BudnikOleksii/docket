@@ -6,6 +6,7 @@ import type { RepositoryName } from '@docket/config/src/repository/repository-na
 import type {
   AnswerRequest,
   CheckedRepository,
+  Connection,
   FetchRepositoryOptions,
   GitHubGateway,
   IssueCreation,
@@ -49,6 +50,10 @@ export class GitHubService {
 
   async findCheckedList(): Promise<CheckedRepository[]> {
     return this.gateway.findCheckedList();
+  }
+
+  async fetchConnection(): Promise<Connection> {
+    return this.gateway.fetchConnection();
   }
 
   async addRepository(options: FetchRepositoryOptions): Promise<RepositoryAddition> {

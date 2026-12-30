@@ -663,11 +663,53 @@ describe('removeRepository', () => {
   });
 });
 
+describe('fetchConnection', () => {
+  it('asks for the connection and returns the answer', async () => {
+    const answer = { isRecorded: false, login: 'owner', failureCode: null, repositoryList: [] };
+    const requestList: string[] = [];
+    const baseUrl = await startServer((request, response) => {
+      requestList.push(`${request.method} ${request.url}`);
+      response.setHeader('Content-Type', 'application/json');
+      response.end(JSON.stringify(answer));
+    });
+
+    expect(await createBackendApi({ baseUrl }).fetchConnection()).toEqual(answer);
+    expect(requestList).toEqual(['GET /api/connection']);
+  });
+
+  it('rejects when the API answers with an error', async () => {
+    const baseUrl = await startServer((_request, response) => {
+      response.statusCode = INTERNAL_ERROR;
+      response.end('{}');
+    });
+
+    await expect(createBackendApi({ baseUrl }).fetchConnection()).rejects.toBeDefined();
+  });
+
+  it('rejects after the time limit, and at once when the caller gives up', async () => {
+    const baseUrl = await startServer(() => undefined);
+
+    await expect(
+      createBackendApi({ baseUrl, timeLimitMs: SHORT_LIMIT_MS }).fetchConnection(),
+    ).rejects.toMatchObject({ name: 'TimeoutError' });
+    await expect(
+      createBackendApi({ baseUrl }).fetchConnection({ signal: AbortSignal.abort() }),
+    ).rejects.toMatchObject({ name: 'AbortError' });
+  });
+});
+
 const decideFourTimes = async (backendApi: BackendApi): Promise<void> => {
   await backendApi.approveItem(REQUEST);
   await backendApi.commentOnItem(COMMENT);
   await backendApi.createIssue(ISSUE);
   await backendApi.addRepository(REPOSITORY);
+};
+
+const readFourTimes = async (backendApi: BackendApi): Promise<void> => {
+  await backendApi.fetchItem(REQUEST);
+  await backendApi.fetchQueue({ timeZone: TIME_ZONE });
+  await backendApi.fetchRepositoryList();
+  await backendApi.fetchConnection();
 };
 
 /** The answer of the test is none for them. */
@@ -707,9 +749,7 @@ describe('the time limit of a decision', () => {
     });
     const backendApi = createBackendApi({ baseUrl });
     await decideFourTimes(backendApi);
-    await backendApi.fetchItem(REQUEST);
-    await backendApi.fetchQueue({ timeZone: TIME_ZONE });
-    await backendApi.fetchRepositoryList();
+    await readFourTimes(backendApi);
     await changeTwice(backendApi);
 
     expect(setLimit.mock.calls).toEqual([
@@ -717,6 +757,7 @@ describe('the time limit of a decision', () => {
       [DECISION_LIMIT_MS],
       [DECISION_LIMIT_MS],
       [DECISION_LIMIT_MS],
+      [DEFAULT_LIMIT_MS],
       [DEFAULT_LIMIT_MS],
       [DEFAULT_LIMIT_MS],
       [DEFAULT_LIMIT_MS],

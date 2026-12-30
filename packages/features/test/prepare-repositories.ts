@@ -15,6 +15,7 @@ import type {
 } from '@docket/core/src/ports/backend-api';
 import { prepareItemKey } from '@docket/entities/src/item/api/prepare-item-query';
 import { QUEUE_KEY_START } from '@docket/entities/src/item/api/prepare-queue-query';
+import { prepareConnectionQuery } from '@docket/entities/src/repository/api/prepare-connection-query';
 import {
   prepareRepositoryListQuery,
   REPOSITORY_LIST_KEY,
@@ -36,6 +37,18 @@ export const QUEUE_KEY = [...QUEUE_KEY_START, 'Europe/Kyiv'];
 /** The page of one item of the repository, stored under this case of its name. */
 export const getItemKey = ({ owner, name }: typeof DEMO): QueryKey =>
   prepareItemKey({ owner, repo: name, number: '5' });
+
+const fetchConnection: BackendApi['fetchConnection'] = async () => ({
+  isRecorded: false,
+  login: 'owner',
+  failureCode: null,
+  repositoryList: [],
+});
+
+/** Of the connection of this list and of another one from before. */
+const CONNECTION_KEY_LIST = [[DEMO, OTHER], [OTHER]].map(
+  (nameList) => prepareConnectionQuery({ fetchConnection }, nameList).queryKey,
+);
 
 export const prepareEntry = (entry: Partial<CheckedRepositoryDto> = {}): CheckedRepositoryDto => ({
   ...DEMO,
@@ -130,8 +143,8 @@ export const prepareTab = async (server: RepositoryServer) => {
     getItemKey(name),
   );
   await queryClient.query(prepareRepositoryListQuery(server));
-  [QUEUE_KEY, ...itemKeyList].forEach((queryKey) => {
-    queryClient.setQueryData(queryKey, 'an answer from before');
+  [QUEUE_KEY, ...itemKeyList, ...CONNECTION_KEY_LIST].forEach((queryKey) => {
+    queryClient.setQueryData<unknown>(queryKey, 'an answer from before');
   });
 
   return {
@@ -140,6 +153,9 @@ export const prepareTab = async (server: RepositoryServer) => {
       queryClient
         .getQueryData<RepositoryListResponseDto>(REPOSITORY_LIST_KEY)
         ?.repositoryList.map(({ owner, name }) => `${owner}/${name}`),
+    /** Whether the next look at the settings asks for the connection, for each stored answer. */
+    getConnectionList: (): (boolean | undefined)[] =>
+      CONNECTION_KEY_LIST.map((queryKey) => queryClient.getQueryState(queryKey)?.isInvalidated),
     /** What the next look at the queue or at an item would still show. */
     getKeptList: (): string[] =>
       [QUEUE_KEY, ...itemKeyList]

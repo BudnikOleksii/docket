@@ -167,7 +167,7 @@ When the connection has no login, the section SHALL say why and have the button 
 | any other code | GitHub did not say whose token this is. The state of the connection is not known. | GitHub не повідомив, чий це токен. Стан підключення невідомий. |
 | the API gives no answer, an error, or nothing within 10 seconds | The API does not answer. The state of the connection is not known. | API не відповідає. Стан підключення невідомий. |
 
-Until the first answer the section SHALL have the status "Checking the connection" ("Підключення перевіряється"). The connection SHALL be asked for when the page opens or its tab becomes visible with an answer older than a minute, when a repository was added or removed, and after a click on "Check again", but not once a minute. Until the answer to such a click the button SHALL say "Checking…" ("Перевіряється…") and send nothing more. When the button goes away and had the focus, the focus SHALL go to the heading "GitHub". The state of the connection SHALL change nothing in the rest of the page.
+Until the first answer the section SHALL have the status "Checking the connection" ("Підключення перевіряється"). The connection SHALL be asked for when the page opens or its tab becomes visible with an answer older than a minute, when a repository was added or removed, and after a click on "Check again", but not once a minute. Until the answer to such a click the button SHALL say "Checking…" ("Перевіряється…") and send nothing more. When the button goes away and had the focus, the focus SHALL go to the heading "GitHub". When a later request to the API fails, its sentence SHALL replace the older answer. The state of the connection SHALL change nothing in the rest of the page.
 
 #### Scenario: Refused token
 
