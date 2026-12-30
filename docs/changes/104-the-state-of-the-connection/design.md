@@ -18,7 +18,7 @@ It is a route of its own and not a part of `GET /api/repositories`, which promis
 
 All with the client that refuses everything but `GET`, without stored ETags, and with nothing stored.
 
-1. `GET /user`. Any failure ends the check with its code.
+1. `GET /user`, which needs no permission of a fine-grained token (GitHub's documentation of the endpoint). Any failure ends the check with its code.
 2. For each repository, at most five at a time, `GET /repos/{owner}/{name}`. 403 or 404: neither reading nor writing.
 3. When it was found, one entry of each kind that Docket reads: `/branches?per_page=1` (Contents), `/issues?per_page=1`, `/pulls?per_page=1`. These three rights are the ones in `docs/architecture.md`, "Token and safety".
 
@@ -35,14 +35,17 @@ A 401 at any request makes the whole answer `TOKEN_REFUSED`: the token was withd
 | The repository | `writing` |
 |---|---|
 | `archived` is true | `NO_ACCESS` |
-| `permissions` says that both `push` and `triage` are false: this role may not set a label | `NO_ACCESS` |
-| everything else, also without `permissions` | `NOT_KNOWN` |
+| everything else | `NOT_KNOWN` |
 
 `/branches` and not `afk.config.json`: a missing file and a missing right can both be a 404, and an empty repository still has a list of branches. What is wrong with the config stands at the repository in the list already.
 
+`mapWithLimit` gives its results in the order in which they finish, and starts nothing more after a failure. So the reader puts each result back at the place of its repository in the list, and what goes wrong with one repository is a result and not an error, apart from a refused token.
+
 ## Why writing never works
 
-`permissions` is read as the role of the user, not as the rights of a fine-grained token, so `true` proves nothing. GitHub's documentation does not say whose rights they are, and nobody tried it with a real token. A wrong reading of it can only affect the row "may not set a label". No answer to a `GET` names the write rights of a fine-grained token. The scopes of a classic token would be in a header, but Docket is made for a fine-grained one, so a classic one is `NOT_KNOWN` too. An earlier approval proves nothing either: the token may be another one since.
+`permissions` of a repository is not read, as the owner decided on the story (C1): nobody knows whether it shows the rights of the user or of the token. So it can prove neither that writing works nor that it does not, and the schema of the answer does not have it. One test sends `permissions` without `push` and `triage` and expects `NOT_KNOWN`.
+
+No answer to a `GET` names the write rights of a fine-grained token. The scopes of a classic token would be in a header, but Docket is made for a fine-grained one, so a classic one is `NOT_KNOWN` too. An earlier approval proves nothing either: the token may be another one since.
 
 ## Limits and time
 
@@ -52,7 +55,9 @@ A 401 at any request makes the whole answer `TOKEN_REFUSED`: the token was withd
 
 ## When the page asks
 
-With three repositories a check is 13 requests, and none of them can be a 304. So it does not follow the refresh of once a minute. The query takes `REFRESH_OPTIONS` without the interval: it runs when the page opens or its tab becomes visible with an answer older than a minute. The names of the list are a part of its key, so an adding or a removal asks again. It waits for the list, so an API that does not answer is said once and not twice.
+With three repositories a check is 13 requests, and none of them can be a 304. So it does not follow the refresh of once a minute. The query takes `REFRESH_OPTIONS` without the interval: it runs when the page opens or its tab becomes visible with an answer older than a minute. The names of the list are a part of its key, so the section never shows the answer for another list. It waits for the list, so an API that does not answer is said once and not twice.
+
+The key alone is not enough: after an adding and a removal within a minute it is the old key, whose answer still counts as fresh. So every successful adding or removal also invalidates all connection queries, by the start of their key. The place is `resetAnswers` in `packages/features/src/repository-manage/api/stored-answers.ts`: `applyAdding`, `applyRemoval` and `settleAttempts` (a change whose answer got lost) all go through it. It is `invalidateQueries` and not `resetQueries`, so an answer for the same names stays on the page until the new one comes. This can start a request for the old key just before the page changes to the new one; the signal ends it, so a test counts the requests for the new list and not every request.
 
 ## A missing token
 

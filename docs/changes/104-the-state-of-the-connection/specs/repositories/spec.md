@@ -6,7 +6,7 @@
 
 `GET /api/connection` SHALL say what the token can do: its login, and for each repository of the list, in the order of the list, whether Docket can read it and whether it can write to it. It SHALL ask GitHub at every request and SHALL send only `GET` requests. It SHALL change neither the list nor what is stored of a repository.
 
-Reading SHALL be `WORKS` only when GitHub answered for the repository, its contents, its issues and its pull requests. It SHALL be `NO_ACCESS` when GitHub refuses one of them, and otherwise `NOT_KNOWN`. Writing SHALL be `NO_ACCESS` when GitHub refuses the repository, when the repository is archived, or when the role that GitHub names may not set a label. Otherwise it SHALL be `NOT_KNOWN`, and it SHALL never be said that it works.
+Reading SHALL be `WORKS` only when GitHub answered for the repository, its contents, its issues and its pull requests. It SHALL be `NO_ACCESS` when GitHub refuses one of them, and otherwise `NOT_KNOWN`. Writing SHALL be `NO_ACCESS` only when GitHub refuses the repository or when the repository is archived. Otherwise it SHALL be `NOT_KNOWN`, whatever `permissions` GitHub names, and it SHALL never be said that it works.
 
 When GitHub does not give the login, the answer SHALL have the code of the failure that the queue uses, no login and no repository. A token that is refused at any request of the check SHALL give `TOKEN_REFUSED` in the same way. While a limit of requests lasts that Docket has met since its start, or that is stored for a repository in the list, the code SHALL be `LIMIT_REACHED` and GitHub SHALL NOT be asked. The answer SHALL wait at most 8 seconds for GitHub; what is open then SHALL NOT be known.
 
@@ -14,7 +14,7 @@ With recorded data the answer SHALL say that the data is recorded, without a log
 
 #### Scenario: A token that can read
 
-- GIVEN a token of `owner`, and a list with `owner/demo` and `owner/other`, which GitHub lets it read and in which `owner` may write
+- GIVEN a token of `owner`, and a list with `owner/demo` and `owner/other`, which GitHub lets it read
 - WHEN the connection is requested
 - THEN the login is `owner`, and both repositories, in this order, have the reading `WORKS` and the writing `NOT_KNOWN`
 - AND GitHub got only `GET` requests, and the list is as it was
@@ -34,9 +34,15 @@ With recorded data the answer SHALL say that the data is recorded, without a log
 
 #### Scenario: Writing is not possible
 
-- GIVEN a repository that is archived, and one in which the role of the user can only read, and both can be read
+- GIVEN a repository that is archived and can be read
 - WHEN the connection is requested
-- THEN both have the reading `WORKS` and the writing `NO_ACCESS`
+- THEN it has the reading `WORKS` and the writing `NO_ACCESS`
+
+#### Scenario: The permissions of a repository decide nothing
+
+- GIVEN a repository that can be read and is not archived, and whose `permissions` say that `push` and `triage` are false
+- WHEN the connection is requested
+- THEN it has the reading `WORKS` and the writing `NOT_KNOWN`
 
 #### Scenario: One part does not answer
 
@@ -68,6 +74,19 @@ With recorded data the answer SHALL say that the data is recorded, without a log
 - GIVEN a limit of requests that a repository in the list met and that has not ended, and one that an earlier check met
 - WHEN the connection is requested
 - THEN the answer has `LIMIT_REACHED`, and nothing is sent to GitHub
+
+#### Scenario: A limit after the login
+
+- GIVEN a GitHub that gives the login and answers for `owner/demo`, and then answers for `owner/other` with a limit of requests
+- WHEN the connection is requested
+- THEN the answer has the login, the state of `owner/demo`, and `NOT_KNOWN` for reading and writing of `owner/other`
+- AND while the limit lasts, the next request for the connection gets `LIMIT_REACHED`, and nothing is sent to GitHub
+
+#### Scenario: The first repository answers last
+
+- GIVEN a list with `owner/demo` and then `owner/other`, and a GitHub that answers for `owner/demo` last
+- WHEN the connection is requested
+- THEN `owner/demo` comes before `owner/other` in the answer
 
 #### Scenario: An empty list
 
@@ -195,3 +214,36 @@ Until the first answer the section SHALL have the status "Checking the connectio
 - GIVEN a loaded page with `owner/demo`
 - WHEN the user adds `owner/other`, and then removes `owner/demo`
 - THEN after each the connection is asked for again, and the section names exactly the repositories of the new list
+
+#### Scenario: Added and removed within a minute
+
+- GIVEN a loaded page with `owner/demo`
+- WHEN the user adds `owner/other` and removes it again, all within one minute
+- THEN the connection is asked for again after the adding, and again after the removal
+- AND the section names only `owner/demo`
+
+## MODIFIED Requirements
+
+### Requirement: Age and refresh of the settings
+
+The top bar of the settings SHALL show the age of the data by the rules of the queue: the oldest time of the list counts, and without any time there is no age. The list of repositories SHALL refresh as the queue does: once a minute while the tab is visible, never while it is hidden, and at once when a tab becomes visible with an answer older than a minute. The ages SHALL grow while the page is open, also when requests fail.
+
+#### Scenario: Two ages
+
+- GIVEN two repositories, read 2 and 5 minutes ago
+- WHEN the user opens `/settings` in English
+- THEN the top bar says "Updated 5 minutes ago"
+- AND after three minutes without a new reading it says "Updated 8 minutes ago", and the entries say "Read 5 minutes ago" and "Read 8 minutes ago"
+
+#### Scenario: Refresh
+
+- GIVEN a loaded page in a visible tab
+- WHEN one minute passes
+- THEN the API was asked for the list one more time and the page shows the new answer
+
+#### Scenario: Hidden tab
+
+- GIVEN a loaded page in a tab that becomes hidden
+- WHEN ten minutes pass
+- THEN the page has not asked the API for the list again
+- AND when the tab becomes visible, it asks at once

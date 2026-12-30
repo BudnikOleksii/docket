@@ -10,8 +10,8 @@ Codes (`packages/shared/config/src/connection/`)
 
 Gateway
 
-- [ ] `test/helpers/local-github.ts`: answers `GET /user` with `tokenLogin` and `GET /repos/{owner}/{name}/branches`, and gives `GET /repos/{owner}/{name}` the keys `permissions` and `archived`, which a test can change. The default is a role that may write.
-- [ ] Test first (`connection-reader.spec.ts`): the table of `design.md`, "What a check asks", one row after the other: the login, each part of the reading, the role, an archived repository, a refused token at the first and at a later request, a limit, no answer. Every request is a `GET`. Then `connection-reader.ts` and its schemas in `github-response.schema.ts`; `repositorySchema`, which an adding uses, stays as it is.
+- [ ] `test/helpers/local-github.ts`: answers `GET /user` with `tokenLogin` and `GET /repos/{owner}/{name}/branches`, and gives `GET /repos/{owner}/{name}` the key `archived`, which a test can change. A test can also add `permissions`, only to show that they decide nothing.
+- [ ] Test first (`connection-reader.spec.ts`): the table of `design.md`, "What a check asks", one row after the other: the login, each part of the reading, an archived repository, `permissions` without `push` and `triage` (the writing stays `NOT_KNOWN`), the first repository answering last, a refused token at the first and at a later request, a limit at the login and after it, no answer. Every request is a `GET`. Then `connection-reader.ts` and its schemas in `github-response.schema.ts`, without `permissions`; `repositorySchema`, which an adding uses, stays as it is.
 - [ ] Take the check for a limit of any repository out of `RepositoryAdder.checkMayAsk` into a function that the connection uses too; the tests of the adding stay green and unchanged.
 - [ ] Test first (`live-github-gateway.spec.ts`): `fetchConnection` sends nothing during a limit, keeps a limit that it meets for the next adding, ends after `maxWaitMs` with what it knows, stops at the shutdown, and stores nothing in `repository`. Then the method in `GitHubGateway`, `LiveGitHubGateway` and `GitHubService`.
 - [ ] Test first (`fixture-github-gateway.spec.ts`): the connection of recorded data. Then the method in `FixtureGitHubGateway`.
@@ -30,6 +30,7 @@ Generated client, port and adapter
 Page
 
 - [ ] Test first (`packages/entities/src/repository/api/`): the query of the connection: its key has the names in the list, and it has no interval (`design.md`, "When the page asks").
+- [ ] Test first (`add-repository.test.ts`, `remove-repository.test.ts`, `attempts.test.ts` in `packages/features/src/repository-manage/api/`): a successful adding, a successful removal, and a change that the list shows after a lost answer make every stored answer of the connection invalid; a refusal does not. Then `resetAnswers` in `stored-answers.ts`.
 - [ ] Test first (`SettingsScreen.connection.test.tsx`), one scenario of the two requirements of the page after the other, with the texts in both languages. Then `ConnectionSection` between `RepositorySection` and `PreferenceGroups`, with the login and the names through `GithubNames`, and the messages in the namespace `settings`.
 - [ ] Give the stand-ins of the API in the other settings tests and in `packages/surfaces/test/` the new method. Tests that list the headings or the list items of the whole page change only by the new group and stay as strict; none is weakened.
 
@@ -41,6 +42,6 @@ Browser (`apps/e2e`)
 
 Documents and proof
 
-- [ ] Update `docs/architecture.md` ("API": the route; "Reading GitHub": what a check asks, and that a limit stops it; "Not verified": the meaning of `permissions` for a fine-grained token was not tried), `docs/design/README.md` ("Settings", if it says something else), the root `AGENTS.md` (what the settings show), `apps/api/AGENTS.md` (the module and the reader), `AGENTS.md` of entities and surfaces. Name them in the `Knowledge delta:` line of the PR body.
+- [ ] Update `docs/architecture.md` (the row `apps/api` of the packages: the module `connection`; "API": the route; "Reading GitHub": what a check asks, and that a limit stops it; "Not verified": whose rights the `permissions` of a repository show is not known, so Docket does not use the field), `docs/design/README.md` ("Settings", if it says something else), the root `AGENTS.md` (what the settings show), `apps/api/AGENTS.md` (the module and the reader), `AGENTS.md` of entities, features and surfaces. Name them in the `Knowledge delta:` line of the PR body.
 - [ ] Archive (`docs/sdd/spec.md` §9.3): apply the delta to `docs/specs/repositories/spec.md`, whose purpose then also names the state of the connection, and move this folder to `docs/changes/archive/<YYYY-MM-DD>-the-state-of-the-connection/`.
-- [ ] Gates: `pnpm turbo run test --filter=@docket/api --filter=@docket/config --filter=@docket/adapter-backend-api --filter=@docket/entities --filter=@docket/surfaces --force`; `pnpm lint:arch` with `packages/lint-config/architecture-limits.json` unchanged; then `pnpm gates` green on the last commit; hand its last line over for the PR body.
+- [ ] Gates: `pnpm turbo run test --filter=@docket/api --filter=@docket/config --filter=@docket/adapter-backend-api --filter=@docket/entities --filter=@docket/features --filter=@docket/surfaces --force`; `pnpm lint:arch` with `packages/lint-config/architecture-limits.json` unchanged; then `pnpm gates` green on the last commit; hand its last line over for the PR body.
