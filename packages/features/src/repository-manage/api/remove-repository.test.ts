@@ -54,8 +54,8 @@ describe('removeRepository', () => {
     expect(server.removeRepository).toHaveBeenCalledOnce();
   });
 
-  it('takes the entry out of the list and forgets the queue and its items', async () => {
-    const { server, send, getNameList, getKeptList } = await prepare();
+  it('takes the entry out of the list and forgets the queue, its items and the connection', async () => {
+    const { server, send, getNameList, getKeptList, getConnectionList } = await prepare();
     send({ owner: 'Owner', name: 'DEMO' });
     await waitForAnswers();
 
@@ -67,13 +67,14 @@ describe('removeRepository', () => {
 
     expect(getNameList()).toEqual(['owner/other']);
     expect(getKeptList()).toEqual(KEPT_WITHOUT_DEMO_LIST);
+    expect(getConnectionList()).toEqual([true, true]);
   });
 
   it.each([
     { name: 'a refusal', refusal: prepareRefusal({ code: 'RECORDED_DATA' }) },
     { name: 'no answer', refusal: undefined },
   ])('asks for the list after $name and keeps everything', async ({ refusal }) => {
-    const { server, send, getNameList, getKeptList } = await prepare();
+    const { server, send, getNameList, getKeptList, getConnectionList } = await prepare();
     send();
     await waitForAnswers();
     server.failRemoval(refusal);
@@ -82,5 +83,6 @@ describe('removeRepository', () => {
     expect(server.fetchRepositoryList).toHaveBeenCalledTimes(TWO_REQUESTS);
     expect(getNameList()).toEqual(TWO_NAMES);
     expect(getKeptList()).toEqual(ALL_KEPT_LIST);
+    expect(getConnectionList()).toEqual([false, false]);
   });
 });

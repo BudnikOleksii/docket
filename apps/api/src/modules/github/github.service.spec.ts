@@ -9,6 +9,8 @@ const NOW = new Date('2026-12-24T13:00:00Z');
 
 const CHECKED = { owner: 'owner', name: 'demo', readAt: null, failure: null };
 
+const CONNECTION = { login: 'owner', failureCode: null, repositoryList: [] };
+
 const change = async (): Promise<string> => 'changed';
 
 describe('GitHubService', () => {
@@ -31,6 +33,7 @@ describe('GitHubService', () => {
       isRecorded: true,
       getNow: () => NOW,
       findCheckedList: vi.fn(async () => [CHECKED]),
+      fetchConnection: vi.fn(async () => CONNECTION),
       addRepository: vi.fn(async () => ({ repository: CHECKED })),
       removeRepository: vi.fn(async () => undefined),
       fetchRepositoryList: vi.fn(async () => repositoryList),
@@ -68,6 +71,14 @@ describe('GitHubService', () => {
     expect(gateway.addRepository).toHaveBeenCalledWith(options);
     expect(await service.removeRepository(CHECKED)).toBeUndefined();
     expect(gateway.removeRepository).toHaveBeenCalledWith(CHECKED);
+  });
+
+  it('passes the connection on', async () => {
+    const gateway = { fetchConnection: async () => CONNECTION };
+
+    expect(await new GitHubService(gateway as unknown as GitHubGateway).fetchConnection()).toBe(
+      CONNECTION,
+    );
   });
 
   it('passes the stored data of a repository on', async () => {

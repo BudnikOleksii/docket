@@ -2,21 +2,24 @@ import type { FocusEvent, RefCallback } from 'react';
 
 import { useCallback, useLayoutEffect, useRef } from 'react';
 
-interface EntryFocus {
+interface HeadingFocus {
   headingRef: RefCallback<HTMLElement>;
   handleFocus: (event: FocusEvent<HTMLElement>) => void;
   handleBlur: (event: FocusEvent<HTMLElement>) => void;
 }
 
-/** Moves the focus to the heading when the entry that has it leaves the list. */
-export const useEntryFocus = (): EntryFocus => {
+/**
+ * Moves the focus to the heading when the element that has it, or the one around it that fits the
+ * selector, leaves the page.
+ */
+export const useHeadingFocus = (selector: string): HeadingFocus => {
   const headingElementRef = useRef<HTMLElement>(null);
-  const focusedEntryRef = useRef<Element>(null);
+  const focusedElementRef = useRef<Element>(null);
 
-  // After every render, because the list can change with any of them.
+  // After every render, because the element can leave with any of them.
   useLayoutEffect(() => {
-    if (focusedEntryRef.current?.isConnected === false) {
-      focusedEntryRef.current = null;
+    if (focusedElementRef.current?.isConnected === false) {
+      focusedElementRef.current = null;
 
       if (document.activeElement === document.body) {
         headingElementRef.current?.focus();
@@ -31,12 +34,12 @@ export const useEntryFocus = (): EntryFocus => {
   return {
     headingRef,
     handleFocus: ({ target }) => {
-      focusedEntryRef.current = target.closest('li');
+      focusedElementRef.current = target.closest(selector);
     },
     // Not when the window loses the focus, because the element then has it again later.
     handleBlur: ({ target }) => {
       if (target.isConnected && document.activeElement !== target) {
-        focusedEntryRef.current = null;
+        focusedElementRef.current = null;
       }
     },
   };

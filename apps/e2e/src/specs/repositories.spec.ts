@@ -5,11 +5,16 @@ import { expect, test } from '@playwright/test';
 import { RECORDED_NOW, RECORDED_TIME_ZONE } from '../constants/queue-page';
 import {
   ANSWER_DELAY_MS,
+  CONNECTION,
   EMPTY_QUEUE,
   NEW_REPOSITORY,
   NO_REPOSITORY_LIST,
 } from '../constants/repository-answers';
-import { REPOSITORIES_API_PATTERN, SETTINGS_PATH } from '../constants/settings-page';
+import {
+  CONNECTION_API_PATTERN,
+  REPOSITORIES_API_PATTERN,
+  SETTINGS_PATH,
+} from '../constants/settings-page';
 
 const QUEUE_API_PATTERN = '**/api/queue?*';
 const REMOVAL_API_PATTERN = '**/api/repositories/owner/demo';
@@ -31,6 +36,7 @@ const playLiveApi = async (page: Page, repositoryList: object[]): Promise<void> 
   await page.route(QUEUE_API_PATTERN, async (route) =>
     route.fulfill({ json: { ...EMPTY_QUEUE, repositoryList: currentList } }),
   );
+  await page.route(CONNECTION_API_PATTERN, async (route) => route.fulfill({ json: CONNECTION }));
   await page.route(REPOSITORIES_API_PATTERN, async (route: Route) => {
     if (route.request().method() === 'GET') {
       await route.fulfill({ json: { ...NO_REPOSITORY_LIST, repositoryList: currentList } });

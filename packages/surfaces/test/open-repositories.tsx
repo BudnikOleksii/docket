@@ -13,7 +13,7 @@ import { QueueScreen } from '../src/queue/ui/QueueScreen';
 import { SettingsScreen } from '../src/settings/ui/SettingsScreen';
 import { ItemLink } from './ItemLink';
 import { UNCHANGED_PREFERENCES } from './preferences';
-import { renderScreen } from './render-screen';
+import { renderScreen, waitForConnection } from './render-screen';
 import { QueueLink, SettingsLink } from './screen-links';
 
 /** The three screens of one tab. A screen that is opened takes the place of the one before it. */
@@ -36,8 +36,12 @@ export const prepareRepositoryTab = ({ backendApi }: RepositoryServer) => {
           openDays={prepareOpenDays()}
         />,
       ),
-    openSettings: async (): Promise<void> =>
-      open(<SettingsScreen {...linkProps} {...UNCHANGED_PREFERENCES} backendApi={backendApi} />),
+    openSettings: async (): Promise<void> => {
+      await open(
+        <SettingsScreen {...linkProps} {...UNCHANGED_PREFERENCES} backendApi={backendApi} />,
+      );
+      await waitForConnection();
+    },
     openItem: async (repo: string): Promise<void> =>
       open(
         <ItemScreen

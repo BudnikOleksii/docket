@@ -5,7 +5,7 @@ import { RECORDED_NOW, RECORDED_TIME_ZONE } from '../constants/queue-page';
 import { SETTINGS_LOOK_LIST, SETTINGS_PATH } from '../constants/settings-page';
 
 SETTINGS_LOOK_LIST.forEach(({ theme, language, viewport, name }) => {
-  const { code, locale, readAt } = language;
+  const { code, locale, readAt, connectionNote } = language;
 
   test.describe(`the settings, ${theme}, ${code}, ${viewport.width} px`, () => {
     test.use({ colorScheme: theme, locale, viewport, timezoneId: RECORDED_TIME_ZONE });
@@ -15,6 +15,7 @@ SETTINGS_LOOK_LIST.forEach(({ theme, language, viewport, name }) => {
       await page.goto(SETTINGS_PATH);
 
       await expect(page.getByText(readAt)).toBeVisible();
+      await expect(page.getByText(connectionNote)).toBeVisible();
 
       const { violations } = await new AxeBuilder({ page }).analyze();
 

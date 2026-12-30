@@ -12,6 +12,7 @@ import { Typography } from '@docket/ui/src/typography/Typography';
 
 import type { PreferenceGroupsProps } from './PreferenceGroups';
 
+import { ConnectionSection } from './ConnectionSection';
 import { PreferenceGroups } from './PreferenceGroups';
 import { RepositorySection } from './RepositorySection';
 import classes from './SettingsScreen.module.scss';
@@ -19,7 +20,10 @@ import { SettingsSkeleton } from './SettingsSkeleton';
 import { useRepositoryList } from './use-repository-list';
 
 export interface SettingsScreenProps extends ScreenLinks, PreferenceGroupsProps {
-  backendApi: Pick<BackendApi, 'addRepository' | 'fetchRepositoryList' | 'removeRepository'>;
+  backendApi: Pick<
+    BackendApi,
+    'addRepository' | 'fetchConnection' | 'fetchRepositoryList' | 'removeRepository'
+  >;
 }
 
 export const SettingsScreen: FC<SettingsScreenProps> = ({
@@ -54,7 +58,10 @@ export const SettingsScreen: FC<SettingsScreenProps> = ({
           </>
         )}
         {answer !== undefined && (
-          <RepositorySection answer={answer} backendApi={backendApi} now={now} />
+          <>
+            <RepositorySection answer={answer} backendApi={backendApi} now={now} />
+            <ConnectionSection backendApi={backendApi} repositoryList={answer.repositoryList} />
+          </>
         )}
         <PreferenceGroups {...preferences} />
       </main>

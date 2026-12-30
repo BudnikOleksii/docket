@@ -10,7 +10,7 @@ import type { LimitMemory } from './limit-memory';
 import type { GitHubIdentity, RepositoryIdentity } from './repository-identity';
 import type { RepositoryListRepository } from './repository-list.repository';
 
-import { checkIsPaused } from './check-is-paused';
+import { checkIsLimited } from './check-is-limited';
 import { GitHubError } from './github-error';
 import { mapWithLimit } from './map-with-limit';
 import { RepositoryReader } from './repository-reader';
@@ -75,13 +75,11 @@ export class RepositoryAdder {
       : prepareAlreadyListed(listed);
   }
 
-  /** A limit belongs to the token, so the one of any repository counts. */
   private async checkMayAsk(): Promise<void> {
     const { repositoryListRepository, limitMemory } = this.options;
-    const now = new Date();
     const entryList = await repositoryListRepository.findEntryList();
 
-    if (limitMemory.checkIsLimited(now) || entryList.some((entry) => checkIsPaused(entry, now))) {
+    if (checkIsLimited({ limitMemory, entryList, now: new Date() })) {
       throw new GitHubError({ code: REPOSITORY_FAILURE_CODE.LimitReached });
     }
 

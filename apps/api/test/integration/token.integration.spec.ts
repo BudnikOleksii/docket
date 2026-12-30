@@ -11,6 +11,8 @@ import { useDecidableGitHub, useIssueGitHub } from '../helpers/local-github';
 
 const PATH_LIST = ['/api/queue?timeZone=UTC', '/api/health', '/api/unknown'];
 
+const OK = 200;
+
 const TEXT = 'The words of the owner.';
 
 const TITLE = 'The title of the owner';
@@ -72,6 +74,15 @@ const addAndRemove = async () => {
     removal,
     lastRowList: await context.queryRows('select * from repository'),
   };
+};
+
+/** The connection is the first one, so that nothing which another one meets can stop it. */
+const fetchOneAfterTheOther = async () => {
+  const app = await context.start({ gitHubUrl: github.baseUrl, logger: new ConsoleLogger() });
+  const connection = await app.fetchPath({ path: '/api/connection' });
+  const list = await app.fetchPath({ path: '/api/repositories' });
+
+  return [connection, list, await app.fetchPath({ path: '/api/queue?timeZone=UTC' })];
 };
 
 describe('the token', () => {
@@ -189,6 +200,35 @@ describe('the token', () => {
       );
       expect(rowList).toHaveLength(code === undefined ? 1 : 0);
       expect(everything.includes(`owner/demo: ${code}`)).toBe(code !== undefined);
+      expect(everything).not.toContain(TOKEN);
+    },
+  );
+
+  it.each([
+    { answer: undefined, line: undefined },
+    { answer: { status: 401 }, line: 'TOKEN_REFUSED, HTTP status 401' },
+    { answer: { status: 403 }, line: 'ACCESS_DENIED, HTTP status 403' },
+    { answer: { status: 404 }, line: 'ANSWER_NOT_READABLE, HTTP status 404' },
+    { answer: { status: 500 }, line: 'GITHUB_NOT_ANSWERING, HTTP status 500' },
+    { answer: { isBroken: true }, line: 'GITHUB_NOT_ANSWERING, HTTP status none' },
+  ])(
+    'is not in the connection, the list and the queue when GitHub answers with $answer',
+    async ({ answer: failure, line }) => {
+      github.repositoryByName.set('owner/demo', { pullList: [preparePull({ number: 1 })] });
+      github.intercept = ({ headers: { authorization } }) => ({
+        ...failure,
+        headers: { deprecation: 'true', sunset: String(authorization) },
+        ...(failure && { body: { message: `Refused: ${authorization}` } }),
+      });
+      const answerList = await fetchOneAfterTheOther();
+      const everything = JSON.stringify([answerList, outputList]);
+
+      expect(github.requestList[0]).toMatchObject({
+        path: '/user',
+        headers: { authorization: expect.stringContaining(TOKEN) },
+      });
+      expect(answerList.map(({ status }) => status)).toEqual([OK, OK, OK]);
+      expect(everything.includes(`connection: ${line}`)).toBe(line !== undefined);
       expect(everything).not.toContain(TOKEN);
     },
   );

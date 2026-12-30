@@ -19,6 +19,7 @@ import type {
 
 import { createClient, createConfig } from './generated/client';
 import {
+  ConnectionApiService,
   DecisionApiService,
   ItemApiService,
   QueueApiService,
@@ -254,6 +255,15 @@ export const createBackendApi = ({
     },
     fetchRepositoryList: async ({ signal } = {}) => {
       const { data } = await RepositoryApiService.repositoryList({
+        client,
+        signal: prepareLimitedSignal(timeLimitMs, signal),
+        throwOnError: true,
+      });
+
+      return data;
+    },
+    fetchConnection: async ({ signal } = {}) => {
+      const { data } = await ConnectionApiService.connectionCheck({
         client,
         signal: prepareLimitedSignal(timeLimitMs, signal),
         throwOnError: true,

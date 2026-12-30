@@ -38,6 +38,15 @@ describe('the list with recorded data and a database that does not answer', () =
     expect(await app?.fetchRepositoryList()).toEqual(RECORDED);
   });
 
+  it('comes with a connection that uses no token', async () => {
+    expect(await app?.fetchConnection()).toEqual({
+      isRecorded: true,
+      login: null,
+      failureCode: null,
+      repositoryList: [],
+    });
+  });
+
   it('cannot be changed', async () => {
     expect(await app?.addRepository('owner/demo')).toEqual(REFUSAL);
     expect(await app?.removeRepository('owner/supertool')).toEqual(REFUSAL);

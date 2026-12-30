@@ -124,7 +124,17 @@ test('says that the API does not answer when the first request stays open', asyn
 });
 
 SETTINGS_LANGUAGE_LIST.forEach(
-  ({ code, locale, title, documentTitle, queueLink, demoNote, liveModeNote, readAt }) => {
+  ({
+    code,
+    locale,
+    title,
+    documentTitle,
+    queueLink,
+    demoNote,
+    liveModeNote,
+    connectionNote,
+    readAt,
+  }) => {
     test.describe(`a browser in ${locale}`, () => {
       test.use({ locale });
 
@@ -139,6 +149,17 @@ SETTINGS_LANGUAGE_LIST.forEach(
         ]);
         await expect(getBarLink(page, queueLink)).toHaveAttribute('href', QUEUE_PATH);
         await expectMarked(page, title, 'page');
+      });
+
+      test('says that there is no connection behind the recorded data', async ({ page }) => {
+        await page.goto(SETTINGS_PATH);
+        const section = page.getByRole('main').locator('section', {
+          has: page.getByRole('heading', { name: 'GitHub', exact: true }),
+        });
+
+        await expect(section.getByText(connectionNote)).toBeVisible();
+        await expect(section.getByRole('status')).toHaveCount(NONE);
+        await expect(section.getByRole('alert')).toHaveCount(NONE);
       });
 
       test('says that recorded data cannot be changed, and offers nothing', async ({ page }) => {

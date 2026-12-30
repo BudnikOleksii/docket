@@ -78,6 +78,9 @@ interface LocalRepository {
   pullList: LocalPull[];
   issueList?: LocalIssue[];
   config?: unknown;
+  isArchived?: boolean;
+  /** Only for the test that shows that Docket does not read them. */
+  permissions?: Record<string, boolean>;
 }
 
 type Intercept = (request: RecordedRequest) => Answer | undefined;
@@ -108,6 +111,7 @@ const FIRST_CREATED_NUMBER = 12;
 const DEFAULT_PAGE_SIZE = 30;
 const DEFAULT_ADDED_COUNT = 2;
 const LOOPBACK = '127.0.0.1';
+const USER_PATH = '/user';
 const REPOSITORY_ROOT_PATH = /^\/repos\/(?<fullName>[^/]+\/[^/]+)$/u;
 const REPOSITORY_PATH = /^\/repos\/(?<fullName>[^/]+\/[^/]+)\/(?<rest>.+)$/u;
 const PULL_PATH = /^pulls\/(?<number>\d+)$/u;
@@ -322,6 +326,10 @@ const prepareEntryList = (
 
   if (rest === 'activity') {
     return prepareActivityList(repository, searchParams.get('ref'));
+  }
+
+  if (rest === 'branches') {
+    return [{ name: 'main' }];
   }
 
   return rest === 'issues'
@@ -683,17 +691,30 @@ export class LocalGitHub {
 
   /** Like GitHub it finds a name in any letter case and answers with the right one. */
   private prepareRepository(requestedName: string): Answer {
-    const fullName = [...this.repositoryByName.keys()].find(
-      (name) => name.toLowerCase() === requestedName.toLowerCase(),
-    );
+    const [fullName, repository] =
+      [...this.repositoryByName].find(
+        ([name]) => name.toLowerCase() === requestedName.toLowerCase(),
+      ) ?? [];
 
     return fullName === undefined
       ? NOT_FOUND_ANSWER
-      : { body: { id: this.getId(fullName), full_name: fullName } };
+      : {
+          body: {
+            id: this.getId(fullName),
+            full_name: fullName,
+            archived: repository?.isArchived ?? false,
+            permissions: repository?.permissions,
+          },
+        };
   }
 
   private prepareAnswer({ path }: RecordedRequest): Answer {
     const url = new URL(path, this.baseUrl);
+
+    if (url.pathname === USER_PATH) {
+      return { body: { login: this.tokenLogin } };
+    }
+
     const requestedName = REPOSITORY_ROOT_PATH.exec(url.pathname)?.groups?.['fullName'];
 
     return (

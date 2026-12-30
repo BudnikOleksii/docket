@@ -5,6 +5,7 @@ import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { Theme } from '@docket/config/src/theme/theme';
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
 
+import { fetchPlainConnection } from '../../../test/prepare-connection';
 import { prepareRepository } from '../../../test/prepare-queue';
 import { renderScreen } from '../../../test/render-screen';
 import { QueueLink, SettingsLink } from '../../../test/screen-links';
@@ -41,7 +42,12 @@ const openSettings = async ({
       <SettingsScreen
         QueueLink={QueueLink}
         SettingsLink={SettingsLink}
-        backendApi={{ fetchRepositoryList, addRepository: refuse, removeRepository: refuse }}
+        backendApi={{
+          fetchRepositoryList,
+          fetchConnection: fetchPlainConnection,
+          addRepository: refuse,
+          removeRepository: refuse,
+        }}
         locale={locale}
         theme={theme}
         onLocaleChange={handleLocaleChange}

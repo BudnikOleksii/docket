@@ -13,7 +13,7 @@ import type { RepositoryEntryProps } from './RepositoryEntry';
 
 import { RepositoryEntry } from './RepositoryEntry';
 import classes from './RepositorySection.module.scss';
-import { useEntryFocus } from './use-entry-focus';
+import { useHeadingFocus } from './use-heading-focus';
 
 export interface RepositorySectionProps {
   answer: RepositoryListResponseDto;
@@ -26,7 +26,7 @@ const EMPTY_LENGTH = 0;
 export const RepositorySection: FC<RepositorySectionProps> = ({ answer, now, backendApi }) => {
   const translate = useTranslations(`${I18N_NAMESPACE.settings}.repositories`);
   const { isRecorded, repositoryList } = answer;
-  const { headingRef, handleFocus, handleBlur } = useEntryFocus();
+  const { headingRef, handleFocus, handleBlur } = useHeadingFocus('li');
   useSettledAttempts(answer);
 
   return (

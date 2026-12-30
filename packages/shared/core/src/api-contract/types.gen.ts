@@ -607,6 +607,38 @@ export type RepositoryRefusalDto = {
     gitHubFailureCode: 'GITHUB_NOT_ANSWERING' | 'TOKEN_REFUSED' | 'LIMIT_REACHED' | 'ACCESS_DENIED' | 'CONFIG_NOT_READABLE' | 'ANSWER_NOT_READABLE' | null;
 };
 
+export type ConnectedRepositoryDto = {
+    owner: string;
+    name: string;
+    /**
+     * Whether the token can read the contents, the issues and the pull requests
+     */
+    reading: 'WORKS' | 'NO_ACCESS' | 'NOT_KNOWN';
+    /**
+     * Never that it works, because Docket sends no write to find out
+     */
+    writing: 'NO_ACCESS' | 'NOT_KNOWN';
+};
+
+export type ConnectionResponseDto = {
+    /**
+     * Docket shows recorded data and uses no token
+     */
+    isRecorded: boolean;
+    /**
+     * Who the token belongs to; null with recorded data and with a failureCode
+     */
+    login: string | null;
+    /**
+     * Why nothing is known about the token
+     */
+    failureCode: 'GITHUB_NOT_ANSWERING' | 'TOKEN_REFUSED' | 'LIMIT_REACHED' | 'ACCESS_DENIED' | 'CONFIG_NOT_READABLE' | 'ANSWER_NOT_READABLE' | null;
+    /**
+     * In the order of the list; empty without a login
+     */
+    repositoryList: Array<ConnectedRepositoryDto>;
+};
+
 export type HealthCheckData = {
     body?: never;
     path?: never;
@@ -1045,3 +1077,19 @@ export type RepositoryRemoveResponses = {
 };
 
 export type RepositoryRemoveResponse = RepositoryRemoveResponses[keyof RepositoryRemoveResponses];
+
+export type ConnectionCheckData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/connection';
+};
+
+export type ConnectionCheckResponses = {
+    /**
+     * What the token can do now, also when GitHub refuses it; GitHub is only read
+     */
+    200: ConnectionResponseDto;
+};
+
+export type ConnectionCheckResponse = ConnectionCheckResponses[keyof ConnectionCheckResponses];

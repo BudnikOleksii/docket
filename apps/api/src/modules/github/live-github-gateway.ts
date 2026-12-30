@@ -3,6 +3,7 @@ import type { BeforeApplicationShutdown } from '@nestjs/common';
 import { Logger } from '@nestjs/common';
 import { setTimeout as wait } from 'node:timers/promises';
 
+import { REPOSITORY_FAILURE_CODE } from '@docket/config/src/repository/repository-failure-code';
 import type { RepositoryName } from '@docket/config/src/repository/repository-name';
 import { REPOSITORY_REFUSAL_CODE } from '@docket/config/src/repository/repository-refusal-code';
 
@@ -11,6 +12,7 @@ import type { GitHubClient } from './github-client';
 import type {
   AnswerRequest,
   CheckedRepository,
+  Connection,
   FetchRepositoryOptions,
   GitHubGateway,
   IssueCreation,
@@ -25,7 +27,9 @@ import type { GitHubRepository, RepositoryEntry, StoredRepository } from './gith
 import type { MoveMarks } from './repository-identity';
 import type { RepositoryListRepository } from './repository-list.repository';
 
+import { checkIsLimited } from './check-is-limited';
 import { checkIsPaused } from './check-is-paused';
+import { ConnectionReader } from './connection-reader';
 import { decodeAfkConfig } from './decode-afk-config';
 import { GitHubError } from './github-error';
 import { LimitMemory } from './limit-memory';
@@ -187,6 +191,19 @@ export class LiveGitHubGateway implements GitHubGateway, BeforeApplicationShutdo
     return entryList.map((entry) => prepareCheckedRepository(entry));
   }
 
+  /** An answer also after a failure: that is the state it was asked for. */
+  async fetchConnection(): Promise<Connection> {
+    try {
+      return { ...(await this.readConnection()), failureCode: null };
+    } catch (error) {
+      if (!(error instanceof GitHubError)) {
+        throw error;
+      }
+
+      return { login: null, failureCode: error.code, repositoryList: [] };
+    }
+  }
+
   /** One after the other, so two requests for the same repository cannot both add it. */
   async addRepository(options: FetchRepositoryOptions): Promise<RepositoryAddition> {
     return this.addingQueue.run(ADDING, async () => {
@@ -248,6 +265,26 @@ export class LiveGitHubGateway implements GitHubGateway, BeforeApplicationShutdo
       this.changeQueue.waitForAll(),
       this.addingQueue.waitForAll(),
     ]);
+  }
+
+  private async readConnection(): Promise<Omit<Connection, 'failureCode'>> {
+    const { client, repositoryListRepository, maxWaitMs } = this.options;
+    const entryList = await repositoryListRepository.findEntryList();
+
+    if (checkIsLimited({ limitMemory: this.limitMemory, entryList, now: this.getNow() })) {
+      throw new GitHubError({ code: REPOSITORY_FAILURE_CODE.LimitReached });
+    }
+
+    const reader = new ConnectionReader({
+      client,
+      repositoryList: entryList,
+      signal: AbortSignal.any([this.shutdown.signal, AbortSignal.timeout(maxWaitMs)]),
+      onFailure: (label, failure) => {
+        this.keepFailure(label, failure);
+      },
+    });
+
+    return reader.read();
   }
 
   /**

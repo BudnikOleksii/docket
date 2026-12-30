@@ -60,6 +60,11 @@ export const renderScreen = async ({
   await advanceTime();
 };
 
+/** The settings ask for the connection only when they have the list, which is one more tick. */
+export const waitForConnection = async (): Promise<void> => {
+  await advanceTime({ milliseconds: 1 });
+};
+
 export const setVisibility = async (visibility: DocumentVisibilityState): Promise<void> => {
   vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(visibility);
   document.dispatchEvent(new Event('visibilitychange', { bubbles: true }));

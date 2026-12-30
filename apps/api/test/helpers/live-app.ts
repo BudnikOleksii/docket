@@ -11,6 +11,7 @@ import { text } from 'node:stream/consumers';
 import { Pool } from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 
+import type { ConnectionResponseDto } from '../../src/modules/connection/dtos/connection-response.dto';
 import type { ItemResponseDto } from '../../src/modules/item/dtos/item-response.dto';
 import type { MergedItemResponseDto } from '../../src/modules/item/dtos/merged-item-response.dto';
 import type { OpenIssueResponseDto } from '../../src/modules/item/dtos/open-issue-response.dto';
@@ -190,6 +191,16 @@ export class LiveApp {
     }
 
     return JSON.parse(body) as RepositoryListResponseDto;
+  }
+
+  async fetchConnection(): Promise<ConnectionResponseDto> {
+    const { status, body } = await this.fetchPath({ path: '/api/connection' });
+
+    if (status !== OK) {
+      throw new Error(`The connection answered ${status}: ${body}`);
+    }
+
+    return JSON.parse(body) as ConnectionResponseDto;
   }
 
   async addRepository(

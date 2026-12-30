@@ -9,6 +9,7 @@ import type {
 } from '@docket/core/src/ports/backend-api';
 
 import { NEVER_MARK, neverApprove, neverComment, neverCreateIssue } from './open-item';
+import { fetchPlainConnection } from './prepare-connection';
 import { prepareMergedItem, prepareNotKnown } from './prepare-item';
 import { prepareAnswer, prepareRepository, prepareWaitingItem } from './prepare-queue';
 
@@ -46,6 +47,9 @@ export class RepositoryServer {
       }),
   );
 
+  /** Replace it for a test about the connection. */
+  readonly fetchConnection = vi.fn<BackendApi['fetchConnection']>(fetchPlainConnection);
+
   constructor(nameList: string[]) {
     this.nameList = nameList;
   }
@@ -66,6 +70,7 @@ export class RepositoryServer {
         this.nameList.includes(repo)
           ? prepareMergedItem({ repository: prepareRepository({ name: repo }) })
           : prepareNotKnown(null),
+      fetchConnection: this.fetchConnection,
       addRepository: this.addRepository,
       removeRepository: this.removeRepository,
       approveItem: neverApprove,

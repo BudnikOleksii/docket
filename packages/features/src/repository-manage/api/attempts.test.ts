@@ -61,7 +61,8 @@ const prepare = async (nameList: (typeof DEMO)[]) => {
 
 describe('an adding that is not known', () => {
   it('is settled by the first list after it, without a page', async () => {
-    const { server, queryClient, failAdding, getNameList, getKeptList } = await prepare([OTHER]);
+    const { server, queryClient, failAdding, getNameList, getKeptList, getConnectionList } =
+      await prepare([OTHER]);
     server.fetchRepositoryList.mockImplementationOnce(async () => {
       server.repositoryList = [prepareEntry(OTHER), prepareEntry({ name: 'Demo' })];
 
@@ -71,15 +72,17 @@ describe('an adding that is not known', () => {
 
     expect(getNameList()).toEqual(['owner/other', 'owner/Demo']);
     expect(getKeptList()).toEqual(KEPT_WITHOUT_DEMO_LIST);
+    expect(getConnectionList()).toEqual([true, true]);
     expect(getAttemptList(queryClient)).toEqual([]);
   });
 
   it('keeps everything until a list has the repository', async () => {
-    const { queryClient, failAdding, getKeptList } = await prepare([OTHER]);
+    const { queryClient, failAdding, getKeptList, getConnectionList } = await prepare([OTHER]);
     await failAdding();
     settleAttempts(queryClient);
 
     expect(getKeptList()).toEqual(ALL_KEPT_LIST);
+    expect(getConnectionList()).toEqual([false, false]);
     expect(getAttemptList(queryClient)).toEqual([{ ...DEMO, text: 'owner/demo' }]);
   });
 
@@ -149,10 +152,8 @@ describe('a removal that failed', () => {
     { name: 'without an answer', refusal: undefined },
     { name: 'with a refusal', refusal: prepareRefusal({ code: 'RECORDED_DATA' }) },
   ])('$name is settled by the first list after it, without a page', async ({ refusal }) => {
-    const { server, queryClient, failRemoval, getNameList, getKeptList } = await prepare([
-      DEMO,
-      OTHER,
-    ]);
+    const { server, queryClient, failRemoval, getNameList, getKeptList, getConnectionList } =
+      await prepare([DEMO, OTHER]);
     server.fetchRepositoryList.mockImplementationOnce(async () => {
       server.repositoryList = [prepareEntry(OTHER)];
 
@@ -162,6 +163,7 @@ describe('a removal that failed', () => {
 
     expect(getNameList()).toEqual(['owner/other']);
     expect(getKeptList()).toEqual(KEPT_WITHOUT_DEMO_LIST);
+    expect(getConnectionList()).toEqual([true, true]);
     expect(getAttemptList(queryClient)).toEqual([]);
   });
 

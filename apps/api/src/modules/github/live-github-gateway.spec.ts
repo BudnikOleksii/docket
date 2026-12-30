@@ -296,3 +296,148 @@ describe('the creation of an issue', () => {
     expect(createIssueClient).not.toHaveBeenCalled();
   });
 });
+
+const NOTHING_KNOWN = { login: null, repositoryList: [] };
+
+const LONG_MS = 60_000;
+
+const LIMIT_FAILURE = new GitHubError({
+  code: 'LIMIT_REACHED',
+  status: 403,
+  limitEndsAt: LIMIT_END,
+});
+
+type FetchAnswer = (options: { path: string; signal: AbortSignal }) => Promise<{ data: unknown }>;
+
+const answerAtOnce: FetchAnswer = async ({ path }) => {
+  if (path === '/user') {
+    return { data: { login: 'owner' } };
+  }
+
+  return { data: path === '/repos/owner/demo' ? { archived: false } : [] };
+};
+
+/** As the client does it: a request that is ended has no answer. */
+const answerNever: FetchAnswer = async ({ signal }) =>
+  new Promise((_resolve, reject) => {
+    signal.addEventListener('abort', () => {
+      reject(new GitHubError({ code: 'GITHUB_NOT_ANSWERING' }));
+    });
+  });
+
+const startConnection = ({
+  fetchAnswer = answerAtOnce,
+  limitEndsAt = null,
+  maxWaitMs = LONG_MS,
+}: { fetchAnswer?: FetchAnswer; limitEndsAt?: Date | null; maxWaitMs?: number } = {}) => {
+  const failure = limitEndsAt && { code: 'LIMIT_REACHED', since: NOW, limitEndsAt };
+  const client = { fetchAnswer: vi.fn(fetchAnswer) };
+  // Any other method of the two would throw: nothing is stored.
+  const gateway = new LiveGitHubGateway({
+    client: client as unknown as GitHubClient,
+    gitHubRepository: {} as unknown as GitHubRepository,
+    repositoryListRepository: {
+      findEntry: async () => undefined,
+      findEntryList: async () => [{ id: 1, owner: 'owner', name: 'demo', failure }],
+    } as unknown as RepositoryListRepository,
+    moveMarks: vi.fn(),
+    maxWaitMs,
+  });
+
+  return { gateway, fetchAnswer: client.fetchAnswer };
+};
+
+describe('the connection', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('has the login and the state of each repository, from GitHub every time', async () => {
+    const { gateway, fetchAnswer } = startConnection();
+    const expected = {
+      login: 'owner',
+      failureCode: null,
+      repositoryList: [{ owner: 'owner', name: 'demo', reading: 'WORKS', writing: 'NOT_KNOWN' }],
+    };
+
+    expect(await gateway.fetchConnection()).toEqual(expected);
+
+    const requestCount = fetchAnswer.mock.calls.length;
+
+    expect(await gateway.fetchConnection()).toEqual(expected);
+    expect(fetchAnswer).toHaveBeenCalledTimes(requestCount + requestCount);
+  });
+
+  it('sends nothing during the limit of a repository, and asks after it', async () => {
+    const { gateway, fetchAnswer } = startConnection({ limitEndsAt: LIMIT_END });
+
+    expect(await gateway.fetchConnection()).toEqual({
+      ...NOTHING_KNOWN,
+      failureCode: 'LIMIT_REACHED',
+    });
+    expect(fetchAnswer).not.toHaveBeenCalled();
+
+    vi.setSystemTime(LIMIT_END);
+
+    expect(await gateway.fetchConnection()).toMatchObject({ login: 'owner' });
+  });
+
+  it('keeps a limit that it meets for the next check and the next adding', async () => {
+    const { gateway, fetchAnswer } = startConnection({
+      fetchAnswer: async () => {
+        throw LIMIT_FAILURE;
+      },
+    });
+    const expected = { ...NOTHING_KNOWN, failureCode: 'LIMIT_REACHED' };
+
+    expect(await gateway.fetchConnection()).toEqual(expected);
+    expect(await gateway.fetchConnection()).toEqual(expected);
+    expect(
+      await gateway.addRepository({ owner: 'owner', name: 'other', mergedSince: NOW }),
+    ).toMatchObject({ refusal: { gitHubFailureCode: 'LIMIT_REACHED' } });
+    expect(fetchAnswer).toHaveBeenCalledOnce();
+  });
+
+  it('ends after the longest wait with what it knows', async () => {
+    const { gateway } = startConnection({
+      maxWaitMs: CHANGE_MS,
+      fetchAnswer: async (options) =>
+        options.path === '/user' ? answerAtOnce(options) : answerNever(options),
+    });
+
+    expect(await gateway.fetchConnection()).toEqual({
+      login: 'owner',
+      failureCode: null,
+      repositoryList: [
+        { owner: 'owner', name: 'demo', reading: 'NOT_KNOWN', writing: 'NOT_KNOWN' },
+      ],
+    });
+  });
+
+  it('is not known without the login after the longest wait', async () => {
+    const { gateway } = startConnection({ maxWaitMs: CHANGE_MS, fetchAnswer: answerNever });
+
+    expect(await gateway.fetchConnection()).toEqual({
+      ...NOTHING_KNOWN,
+      failureCode: 'GITHUB_NOT_ANSWERING',
+    });
+  });
+
+  it('stops at the shutdown, and sends nothing after it', async () => {
+    const { gateway, fetchAnswer } = startConnection({ fetchAnswer: answerNever });
+    const connection = gateway.fetchConnection();
+    await vi.waitFor(() => {
+      expect(fetchAnswer).toHaveBeenCalledOnce();
+    });
+    await gateway.beforeApplicationShutdown();
+    const expected = { ...NOTHING_KNOWN, failureCode: 'GITHUB_NOT_ANSWERING' };
+
+    expect(await connection).toEqual(expected);
+    expect(await gateway.fetchConnection()).toEqual(expected);
+    expect(fetchAnswer).toHaveBeenCalledOnce();
+  });
+});
