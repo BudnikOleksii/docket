@@ -21,7 +21,7 @@ S1 is merged (#252, 2026-12-24).
 
 Written on 2026-12-25, after the [first conclusion](../setup-conclusion.md). They are cut smaller than D1 to D5 on purpose, so that the cost can be compared.
 
-D6 still became the largest story so far ([setup log](../setup-log.md#story-d6)). After it D7 and D8 were split into the API and the page (D7b, D8b), D9 into the API, a component (D9b) and the page (D9c), and D17 was added from the findings of its review. D18 comes from the findings of D17, and D19 from those of D18. D20 comes from the findings of D10. After D12 cost more than 30 USD, D13 was split into the API and the page (D13b). After the page of D13b cost as much, D14 was split into the API and the dialog (D14b), and D15 into the API, the page (D15b) and adding and removing (D15c). D16 was split into the theme and the language, and the state of the connection (D16b).
+D6 still became the largest story so far ([setup log](../setup-log.md#story-d6)). After it D7 and D8 were split into the API and the page (D7b, D8b), D9 into the API, a component (D9b) and the page (D9c), and D17 was added from the findings of its review. D18 comes from the findings of D17, and D19 from those of D18. D20 comes from the findings of D10, and D21 from those of D11. After D12 cost more than 30 USD, D13 was split into the API and the page (D13b). After the page of D13b cost as much, D14 was split into the API and the dialog (D14b), and D15 into the API, the page (D15b) and adding and removing (D15c). D16 was split into the theme and the language, and the state of the connection (D16b).
 
 | File | Needs | Writes to GitHub | Risky path |
 |---|---|---|---|
@@ -49,6 +49,7 @@ D6 still became the largest story so far ([setup log](../setup-log.md#story-d6))
 | [d18-hidden-characters-in-texts.md](d18-hidden-characters-in-texts.md) | D9c, D17 | no | no |
 | [d19-unseen-parts-of-a-report.md](d19-unseen-parts-of-a-report.md) | D18 | no | no |
 | [d20-live-stop-time.md](d20-live-stop-time.md) | D12 | no | no |
+| [d21-api-errors.md](d21-api-errors.md) | D16b | no | no |
 
 After D9c every page can be read in Docket. After D12 the owner can decide there.
 
