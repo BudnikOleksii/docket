@@ -21,7 +21,7 @@ One row for each intervention: anything a person or an orchestrator session did 
 | 2026-12-29 | D16 (#36) | The session stopped the runner after `implement`: the story could only be built with a lint rule that is edited in Docket alone. The owner decided that the browser storage is used through a general wrapper and that the architecture rules are the same files as in supertool. The rule was changed there first and carried over in #105, and the text of #36 was changed. | owner; an orchestrator session stopped the runner, wrote the texts and carried the files | product decision | 74 between two ticks, most of it waiting for supertool | [D-07](decisions.md) and the rule `adapter-boundaries/web-storage` |
 | 2026-12-30 | D16b (#104) | The story stopped after `spec` for a deviation from `B2`: the page cannot show a sentence for a missing token, because the live mode does not start without one. The owner accepted it, and also decided that `permissions` of a repository is not used, because nobody knows whose rights it shows. | owner; an orchestrator session proposed the text and restarted the runner | product decision | 18, all waiting | [D-08](decisions.md) |
 
-None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81), in D13 (#33), in D19 (#72), in D14 (#34), in D14b (#89), in D15 (#35), in D15b (#90) and in D15c (#91).
+None in the trial story #10, in D1 (#3), in D3 (#5), in D5 (#7), in D6 (#26), in D7 (#27), in D7b (#39), in D8 (#28), in D8b (#46), in D9 (#29), in D9b (#52), in D9c (#53), in D17 (#40), in D10 (#30), in D11 (#31), in D20 (#81), in D13 (#33), in D19 (#72), in D14 (#34), in D14b (#89), in D15 (#35), in D15b (#90), in D15c (#91) and in D21 (#112).
 
 ## Trial story
 
@@ -1117,6 +1117,44 @@ Candidates for a story:
 - A live answer with neither a login nor a failure code would be shown as demo data (`ConnectionDetails.tsx`). The API cannot send it today.
 
 The median cost of the team lead over the twenty-nine stories D1 to D9c, D10 to D16b and D17 to D20 is 12.08 USD, with the review 14.99. The median of its ticks is 39.0 minutes.
+
+## Story D21
+
+#112, a page says that the API answered with an error. Merged by the runner in #113 on 2027-01-02. It comes from the first candidate of D11 and makes the first day with the live mode easier to read.
+
+| What | D21 (#112) |
+|---|---|
+| Cost of the team lead, USD | 10.65 |
+| Cost of the code reviewer, USD | 2.17 |
+| Cost together, USD | 12.81 |
+| Minutes from the claim to the merge | 44 |
+| Minutes of model ticks, team lead | 36.9 |
+| Rounds: spec review / local review / code review / fix | 1 / 1 / 1 / 0 |
+| Interventions | 0 |
+
+| Story | claim | spec | spec-review | implement | review | pr | fix |
+|---|---|---|---|---|---|---|---|
+| D21 (#112) | 0.22 | 2.43 | 1.26 | 4.53 | 2.00 | 0.21 | 0 |
+
+No risky path, so no `approved`. It has 97 files and 1,603 new lines of code and tests, counted as for D6; 1,033 of them are tests.
+
+What it showed:
+
+| Category | Finding |
+|---|---|
+| story | The scope named ten places that show the same sentence. Every review passed in the first round, without a must-fix finding. |
+| story | The text asked to tell the cases apart in one place. That is now the adapter, and the sentences are in one component of `entities`. |
+| role | The implementer says that in `entities`, `features` and `surfaces` much of the code was written before its tests. Run against the old code the changed tests failed, some of them only because a type or an export had changed. |
+| role | The two new browser tests were never seen failing on the old code. |
+
+Not proven: nobody has seen these sentences in the live mode. An error answer that breaks off is shown as "The API does not answer", although its status is known; the spec says so on purpose.
+
+Candidates for a story:
+
+- The adapter checks only the top level of an answer, so a malformed entry in a list could still break a screen.
+- `SENTENCE_SEPARATOR` is declared in six components.
+
+The median cost of the team lead over the thirty stories D1 to D9c, D10 to D16b and D17 to D21 is 11.91 USD, with the review 14.19. The median of its ticks is 38.0 minutes.
 
 ## Carried over with changes
 
