@@ -56,8 +56,8 @@ export const ItemApproval: FC<ItemApprovalProps> = ({ otherAction, children, ...
         )}
         {pullRequest !== undefined && failure !== undefined && (
           <FailureAlert
+            failure={failure}
             pullRequestUrl={pullRequest.url}
-            refusal={failure.refusal}
             onTryAgain={button.kind === APPROVE_BUTTON.Ready ? handleTryAgain : undefined}
           />
         )}

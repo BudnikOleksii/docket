@@ -14,6 +14,7 @@ const readNamespace = (locale: string, name: string): unknown =>
 
 const readMessages = (locale: string) => ({
   issueCreate: readNamespace(locale, 'issue-create'),
+  item: readNamespace(locale, 'item'),
   itemAnswer: readNamespace(locale, 'item-answer'),
   itemApprove: readNamespace(locale, 'item-approve'),
   itemMarkSeen: readNamespace(locale, 'item-mark-seen'),

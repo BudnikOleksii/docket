@@ -133,7 +133,7 @@ export const SeenLight: Story = {
 export const SeenDark: Story = { ...SeenLight, globals: PHONE_DARK };
 
 export const NotSavedLight: Story = {
-  args: { marks: prepareMarks({ failure: 'noAnswer' }) },
+  args: { marks: prepareMarks({ failure: { kind: 'NO_ANSWER' } }) },
   parameters: { locale: 'uk' },
   globals: { theme: 'light', viewport: { value: 'phone' } },
   play: async ({ canvas }) => {

@@ -16,7 +16,7 @@
     "accessDenied": "Токен не має доступу до <repository></repository>, або такого репозиторію немає.",
     "configNotReadable": "Файл afk.config.json у <repository></repository> відсутній або неправильний.",
     "answerNotReadable": "Відповідь GitHub не вдалося прочитати.",
-    "notKnown": "API не відповідає. Невідомо, чи додано <repository></repository>. Якщо так, він з’явиться в списку."
+    "notKnown": "Невідомо, чи додано <repository></repository>. Якщо так, він з’явиться в списку."
   },
   "removal": {
     "remove": "Прибрати",
@@ -25,6 +25,6 @@
     "explanation": "<repository></repository> зникне зі списку, а його pull requests та issues з черги. На GitHub нічого не зміниться.",
     "cancel": "Скасувати",
     "recordedData": "Додавати й прибирати репозиторії можна лише в живому режимі.",
-    "notKnown": "API не відповідає. Невідомо, чи прибрано <repository></repository>."
+    "notKnown": "Невідомо, чи прибрано <repository></repository>."
   }
 }

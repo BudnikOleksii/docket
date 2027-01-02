@@ -12,7 +12,10 @@ export const renderMarks = (element: ReactElement, locale: LocaleCode = 'en') =>
   render(
     <IntlProvider
       locale={locale}
-      messages={readMessages(locale, I18N_NAMESPACE.itemMarkSeen)}
+      messages={{
+        ...readMessages(locale, I18N_NAMESPACE.item),
+        ...readMessages(locale, I18N_NAMESPACE.itemMarkSeen),
+      }}
       timeZone="Europe/Kyiv"
     >
       {element}

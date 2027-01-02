@@ -38,7 +38,8 @@
   },
   "failure": {
     "noAnswer": "API не відповідає.",
-    "olderData": "API не відповідає. Дані станом на {time}.",
+    "errorStatus": "API відповів помилкою {status}.",
+    "notReadable": "Відповідь API не вдалося прочитати.",
     "tryAgain": "Спробувати ще раз"
   },
   "repositoryFailure": {

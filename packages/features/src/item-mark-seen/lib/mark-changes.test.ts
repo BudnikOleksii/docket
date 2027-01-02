@@ -2,18 +2,19 @@ import { describe, expect, it } from 'vitest';
 
 import { WHOLE_ROW_KEY } from '@docket/config/src/decision/whole-row-key';
 
-import type { MarkChange } from './mark-changes';
+import type { MarkChange, MarkFailure } from './mark-changes';
 
+import { ERROR_500 } from '../../../test/api-problems';
 import {
   addChange,
   failChange,
   getShownFailure,
   getTickedQuestions,
-  MARK_FAILURE,
+  MARK_REFUSED,
 } from './mark-changes';
 
 const ITEM_ID = 'owner/supertool/196';
-const { NoAnswer, Refused } = MARK_FAILURE;
+const NOT_KNOWN = ERROR_500.problem;
 
 const prepareChange = (change: Partial<MarkChange> = {}): MarkChange => ({
   itemId: ITEM_ID,
@@ -64,28 +65,34 @@ describe('getShownFailure', () => {
     expect(getShownFailure([prepareChange()], prepareItem())).toBeUndefined();
   });
 
-  it.each([NoAnswer, Refused])('is %s for a tick that is not saved', (failure) => {
-    expect(getShownFailure([prepareChange({ failure })], prepareItem())).toBe(failure);
-  });
+  it.each<{ failure: MarkFailure }>([{ failure: NOT_KNOWN }, { failure: MARK_REFUSED }])(
+    'is $failure for a tick that is not saved',
+    ({ failure }) => {
+      expect(getShownFailure([prepareChange({ failure })], prepareItem())).toBe(failure);
+    },
+  );
 
-  it.each([NoAnswer, Refused])('is nothing after %s when the tick is there', (failure) => {
-    const item = prepareItem({ isTicked: true });
+  it.each<{ failure: MarkFailure }>([{ failure: NOT_KNOWN }, { failure: MARK_REFUSED }])(
+    'is nothing after $failure when the tick is there',
+    ({ failure }) => {
+      const item = prepareItem({ isTicked: true });
 
-    expect(getShownFailure([prepareChange({ failure })], item)).toBeUndefined();
-  });
+      expect(getShownFailure([prepareChange({ failure })], item)).toBeUndefined();
+    },
+  );
 
   it('is there for a question that is gone and for an item that is gone', () => {
-    const changeList = [prepareChange({ itemKey: 'Old', failure: Refused })];
+    const changeList = [prepareChange({ itemKey: 'Old', failure: MARK_REFUSED })];
 
-    expect(getShownFailure(changeList, prepareItem())).toBe(Refused);
-    expect(getShownFailure(changeList, undefined)).toBe(Refused);
+    expect(getShownFailure(changeList, prepareItem())).toBe(MARK_REFUSED);
+    expect(getShownFailure(changeList, undefined)).toBe(MARK_REFUSED);
   });
 
-  it.each([
-    { failure: NoAnswer, isStored: false, expected: NoAnswer },
-    { failure: NoAnswer, isStored: true, expected: undefined },
-    { failure: Refused, isStored: false, expected: Refused },
-    { failure: Refused, isStored: true, expected: Refused },
+  it.each<{ failure: MarkFailure; isStored: boolean; expected: MarkFailure | undefined }>([
+    { failure: NOT_KNOWN, isStored: false, expected: NOT_KNOWN },
+    { failure: NOT_KNOWN, isStored: true, expected: undefined },
+    { failure: MARK_REFUSED, isStored: false, expected: MARK_REFUSED },
+    { failure: MARK_REFUSED, isStored: true, expected: MARK_REFUSED },
   ])('of a row after $failure, stored as wanted: $isStored', ({ failure, isStored, expected }) => {
     const changeList = [prepareChange({ itemKey: WHOLE_ROW_KEY, failure })];
 
@@ -94,11 +101,11 @@ describe('getShownFailure', () => {
 
   it('is the one of the newest change', () => {
     const changeList = [
-      prepareChange({ failure: Refused }),
-      prepareChange({ itemKey: 'Q2', failure: NoAnswer }),
+      prepareChange({ failure: MARK_REFUSED }),
+      prepareChange({ itemKey: 'Q2', failure: NOT_KNOWN }),
     ];
 
-    expect(getShownFailure(changeList, prepareItem())).toBe(NoAnswer);
+    expect(getShownFailure(changeList, prepareItem())).toBe(NOT_KNOWN);
   });
 });
 
@@ -108,7 +115,7 @@ describe('addChange and failChange', () => {
     const wayBack = prepareChange({ isSeen: false });
     const changeList = addChange(addChange([], tick), wayBack);
 
-    expect(failChange(changeList, tick, NoAnswer)).toEqual([wayBack]);
+    expect(failChange(changeList, tick, NOT_KNOWN)).toEqual([wayBack]);
   });
 
   it('keep the change of another question and of another item', () => {
@@ -120,6 +127,8 @@ describe('addChange and failChange', () => {
   it('note why the newest change failed', () => {
     const change = prepareChange();
 
-    expect(failChange([change], change, Refused)).toEqual([{ ...change, failure: Refused }]);
+    expect(failChange([change], change, MARK_REFUSED)).toEqual([
+      { ...change, failure: MARK_REFUSED },
+    ]);
   });
 });

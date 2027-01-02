@@ -7,6 +7,7 @@ import type { BackendApi } from '@docket/core/src/ports/backend-api';
 
 import type { OpenDays } from '../lib/open-days';
 
+import { ERROR_500, NOT_READABLE } from '../../../test/api-problems';
 import { ItemLink } from '../../../test/ItemLink';
 import { NEVER_MARK } from '../../../test/open-item';
 import {
@@ -53,11 +54,12 @@ const openQueue = async (
   return fetchQueue;
 };
 
-const openFailingQueue = async () => {
+const openFailingQueue = async (error = new Error('no answer'), locale: LocaleCode = 'en') => {
   const fetchQueue = vi.fn<BackendApi['fetchQueue']>(async () => {
-    throw new Error('no answer');
+    throw error;
   });
   await renderScreen({
+    locale,
     screenElement: (
       <QueueScreen
         ItemLink={ItemLink}
@@ -70,6 +72,21 @@ const openFailingQueue = async () => {
   });
 
   return fetchQueue;
+};
+
+/** Without the narrow space that some versions of ICU put before PM. */
+const getText = (element: HTMLElement): string => element.textContent.replaceAll(/\s/gu, ' ');
+
+/** What the page says after the API answered the second request with the status 500. */
+const openWithFailedRefresh = async (
+  answer: QueueResponseDto,
+  locale: LocaleCode,
+): Promise<string> => {
+  const fetchQueue = await openQueue(answer, locale);
+  fetchQueue.mockRejectedValue(ERROR_500);
+  await advanceTime({ minutes: 1 });
+
+  return getText(screen.getByRole('status'));
 };
 
 const getDayNameList = () =>
@@ -363,6 +380,56 @@ describe('the states', () => {
     await advanceTime({ minutes: 1 });
 
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Merged past the review' })).toBeVisible();
+  });
+});
+
+describe('an error of the API', () => {
+  it.each<{ locale: LocaleCode; text: string }>([
+    { locale: 'en', text: 'The API answered with the error 500.Try again' },
+    { locale: 'uk', text: 'API відповів помилкою 500.Спробувати ще раз' },
+  ])('of the first answer is told in $locale', async ({ locale, text }) => {
+    await openFailingQueue(ERROR_500, locale);
+
+    expect(screen.getByRole('alert').textContent).toBe(text);
+  });
+
+  it.each<{ name: string; answer: QueueResponseDto; en: string; uk: string }>([
+    {
+      name: 'with rows',
+      answer: prepareAnswer(),
+      en: 'The API answered with the error 500. This is the data of December 24 at 3:00 PM.Try again',
+      uk: 'API відповів помилкою 500. Дані станом на 24 грудня о 15:00.Спробувати ще раз',
+    },
+    {
+      name: 'without a repository',
+      answer: NO_REPOSITORY,
+      en: 'The API answered with the error 500.Try again',
+      uk: 'API відповів помилкою 500.Спробувати ще раз',
+    },
+    {
+      name: 'without any time',
+      answer: prepareAnswer({
+        repositoryList: [prepareRepository({ name: 'docket', readAt: null })],
+        dayList: [],
+      }),
+      en: 'The API answered with the error 500.Try again',
+      uk: 'API відповів помилкою 500.Спробувати ще раз',
+    },
+  ])('of a refresh is told $name', async ({ answer, en, uk }) => {
+    expect(await openWithFailedRefresh(answer, 'en')).toBe(en);
+    cleanup();
+    expect(await openWithFailedRefresh(answer, 'uk')).toBe(uk);
+  });
+
+  it('keeps the old rows, also when an answer cannot be read', async () => {
+    const fetchQueue = await openQueue();
+    fetchQueue.mockRejectedValue(NOT_READABLE);
+    await advanceTime({ minutes: 1 });
+
+    expect(getText(screen.getByRole('status'))).toBe(
+      `The answer of the API cannot be read. This is the data of December 24 at 3:00 PM.${TRY_AGAIN}`,
+    );
     expect(screen.getByRole('link', { name: 'Merged past the review' })).toBeVisible();
   });
 });

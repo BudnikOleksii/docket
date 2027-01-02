@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { RepositoryRefusalDto } from '@docket/core/src/api-contract/types.gen';
 
+import { ERROR_500, NOT_READABLE } from '../../../test/api-problems';
 import {
   DEMO,
   OTHER,
@@ -194,6 +195,7 @@ describe('an adding', () => {
 
 const REASON_LIST: {
   refusal: Partial<RepositoryRefusalDto> | undefined;
+  error?: Error;
   en: string;
   uk: string;
 }[] = [
@@ -242,19 +244,31 @@ const REASON_LIST: {
     en: NOT_KNOWN,
     uk: 'API не відповідає. Невідомо, чи додано owner/demo. Якщо так, він з’явиться в списку.',
   },
+  {
+    refusal: undefined,
+    error: ERROR_500,
+    en: 'The API answered with the error 500. It is not known whether owner/demo is added. If it is, it appears in the list.',
+    uk: 'API відповів помилкою 500. Невідомо, чи додано owner/demo. Якщо так, він з’явиться в списку.',
+  },
+  {
+    refusal: undefined,
+    error: NOT_READABLE,
+    en: 'The answer of the API cannot be read. It is not known whether owner/demo is added. If it is, it appears in the list.',
+    uk: 'Відповідь API не вдалося прочитати. Невідомо, чи додано owner/demo. Якщо так, він з’явиться в списку.',
+  },
 ];
 
 describe('a reason', () => {
   it.each(
-    REASON_LIST.flatMap(({ refusal, en, uk }) => [
-      { locale: 'en', refusal, reason: en } as const,
-      { locale: 'uk', refusal, reason: uk } as const,
+    REASON_LIST.flatMap(({ refusal, error, en, uk }) => [
+      { locale: 'en', refusal, error, reason: en } as const,
+      { locale: 'uk', refusal, error, reason: uk } as const,
     ]),
-  )('stands at the field in $locale after $refusal', async ({ locale, refusal, reason }) => {
+  )('stands at the field: "$reason"', async ({ locale, refusal, error, reason }) => {
     const { server } = await open(locale);
     const button = await submit(NAME, locale);
     server.fetchRepositoryList.mockClear();
-    server.failAdding(refusal && prepareRefusal(refusal));
+    server.failAdding(refusal && prepareRefusal(refusal), error);
     await settle();
 
     expectReason(reason);

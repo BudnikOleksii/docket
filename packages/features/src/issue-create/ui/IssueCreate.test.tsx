@@ -6,6 +6,7 @@ import { MAX_ISSUE_TITLE_LENGTH } from '@docket/config/src/decision/issue-title'
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { IssueRefusalDto } from '@docket/core/src/api-contract/types.gen';
 
+import { ERROR_500, NOT_READABLE } from '../../../test/api-problems';
 import { NOT_ANSWERING } from '../../../test/prepare-pull-request';
 import {
   getField,
@@ -53,9 +54,11 @@ const prepareRefusal = (refusal: Partial<IssueRefusalDto> = {}): IssueRefusalDto
   ...refusal,
 });
 
-const failWithoutAnswer = async (): Promise<never> => {
-  throw new Error('no answer');
+const prepareFailure = (error: Error) => async (): Promise<never> => {
+  throw error;
 };
+
+const failWithoutAnswer = prepareFailure(new Error('no answer'));
 
 const createFromFirst = async ({ title, create }: Words) => {
   const dialog = openDialog(/^Issue(?: Q1)?$/u);
@@ -295,6 +298,23 @@ describe('an issue that is not confirmed', () => {
       'aria-disabled',
       'false',
     );
+  });
+
+  it.each([
+    { ...EN, error: ERROR_500, reason: 'The API answered with the error 500.' },
+    { ...UK, error: ERROR_500, reason: 'API відповів помилкою 500.' },
+    { ...EN, error: NOT_READABLE, reason: 'The answer of the API cannot be read.' },
+    { ...UK, error: NOT_READABLE, reason: 'Відповідь API не вдалося прочитати.' },
+  ])('may exist, and the reason is "$reason"', async ({ error, reason, ...words }) => {
+    const createFailing = prepareFailure(error);
+    openIssues({ answer: WITH_ONE, createIssue: createFailing, locale: words.locale });
+    await createFromFirst(words);
+    const message =
+      words.locale === 'en'
+        ? 'It is not known whether the issue exists. Check before you create it again.'
+        : 'Невідомо, чи існує issue. Перевір, перш ніж створювати знову.';
+
+    expect(getAlertText()).toContain(`${reason}${message}`);
   });
 
   it('may exist when GitHub gave no answer, and says why', async () => {

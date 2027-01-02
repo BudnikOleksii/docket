@@ -29,6 +29,7 @@ export const Texts: FC<TextsProps> = ({ locale, children }) => (
   <IntlProvider
     locale={locale}
     messages={{
+      ...readMessages(locale, I18N_NAMESPACE.item),
       ...readMessages(locale, I18N_NAMESPACE.itemAnswer),
       ...readMessages(locale, I18N_NAMESPACE.itemApprove),
     }}

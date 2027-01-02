@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Adding, FormStateOptions, Refusal } from './get-form-state';
 
+import { ERROR_500 } from '../../../test/api-problems';
 import { getFormState } from './get-form-state';
 
 const DEMO = { owner: 'owner', name: 'demo' };
@@ -14,6 +15,7 @@ const prepareAdding = (adding: Partial<Adding> = {}): Adding => ({
   isRunning: false,
   isAdded: false,
   refusal: undefined,
+  apiProblem: ERROR_500.problem,
   ...adding,
 });
 
@@ -47,7 +49,10 @@ describe('getFormState', () => {
   });
 
   it.each<{ refusal: Partial<Refusal> | undefined; problem: object }>([
-    { refusal: undefined, problem: { reason: 'NOT_KNOWN', repository: DEMO } },
+    {
+      refusal: undefined,
+      problem: { reason: 'NOT_KNOWN', repository: DEMO, apiProblem: ERROR_500.problem },
+    },
     {
       refusal: { code: 'RECORDED_DATA' },
       problem: { reason: 'RECORDED_DATA', repository: DEMO },

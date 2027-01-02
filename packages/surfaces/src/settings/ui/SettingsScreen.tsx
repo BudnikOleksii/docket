@@ -33,7 +33,7 @@ export const SettingsScreen: FC<SettingsScreenProps> = ({
   ...preferences
 }) => {
   const translate = useTranslations(I18N_NAMESPACE.settings);
-  const { answer, readAt, isError, now, tryAgain } = useRepositoryList(backendApi);
+  const { answer, readAt, isError, problem, now, tryAgain } = useRepositoryList(backendApi);
   const age = useAgeText({ readAt, now });
 
   return (
@@ -43,7 +43,12 @@ export const SettingsScreen: FC<SettingsScreenProps> = ({
         <Typography variant="title">{translate('title')}</Typography>
         {isError && (
           <div className={classes['failure']}>
-            <ApiFailure hasOlderData={answer !== undefined} readAt={readAt} onTryAgain={tryAgain} />
+            <ApiFailure
+              problem={problem}
+              hasOlderData={answer !== undefined}
+              readAt={readAt}
+              onTryAgain={tryAgain}
+            />
           </div>
         )}
         {answer === undefined && !isError && <SettingsSkeleton />}

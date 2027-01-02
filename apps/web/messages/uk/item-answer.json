@@ -37,7 +37,6 @@
   "done": "Опубліковано: {repository} #{number}.",
   "doneAndResumed": "Опубліковано: {repository} #{number}. Агент може продовжити.",
   "refusal": {
-    "noAnswer": "API не відповідає.",
     "closed": "На GitHub це вже закрито.",
     "itemNotKnown": "Docket цього не знає.",
     "notAnIssue": "Це pull request, його мітка залишається."

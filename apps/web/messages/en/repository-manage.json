@@ -16,7 +16,7 @@
     "accessDenied": "The token has no access to <repository></repository>, or there is no such repository.",
     "configNotReadable": "The afk.config.json of <repository></repository> is missing or not valid.",
     "answerNotReadable": "An answer of GitHub cannot be read.",
-    "notKnown": "The API does not answer. It is not known whether <repository></repository> is added. If it is, it appears in the list."
+    "notKnown": "It is not known whether <repository></repository> is added. If it is, it appears in the list."
   },
   "removal": {
     "remove": "Remove",
@@ -25,6 +25,6 @@
     "explanation": "<repository></repository> leaves the list, and its items leave the queue. Nothing changes on GitHub.",
     "cancel": "Cancel",
     "recordedData": "Repositories can be added and removed only in the live mode.",
-    "notKnown": "The API does not answer. It is not known whether <repository></repository> is removed."
+    "notKnown": "It is not known whether <repository></repository> is removed."
   }
 }

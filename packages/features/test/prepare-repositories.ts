@@ -11,6 +11,7 @@ import type {
 import type {
   AddRepositoryAnswer,
   BackendApi,
+  RemovalRefusal,
   RemoveRepositoryAnswer,
 } from '@docket/core/src/ports/backend-api';
 import { prepareItemKey } from '@docket/entities/src/item/api/prepare-item-query';
@@ -110,22 +111,22 @@ export class RepositoryServer {
     this.addingList.at(LAST)?.resolve(entry);
   }
 
-  /** With a refusal, or without an answer. */
-  failAdding(refusal?: RepositoryRefusalDto): void {
+  /** With a refusal, or with an error, which is no answer of the API by default. */
+  failAdding(refusal?: RepositoryRefusalDto, error = new Error('no answer')): void {
     const held = this.addingList.at(LAST);
 
     if (refusal === undefined) {
-      held?.reject(new Error('no answer'));
+      held?.reject(error);
     } else {
       held?.resolve(refusal);
     }
   }
 
-  failRemoval(refusal?: RepositoryRefusalDto): void {
+  failRemoval(refusal?: RemovalRefusal, error = new Error('no answer')): void {
     const held = this.removalList.at(LAST);
 
     if (refusal === undefined) {
-      held?.reject(new Error('no answer'));
+      held?.reject(error);
     } else {
       held?.resolve(refusal);
     }
@@ -135,6 +136,12 @@ export class RepositoryServer {
     return { isRecorded: this.isRecorded, repositoryList: this.repositoryList };
   }
 }
+
+/** The one refusal of a removal. */
+export const RECORDED_DATA_REFUSAL: RemovalRefusal = {
+  ...prepareRefusal(),
+  code: 'RECORDED_DATA',
+};
 
 /** A tab that has the list, the queue and an item of each repository, and shows none of them. */
 export const prepareTab = async (server: RepositoryServer) => {

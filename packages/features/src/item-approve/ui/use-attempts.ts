@@ -6,6 +6,8 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { APPROVAL_REFUSAL_CODE } from '@docket/config/src/decision/approval-refusal-code';
 import type { LabelState } from '@docket/config/src/decision/label-state';
 import type { ApprovalRefusalDto } from '@docket/core/src/api-contract/types.gen';
+import type { ApiProblem } from '@docket/core/src/primitives/api-problem/api-problem';
+import { getApiProblem } from '@docket/core/src/primitives/api-problem/api-problem';
 import type { ItemAddress } from '@docket/entities/src/item/api/prepare-item-query';
 
 import type { ApproveResult } from '../api/prepare-approve-mutation';
@@ -22,6 +24,8 @@ export interface Failure {
   headSha: string;
   /** Without it nobody knows what happened. */
   refusal: ApprovalRefusalDto | undefined;
+  /** Why there is no refusal. */
+  problem: ApiProblem;
 }
 
 interface UseAttemptsOptions {
@@ -62,7 +66,7 @@ const getFailure = (attempt: Attempt | undefined): Failure | undefined => {
   const hasFailed = attempt?.status === 'error' || refusal !== undefined;
 
   return attempt?.variables !== undefined && hasFailed && getMovedRefusal(attempt) === undefined
-    ? { headSha: attempt.variables, refusal }
+    ? { headSha: attempt.variables, refusal, problem: getApiProblem(attempt.error) }
     : undefined;
 };
 

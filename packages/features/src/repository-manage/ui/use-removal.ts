@@ -3,11 +3,14 @@ import type { MutationState } from '@tanstack/react-query';
 import { useMutationState, useQueryClient } from '@tanstack/react-query';
 
 import type { RepositoryName } from '@docket/config/src/repository/repository-name';
-import { REPOSITORY_REFUSAL_CODE } from '@docket/config/src/repository/repository-refusal-code';
 import type { BackendApi, RemoveRepositoryAnswer } from '@docket/core/src/ports/backend-api';
+import type { ApiProblem } from '@docket/core/src/primitives/api-problem/api-problem';
+import { getApiProblem } from '@docket/core/src/primitives/api-problem/api-problem';
 
 import { prepareRemovalKey } from '../api/attempts';
 import { removeRepository } from '../api/remove-repository';
+
+export const RECORDED_DATA = 'recordedData';
 
 export interface UseRemovalOptions {
   backendApi: Pick<BackendApi, 'removeRepository'>;
@@ -17,8 +20,8 @@ export interface UseRemovalOptions {
 export interface Removal {
   repository: RepositoryName;
   isRunning: boolean;
-  /** Why the last attempt did not remove it. */
-  failure: 'recordedData' | 'notKnown' | undefined;
+  /** Why the last attempt did not remove it. With a problem nobody knows whether it did. */
+  failure: ApiProblem | typeof RECORDED_DATA | undefined;
   send: () => void;
 }
 
@@ -27,11 +30,12 @@ type StoredRemoval = MutationState<RemoveRepositoryAnswer, Error, RepositoryName
 const LAST = -1;
 
 const getFailure = (removal: StoredRemoval | undefined): Removal['failure'] => {
-  if (removal?.data?.code === REPOSITORY_REFUSAL_CODE.RecordedData) {
-    return 'recordedData';
+  // A success has no data, and the only refusal is this one.
+  if (removal?.data !== undefined) {
+    return RECORDED_DATA;
   }
 
-  return removal?.status === 'error' || removal?.data !== undefined ? 'notKnown' : undefined;
+  return removal?.status === 'error' ? getApiProblem(removal.error) : undefined;
 };
 
 /** The removal of one repository of the list, also one that an earlier page sent. */

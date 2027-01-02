@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { QUEUE_API_PATTERN, RECORDED_NOW, RECORDED_TIME_ZONE } from '../constants/queue-page';
+import { ERROR_ANSWER, expectNothingOfError } from '../fixtures/error-answer';
 
 const QUIET_LINE_NAME = '2 quiet merges';
 const FIRST_QUIET_TITLE = 'docs(sdd): add stories 15 to 19 to the pilot backlog';
@@ -129,6 +130,16 @@ test('says that the API does not answer, and shows the queue after another try',
 
   await expect(page.getByRole('heading', { name: 'Today, December 24' })).toBeVisible();
   await expect(page.getByRole('alert')).toBeHidden();
+});
+
+test('says that the API answered with an error, and nothing else of the answer', async ({
+  page,
+}) => {
+  await page.route(QUEUE_API_PATTERN, async (route) => route.fulfill(ERROR_ANSWER));
+  await page.goto('/');
+
+  await expect(page.getByRole('alert')).toContainText('The API answered with the error 500.');
+  await expectNothingOfError(page);
 });
 
 test('says that the API does not answer when the first request stays open', async ({ page }) => {

@@ -8,6 +8,7 @@ import type {
 } from '@docket/core/src/api-contract/types.gen';
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
 
+import { ERROR_500 } from '../../../test/api-problems';
 import { UNCHANGED_PREFERENCES } from '../../../test/preferences';
 import { fetchPlainConnection, RECORDED_CONNECTION } from '../../../test/prepare-connection';
 import { prepareRepository } from '../../../test/prepare-queue';
@@ -91,11 +92,11 @@ const openSettings = async (
   return fetchRepositoryList;
 };
 
-const openFailingSettings = async () => {
+const openFailingSettings = async (error = new Error('no answer'), locale: LocaleCode = 'en') => {
   const fetchRepositoryList = vi.fn<FetchRepositoryList>(async () => {
-    throw new Error('no answer');
+    throw error;
   });
-  await openWith(fetchRepositoryList);
+  await openWith(fetchRepositoryList, locale);
 
   return fetchRepositoryList;
 };
@@ -316,6 +317,33 @@ describe('the states', () => {
     expect(screen.queryByRole('button', { name: 'Add' })).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.queryByText(/Updated/u)).not.toBeInTheDocument();
+  });
+
+  it.each<{ locale: LocaleCode; sentence: string; time: string; button: string }>([
+    {
+      locale: 'en',
+      sentence: 'The API answered with the error 500.',
+      time: 'This is the data of December 24 at 3:00 PM.',
+      button: TRY_AGAIN,
+    },
+    {
+      locale: 'uk',
+      sentence: 'API відповів помилкою 500.',
+      time: 'Дані станом на 24 грудня о 15:00.',
+      button: 'Спробувати ще раз',
+    },
+  ])('say that the API answered with an error in $locale', async (testCase) => {
+    const { locale, sentence, time, button } = testCase;
+    await openFailingSettings(ERROR_500, locale);
+
+    expect(screen.getByRole('alert').textContent).toBe(`${sentence}${button}`);
+
+    const fetchRepositoryList = await openSettings(prepareList(), locale);
+    fetchRepositoryList.mockRejectedValue(ERROR_500);
+    await advanceTime({ minutes: 1 });
+
+    expect(getText(screen.getByRole('status'))).toBe(`${sentence} ${time}${button}`);
+    expect(screen.getByText('owner/demo')).toBeVisible();
   });
 
   it('offer another try when the first answer fails', async () => {

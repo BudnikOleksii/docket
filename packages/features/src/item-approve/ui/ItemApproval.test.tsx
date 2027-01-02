@@ -5,6 +5,7 @@ import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { ApprovalRefusalDto } from '@docket/core/src/api-contract/types.gen';
 import type { ApprovalAnswer, ItemAnswer } from '@docket/core/src/ports/backend-api';
 
+import { ERROR_500, NOT_READABLE } from '../../../test/api-problems';
 import {
   NEW_SHA,
   NOT_ANSWERING,
@@ -425,7 +426,7 @@ describe('a refusal', () => {
     expect(screen.getByText(uk)).toBeVisible();
   });
 
-  it.each<{ locale: LocaleCode; text: string }>([
+  it.each<{ locale: LocaleCode; error?: Error; text: string }>([
     {
       locale: 'en',
       text: `The API does not answer.It is not known whether the approval label is set.${CHECK}${TRY_AGAIN}`,
@@ -434,11 +435,31 @@ describe('a refusal', () => {
       locale: 'uk',
       text: 'API не відповідає.Невідомо, чи поставлено мітку схвалення.Перевірити на GitHubСпробувати ще раз',
     },
-  ])('without a readable answer says "$text"', async ({ locale, text }) => {
+    {
+      locale: 'en',
+      error: ERROR_500,
+      text: `The API answered with the error 500.It is not known whether the approval label is set.${CHECK}${TRY_AGAIN}`,
+    },
+    {
+      locale: 'uk',
+      error: ERROR_500,
+      text: 'API відповів помилкою 500.Невідомо, чи поставлено мітку схвалення.Перевірити на GitHubСпробувати ще раз',
+    },
+    {
+      locale: 'en',
+      error: NOT_READABLE,
+      text: `The answer of the API cannot be read.It is not known whether the approval label is set.${CHECK}${TRY_AGAIN}`,
+    },
+    {
+      locale: 'uk',
+      error: NOT_READABLE,
+      text: 'Відповідь API не вдалося прочитати.Невідомо, чи поставлено мітку схвалення.Перевірити на GitHubСпробувати ще раз',
+    },
+  ])('without a readable answer says "$text"', async ({ locale, error, text }) => {
     openPage({
       locale,
       approveItem: async () => {
-        throw new Error('no answer');
+        throw error ?? new Error('no answer');
       },
     });
     await press();

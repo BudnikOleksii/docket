@@ -387,7 +387,7 @@ The `owner/name` of an entry SHALL be plain text inside an element with `lang="e
 
 ### Requirement: Loading, empty and failed settings
 
-Until the first answer the page SHALL show a skeleton that tells assistive technology that the repositories are loading. When the list is empty, the page SHALL say so. When the API does not answer, answers with an error or has given no complete answer after 10 seconds, the page SHALL say that the API does not answer and offer "Try again"; a list that was loaded before SHALL stay, together with the time of its oldest data if there is any.
+Until the first answer the page SHALL show a skeleton that tells assistive technology that the repositories are loading. When the list is empty, the page SHALL say so. When a request for the list fails, also because it has no complete answer after 10 seconds, the page SHALL say why, as "Failure of the API" of the design system says, and offer "Try again"; a list that was loaded before SHALL stay, together with the time of its oldest data if there is any.
 
 #### Scenario: First load
 
@@ -405,9 +405,9 @@ Until the first answer the page SHALL show a skeleton that tells assistive techn
 
 #### Scenario: The first answer fails
 
-- GIVEN an API that answers with an error
+- GIVEN an API that answers with the status 500
 - WHEN the user opens `/settings`
-- THEN the page says that the API does not answer, has the button "Try again" and does not say that the list is empty
+- THEN the page says "The API answered with the error 500.", has the button "Try again" and does not say that the list is empty
 - AND after the API works again, a click on the button shows the list
 
 #### Scenario: The first request stays open
@@ -419,8 +419,8 @@ Until the first answer the page SHALL show a skeleton that tells assistive techn
 #### Scenario: A refresh fails
 
 - GIVEN a list on the screen
-- WHEN the next request fails
-- THEN the list stays, and a message above it says that the API does not answer, gives the date and time of the oldest data and offers "Try again"
+- WHEN the next request gets no answer, and in another case the status 500
+- THEN the list stays, and a message above it says which of the two it is, gives the date and time of the oldest data and offers "Try again"
 - AND the message goes away after the next successful answer
 
 ### Requirement: Age and refresh of the settings
@@ -530,9 +530,11 @@ When the connection has no login, the section SHALL say why and have the button 
 | `GITHUB_NOT_ANSWERING` | GitHub does not answer. The state of the connection is not known. | GitHub не відповідає. Стан підключення невідомий. |
 | `LIMIT_REACHED` | The limit of requests to GitHub is reached. The state of the connection is not known. | Ліміт запитів до GitHub вичерпано. Стан підключення невідомий. |
 | any other code | GitHub did not say whose token this is. The state of the connection is not known. | GitHub не повідомив, чий це токен. Стан підключення невідомий. |
-| the API gives no answer, an error, or nothing within 10 seconds | The API does not answer. The state of the connection is not known. | API не відповідає. Стан підключення невідомий. |
+| the API gives no answer, or nothing within 10 seconds | The API does not answer. The state of the connection is not known. | API не відповідає. Стан підключення невідомий. |
+| the API answers with an error, here 500 | The API answered with the error 500. The state of the connection is not known. | API відповів помилкою 500. Стан підключення невідомий. |
+| the answer of the API cannot be read | The answer of the API cannot be read. The state of the connection is not known. | Відповідь API не вдалося прочитати. Стан підключення невідомий. |
 
-Until the first answer the section SHALL have the status "Checking the connection" ("Підключення перевіряється"). The connection SHALL be asked for when the page opens or its tab becomes visible with an answer older than a minute, when a repository was added or removed, and after a click on "Check again", but not once a minute. Until the answer to such a click the button SHALL say "Checking…" ("Перевіряється…") and send nothing more. When the button goes away and had the focus, the focus SHALL go to the heading "GitHub". When a later request to the API fails, its sentence SHALL replace the older answer. The state of the connection SHALL change nothing in the rest of the page.
+Until the first answer the section SHALL have the status "Checking the connection" ("Підключення перевіряється"). The connection SHALL be asked for when the page opens or its tab becomes visible with an answer older than a minute, when a repository was added or removed, and after a click on "Check again", but not once a minute. Until the answer to such a click the button SHALL say "Checking…" ("Перевіряється…") and send nothing more. When the button goes away and had the focus, the focus SHALL go to the heading "GitHub". When a later request to the API fails, its sentence SHALL replace the older answer. This sentence SHALL stay, with its reason, while the connection is checked again, also when the user left the page and came back. The state of the connection SHALL change nothing in the rest of the page.
 
 #### Scenario: Refused token
 
@@ -543,7 +545,7 @@ Until the first answer the section SHALL have the status "Checking the connectio
 
 #### Scenario: Each other reason
 
-- GIVEN a connection with each other failure code, and an API that answers an error for the connection but not for the list
+- GIVEN a connection with each other failure code, and an API that fails in each of the three ways for the connection but not for the list
 - WHEN the user opens `/settings` in English, and in Ukrainian
 - THEN the section has the sentence of the table and the button, and the list of repositories stays as it is
 
@@ -553,6 +555,12 @@ Until the first answer the section SHALL have the status "Checking the connectio
 - WHEN the user clicks "Check again" twice before the answer
 - THEN one request is sent, and the button says "Checking…" until the answer
 - AND after it the section says who is connected, the button is gone, and the heading "GitHub" has the focus
+
+#### Scenario: Check again after an error
+
+- GIVEN an API that answered 500 for the connection and does not answer the next request yet
+- WHEN the user clicks "Check again", and in another case leaves the page and opens it again
+- THEN both times the section still says "The API answered with the error 500. The state of the connection is not known."
 
 #### Scenario: First check
 
@@ -650,7 +658,9 @@ An answer that cannot be read, and none within 60 seconds, SHALL count as not kn
 | `ACCESS_DENIED` | The token has no access to owner/demo, or there is no such repository. | Токен не має доступу до owner/demo, або такого репозиторію немає. |
 | `CONFIG_NOT_READABLE` | The afk.config.json of owner/demo is missing or not valid. | Файл afk.config.json у owner/demo відсутній або неправильний. |
 | `ANSWER_NOT_READABLE` | An answer of GitHub cannot be read. | Відповідь GitHub не вдалося прочитати. |
-| not known | The API does not answer. It is not known whether owner/demo is added. If it is, it appears in the list. | API не відповідає. Невідомо, чи додано owner/demo. Якщо так, він з’явиться в списку. |
+| not known, without an answer | The API does not answer. It is not known whether owner/demo is added. If it is, it appears in the list. | API не відповідає. Невідомо, чи додано owner/demo. Якщо так, він з’явиться в списку. |
+| not known, after an error, here 500 | The API answered with the error 500. It is not known whether owner/demo is added. If it is, it appears in the list. | API відповів помилкою 500. Невідомо, чи додано owner/demo. Якщо так, він з’явиться в списку. |
+| not known, the answer cannot be read | The answer of the API cannot be read. It is not known whether owner/demo is added. If it is, it appears in the list. | Відповідь API не вдалося прочитати. Невідомо, чи додано owner/demo. Якщо так, він з’явиться в списку. |
 
 #### Scenario: Each reason
 
@@ -687,7 +697,7 @@ An answer that cannot be read, and none within 60 seconds, SHALL count as not kn
 
 - GIVEN an API that answers 500 without a refusal, one that breaks the connection, one whose success has no repository, and one that has not answered after 60 seconds
 - WHEN the user adds `owner/demo`
-- THEN the field says that it is not known whether `owner/demo` is added, the text stays, and the list was asked for again
+- THEN the field says what went wrong, with the sentence of the table for each, and that it is not known whether `owner/demo` is added, the text stays, and the list was asked for again
 
 #### Scenario: Added after all
 
@@ -749,15 +759,21 @@ After a success the repository SHALL leave the list on the page at once. The que
 
 ### Requirement: A removal that fails
 
-When the API refuses a removal, or gives no answer that can be read within 10 seconds, the repository SHALL stay in the list until an answer for the list does not have it. Its entry SHALL say why as an alert: after a refusal with `RECORDED_DATA` "Repositories can be added and removed only in the live mode." ("Додавати й прибирати репозиторії можна лише в живому режимі."), otherwise that it is not known whether the repository is removed. Its button SHALL work again, and the page SHALL ask for the list again. The alert SHALL go away with the next attempt. When the repository leaves the list, the alert SHALL go too, and it SHALL NOT come back when the repository is added again. The queue and the pages of its items SHALL then be loaded again as after a success, also when the user has left the page.
+When the API refuses a removal, or gives no answer that can be read within 10 seconds, the repository SHALL stay in the list until an answer for the list does not have it. Its entry SHALL say why as an alert: after a refusal with `RECORDED_DATA` "Repositories can be added and removed only in the live mode." ("Додавати й прибирати репозиторії можна лише в живому режимі."), otherwise what went wrong, as "Failure of the API" of the design system says, and that it is not known whether the repository is removed. Its button SHALL work again, and the page SHALL ask for the list again. The alert SHALL go away with the next attempt. When the repository leaves the list, the alert SHALL go too, and it SHALL NOT come back when the repository is added again. The queue and the pages of its items SHALL then be loaded again as after a success, also when the user has left the page.
 
 #### Scenario: No answer
 
-- GIVEN an API that answers the removal of `owner/demo` with 500, one that breaks the connection, and one that has not answered after 10 seconds, while the list still has `owner/demo`
+- GIVEN an API that breaks the connection at the removal of `owner/demo`, and one that has not answered after 10 seconds, while the list still has `owner/demo`
 - WHEN the user removes it in English, and in Ukrainian
 - THEN its entry stays and says "The API does not answer. It is not known whether owner/demo is removed.", and "API не відповідає. Невідомо, чи прибрано owner/demo."
 - AND the entries of other repositories say nothing about it
 - AND the user can remove it again
+
+#### Scenario: An error at the removal
+
+- GIVEN an API that answers the removal of `owner/demo` with 500, while the list still has `owner/demo`
+- WHEN the user removes it in English, and in Ukrainian
+- THEN its entry stays and says "The API answered with the error 500. It is not known whether owner/demo is removed.", and "API відповів помилкою 500. Невідомо, чи прибрано owner/demo."
 
 #### Scenario: Removed after all
 

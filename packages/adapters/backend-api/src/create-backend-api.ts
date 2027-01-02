@@ -5,17 +5,26 @@ import type {
   CommentRefusalDto,
   CommentResponseDto,
   DecisionApproveData,
+  ConnectionResponseDto,
   IssueRefusalDto,
   IssueResponseDto,
   ItemNotKnownDto,
+  QueueResponseDto,
+  RepositoryListResponseDto,
   RepositoryRefusalDto,
   SeenRefusalDto,
 } from '@docket/core/src/api-contract/types.gen';
 import type {
   BackendApi,
+  ItemAnswer,
+  RemovalRefusal,
   SeenMarkAnswer,
   SeenMarkOptions,
 } from '@docket/core/src/ports/backend-api';
+import {
+  API_PROBLEM_KIND,
+  ApiProblemError,
+} from '@docket/core/src/primitives/api-problem/api-problem';
 
 import { createClient, createConfig } from './generated/client';
 import {
@@ -37,6 +46,7 @@ const DEFAULT_TIME_LIMIT_MS = 10_000;
 export const DEFAULT_DECISION_TIME_LIMIT_MS = 60_000;
 const WRITING_HEADERS: DecisionApproveData['headers'] = { 'X-Docket-Request': '1' };
 const NO_CONTENT = 204;
+const RECORDED_DATA: RemovalRefusal['code'] = 'RECORDED_DATA';
 const ITEM_NOT_KNOWN: ItemNotKnownDto['code'] = 'ITEM_NOT_KNOWN';
 // Objects and not lists, so that the compiler misses none.
 const APPROVAL_REFUSAL_CODES: Record<ApprovalRefusalDto['code'], true> = {
@@ -108,7 +118,11 @@ const prepareLimitedSignal = (timeLimitMs: number, callerSignal?: AbortSignal): 
 };
 
 const checkIsItemNotKnown = (error: unknown): error is ItemNotKnownDto =>
-  typeof error === 'object' && error !== null && 'code' in error && error.code === ITEM_NOT_KNOWN;
+  typeof error === 'object' &&
+  error !== null &&
+  'code' in error &&
+  error.code === ITEM_NOT_KNOWN &&
+  'repository' in error;
 
 const checkHasKey = (record: object, key: unknown): boolean =>
   typeof key === 'string' && Object.hasOwn(record, key);
@@ -181,6 +195,10 @@ const checkIsRepositoryRefusal = (error: unknown): error is RepositoryRefusalDto
   'gitHubFailureCode' in error &&
   (error.gitHubFailureCode === null || checkHasKey(GITHUB_FAILURE_CODES, error.gitHubFailureCode));
 
+/** The one refusal of a removal. */
+const checkIsRemovalRefusal = (error: unknown): error is RemovalRefusal =>
+  checkIsRepositoryRefusal(error) && error.code === RECORDED_DATA;
+
 const checkIsEntry = (answer: unknown): answer is CheckedRepositoryDto =>
   checkHasRepositoryName(answer) &&
   'readAt' in answer &&
@@ -188,210 +206,233 @@ const checkIsEntry = (answer: unknown): answer is CheckedRepositoryDto =>
   'failure' in answer &&
   typeof answer.failure === 'object';
 
+const checkIsQueue = (answer: unknown): answer is QueueResponseDto =>
+  typeof answer === 'object' &&
+  answer !== null &&
+  'repositoryList' in answer &&
+  Array.isArray(answer.repositoryList) &&
+  'waitingList' in answer &&
+  Array.isArray(answer.waitingList) &&
+  'dayList' in answer &&
+  Array.isArray(answer.dayList);
+
+const checkIsItem = (answer: unknown): answer is Exclude<ItemAnswer, ItemNotKnownDto> =>
+  typeof answer === 'object' &&
+  answer !== null &&
+  'state' in answer &&
+  typeof answer.state === 'string';
+
+const checkHasRepositoryList = (
+  answer: unknown,
+): answer is { isRecorded: boolean; repositoryList: unknown[] } =>
+  typeof answer === 'object' &&
+  answer !== null &&
+  'isRecorded' in answer &&
+  typeof answer.isRecorded === 'boolean' &&
+  'repositoryList' in answer &&
+  Array.isArray(answer.repositoryList);
+
+const checkIsRepositoryList = (answer: unknown): answer is RepositoryListResponseDto =>
+  checkHasRepositoryList(answer);
+
+const checkIsConnection = (answer: unknown): answer is ConnectionResponseDto =>
+  checkHasRepositoryList(answer);
+
+const checkIsNoContent = (answer: unknown): answer is undefined => answer === undefined;
+
+const checkIsNever = (_error: unknown): _error is never => false;
+
+interface ClientResult {
+  data?: unknown;
+  /** The body of an answer with an error status, or what ended the request. */
+  error?: unknown;
+  response?: Response;
+}
+
+interface AnswerChecks<Answer, Refusal> {
+  /** It gets nothing for an answer with the status 204. */
+  checkIsAnswer: (answer: unknown) => answer is Answer;
+  checkIsRefusal: (error: unknown) => error is Refusal;
+}
+
+interface RunRequestOptions<Answer, Refusal> extends AnswerChecks<Answer, Refusal> {
+  send: (signal: AbortSignal) => Promise<ClientResult>;
+  timeLimitMs: number;
+  callerSignal?: AbortSignal | undefined;
+}
+
+/** The body of an answer is never an `Error`: this one ended the request while it was read. */
+const checkIsBrokenOff = (error: unknown): boolean =>
+  error instanceof Error && !(error instanceof SyntaxError);
+
+/** The one place that tells apart why a request failed. */
+const getAnswer = <Answer, Refusal>(
+  { data, error, response }: ClientResult,
+  { checkIsAnswer, checkIsRefusal }: AnswerChecks<Answer, Refusal>,
+): Answer | Refusal => {
+  if (response === undefined || checkIsBrokenOff(error)) {
+    throw new ApiProblemError({ kind: API_PROBLEM_KIND.NoAnswer }, { cause: error });
+  }
+
+  if (!response.ok) {
+    if (checkIsRefusal(error)) {
+      return error;
+    }
+
+    throw new ApiProblemError({ kind: API_PROBLEM_KIND.ErrorStatus, status: response.status });
+  }
+
+  const answer = response.status === NO_CONTENT ? undefined : data;
+
+  if (error !== undefined || !checkIsAnswer(answer)) {
+    throw new ApiProblemError({ kind: API_PROBLEM_KIND.NotReadable });
+  }
+
+  return answer;
+};
+
+const runRequest = async <Answer, Refusal>({
+  send,
+  timeLimitMs,
+  callerSignal,
+  ...checks
+}: RunRequestOptions<Answer, Refusal>): Promise<Answer | Refusal> => {
+  const result = await send(prepareLimitedSignal(timeLimitMs, callerSignal));
+
+  if (result.error !== undefined && callerSignal?.aborted === true) {
+    throw result.error;
+  }
+
+  return getAnswer(result, checks);
+};
+
 export const createBackendApi = ({
   baseUrl = '',
   timeLimitMs = DEFAULT_TIME_LIMIT_MS,
   decisionTimeLimitMs = DEFAULT_DECISION_TIME_LIMIT_MS,
 }: CreateBackendApiOptions = {}): BackendApi => {
-  const client = createClient(createConfig({ baseUrl }));
+  // Every answer of the API is JSON. By its media type the client would give another one unread.
+  const client = createClient(createConfig({ baseUrl, parseAs: 'json' }));
 
   const sendMark = async (
     send: typeof DecisionApiService.decisionMarkSeen | typeof DecisionApiService.decisionUnmarkSeen,
     path: SeenMarkOptions,
-  ): Promise<SeenMarkAnswer> => {
-    try {
-      const { response } = await send({
-        client,
-        path,
-        // Without a body the client drops the media type, and the API then refuses the request.
-        body: {},
-        headers: WRITING_HEADERS,
-        signal: prepareLimitedSignal(timeLimitMs),
-        throwOnError: true,
-      });
-
-      if (response.status !== NO_CONTENT) {
-        throw new TypeError('The answer to the mark cannot be read');
-      }
-
-      return undefined;
-    } catch (error) {
-      if (checkIsSeenRefusal(error)) {
-        return error;
-      }
-
-      throw error;
-    }
-  };
+  ): Promise<SeenMarkAnswer> =>
+    runRequest({
+      // Without a body the client drops the media type, and the API then refuses the request.
+      send: async (signal) => send({ client, path, body: {}, headers: WRITING_HEADERS, signal }),
+      timeLimitMs,
+      checkIsAnswer: checkIsNoContent,
+      checkIsRefusal: checkIsSeenRefusal,
+    });
 
   return {
-    fetchQueue: async ({ timeZone, signal }) => {
-      const { data } = await QueueApiService.queueList({
-        client,
-        query: { timeZone },
-        signal: prepareLimitedSignal(timeLimitMs, signal),
-        throwOnError: true,
-      });
-
-      return data;
-    },
-    fetchItem: async ({ signal, ...path }) => {
-      try {
-        const { data } = await ItemApiService.itemFind({
-          client,
-          path,
-          signal: prepareLimitedSignal(timeLimitMs, signal),
-          throwOnError: true,
-        });
-
-        return data;
-      } catch (error) {
-        if (checkIsItemNotKnown(error)) {
-          return error;
-        }
-
-        throw error;
-      }
-    },
-    fetchRepositoryList: async ({ signal } = {}) => {
-      const { data } = await RepositoryApiService.repositoryList({
-        client,
-        signal: prepareLimitedSignal(timeLimitMs, signal),
-        throwOnError: true,
-      });
-
-      return data;
-    },
-    fetchConnection: async ({ signal } = {}) => {
-      const { data } = await ConnectionApiService.connectionCheck({
-        client,
-        signal: prepareLimitedSignal(timeLimitMs, signal),
-        throwOnError: true,
-      });
-
-      return data;
-    },
-    addRepository: async ({ owner, name }) => {
-      try {
-        const { data } = await RepositoryApiService.repositoryAdd({
-          client,
-          body: { repository: `${owner}/${name}` },
-          headers: WRITING_HEADERS,
-          signal: prepareLimitedSignal(decisionTimeLimitMs),
-          throwOnError: true,
-        });
-
-        if (!checkIsEntry(data)) {
-          throw new TypeError('The entry of the added repository cannot be read');
-        }
-
-        return data;
-      } catch (error) {
-        if (checkIsRepositoryRefusal(error)) {
-          return error;
-        }
-
-        throw error;
-      }
-    },
-    removeRepository: async ({ owner, name }) => {
-      try {
-        const { response } = await RepositoryApiService.repositoryRemove({
-          client,
-          path: { owner, name },
-          // Without a body the client drops the media type, and the API then refuses the request.
-          body: {},
-          headers: WRITING_HEADERS,
-          signal: prepareLimitedSignal(timeLimitMs),
-          throwOnError: true,
-        });
-
-        if (response.status !== NO_CONTENT) {
-          throw new TypeError('The answer to the removal cannot be read');
-        }
-
-        return undefined;
-      } catch (error) {
-        if (checkIsRepositoryRefusal(error)) {
-          return error;
-        }
-
-        throw error;
-      }
-    },
-    approveItem: async ({ headSha, ...path }) => {
-      try {
-        const { data } = await DecisionApiService.decisionApprove({
-          client,
-          path,
-          body: { headSha },
-          headers: WRITING_HEADERS,
-          signal: prepareLimitedSignal(decisionTimeLimitMs),
-          throwOnError: true,
-        });
-
-        if (!checkIsConfirmation(data)) {
-          throw new TypeError('The confirmation of the approval cannot be read');
-        }
-
-        return data;
-      } catch (error) {
-        if (checkIsApprovalRefusal(error)) {
-          return error;
-        }
-
-        throw error;
-      }
-    },
-    commentOnItem: async ({ body, resume, ...path }) => {
-      try {
-        const { data } = await DecisionApiService.decisionComment({
-          client,
-          path,
-          body: { body, resume },
-          headers: WRITING_HEADERS,
-          signal: prepareLimitedSignal(decisionTimeLimitMs),
-          throwOnError: true,
-        });
-
-        if (!checkIsPosted(data)) {
-          throw new TypeError('The answer to the comment cannot be read');
-        }
-
-        return data;
-      } catch (error) {
-        if (checkIsCommentRefusal(error)) {
-          return error;
-        }
-
-        throw error;
-      }
-    },
+    fetchQueue: async ({ timeZone, signal: callerSignal }) =>
+      runRequest({
+        send: async (signal) => QueueApiService.queueList({ client, query: { timeZone }, signal }),
+        timeLimitMs,
+        callerSignal,
+        checkIsAnswer: checkIsQueue,
+        checkIsRefusal: checkIsNever,
+      }),
+    fetchItem: async ({ signal: callerSignal, ...path }) =>
+      runRequest({
+        send: async (signal) => ItemApiService.itemFind({ client, path, signal }),
+        timeLimitMs,
+        callerSignal,
+        checkIsAnswer: checkIsItem,
+        checkIsRefusal: checkIsItemNotKnown,
+      }),
+    fetchRepositoryList: async ({ signal: callerSignal } = {}) =>
+      runRequest({
+        send: async (signal) => RepositoryApiService.repositoryList({ client, signal }),
+        timeLimitMs,
+        callerSignal,
+        checkIsAnswer: checkIsRepositoryList,
+        checkIsRefusal: checkIsNever,
+      }),
+    fetchConnection: async ({ signal: callerSignal } = {}) =>
+      runRequest({
+        send: async (signal) => ConnectionApiService.connectionCheck({ client, signal }),
+        timeLimitMs,
+        callerSignal,
+        checkIsAnswer: checkIsConnection,
+        checkIsRefusal: checkIsNever,
+      }),
+    addRepository: async ({ owner, name }) =>
+      runRequest({
+        send: async (signal) =>
+          RepositoryApiService.repositoryAdd({
+            client,
+            body: { repository: `${owner}/${name}` },
+            headers: WRITING_HEADERS,
+            signal,
+          }),
+        timeLimitMs: decisionTimeLimitMs,
+        checkIsAnswer: checkIsEntry,
+        checkIsRefusal: checkIsRepositoryRefusal,
+      }),
+    removeRepository: async ({ owner, name }) =>
+      runRequest({
+        send: async (signal) =>
+          RepositoryApiService.repositoryRemove({
+            client,
+            path: { owner, name },
+            // Without a body the client drops the media type, and the API then refuses the request.
+            body: {},
+            headers: WRITING_HEADERS,
+            signal,
+          }),
+        timeLimitMs,
+        checkIsAnswer: checkIsNoContent,
+        checkIsRefusal: checkIsRemovalRefusal,
+      }),
+    approveItem: async ({ headSha, ...path }) =>
+      runRequest({
+        send: async (signal) =>
+          DecisionApiService.decisionApprove({
+            client,
+            path,
+            body: { headSha },
+            headers: WRITING_HEADERS,
+            signal,
+          }),
+        timeLimitMs: decisionTimeLimitMs,
+        checkIsAnswer: checkIsConfirmation,
+        checkIsRefusal: checkIsApprovalRefusal,
+      }),
+    commentOnItem: async ({ body, resume, ...path }) =>
+      runRequest({
+        send: async (signal) =>
+          DecisionApiService.decisionComment({
+            client,
+            path,
+            body: { body, resume },
+            headers: WRITING_HEADERS,
+            signal,
+          }),
+        timeLimitMs: decisionTimeLimitMs,
+        checkIsAnswer: checkIsPosted,
+        checkIsRefusal: checkIsCommentRefusal,
+      }),
     markSeen: async (options) => sendMark(DecisionApiService.decisionMarkSeen, options),
     unmarkSeen: async (options) => sendMark(DecisionApiService.decisionUnmarkSeen, options),
     createIssue: async ({ itemKey, title, body, ...path }) => {
-      try {
-        const { data } = await DecisionApiService.issueCreate({
-          client,
-          path,
-          body: { itemKey, title, body },
-          headers: WRITING_HEADERS,
-          signal: prepareLimitedSignal(decisionTimeLimitMs),
-          throwOnError: true,
-        });
+      const answer = await runRequest({
+        send: async (signal) =>
+          DecisionApiService.issueCreate({
+            client,
+            path,
+            body: { itemKey, title, body },
+            headers: WRITING_HEADERS,
+            signal,
+          }),
+        timeLimitMs: decisionTimeLimitMs,
+        checkIsAnswer: checkIsCreated,
+        checkIsRefusal: checkIsIssueRefusal,
+      });
 
-        if (!checkIsCreated(data)) {
-          throw new TypeError('The confirmation of the issue cannot be read');
-        }
-
-        return data.issueNumber;
-      } catch (error) {
-        if (checkIsIssueRefusal(error)) {
-          return error;
-        }
-
-        throw error;
-      }
+      return 'code' in answer ? answer : answer.issueNumber;
     },
   };
 };

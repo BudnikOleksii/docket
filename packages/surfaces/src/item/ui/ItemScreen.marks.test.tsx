@@ -5,6 +5,7 @@ import type { LocaleCode } from '@docket/config/src/i18n/locales';
 
 import type { FakePullRequest } from '../../../test/mark-server';
 
+import { ERROR_500, NOT_READABLE } from '../../../test/api-problems';
 import { failMarks, holdMarks, MarkServer, refuseMarks } from '../../../test/mark-server';
 import { getMainHeading, getMainText } from '../../../test/open-item';
 import {
@@ -270,6 +271,36 @@ describe('"Seen" and "Bring back" on the page', () => {
 });
 
 describe('a mark that is not saved', () => {
+  it.each<{ locale: LocaleCode; error: Error; message: string }>([
+    {
+      locale: 'en',
+      error: ERROR_500,
+      message: 'The change was not saved. The API answered with the error 500.',
+    },
+    {
+      locale: 'uk',
+      error: ERROR_500,
+      message: 'Зміну не збережено. API відповів помилкою 500.',
+    },
+    {
+      locale: 'en',
+      error: NOT_READABLE,
+      message: 'The change was not saved. The answer of the API cannot be read.',
+    },
+    {
+      locale: 'uk',
+      error: NOT_READABLE,
+      message: 'Зміну не збережено. Відповідь API не вдалося прочитати.',
+    },
+  ])('says "$message"', async ({ locale, error, message }) => {
+    const { server } = await openPage(WITH_QUESTIONS, locale);
+    failMarks(server, error);
+    await click(getCheckbox('Q1'));
+
+    expect(getTickedList()).toEqual([]);
+    expect(getAlert()?.textContent).toBe(message);
+  });
+
   it.each<{ locale: LocaleCode; progress: string; message: string }>([
     { locale: 'en', progress: '1 of 3 looked at', message: NO_ANSWER },
     {

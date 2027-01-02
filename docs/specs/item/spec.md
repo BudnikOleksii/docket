@@ -943,7 +943,7 @@ The page SHALL show the name and the number that it takes from its own address w
 
 ### Requirement: Old data on the page
 
-When the repository cannot be read now, the page SHALL keep the last known pull request and say above it what is wrong and from when the data is. When the API does not answer, the page SHALL behave as the queue does: it says so, offers "Try again" and keeps what was loaded, with its time. The top bar SHALL show the age of the data of this repository. The page SHALL refresh as the queue does: once a minute while the tab is visible, never while it is hidden.
+When the repository cannot be read now, the page SHALL keep the last known pull request and say above it what is wrong and from when the data is. When a request to the API fails, the page SHALL behave as the queue does: it says why, offers "Try again" and keeps what was loaded, with its time. The top bar SHALL show the age of the data of this repository. The page SHALL refresh as the queue does: once a minute while the tab is visible, never while it is hidden.
 
 #### Scenario: GitHub does not answer
 
@@ -967,9 +967,9 @@ When the repository cannot be read now, the page SHALL keep the last known pull 
 
 #### Scenario: The API does not answer
 
-- GIVEN an API that answers with an error
+- GIVEN an API that gives no answer, and one that answers with the status 500
 - WHEN the user opens the page, and when a refresh of a loaded page fails
-- THEN both times the page says that the API does not answer and offers "Try again", and the loaded lines stay in the second case
+- THEN both times the page says "The API does not answer." with the first one and "The API answered with the error 500." with the second one, and offers "Try again", and the loaded lines stay in the second case
 
 #### Scenario: Refresh
 

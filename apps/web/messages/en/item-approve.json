@@ -16,7 +16,6 @@
     "notKnown": "It is not known whether the approval label is set."
   },
   "refusal": {
-    "noAnswer": "The API does not answer.",
     "itemNotKnown": "Docket does not know this pull request.",
     "closed": "The pull request is closed.",
     "notReviewed": "The review of this commit has not passed.",

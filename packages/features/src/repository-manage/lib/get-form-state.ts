@@ -3,6 +3,7 @@ import { REPOSITORY_FAILURE_CODE } from '@docket/config/src/repository/repositor
 import type { RepositoryName } from '@docket/config/src/repository/repository-name';
 import type { RepositoryRefusalCode } from '@docket/config/src/repository/repository-refusal-code';
 import { REPOSITORY_REFUSAL_CODE } from '@docket/config/src/repository/repository-refusal-code';
+import type { ApiProblem } from '@docket/core/src/primitives/api-problem/api-problem';
 import type { ObjectValuesUnion } from '@docket/core/src/primitives/utility-types/object-values-union';
 
 import { checkIsListed } from './repository-id';
@@ -35,6 +36,8 @@ export interface Adding extends RepositoryName {
   isAdded: boolean;
   /** Undefined also when the answer of the API could not be read. */
   refusal: Refusal | undefined;
+  /** Why there is neither a success nor a refusal. */
+  apiProblem: ApiProblem;
 }
 
 /** What was typed since the last attempt. */
@@ -54,17 +57,29 @@ export interface FormState {
   text: string;
   /** The repository that Docket reads now. */
   running: RepositoryName | undefined;
-  problem: { reason: AddingReason; repository: RepositoryName } | undefined;
+  problem:
+    | {
+        reason: AddingReason;
+        repository: RepositoryName;
+        /** Why nobody knows whether it was added. */
+        apiProblem?: ApiProblem;
+      }
+    | undefined;
 }
 
 const NO_TEXT = '';
 const NO_REPOSITORY: RepositoryName = { owner: '', name: '' };
 
-const getProblem = ({ owner, name, refusal }: Adding): NonNullable<FormState['problem']> => {
+const getProblem = ({
+  owner,
+  name,
+  refusal,
+  apiProblem,
+}: Adding): NonNullable<FormState['problem']> => {
   const repository = { owner, name };
 
   if (refusal === undefined) {
-    return { reason: ADDING_REASON.NotKnown, repository };
+    return { reason: ADDING_REASON.NotKnown, repository, apiProblem };
   }
 
   if (refusal.code === REPOSITORY_REFUSAL_CODE.GitHubFailed) {

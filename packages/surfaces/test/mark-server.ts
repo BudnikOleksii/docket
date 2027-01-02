@@ -264,9 +264,9 @@ export const refuseMarks = (
   server.sendMark = async () => ({ code });
 };
 
-export const failMarks = (server: MarkServer): void => {
+export const failMarks = (server: MarkServer, error = new Error('no answer')): void => {
   server.sendMark = async () => {
-    throw new Error('no answer');
+    throw error;
   };
 };
 

@@ -87,7 +87,10 @@ export const openIssues = ({
     <StrictMode>
       <IntlProvider
         locale={locale}
-        messages={readMessages(locale, I18N_NAMESPACE.issueCreate)}
+        messages={{
+          ...readMessages(locale, I18N_NAMESPACE.item),
+          ...readMessages(locale, I18N_NAMESPACE.issueCreate),
+        }}
         timeZone="Europe/Kyiv"
       >
         <QueryClientProvider client={queryClient}>
