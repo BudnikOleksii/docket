@@ -6,6 +6,7 @@ import type { ItemResponseDto } from '@docket/core/src/api-contract/types.gen';
 import type { BackendApi, ItemAnswer } from '@docket/core/src/ports/backend-api';
 import { prepareAnswerDrafts } from '@docket/features/src/item-answer/lib/answer-drafts';
 
+import { ERROR_500 } from '../../../test/api-problems';
 import { ItemLink } from '../../../test/ItemLink';
 import { NEVER_MARK, neverApprove, neverComment, neverCreateIssue } from '../../../test/open-item';
 import {
@@ -39,6 +40,8 @@ interface OpenOptions {
   number?: string;
   repo?: string;
   approveItem?: BackendApi['approveItem'];
+  /** The API fails with it instead of the answer. */
+  error?: Error;
 }
 
 const openItem = async ({
@@ -47,8 +50,15 @@ const openItem = async ({
   number = '229',
   repo = 'supertool',
   approveItem = neverApprove,
+  error,
 }: OpenOptions = {}) => {
-  const fetchItem = vi.fn<BackendApi['fetchItem']>(async () => answer);
+  const fetchItem = vi.fn<BackendApi['fetchItem']>(async () => {
+    if (error !== undefined) {
+      throw error;
+    }
+
+    return answer;
+  });
   await renderScreen({
     locale,
     screenElement: (
@@ -441,6 +451,36 @@ describe('the states', () => {
 
     expect(screen.getByText(FIRST_LINE)).toBeVisible();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it.each<{ locale: LocaleCode; sentence: string; time: string; button: string }>([
+    {
+      locale: 'en',
+      sentence: 'The API answered with the error 500.',
+      time: 'This is the data of December 24 at 3:00 PM.',
+      button: TRY_AGAIN,
+    },
+    {
+      locale: 'uk',
+      sentence: 'API відповів помилкою 500.',
+      time: 'Дані станом на 24 грудня о 15:00.',
+      button: 'Спробувати ще раз',
+    },
+  ])('say that the API answered with an error in $locale', async (testCase) => {
+    const { locale, sentence, time, button } = testCase;
+    await openItem({ locale, error: ERROR_500 });
+
+    expect(screen.getByRole('alert').textContent).toBe(`${sentence}${button}`);
+
+    cleanup();
+    const fetchItem = await openItem({ locale });
+    fetchItem.mockRejectedValue(ERROR_500);
+    await advanceTime({ minutes: 1 });
+
+    expect(screen.getByRole('status').textContent.replaceAll(/\s/gu, ' ')).toBe(
+      `${sentence} ${time}${button}`,
+    );
+    expect(screen.getByText(FIRST_LINE)).toBeVisible();
   });
 
   it('keep the lines below the message when a refresh fails', async () => {

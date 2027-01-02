@@ -5,6 +5,7 @@ import { COMMENT_STATE } from '@docket/config/src/decision/comment-state';
 import type { LabelState } from '@docket/config/src/decision/label-state';
 import { LABEL_STATE } from '@docket/config/src/decision/label-state';
 import type { RepositoryFailureCode } from '@docket/config/src/repository/repository-failure-code';
+import type { ApiProblem } from '@docket/core/src/primitives/api-problem/api-problem';
 
 export const ANSWER_MESSAGE = {
   NotPosted: 'NOT_POSTED',
@@ -33,11 +34,15 @@ export interface Attempt {
   isRunning: boolean;
   /** Undefined also when the answer of the API could not be read. */
   refusal: Refusal | undefined;
+  /** Why there is neither a success nor a refusal. */
+  problem: ApiProblem;
 }
 
 export interface AnswerMessage {
   kind: (typeof ANSWER_MESSAGE)[keyof typeof ANSWER_MESSAGE];
   refusal: Refusal | undefined;
+  /** Why there is no refusal. */
+  problem: ApiProblem;
   /** It was about an issue that the agent had stopped on. */
   isResuming: boolean;
 }
@@ -80,8 +85,8 @@ export const getAnswerMessage = (attemptList: Attempt[]): AnswerMessage | undefi
     return undefined;
   }
 
-  const { refusal, isResuming } = lastEnded;
-  const message = { kind: getKind(lastEnded), refusal, isResuming };
+  const { refusal, problem, isResuming } = lastEnded;
+  const message = { kind: getKind(lastEnded), refusal, problem, isResuming };
   const isRunning = attemptList.some((attempt) => attempt.isRunning);
 
   // What is posted stays posted, whatever the next attempt does.

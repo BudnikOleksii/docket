@@ -52,7 +52,7 @@ export const ItemScreen: FC<ItemScreenProps> = ({
   onAnswered,
 }) => {
   const translate = useTranslations(I18N_NAMESPACE.itemPage);
-  const { answer, repository, readAt, isError, now, tryAgain } = useItem({
+  const { answer, repository, readAt, isError, problem, now, tryAgain } = useItem({
     backendApi,
     owner,
     repo,
@@ -75,7 +75,12 @@ export const ItemScreen: FC<ItemScreenProps> = ({
         <QueueLink className={classes['back']}>{translate('back')}</QueueLink>
         <div className={classes['notes']}>
           {isError && (
-            <ApiFailure hasOlderData={answer !== undefined} readAt={readAt} onTryAgain={tryAgain} />
+            <ApiFailure
+              problem={problem}
+              hasOlderData={answer !== undefined}
+              readAt={readAt}
+              onTryAgain={tryAgain}
+            />
           )}
           {repository !== null && failure !== null && (
             <RepositoryFailure failure={failure} repository={repository} />

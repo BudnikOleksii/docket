@@ -3,13 +3,14 @@ import type { QueryClient } from '@tanstack/react-query';
 import { MutationObserver, mutationOptions } from '@tanstack/react-query';
 
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
+import { getApiProblem } from '@docket/core/src/primitives/api-problem/api-problem';
 import type { ItemMark } from '@docket/entities/src/item/api/apply-mark';
 import { applyMark, askAgainAfterMark } from '@docket/entities/src/item/api/apply-mark';
 import type { ItemAddress } from '@docket/entities/src/item/api/prepare-item-query';
 
 import type { MarkFailure } from '../lib/mark-changes';
 
-import { MARK_FAILURE } from '../lib/mark-changes';
+import { MARK_REFUSED } from '../lib/mark-changes';
 
 interface SendMarkOptions {
   backendApi: Pick<BackendApi, 'markSeen' | 'unmarkSeen'>;
@@ -66,13 +67,13 @@ const prepareMarkMutation = ({ backendApi, queryClient, mark }: SendMarkOptions)
     mutationFn: async ({
       isSeen,
       ...target
-    }: ItemMark): Promise<typeof MARK_FAILURE.Refused | undefined> => {
+    }: ItemMark): Promise<typeof MARK_REFUSED | undefined> => {
       const refusal = await (isSeen ? backendApi.markSeen(target) : backendApi.unmarkSeen(target));
 
       if (refusal !== undefined) {
         void askAgainAfterMark(queryClient, target);
 
-        return MARK_FAILURE.Refused;
+        return MARK_REFUSED;
       }
 
       await applyMark(queryClient, { ...target, isSeen });
@@ -91,8 +92,8 @@ export const sendMark = async (options: SendMarkOptions): Promise<MarkFailure | 
 
   try {
     return await observer.mutate(options.mark);
-  } catch {
-    return MARK_FAILURE.NoAnswer;
+  } catch (error) {
+    return getApiProblem(error);
   } finally {
     // So that the cache can forget the mutation.
     observer.reset();

@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl';
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import type { RepositoryName } from '@docket/config/src/repository/repository-name';
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
+import { ApiProblemText } from '@docket/entities/src/item/ui/ApiProblemText';
 import { Button, BUTTON_VARIANT } from '@docket/ui/src/button/Button';
 import { TextInput } from '@docket/ui/src/text-input/TextInput';
 
@@ -18,6 +19,8 @@ export interface RepositoryAddingProps {
   /** What the API says is in the list. */
   repositoryList: readonly RepositoryName[];
 }
+
+const SENTENCE_SEPARATOR = ' ';
 
 const REASON_KEY = {
   [ADDING_REASON.NotARepository]: 'reason.notARepository',
@@ -55,6 +58,12 @@ export const RepositoryAdding: FC<RepositoryAddingProps> = (props) => {
 
     return (
       <span className={classes['reason']} role="alert">
+        {problem.apiProblem !== undefined && (
+          <>
+            <ApiProblemText problem={problem.apiProblem} />
+            {SENTENCE_SEPARATOR}
+          </>
+        )}
         {translate.rich(REASON_KEY[problem.reason], { repository: () => name })}
       </span>
     );

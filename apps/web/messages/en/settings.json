@@ -30,7 +30,7 @@
       "gitHubNotAnswering": "GitHub does not answer. The state of the connection is not known.",
       "limitReached": "The limit of requests to GitHub is reached. The state of the connection is not known.",
       "noLogin": "GitHub did not say whose token this is. The state of the connection is not known.",
-      "apiNotAnswering": "The API does not answer. The state of the connection is not known."
+      "notKnown": "The state of the connection is not known."
     },
     "checkAgain": "Check again",
     "checking": "Checking…"

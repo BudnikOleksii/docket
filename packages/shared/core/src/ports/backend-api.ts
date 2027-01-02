@@ -53,7 +53,7 @@ export interface ApproveItemOptions {
   headSha: string;
 }
 
-/** A refusal is an answer too. Without a readable answer nobody knows what happened, and the call rejects. */
+/** A refusal is an answer too. When the call rejects, nobody knows what happened. */
 export type ApprovalAnswer = ApprovalRefusalDto | ApprovalResponseDto;
 
 export interface CommentOnItemOptions {
@@ -99,9 +99,16 @@ export interface RepositoryOptions {
 /** The new entry, maybe with another name. A call that rejects says that nobody knows. */
 export type AddRepositoryAnswer = CheckedRepositoryDto | RepositoryRefusalDto;
 
-/** Nothing when it is not in the list. A call that rejects says that nobody knows. */
-export type RemoveRepositoryAnswer = RepositoryRefusalDto | undefined;
+/** The data is recorded, so nothing can be removed. */
+export type RemovalRefusal = RepositoryRefusalDto & { code: 'RECORDED_DATA' };
 
+/** Nothing when it is not in the list. A call that rejects says that nobody knows. */
+export type RemoveRepositoryAnswer = RemovalRefusal | undefined;
+
+/**
+ * A call that fails rejects with an `ApiProblemError`, which says why, and with nothing of the
+ * answer. Only a call that its own signal ended rejects with the error of that signal.
+ */
 export interface BackendApi {
   fetchQueue: (options: FetchQueueOptions) => Promise<QueueResponseDto>;
   fetchItem: (options: FetchItemOptions) => Promise<ItemAnswer>;

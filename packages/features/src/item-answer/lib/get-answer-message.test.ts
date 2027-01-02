@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Attempt, Refusal } from './get-answer-message';
 
+import { ERROR_500 } from '../../../test/api-problems';
 import { getAnswerMessage } from './get-answer-message';
 
 const prepareRefusal = (refusal: Partial<Refusal> = {}): Refusal => ({
@@ -17,6 +18,7 @@ const prepareAttempt = (attempt: Partial<Attempt> = {}): Attempt => ({
   isResuming: true,
   isRunning: false,
   refusal: prepareRefusal(),
+  problem: ERROR_500.problem,
   ...attempt,
 });
 
@@ -35,6 +37,7 @@ describe('after one attempt', () => {
     expect(getAnswerMessage([prepareAttempt({ refusal })])).toEqual({
       kind,
       refusal,
+      problem: ERROR_500.problem,
       isResuming: true,
     });
   });

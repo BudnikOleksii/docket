@@ -5,6 +5,7 @@ import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { CommentRefusalDto } from '@docket/core/src/api-contract/types.gen';
 import type { CommentAnswer, ItemAnswer } from '@docket/core/src/ports/backend-api';
 
+import { ERROR_500, NOT_READABLE } from '../../../test/api-problems';
 import { ISSUE_URL, prepareCommentRefusal, prepareIssue } from '../../../test/prepare-issue';
 import {
   NOT_ANSWERING,
@@ -40,7 +41,7 @@ const WAITING = prepareIssue({ repository: NOT_ANSWERING });
 
 /** An API that gives these answers one after the other, and none to the next request. */
 const openAnsweringPage = async (
-  ...answerList: (CommentAnswer | 'none')[]
+  ...answerList: (CommentAnswer | Error | 'none')[]
 ): Promise<ReturnType<typeof openAnswerPage>> => {
   const remainingList = [...answerList];
   const page = openAnswerPage({
@@ -49,6 +50,10 @@ const openAnsweringPage = async (
 
       if (answer === 'none') {
         throw new Error('no answer');
+      }
+
+      if (answer instanceof Error) {
+        throw answer;
       }
 
       return answer ?? new Promise<CommentAnswer>(() => undefined);
@@ -381,6 +386,38 @@ describe('when the comment is posted and the label stays', () => {
     expect(queryTryAgain()).toBeInTheDocument();
   });
 
+  it('says what went wrong with the attempt that was only about the label', async () => {
+    await openAnsweringPage(prepareCommentRefusal(), ERROR_500);
+    await pressTryAgain();
+
+    expect(getAlert()).toHaveTextContent(`The API answered with the error 500.${LABEL_NOT_KNOWN}`);
+    expect(queryTryAgain()).toBeInTheDocument();
+  });
+
+  it('says it in Ukrainian too', async () => {
+    let answer: CommentAnswer | undefined = prepareCommentRefusal();
+    openAnswerPage({
+      locale: 'uk',
+      commentOnItem: async () => {
+        const current = answer;
+        answer = undefined;
+
+        if (current === undefined) {
+          throw ERROR_500;
+        }
+
+        return current;
+      },
+    });
+    type(TEXT);
+    await pressSend();
+    await pressSend(within(getAlert()).getByRole('button', { name: 'Спробувати ще раз' }));
+
+    expect(getAlert()).toHaveTextContent(
+      'API відповів помилкою 500.Твій коментар опубліковано. Невідомо, чи знято мітку, яка зупиняє агента.',
+    );
+  });
+
   it.each<{ locale: LocaleCode; text: string; tryAgain: string }>([
     {
       locale: 'en',
@@ -525,6 +562,41 @@ describe('when nothing was posted', () => {
       'href',
       PULL_REQUEST_URL,
     );
+    expect(getField()).toHaveValue(TEXT);
+  });
+
+  it.each<{ locale: LocaleCode; error: Error; text: string }>([
+    {
+      locale: 'en',
+      error: ERROR_500,
+      text: 'The API answered with the error 500.It is not known whether your comment is posted.',
+    },
+    {
+      locale: 'uk',
+      error: ERROR_500,
+      text: 'API відповів помилкою 500.Невідомо, чи опубліковано твій коментар.',
+    },
+    {
+      locale: 'en',
+      error: NOT_READABLE,
+      text: 'The answer of the API cannot be read.It is not known whether your comment is posted.',
+    },
+    {
+      locale: 'uk',
+      error: NOT_READABLE,
+      text: 'Відповідь API не вдалося прочитати.Невідомо, чи опубліковано твій коментар.',
+    },
+  ])('says "$text"', async ({ locale, error, text }) => {
+    openAnswerPage({
+      locale,
+      commentOnItem: async () => {
+        throw error;
+      },
+    });
+    type(TEXT);
+    await pressSend();
+
+    expect(getAlert().textContent).toContain(text);
     expect(getField()).toHaveValue(TEXT);
   });
 

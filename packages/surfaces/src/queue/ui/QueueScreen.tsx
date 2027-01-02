@@ -39,7 +39,7 @@ export const QueueScreen: FC<QueueScreenProps> = ({
   openDays,
   decision,
 }) => {
-  const { queue, readAt, isError, now, timeZone, tryAgain } = useQueue(backendApi);
+  const { queue, readAt, isError, problem, now, timeZone, tryAgain } = useQueue(backendApi);
   const { headingRef, focusedCard } = useDecisionFocus({
     nextFocus: decision?.nextFocus,
     queue,
@@ -60,7 +60,12 @@ export const QueueScreen: FC<QueueScreenProps> = ({
         )}
         {isError && (
           <div className={classes['failure']}>
-            <ApiFailure hasOlderData={queue !== undefined} readAt={readAt} onTryAgain={tryAgain} />
+            <ApiFailure
+              problem={problem}
+              hasOlderData={queue !== undefined}
+              readAt={readAt}
+              onTryAgain={tryAgain}
+            />
           </div>
         )}
         {queue === undefined && !isError && <QueueSkeleton />}

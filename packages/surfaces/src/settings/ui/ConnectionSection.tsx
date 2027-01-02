@@ -22,7 +22,7 @@ export interface ConnectionSectionProps {
 
 export const ConnectionSection: FC<ConnectionSectionProps> = ({ backendApi, repositoryList }) => {
   const translate = useTranslations(`${I18N_NAMESPACE.settings}.connection`);
-  const { answer, isApiSilent, isChecking, checkAgain } = useConnection(backendApi, repositoryList);
+  const { answer, problem, isChecking, checkAgain } = useConnection(backendApi, repositoryList);
   const { headingRef, handleFocus, handleBlur } = useHeadingFocus('button');
   const failureCode = answer?.failureCode ?? null;
 
@@ -31,10 +31,15 @@ export const ConnectionSection: FC<ConnectionSectionProps> = ({ backendApi, repo
       <Typography ref={headingRef} tabIndex={-1} variant="section">
         {translate('title')}
       </Typography>
-      {(isApiSilent || failureCode !== null) && (
-        <ConnectionFailure code={failureCode} isChecking={isChecking} onCheckAgain={checkAgain} />
+      {(problem !== undefined || failureCode !== null) && (
+        <ConnectionFailure
+          code={failureCode}
+          problem={problem}
+          isChecking={isChecking}
+          onCheckAgain={checkAgain}
+        />
       )}
-      {answer === undefined && !isApiSilent && (
+      {answer === undefined && problem === undefined && (
         <div aria-label={translate('loading')} className={classes['loading']} role="status">
           <Skeleton width="38%" />
         </div>

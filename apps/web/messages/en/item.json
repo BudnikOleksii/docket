@@ -38,7 +38,8 @@
   },
   "failure": {
     "noAnswer": "The API does not answer.",
-    "olderData": "The API does not answer. This is the data of {time}.",
+    "errorStatus": "The API answered with the error {status}.",
+    "notReadable": "The answer of the API cannot be read.",
     "tryAgain": "Try again"
   },
   "repositoryFailure": {

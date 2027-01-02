@@ -6,6 +6,7 @@ import { useState } from 'react';
 import type { RepositoryName } from '@docket/config/src/repository/repository-name';
 import { parseRepositoryAddress } from '@docket/config/src/repository/repository-name';
 import type { AddRepositoryAnswer, BackendApi } from '@docket/core/src/ports/backend-api';
+import { getApiProblem } from '@docket/core/src/primitives/api-problem/api-problem';
 
 import type { AddingRequest } from '../api/add-repository';
 import type { Adding, FormState, TypedText } from '../lib/get-form-state';
@@ -36,13 +37,14 @@ const useLastAdding = (): Adding | undefined => {
     return undefined;
   }
 
-  const { status, variables, data } = stored;
+  const { status, variables, data, error } = stored;
 
   return {
     ...variables,
     isRunning: status === 'pending',
     isAdded: data !== undefined && !('code' in data),
     refusal: data !== undefined && 'code' in data ? data : undefined,
+    apiProblem: getApiProblem(error),
   };
 };
 

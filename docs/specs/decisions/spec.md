@@ -428,7 +428,7 @@ After a refusal `HEAD_MOVED` the notice SHALL also say when the approval label i
 
 ### Requirement: Why it was not approved
 
-When an approval fails for another reason than a moved head, the page SHALL stay and show the reason as an alert next to the button. For `GITHUB_FAILED`, `APPROVAL_NOT_VALID` and a missing answer of the API the alert SHALL have the button "Try again", which sends the shown commit once more, unless approving waits for GitHub. The alert SHALL say whether the label is set when GitHub was asked to set it. When this is not known, or the label is there and not confirmed, it SHALL say so, whatever the code of the refusal is, and link to the pull request on GitHub. An answer of the API that is not a readable refusal, and no complete answer within 60 seconds, SHALL count as "not known". The alert SHALL go with the next attempt, and when the page shows another commit or needs no approval. After every failure the page SHALL ask the API for the item again.
+When an approval fails for another reason than a moved head, the page SHALL stay and show the reason as an alert next to the button. For `GITHUB_FAILED`, `APPROVAL_NOT_VALID` and when the API gave no refusal that Docket knows, the alert SHALL have the button "Try again", which sends the shown commit once more, unless approving waits for GitHub. The alert SHALL say whether the label is set when GitHub was asked to set it. When this is not known, or the label is there and not confirmed, it SHALL say so, whatever the code of the refusal is, and link to the pull request on GitHub. An answer of the API that is not a readable refusal, and no complete answer within 60 seconds, SHALL count as "not known", and the reason SHALL then be the one that "Failure of the API" of the design system gives. The alert SHALL go with the next attempt, and when the page shows another commit or needs no approval. After every failure the page SHALL ask the API for the item again.
 
 #### Scenario: GitHub refuses
 
@@ -450,7 +450,8 @@ When an approval fails for another reason than a moved head, the page SHALL stay
 - WHEN the user presses the button
 - THEN each time the page says "It is not known whether the approval label is set.", and "Невідомо, чи поставлено мітку схвалення.", with the link "Check on GitHub", and "Перевірити на GitHub", to the pull request
 - AND it has "Try again"
-- AND in the last three cases the first sentence is "The API does not answer.", and "API не відповідає."
+- AND after the 500 the first sentence is "The API answered with the error 500.", and "API відповів помилкою 500."
+- AND in the last two cases it is "The API does not answer.", and "API не відповідає."
 
 #### Scenario: A slow approval
 
@@ -812,7 +813,7 @@ When the comment is posted and the label is not confirmed as removed, the page S
 
 ### Requirement: Nothing was posted
 
-When the comment is not posted, or this is not known, the typed text SHALL stay in the field and the reason SHALL stand as an alert next to the button. The alert SHALL say which of the two it is, and when it is not known, link to the item on GitHub. An answer of the API that cannot be read, and no complete answer within 60 seconds, SHALL count as not known. The page SHALL NOT send the text again by itself. The alert SHALL go with the next attempt. After every failure the page SHALL ask the API for the item again.
+When the comment is not posted, or this is not known, the typed text SHALL stay in the field and the reason SHALL stand as an alert next to the button. The alert SHALL say which of the two it is, and when it is not known, link to the item on GitHub. An answer of the API that cannot be read, and no complete answer within 60 seconds, SHALL count as not known, and the reason SHALL then be the one that "Failure of the API" of the design system gives. The page SHALL NOT send the text again by itself. The alert SHALL go with the next attempt. After every failure the page SHALL ask the API for the item again.
 
 #### Scenario: GitHub refuses the comment
 
@@ -826,6 +827,7 @@ When the comment is not posted, or this is not known, the typed text SHALL stay 
 - GIVEN an API that answers `GITHUB_FAILED` with `NOT_KNOWN` for the comment, one that answers 500, one that breaks the connection, and one that has not answered after 60 seconds
 - WHEN the user sends a text
 - THEN each time the page says "It is not known whether your comment is posted.", and "Невідомо, чи опубліковано твій коментар.", with the link "Check on GitHub" to the item
+- AND after the 500 the first sentence is "The API answered with the error 500.", and "API відповів помилкою 500.", and in the last two cases "The API does not answer.", and "API не відповідає."
 - AND the text is in the field
 
 #### Scenario: Docket refuses the comment
@@ -1312,7 +1314,7 @@ After the API has confirmed, the dialog SHALL close and the page SHALL stay open
 
 ### Requirement: An issue that is not confirmed
 
-When the API does not confirm the issue, the dialog SHALL stay open with the title, the text and an alert. The alert SHALL give the reason and say whether the issue is not created or whether this is not known. An answer that cannot be read, and none within 60 seconds, SHALL count as not known; the alert SHALL then link to the issues of the repository. When the API gives the number of an issue that exists, the alert SHALL link to this issue and "Create issue" SHALL be gone. Nothing SHALL be sent again by itself, and the page SHALL ask the API for the pull request again. The alert SHALL go with the next attempt. While the dialog is closed, the alert SHALL stand at the button "Issue" that opens it, also after a visit to the queue, for as long as this button is there.
+When the API does not confirm the issue, the dialog SHALL stay open with the title, the text and an alert. The alert SHALL give the reason and say whether the issue is not created or whether this is not known. An answer that cannot be read, and none within 60 seconds, SHALL count as not known, and the reason SHALL then be the one that "Failure of the API" of the design system gives; the alert SHALL then link to the issues of the repository. When the API gives the number of an issue that exists, the alert SHALL link to this issue and "Create issue" SHALL be gone. Nothing SHALL be sent again by itself, and the page SHALL ask the API for the pull request again. The alert SHALL go with the next attempt. While the dialog is closed, the alert SHALL stand at the button "Issue" that opens it, also after a visit to the queue, for as long as this button is there.
 
 #### Scenario: GitHub refuses to create
 
@@ -1326,6 +1328,7 @@ When the API does not confirm the issue, the dialog SHALL stay open with the tit
 - GIVEN an API that answers `GITHUB_FAILED` with `NOT_KNOWN`, one that answers 500 without a code, one that breaks the connection, and one that has not answered after 60 seconds
 - WHEN the user creates an issue from #196
 - THEN each time the alert says "It is not known whether the issue exists. Check before you create it again.", and "Невідомо, чи існує issue. Перевір, перш ніж створювати знову.", with the link "Issues on GitHub", and "Issues на GitHub", to `https://github.com/owner/supertool/issues`
+- AND after the 500 the first sentence is "The API answered with the error 500.", and "API відповів помилкою 500.", and in the last two cases "The API does not answer.", and "API не відповідає."
 - AND one request was sent, the title and the text are there, and the question is not ticked
 
 #### Scenario: The pull request has changed
@@ -1548,7 +1551,7 @@ On the page of a merged pull request with questions the owner SHALL tick each qu
 
 ### Requirement: A mark that is not saved
 
-When the API refuses a mark, answers with an error, or gives no answer within 10 seconds, the page SHALL show again what was there before, SHALL say with the role `alert` that the change was not saved and why, and SHALL ask the API again and show what it answers. After a refusal the reason SHALL be that the pull request has changed; after anything else, also an error or an answer that cannot be read, it SHALL be that the API does not answer. A message SHALL go when the owner changes the same question or presses the button of the same pull request again. It SHALL also go when the API says that the question already is as the owner wanted, and, unless the API refused the change, that the pull request is. A failed change SHALL NOT give a message when the owner has made a newer change of the same question. On the page of the pull request the message SHALL be in view whatever the scroll position is; in the queue it SHALL stand in the row or in the entry of the quiet line.
+When the API refuses a mark, answers with an error, or gives no answer within 10 seconds, the page SHALL show again what was there before, SHALL say with the role `alert` that the change was not saved and why, and SHALL ask the API again and show what it answers. After a refusal the reason SHALL be that the pull request has changed; after anything else it SHALL be the one that "Failure of the API" of the design system gives. A message SHALL go when the owner changes the same question or presses the button of the same pull request again. It SHALL also go when the API says that the question already is as the owner wanted, and, unless the API refused the change, that the pull request is. A failed change SHALL NOT give a message when the owner has made a newer change of the same question. On the page of the pull request the message SHALL be in view whatever the scroll position is; in the queue it SHALL stand in the row or in the entry of the quiet line.
 
 The message SHALL stay when the new answer takes away the button or the checkbox that was used, also when the pull request has no reason for a row any more. In the queue it then SHALL move with the pull request into the quiet line, which SHALL open for it. When the new answer of the queue does not have the pull request at all, the queue SHALL show no message. When the API does not know the pull request any more, its page SHALL be the one of an item that Docket does not know, with the message and with nothing to mark. When the control that had the focus is gone but the row or the entry is still at its place, the focus SHALL go to its title; on the page of the pull request it SHALL go to the message. When the user has left the page of the pull request before the failure, the queue SHALL show the row as it is stored.
 
@@ -1561,9 +1564,15 @@ The message SHALL stay when the new answer takes away the button or the checkbox
 
 #### Scenario: An error instead of a refusal
 
-- GIVEN the page of #196, and an API that answers a mark with the status 500, and once with an error that cannot be read
+- GIVEN the page of #196 and the queue with a row without questions, and an API that answers a mark with the status 500
+- WHEN the user ticks a question on the page, and presses "Seen" of the row in the queue, in English, and in Ukrainian
+- THEN nothing is marked, and each place says "The change was not saved. The API answered with the error 500.", and "Зміну не збережено. API відповів помилкою 500."
+
+#### Scenario: An answer to a mark that cannot be read
+
+- GIVEN the page of #196, and an API that answers a mark with the status 200 in the place of 204
 - WHEN the user ticks a question
-- THEN both times it is not ticked, and the page says "The change was not saved. The API does not answer."
+- THEN it is not ticked, and the page says "The change was not saved. The answer of the API cannot be read."
 
 #### Scenario: One of two is not saved
 

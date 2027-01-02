@@ -27,7 +27,6 @@
   },
   "issueList": "Issues on GitHub",
   "reason": {
-    "noAnswer": "The API does not answer.",
     "changed": "The pull request has changed."
   },
   "gitHubFailure": {

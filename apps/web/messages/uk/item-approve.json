@@ -16,7 +16,6 @@
     "notKnown": "Невідомо, чи поставлено мітку схвалення."
   },
   "refusal": {
-    "noAnswer": "API не відповідає.",
     "itemNotKnown": "Docket не знає цього pull request.",
     "closed": "Pull request закрито.",
     "notReviewed": "Рев’ю цього коміту не пройдено.",

@@ -3,6 +3,7 @@ import { ISSUE_REFUSAL_CODE } from '@docket/config/src/decision/issue-refusal-co
 import type { IssueState } from '@docket/config/src/decision/issue-state';
 import { ISSUE_STATE } from '@docket/config/src/decision/issue-state';
 import type { RepositoryFailureCode } from '@docket/config/src/repository/repository-failure-code';
+import type { ApiProblem } from '@docket/core/src/primitives/api-problem/api-problem';
 
 export const ISSUE_MESSAGE = {
   /** There is one already, for example from another tab. */
@@ -27,6 +28,8 @@ export interface Attempt {
   isCreated: boolean;
   /** Undefined also when the answer of the API could not be read. */
   refusal: Refusal | undefined;
+  /** Why there is neither a success nor a refusal. */
+  problem: ApiProblem;
 }
 
 export type IssueMessage =
@@ -38,6 +41,8 @@ export type IssueMessage =
       kind: typeof ISSUE_MESSAGE.NotCreated | typeof ISSUE_MESSAGE.NotKnown;
       /** Undefined when the API gave no answer that can be read. */
       refusal: Refusal | undefined;
+      /** Why there is no refusal. */
+      problem: ApiProblem;
     };
 
 interface IssueMessageOptions {
@@ -46,7 +51,7 @@ interface IssueMessageOptions {
   attempt: Attempt | undefined;
 }
 
-const getRefusalMessage = (refusal: Refusal | undefined): IssueMessage => {
+const getFailureMessage = ({ refusal, problem }: Attempt): IssueMessage => {
   const issueNumber = refusal?.issueNumber ?? null;
 
   if (issueNumber !== null && refusal?.code === ISSUE_REFUSAL_CODE.IssueExists) {
@@ -63,6 +68,7 @@ const getRefusalMessage = (refusal: Refusal | undefined): IssueMessage => {
         ? ISSUE_MESSAGE.NotCreated
         : ISSUE_MESSAGE.NotKnown,
     refusal,
+    problem,
   };
 };
 
@@ -79,9 +85,7 @@ export const getIssueMessage = ({
     return { kind: ISSUE_MESSAGE.Exists, issueNumber: storedNumber };
   }
 
-  return attempt === undefined || attempt.isCreated
-    ? undefined
-    : getRefusalMessage(attempt.refusal);
+  return attempt === undefined || attempt.isCreated ? undefined : getFailureMessage(attempt);
 };
 
 /** Not when there is an issue: the next request would create a second one. */

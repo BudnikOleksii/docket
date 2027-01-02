@@ -7,6 +7,7 @@ import { LABEL_STATE } from '@docket/config/src/decision/label-state';
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import { REPOSITORY_FAILURE_CODE } from '@docket/config/src/repository/repository-failure-code';
 import type { ApprovalRefusalDto } from '@docket/core/src/api-contract/types.gen';
+import { ApiProblemText } from '@docket/entities/src/item/ui/ApiProblemText';
 import { Alert, ALERT_TONE } from '@docket/ui/src/alert/Alert';
 
 import type { Failure } from './use-attempts';
@@ -15,14 +16,12 @@ import classes from './ItemApproval.module.scss';
 import { LabelNote } from './LabelNote';
 
 export interface FailureAlertProps {
-  refusal: Failure['refusal'];
+  failure: Pick<Failure, 'problem' | 'refusal'>;
   /** The address on GitHub. */
   pullRequestUrl: string;
   /** Undefined while an approval has to wait. */
   onTryAgain: (() => void) | undefined;
 }
-
-const NO_ANSWER_KEY = 'refusal.noAnswer';
 
 const MESSAGE_KEY_BY_CODE = {
   [APPROVAL_REFUSAL_CODE.ItemNotKnown]: 'refusal.itemNotKnown',
@@ -43,17 +42,12 @@ const MESSAGE_KEY_BY_GITHUB_FAILURE = {
   [REPOSITORY_FAILURE_CODE.AnswerNotReadable]: 'gitHubFailure.answerNotReadable',
 } as const;
 
-const getReasonKey = (refusal: ApprovalRefusalDto | undefined) => {
-  if (refusal === undefined) {
-    return NO_ANSWER_KEY;
-  }
-
-  return refusal.code === APPROVAL_REFUSAL_CODE.GitHubFailed
+const getReasonKey = (refusal: ApprovalRefusalDto) =>
+  refusal.code === APPROVAL_REFUSAL_CODE.GitHubFailed
     ? MESSAGE_KEY_BY_GITHUB_FAILURE[
         refusal.gitHubFailureCode ?? REPOSITORY_FAILURE_CODE.AnswerNotReadable
       ]
     : MESSAGE_KEY_BY_CODE[refusal.code];
-};
 
 const LABEL_MESSAGE_KEY = {
   [LABEL_STATE.Set]: 'label.notConfirmed',
@@ -67,7 +61,11 @@ const checkIsRepeatable = (refusal: ApprovalRefusalDto | undefined): boolean =>
   refusal.code === APPROVAL_REFUSAL_CODE.GitHubFailed ||
   refusal.code === APPROVAL_REFUSAL_CODE.ApprovalNotValid;
 
-export const FailureAlert: FC<FailureAlertProps> = ({ refusal, pullRequestUrl, onTryAgain }) => {
+export const FailureAlert: FC<FailureAlertProps> = ({
+  failure: { refusal, problem },
+  pullRequestUrl,
+  onTryAgain,
+}) => {
   const translate = useTranslations(I18N_NAMESPACE.itemApprove);
   const labelState = refusal?.labelState ?? LABEL_STATE.NotKnown;
   const isNotSet = labelState === LABEL_STATE.NotSet;
@@ -82,7 +80,13 @@ export const FailureAlert: FC<FailureAlertProps> = ({ refusal, pullRequestUrl, o
         })}
     >
       <span className={classes['lines']}>
-        <span>{translate(getReasonKey(refusal))}</span>
+        <span>
+          {refusal === undefined ? (
+            <ApiProblemText problem={problem} />
+          ) : (
+            translate(getReasonKey(refusal))
+          )}
+        </span>
         {(!isNotSet || isRepeatable) && (
           <LabelNote
             text={translate(LABEL_MESSAGE_KEY[labelState])}

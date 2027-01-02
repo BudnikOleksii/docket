@@ -2,13 +2,14 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import type { LocaleCode } from '@docket/config/src/i18n/locales';
-import type { RepositoryRefusalDto } from '@docket/core/src/api-contract/types.gen';
+import type { RemovalRefusal } from '@docket/core/src/ports/backend-api';
 
+import { ERROR_500, NOT_READABLE } from '../../../test/api-problems';
 import {
   DEMO,
   OTHER,
   prepareEntry,
-  prepareRefusal,
+  RECORDED_DATA_REFUSAL,
   RepositoryServer,
 } from '../../../test/prepare-repositories';
 import { getEntryList, openRepositories, press, settle } from '../../../test/render-repositories';
@@ -50,9 +51,9 @@ const openAndRemove = async ({ locale, button, remove }: Words = EN) => {
   return page;
 };
 
-const openFailed = async (words: Words = EN, refusal?: RepositoryRefusalDto) => {
+const openFailed = async (words: Words = EN, refusal?: RemovalRefusal, error?: Error) => {
   const page = await openAndRemove(words);
-  page.server.failRemoval(refusal);
+  page.server.failRemoval(refusal, error);
   await settle();
 
   return page;
@@ -143,6 +144,33 @@ describe('a removal that fails', () => {
     expect(server.fetchRepositoryList).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    {
+      ...EN,
+      error: ERROR_500,
+      alert: 'The API answered with the error 500. It is not known whether owner/demo is removed.',
+    },
+    {
+      ...UK,
+      error: ERROR_500,
+      alert: 'API відповів помилкою 500. Невідомо, чи прибрано owner/demo.',
+    },
+    {
+      ...EN,
+      error: NOT_READABLE,
+      alert: 'The answer of the API cannot be read. It is not known whether owner/demo is removed.',
+    },
+    {
+      ...UK,
+      error: NOT_READABLE,
+      alert: 'Відповідь API не вдалося прочитати. Невідомо, чи прибрано owner/demo.',
+    },
+  ])('says "$alert"', async ({ error, alert, ...words }) => {
+    await openFailed(words, undefined, error);
+
+    expect(screen.getByRole('alert').textContent).toBe(alert);
+  });
+
   it('can be tried again, and says nothing until the answer', async () => {
     const { server } = await openFailed();
     await press(NAME);
@@ -156,7 +184,7 @@ describe('a removal that fails', () => {
     { ...EN, alert: 'Repositories can be added and removed only in the live mode.' },
     { ...UK, alert: 'Додавати й прибирати репозиторії можна лише в живому режимі.' },
   ])('says that the data is recorded in $locale', async ({ alert, ...words }) => {
-    await openFailed(words, prepareRefusal({ code: 'RECORDED_DATA' }));
+    await openFailed(words, RECORDED_DATA_REFUSAL);
 
     expect(screen.getByRole('alert')).toHaveTextContent(alert);
   });

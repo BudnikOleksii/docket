@@ -3,6 +3,7 @@ import type { MutationState } from '@tanstack/react-query';
 import { useMutationState } from '@tanstack/react-query';
 
 import type { CreateIssueOptions, IssueAnswer } from '@docket/core/src/ports/backend-api';
+import { getApiProblem } from '@docket/core/src/primitives/api-problem/api-problem';
 import type { ItemAddress } from '@docket/entities/src/item/api/prepare-item-query';
 
 import type { Attempt } from '../lib/get-issue-message';
@@ -31,7 +32,7 @@ export const useIssueAttempts = (
       return undefined;
     }
 
-    const { status, variables, data } = attempt;
+    const { status, variables, data, error } = attempt;
 
     return {
       title: variables.title,
@@ -39,6 +40,7 @@ export const useIssueAttempts = (
       isRunning: status === 'pending',
       isCreated: typeof data === 'number',
       refusal: typeof data === 'object' ? data : undefined,
+      problem: getApiProblem(error),
     };
   };
 };

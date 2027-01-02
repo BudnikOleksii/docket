@@ -27,7 +27,6 @@
   },
   "issueList": "Issues на GitHub",
   "reason": {
-    "noAnswer": "API не відповідає.",
     "changed": "Pull request змінився."
   },
   "gitHubFailure": {

@@ -3,6 +3,7 @@ import type { MutationState } from '@tanstack/react-query';
 import { useMutationState } from '@tanstack/react-query';
 import { useEffect, useEffectEvent, useState } from 'react';
 
+import { getApiProblem } from '@docket/core/src/primitives/api-problem/api-problem';
 import type { ItemAddress } from '@docket/entities/src/item/api/prepare-item-query';
 
 import type { AnswerRequest, AnswerResult } from '../api/prepare-answer-mutation';
@@ -31,11 +32,12 @@ const NEXT = 1;
 const getSuccess = (attempt: StoredAttempt | undefined): Success | undefined =>
   attempt?.data?.isDone === true ? attempt.data : undefined;
 
-const convertAttempt = ({ status, variables, data }: StoredAttempt): Attempt => ({
+const convertAttempt = ({ status, variables, data, error }: StoredAttempt): Attempt => ({
   body: variables?.body ?? null,
   isResuming: variables?.resume === true,
   isRunning: status === 'pending',
   refusal: data?.isDone === false ? data.refusal : undefined,
+  problem: getApiProblem(error),
 });
 
 const getAttemptListSinceSuccess = (attemptList: StoredAttempt[]): StoredAttempt[] =>

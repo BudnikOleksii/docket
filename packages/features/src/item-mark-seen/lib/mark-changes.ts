@@ -1,14 +1,11 @@
 import { WHOLE_ROW_KEY } from '@docket/config/src/decision/whole-row-key';
-import type { ObjectValuesUnion } from '@docket/core/src/primitives/utility-types/object-values-union';
+import type { ApiProblem } from '@docket/core/src/primitives/api-problem/api-problem';
 
-export const MARK_FAILURE = {
-  /** The API knows the item in another state than the page. */
-  Refused: 'refused',
-  /** Nobody knows whether the change is saved. */
-  NoAnswer: 'noAnswer',
-} as const;
+/** The API knows the item in another state than the page. */
+export const MARK_REFUSED = 'refused';
 
-export type MarkFailure = ObjectValuesUnion<typeof MARK_FAILURE>;
+/** With a problem nobody knows whether the change is saved. */
+export type MarkFailure = ApiProblem | typeof MARK_REFUSED;
 
 interface Mark {
   itemKey: string;
@@ -62,7 +59,7 @@ const checkIsStillFailed = (
 
   if (itemKey === WHOLE_ROW_KEY) {
     // An item that lost its reasons is not seen either, so the answer says nothing about a refusal.
-    return failure === MARK_FAILURE.Refused || item?.isSeen !== isSeen;
+    return failure === MARK_REFUSED || item?.isSeen !== isSeen;
   }
 
   return item?.questionList.find(({ key }) => key === itemKey)?.isTicked !== isSeen;

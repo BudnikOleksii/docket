@@ -5,6 +5,7 @@ import type { LocaleCode } from '@docket/config/src/i18n/locales';
 
 import type { FakePullRequest } from '../../../test/mark-server';
 
+import { ERROR_500 } from '../../../test/api-problems';
 import { failMarks, holdMarks, MarkServer, refuseMarks } from '../../../test/mark-server';
 import {
   answer,
@@ -254,6 +255,27 @@ describe('"Bring back"', () => {
 });
 
 describe('a mark in the queue that is not saved', () => {
+  it.each<{ locale: LocaleCode; button: string; message: string }>([
+    {
+      locale: 'en',
+      button: 'Seen: #226',
+      message: 'The change was not saved. The API answered with the error 500.',
+    },
+    {
+      locale: 'uk',
+      button: 'Бачив: #226',
+      message: 'Зміну не збережено. API відповів помилкою 500.',
+    },
+  ])('says that the API answered with an error in $locale', async (testCase) => {
+    const { server } = await openQueue({ locale: testCase.locale });
+    failMarks(server, ERROR_500);
+    await click(getButton(testCase.button));
+    const [row] = screen.getAllByRole('listitem');
+
+    expect(getPlaceList()[FIRST]).toBe('#226');
+    expect(within(row as HTMLElement).getByRole('alert').textContent).toBe(testCase.message);
+  });
+
   it('leaves the row with the message, and the button works again', async () => {
     const { server } = await openQueue();
     failMarks(server);

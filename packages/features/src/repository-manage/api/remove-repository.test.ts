@@ -7,8 +7,8 @@ import {
   KEPT_WITHOUT_DEMO_LIST,
   OTHER,
   prepareEntry,
-  prepareRefusal,
   prepareTab,
+  RECORDED_DATA_REFUSAL,
   RepositoryServer,
   waitForAnswers,
 } from '../../../test/prepare-repositories';
@@ -71,7 +71,7 @@ describe('removeRepository', () => {
   });
 
   it.each([
-    { name: 'a refusal', refusal: prepareRefusal({ code: 'RECORDED_DATA' }) },
+    { name: 'a refusal', refusal: RECORDED_DATA_REFUSAL },
     { name: 'no answer', refusal: undefined },
   ])('asks for the list after $name and keeps everything', async ({ refusal }) => {
     const { server, send, getNameList, getKeptList, getConnectionList } = await prepare();

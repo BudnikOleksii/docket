@@ -4,6 +4,7 @@ import { expect } from '@playwright/test';
 
 import { MERGED_PATH } from '../constants/item-page';
 import { QUEUE_API_PATTERN, RECORDED_NOW, RECORDED_TIME_ZONE } from '../constants/queue-page';
+import { ERROR_ANSWER, expectNothingOfError } from '../fixtures/error-answer';
 import { test } from '../fixtures/own-api';
 
 const ROW_PATH = '/owner/supertool/131';
@@ -312,6 +313,18 @@ test('shows the heading below the top bar when nothing of a lower day is left', 
   await expect(getDay(page, OLD_DAY)).toHaveCount(NOTHING);
   await expectInView(heading);
   expect(await getTop(heading)).toBeCloseTo(PLACE_BELOW_TOP_BAR, PLACE_PRECISION);
+});
+
+test('takes a tick back after an error, and says nothing else of the answer', async ({ page }) => {
+  await page.route(MARK_PATTERN, async (route) => route.fulfill(ERROR_ANSWER));
+  await page.goto(MERGED_PATH);
+  await page.getByRole('checkbox').first().click();
+
+  await expect(page.getByRole('alert')).toHaveText(
+    'The change was not saved. The API answered with the error 500.',
+  );
+  await expect(page.getByText(`0 of ${QUESTION_COUNT} looked at`)).toBeVisible();
+  await expectNothingOfError(page);
 });
 
 test('takes a tick back when the API does not answer', async ({ page }) => {

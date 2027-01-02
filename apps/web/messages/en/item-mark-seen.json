@@ -11,7 +11,7 @@
     "row": "Kept in Docket only. GitHub does not change. The row moves to the quiet merges of its day."
   },
   "failure": {
-    "noAnswer": "The change was not saved. The API does not answer.",
+    "notSaved": "The change was not saved.",
     "refused": "The change was not saved. The pull request has changed."
   }
 }

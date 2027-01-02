@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl';
 import { ISSUE_REFUSAL_CODE } from '@docket/config/src/decision/issue-refusal-code';
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import { REPOSITORY_FAILURE_CODE } from '@docket/config/src/repository/repository-failure-code';
+import { ApiProblemText } from '@docket/entities/src/item/ui/ApiProblemText';
 import { Alert, ALERT_TONE } from '@docket/ui/src/alert/Alert';
 
 import type { IssueMessage, Refusal } from '../lib/get-issue-message';
@@ -47,17 +48,12 @@ const REASON_KEY_BY_CODE = {
   [ISSUE_REFUSAL_CODE.NotStored]: 'gitHubFailure.answerNotReadable',
 } as const;
 
-const getReasonKey = (refusal: Refusal | undefined) => {
-  if (refusal === undefined) {
-    return 'reason.noAnswer';
-  }
-
-  return refusal.code === ISSUE_REFUSAL_CODE.GitHubFailed
+const getReasonKey = (refusal: Refusal) =>
+  refusal.code === ISSUE_REFUSAL_CODE.GitHubFailed
     ? REASON_KEY_BY_GITHUB_FAILURE[
         refusal.gitHubFailureCode ?? REPOSITORY_FAILURE_CODE.AnswerNotReadable
       ]
     : REASON_KEY_BY_CODE[refusal.code];
-};
 
 /** Why the issue is not confirmed, and where to look for it. */
 export const IssueAlert: FC<IssueAlertProps> = ({ message, pullRequestUrl, ref }) => {
@@ -66,7 +62,15 @@ export const IssueAlert: FC<IssueAlertProps> = ({ message, pullRequestUrl, ref }
   return (
     <Alert ref={ref} tone={ALERT_TONE.Error}>
       <span className={classes['lines']}>
-        {'refusal' in message && <span>{translate(getReasonKey(message.refusal))}</span>}
+        {'refusal' in message && (
+          <span>
+            {message.refusal === undefined ? (
+              <ApiProblemText problem={message.problem} />
+            ) : (
+              translate(getReasonKey(message.refusal))
+            )}
+          </span>
+        )}
         <span>{translate(MESSAGE_KEY_BY_KIND[message.kind])}</span>
         {'issueNumber' in message && (
           <span>

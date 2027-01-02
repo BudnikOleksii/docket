@@ -11,9 +11,9 @@ import {
   KEPT_WITHOUT_DEMO_LIST,
   OTHER,
   prepareEntry,
-  prepareRefusal,
   prepareTab,
   QUEUE_KEY,
+  RECORDED_DATA_REFUSAL,
   RepositoryServer,
   waitForAnswers,
 } from '../../../test/prepare-repositories';
@@ -50,7 +50,7 @@ const prepare = async (nameList: (typeof DEMO)[]) => {
       server.failAdding();
       await waitForAnswers();
     },
-    failRemoval: async (refusal?: ReturnType<typeof prepareRefusal>): Promise<void> => {
+    failRemoval: async (refusal?: typeof RECORDED_DATA_REFUSAL): Promise<void> => {
       void removeRepository({ backendApi: server, queryClient, repository: DEMO });
       await waitForAnswers();
       server.failRemoval(refusal);
@@ -150,7 +150,7 @@ describe('an adding that is not known', () => {
 describe('a removal that failed', () => {
   it.each([
     { name: 'without an answer', refusal: undefined },
-    { name: 'with a refusal', refusal: prepareRefusal({ code: 'RECORDED_DATA' }) },
+    { name: 'with a refusal', refusal: RECORDED_DATA_REFUSAL },
   ])('$name is settled by the first list after it, without a page', async ({ refusal }) => {
     const { server, queryClient, failRemoval, getNameList, getKeptList, getConnectionList } =
       await prepare([DEMO, OTHER]);

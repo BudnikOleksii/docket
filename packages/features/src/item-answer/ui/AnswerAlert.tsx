@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl';
 import { COMMENT_REFUSAL_CODE } from '@docket/config/src/decision/comment-refusal-code';
 import { I18N_NAMESPACE } from '@docket/config/src/i18n/i18n-namespace';
 import { REPOSITORY_FAILURE_CODE } from '@docket/config/src/repository/repository-failure-code';
+import { ApiProblemText } from '@docket/entities/src/item/ui/ApiProblemText';
 import { Alert, ALERT_TONE } from '@docket/ui/src/alert/Alert';
 
 import type { AnswerMessage, Refusal } from '../lib/get-answer-message';
@@ -18,8 +19,6 @@ export interface AnswerAlertProps {
   /** The pressed button goes away, so the focus needs another place. */
   onTryAgain: () => void;
 }
-
-const NO_ANSWER_KEY = 'refusal.noAnswer';
 
 const MESSAGE_KEY_BY_KIND = {
   [ANSWER_MESSAGE.NotPosted]: 'notPosted',
@@ -48,17 +47,12 @@ const REASON_KEY_BY_CODE = {
   [COMMENT_REFUSAL_CODE.CommentNotValid]: undefined,
 } as const;
 
-const getReasonKey = (refusal: Refusal | undefined) => {
-  if (refusal === undefined) {
-    return NO_ANSWER_KEY;
-  }
-
-  return refusal.code === COMMENT_REFUSAL_CODE.GitHubFailed
+const getReasonKey = (refusal: Refusal) =>
+  refusal.code === COMMENT_REFUSAL_CODE.GitHubFailed
     ? MESSAGE_KEY_BY_GITHUB_FAILURE[
         refusal.gitHubFailureCode ?? REPOSITORY_FAILURE_CODE.AnswerNotReadable
       ]
     : REASON_KEY_BY_CODE[refusal.code];
-};
 
 const checkIsLabelLeft = ({ kind }: AnswerMessage): boolean =>
   kind === ANSWER_MESSAGE.LabelStays || kind === ANSWER_MESSAGE.LabelNotKnown;
@@ -72,7 +66,8 @@ export const AnswerAlert: FC<AnswerAlertProps> = ({ answer, onTryAgain }) => {
     return null;
   }
 
-  const reasonKey = getReasonKey(message.refusal);
+  const { refusal, problem } = message;
+  const reasonKey = refusal && getReasonKey(refusal);
 
   const handleTryAgain = (): void => {
     onTryAgain();
@@ -86,6 +81,11 @@ export const AnswerAlert: FC<AnswerAlertProps> = ({ answer, onTryAgain }) => {
         !isWaiting && { action: { label: translate('tryAgain'), onClick: handleTryAgain } })}
     >
       <span className={classes['lines']}>
+        {refusal === undefined && (
+          <span>
+            <ApiProblemText problem={problem} />
+          </span>
+        )}
         {reasonKey !== undefined && <span>{translate(reasonKey)}</span>}
         <span>{translate(MESSAGE_KEY_BY_KIND[message.kind])}</span>
         {message.kind !== ANSWER_MESSAGE.NotPosted && (

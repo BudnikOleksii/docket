@@ -2,10 +2,12 @@ import { onlineManager, QueryClient } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { SeenMarkAnswer, SeenMarkOptions } from '@docket/core/src/ports/backend-api';
+import { getApiProblem } from '@docket/core/src/primitives/api-problem/api-problem';
 import { prepareItemKey } from '@docket/entities/src/item/api/prepare-item-query';
 
+import { ERROR_500 } from '../../../test/api-problems';
 import { prepareMerged } from '../../../test/prepare-pull-request';
-import { MARK_FAILURE } from '../lib/mark-changes';
+import { MARK_REFUSED } from '../lib/mark-changes';
 import { getPendingMark, sendMark } from './send-mark';
 
 const ADDRESS = { owner: 'owner', repo: 'supertool', number: '229' };
@@ -96,7 +98,7 @@ describe('sendMark', () => {
     await wait();
     answerList.at(FIRST)?.reject(new Error('no answer'));
 
-    await expect(first).resolves.toBe(MARK_FAILURE.NoAnswer);
+    await expect(first).resolves.toEqual(getApiProblem(undefined));
     await wait();
     expect(requestList).toEqual(['PUT Q1', 'DELETE Q1']);
   });
@@ -127,9 +129,9 @@ describe('sendMark', () => {
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
     const answer = send('Q1');
     await wait();
-    answerList.at(FIRST)?.reject(new Error('no answer'));
+    answerList.at(FIRST)?.reject(ERROR_500);
 
-    await expect(answer).resolves.toBe(MARK_FAILURE.NoAnswer);
+    await expect(answer).resolves.toEqual(ERROR_500.problem);
     expect(requestList).toEqual(['PUT Q1']);
     expect(getTickedList()).toEqual([]);
     expect(invalidate).toHaveBeenCalled();
@@ -142,7 +144,7 @@ describe('sendMark', () => {
     await wait();
     answerList.at(FIRST)?.resolve({ code: 'KEY_NOT_KNOWN' });
 
-    await expect(answer).resolves.toBe(MARK_FAILURE.Refused);
+    await expect(answer).resolves.toBe(MARK_REFUSED);
     expect(getTickedList()).toEqual([]);
     expect(invalidate).toHaveBeenCalled();
   });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Attempt, Refusal } from './get-issue-message';
 
+import { ERROR_500 } from '../../../test/api-problems';
 import { checkCanCreate, getIssueMessage, ISSUE_MESSAGE } from './get-issue-message';
 
 const ISSUE_NUMBER = 12;
@@ -18,10 +19,11 @@ const prepareAttempt = (refusal?: Partial<Refusal>): Attempt => ({
   isRunning: false,
   isCreated: false,
   refusal: refusal && { ...REFUSAL, ...refusal },
+  problem: ERROR_500.problem,
 });
 
-const RUNNING: Attempt = { isRunning: true, isCreated: false, refusal: undefined };
-const CREATED: Attempt = { isRunning: false, isCreated: true, refusal: undefined };
+const RUNNING: Attempt = { ...prepareAttempt(), isRunning: true };
+const CREATED: Attempt = { ...prepareAttempt(), isCreated: true };
 
 describe('getIssueMessage', () => {
   it.each<{ name: string; storedNumber: number | null; attempt: Attempt | undefined }>([
@@ -84,5 +86,13 @@ describe('getIssueMessage', () => {
 
     expect(message?.kind).toBe(kind);
     expect(checkCanCreate(message)).toBe(true);
+  });
+
+  it('gives the problem of an attempt without a refusal', () => {
+    expect(getIssueMessage({ storedNumber: null, attempt: prepareAttempt() })).toEqual({
+      kind: ISSUE_MESSAGE.NotKnown,
+      refusal: undefined,
+      problem: ERROR_500.problem,
+    });
   });
 });

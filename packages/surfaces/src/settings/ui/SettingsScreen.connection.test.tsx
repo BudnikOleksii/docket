@@ -5,6 +5,7 @@ import type { LocaleCode } from '@docket/config/src/i18n/locales';
 import type { ConnectionResponseDto } from '@docket/core/src/api-contract/types.gen';
 import type { BackendApi } from '@docket/core/src/ports/backend-api';
 
+import { ERROR_500, NOT_READABLE } from '../../../test/api-problems';
 import { prepareRepositoryTab } from '../../../test/open-repositories';
 import { UNCHANGED_PREFERENCES } from '../../../test/preferences';
 import {
@@ -30,6 +31,7 @@ const WHY_NOT_KNOWN = 'Docket sends nothing to GitHub just to try whether it can
 const WHY_NOT_KNOWN_UK =
   'Docket нічого не надсилає на GitHub лише для того, щоб перевірити, чи може писати.';
 const API_SILENT = 'The API does not answer. The state of the connection is not known.';
+const API_ERROR = 'The API answered with the error 500. The state of the connection is not known.';
 const CHECK_AGAIN = 'Check again';
 const CHECKING = 'Checking…';
 const TIME_LIMIT_MS = 10_000;
@@ -37,6 +39,14 @@ const TWO_REQUESTS = 2;
 
 const refuse = async (): Promise<never> => {
   throw new Error('no answer');
+};
+
+const answerWithError = async (): Promise<never> => {
+  throw ERROR_500;
+};
+
+const answerNotReadable = async (): Promise<never> => {
+  throw NOT_READABLE;
 };
 
 const waitForever = async (): Promise<never> => new Promise(() => undefined);
@@ -280,6 +290,8 @@ describe('a connection that does not work', () => {
 
   it.each<{
     code: ConnectionResponseDto['failureCode'];
+    /** The API itself fails in this way. */
+    fail?: () => Promise<never>;
     en: string;
     uk: string;
   }>([
@@ -298,10 +310,27 @@ describe('a connection that does not work', () => {
       en: 'GitHub did not say whose token this is. The state of the connection is not known.',
       uk: 'GitHub не повідомив, чий це токен. Стан підключення невідомий.',
     })),
-    { code: null, en: API_SILENT, uk: 'API не відповідає. Стан підключення невідомий.' },
-  ])('has its sentence and the button for $code', async ({ code, en, uk }) => {
+    {
+      code: null,
+      fail: refuse,
+      en: API_SILENT,
+      uk: 'API не відповідає. Стан підключення невідомий.',
+    },
+    {
+      code: null,
+      fail: answerWithError,
+      en: API_ERROR,
+      uk: 'API відповів помилкою 500. Стан підключення невідомий.',
+    },
+    {
+      code: null,
+      fail: answerNotReadable,
+      en: 'The answer of the API cannot be read. The state of the connection is not known.',
+      uk: 'Відповідь API не вдалося прочитати. Стан підключення невідомий.',
+    },
+  ])('says "$en" and has the button', async ({ code, fail, en, uk }) => {
     const answer = prepareConnection({ login: null, failureCode: code });
-    const port = code === null ? refuse : async () => answer;
+    const port = fail ?? (async () => answer);
     await openWith(port);
 
     expect(getFailure()).toEqual([en, CHECK_AGAIN]);
@@ -320,6 +349,40 @@ describe('a connection that does not work', () => {
     await setVisibility('hidden');
     await advanceTime({ minutes: 2 });
     await setVisibility('visible');
+
+    expect(getFailure()).toEqual([API_SILENT, CHECK_AGAIN]);
+  });
+});
+
+describe('a check after an error', () => {
+  it('still says what went wrong until the answer', async () => {
+    const fetchConnection = await openWith(answerWithError);
+    fetchConnection.mockImplementation(waitForever);
+    fireEvent.click(getButton(CHECK_AGAIN));
+    await advanceTime();
+
+    expect(fetchConnection).toHaveBeenCalledTimes(TWO_REQUESTS);
+    expect(getFailure()).toEqual([API_ERROR, CHECKING]);
+  });
+
+  it('says it also when the user has left the page and is back', async () => {
+    const server = new RepositoryServer(['demo']);
+    server.fetchConnection.mockImplementation(answerWithError);
+    const { openQueue, openSettings } = prepareRepositoryTab(server);
+    await openSettings();
+    await openQueue();
+    server.fetchConnection.mockImplementation(waitForever);
+    await openSettings();
+
+    expect(server.fetchConnection).toHaveBeenCalledTimes(TWO_REQUESTS);
+    expect(getFailure()).toEqual([API_ERROR, CHECKING]);
+  });
+
+  it('says what the last request failed with', async () => {
+    const fetchConnection = await openWith(answerWithError);
+    fetchConnection.mockImplementation(refuse);
+    fireEvent.click(getButton(CHECK_AGAIN));
+    await advanceTime();
 
     expect(getFailure()).toEqual([API_SILENT, CHECK_AGAIN]);
   });

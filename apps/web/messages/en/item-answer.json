@@ -37,7 +37,6 @@
   "done": "Posted: {repository} #{number}.",
   "doneAndResumed": "Posted: {repository} #{number}. The agent can continue.",
   "refusal": {
-    "noAnswer": "The API does not answer.",
     "closed": "It is closed on GitHub.",
     "itemNotKnown": "Docket does not know this item.",
     "notAnIssue": "This is a pull request, its label stays."

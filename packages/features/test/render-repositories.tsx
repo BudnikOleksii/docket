@@ -79,7 +79,10 @@ export const openRepositories = async (server: RepositoryServer, locale: LocaleC
       <StrictMode>
         <IntlProvider
           locale={locale}
-          messages={readMessages(locale, I18N_NAMESPACE.repositoryManage)}
+          messages={{
+            ...readMessages(locale, I18N_NAMESPACE.item),
+            ...readMessages(locale, I18N_NAMESPACE.repositoryManage),
+          }}
           timeZone="Europe/Kyiv"
         >
           <QueryClientProvider client={queryClient}>
